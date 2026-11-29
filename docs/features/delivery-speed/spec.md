@@ -102,15 +102,15 @@ flowchart LR
 
 **R5.16** — A gate step in `gate.json` may carry `paths: KEY`. When `scope_map` maps path prefixes to keys, `plan_step` in `delivery_common.py` skips that step if files changed, every changed file lies under some `scope_map` key, and none lies under KEY. An unmapped file, an unknown key or a missing `scope_map` changes nothing. The rust `gate.json` ships the key `rust` only, so a Rust-only change skips JS steps only in a project that adds a `js` key and marks its JS steps `paths: "js"`. (DS201)
 
-**R5.17** — Release assets are named `<Product>-<version>-<os>-<arch>.<ext>`, and SHA256SUMS lists those names (DL-96, task DL371). `release_assets.versioned_names: false` in `.delivery/config.json` keeps plain names. CI build artifacts keep stable names (DL-22). Guidance: `references/release-asset-names.md`.
+**R5.17** — Implements DL-96 (task DL371). Guidance: `references/release-asset-names.md`.
 
-**R5.18** — A red release CI run finishes (DL-97, D105, task DL374). The pre-tool hook refuses `gh run cancel` (and the API cancel call) for a release or join branch run that has a failed job and jobs still queued or running. The command comment `# D105: blocks-all` allows it, for a failure that blocks every later job (setup, lockfile, build). If `gh run view` fails, the cancel is allowed with a warning. `cancel_joined_runs.py` skips such runs unless `--blocks-all`.
+**R5.18** — Implements DL-97 (D105, task DL374) in `hook_pre_tool.py`.
 
-**R5.19** — No fail-fast on release pull-request CI (DL-98, D104, task DL374). Every shipped matrix sets `fail-fast: false`, and no suite step stops at its first failure. `ci.jobs.<id>.fail_fast` is `never-on-release` (default), `never` or `on`. `delivery_doctor.py` warns on a pull-request workflow with a matrix lacking `fail-fast: false`, or a `--fail-fast`, `-x`, `--exitfirst`, `--bail` or `maxFailures` flag, unless the job's `fail_fast` is `on`. The branch gate in the agent sandbox keeps its cheapest-first stop.
+**R5.19** — Implements DL-98 (D104, task DL374) in the shipped templates and `delivery_doctor.py`. `ci.jobs.<id>.fail_fast` is `never-on-release` (default), `never` or `on`.
 
 **R5.20** — After a red run, the next head's run of a test job runs the tests that failed plus the tests of code changed since that run's head (`rerun_tests.py`, task DL375). The failure list comes from the previous run's test report, else its log, for pytest and unittest, vitest and jest, Playwright, go test, cargo test and cargo nextest. It runs the whole job when `ci.jobs.<job-id>.rerun` is `"whole"` (default `"failed+changed"`), the previous run was cancelled or timed out, a valve changed (lockfile, toolchain file, workflow file, a CI script under `scripts/delivery` or `scripts/ci`, a `ci_scope.py` full-run path), the failure list cannot be read, or a changed file maps to no test. After a green run nothing changes. A narrowed green run is not the merge gate; the ready PR's full CI is.
 
-**R5.21** — `test_guardrails.py` (DL-99, task DL376) scans the repository without running a test and reports seven guardrails: G1 per-test timeouts (unit 10 s, integration 60 s, e2e 120 s), G2 job `timeout-minutes` of 30 or less, G3 no CI retries, G4 no sleeps in tests, G5 at most 20 cases per test, G6 no mutation or many-run property tests on pull requests, G7 test times uploaded. `fast_guards.py` runs it on every push. `ci.test_guardrails.mode` is `warn` (default, never fails) or `block`; `ci.test_guardrails.off` needs a reason in `ci.test_guardrails.reasons`; `ci.jobs.<id>.test_timeout_s` and `timeout_minutes` may only lower a limit.
+**R5.21** — Implements DL-99 (task DL376) in `test_guardrails.py`, which scans the repository without running a test. `fast_guards.py` runs it on every push.
 
 **R5.22** — `ci_watch.py` never cancels a red run by default (D105, DL-97, task DL378). On the first failed job it prints the job at once, waits until every job of the head's runs has completed, then prints every failed job with its failed steps and exits 1. `ci_watch.cancel_on_red: true` or `--cancel-on-red` cancels only a train head whose failed job or step matches `ci_watch.blocking_job_re` (default `setup|install|lockfile|build|checkout`); any other failure warns and waits. This replaces the DL306 default.
 
@@ -120,15 +120,15 @@ flowchart LR
 
 **R5.25** — Stale trains in `.delivery/ledger.json` are closed, not nagged about (task DL382). No train is recorded without a branch head: an empty name, `None` or a detached `HEAD` is refused. The Stop hook never tells a PR-less train to merge; one DL-03 line names the PR-less trains and the command `delivery_ledger.py close <id> --reason ...`. When the hook or `delivery_ledger.py show` runs, an open train with no `merged_at` whose PR is merged, or whose branch is gone from the remote with no open PR (and is older than a day), becomes state `closed` with reason `merged-elsewhere` or `branch-gone`. It costs one `gh` call per train, at most five trains per run, and a live result is cached for six hours. If `gh` or `git` fails, nothing changes. `delivery_ledger.py close <id> --reason TEXT` closes one train; `close-stale --before YYYY-MM-DD --reason TEXT [--dry-run]` closes every open train last updated before the date and prints each. The Stop output has at most one line per rule, with a count and the PR numbers, for example `DL-18 not smoke-tested (3): PRs 166, 172, 176`.
 
-**R5.26** — The updater test interface is a contract any stack offers in test builds (DL-LC1, task DS235c): `claude/plugins/delivery/templates/lifecycle/CONTRACT.md`. It names the verbs, the state object, the fake update server and the allowed state moves. It names no language.
+**R5.26** — Implements DL-LC1 (task DS235c). The contract names the verbs, the state object, the fake update server and the allowed state moves.
 
-**R5.27** — `lifecycle_conformance.py` is a black-box runner (DL-LC2, task DS235c). It starts a fake Ed25519-signed update server and drives the updater through the contract. It checks LC-3, 4, 5, 6, 7, 25, 26 and 28, prints PASS or FAIL with the reason for each, and has `--json`. The Rust and Go cores in `templates/lifecycle/` pass it in their own tests (DL-LC3).
+**R5.27** — Implements DL-LC2 and DL-LC3 (task DS235c).
 
-**R5.28** — The lifecycle step scripts in `claude/plugins/delivery/templates/lifecycle/os/` (windows msi, linux deb and rpm, macos pkg) and the leftover scanners check install, reinstall, upgrade, rollback, downgrade, remove, purge, tray, boot and pairing against `lifecycle.json` (DELIVERYSPEC DL-109, DL-110; LC-8 to LC-21, LC-29, LC-33). The lanes job template names no runner.
+**R5.28** — Implements DL-109, DL-110 and DL-111 in `claude/plugins/delivery/templates/lifecycle/os/` (LC-8 to LC-21, LC-29, LC-33). The scripts also check tray, boot and pairing.
 
-**R5.29** — `lifecycle_release_check.py` fails a release pull request unless every target the change affects has a passing lane result and every other target has a pass record of the default branch (DL-125, DS269), and checks artifact names (`<Product>-<version>-<os>-<arch>.<ext>`) and separate stores for public packages and private data (DL-112; LC-32).
+**R5.29** — Implements DL-112 and DL-125 in `lifecycle_release_check.py` (DS269; LC-32).
 
-**R5.30** — `lifecycle_optout.py` fails a lifecycle opt-out with no decision ID, no reason or a past review date, prints what each opt-out loses, and the session hook lists the opt-outs in one line (DL-113; LC-27).
+**R5.30** — Implements DL-113 in `lifecycle_optout.py` and the session hook (LC-27).
 
 ## 6. Non-functional requirements
 
