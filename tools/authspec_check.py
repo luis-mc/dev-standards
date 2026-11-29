@@ -738,8 +738,8 @@ def check_citations_in_gates(spec: Spec) -> list[Finding]:
 # §27.2 (test gate) and §27.3 (static gate) do not cite the ID, and §27.4
 # (audit map) cites neither the ID nor a section that holds it. The count may
 # fall but never rise. When a change lowers it, lower this number in the same
-# change, so the gain is kept. Counted on 2026-11-29 (DS323).
-UNCITED_CEILING = 206
+# change, so the gain is kept. Counted on 2026-11-29 (DS326: 206 -> 205).
+UNCITED_CEILING = 205
 
 _RANGE_RE = re.compile(r"\bR(\d+)\.(\d+)\s*[–-]\s*R\1\.(\d+)\b")
 
