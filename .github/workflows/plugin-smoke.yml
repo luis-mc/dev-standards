@@ -24,3 +24,23 @@ jobs:
 
       - name: Smoke every plugin
         run: python tools/plugin_smoke.py
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # The official validator, in strict mode. It needs no login and no secret.
+      # transcript-folds runs without --strict: the validator's TypeScript check warns
+      # (TS5097 and missing node types) on its hooks/ and tests/ files, which this step
+      # does not fix. Add --strict to it once those warnings are gone.
+      - name: Validate the marketplace and every plugin
+        env:
+          CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1'
+        run: |
+          npm install --global @anthropic-ai/claude-code@2.1.332
+          claude --version
+          claude plugin validate --strict .
+          for p in agents audits delivery docs project-setup; do
+            claude plugin validate --strict "claude/plugins/$p"
+          done
+          claude plugin validate claude/plugins/transcript-folds

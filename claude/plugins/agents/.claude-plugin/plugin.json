@@ -1,8 +1,18 @@
 {
   "name": "luismc-agents",
-  "description": "Shared custom agents (architect) for hard design judgment calls and audit-finding review, available across any project.",
+  "description": "Get a second opinion on a hard design call, or rank the findings of a security, performance or compliance audit, from a read-only architect agent.",
   "version": "1.0.1",
   "author": {
-    "name": "Luis Carvalho"
-  }
+    "name": "Luis Carvalho",
+    "url": "https://github.com/luis-mc"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/luis-mc/dev-standards/blob/main/claude/plugins/agents/README.md",
+  "repository": "https://github.com/luis-mc/dev-standards",
+  "keywords": [
+    "agent",
+    "architecture",
+    "review",
+    "audit"
+  ]
 }
