@@ -1,7 +1,7 @@
 ---
 id: test-cost
 title: Test and validation cost
-apps: [luismc-project-setup, luismc-docs]
+apps: []
 topics: [ci, testing]
 status: live
 version: 0.4.3

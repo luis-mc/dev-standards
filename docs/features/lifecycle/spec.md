@@ -43,9 +43,9 @@ Each project built its own installer, updater, words and remove dialog, and each
 | D-i | Checks run only for the systems and distributions in the project's `targets`. Where test runs execute is the project's choice. |
 | D-j | The design-system guards of DS234 block at once, with no warning period. |
 
-### Open decisions
+### Decided open items
 
-**O-1 — Where the result of a remove is kept.** After a successful remove the updater cannot write the result to its own history, because the product is gone. The owner has not chosen a rule. The options:
+**O-1 — Where the result of a remove is kept.** Decided (D370, owner, 29 Nov 2026): option A, the OS log. The rule is R1.7. After a successful remove the updater cannot write the result to its own history, because the product is gone. The options were:
 
 | Option | What keeps the record | Cost |
 |---|---|---|
@@ -53,7 +53,7 @@ Each project built its own installer, updater, words and remove dialog, and each
 | B | A small remove-log file outside the product folders, kept after remove. | It is a leftover by definition: the leftover scan (LC-15, LC-33) needs an exception for it, and a purge must say whether it deletes it. One more path per OS. |
 | C | The fleet or console server records it when the machine reports before the remove. | Records the intent, not the result. A machine that is offline, or that never reports, leaves no record. Needs a paired machine and a server. |
 
-Until the owner decides, a remove writes no history entry and no check requires one.
+Options B and C are not used.
 
 ### Parts
 
@@ -102,6 +102,8 @@ stateDiagram-v2
 
 **R1.6** — See delivery-speed R5.30 (LC-27).
 
+**R1.7** — The result of a remove is kept in the OS log (D370, O-1). After a remove, the uninstaller writes one line to the Windows Event Log on Windows, to journald on Linux and to the unified log on macOS. The line holds the product name, the version removed, the result (success or failure, and whether data was kept or deleted) and the time. The product writes nothing else after a remove, and the leftover scan (LC-15, LC-33) does not count the log line.
+
 ## 5. Tests
 
 | Requirement | Test |
@@ -111,6 +113,7 @@ stateDiagram-v2
 | R1.4 | `claude/plugins/delivery/tests/test_ds235d_os_steps.py`, `claude/plugins/delivery/tests/test_ds235d_release_optout.py`, `claude/plugins/delivery/tests/test_ds269_affected_targets.py` |
 | R1.5 | `claude/plugins/docs/tests/test_ds235b_guards.py`, `claude/plugins/docs/tests/test_ds235b_parts.py` |
 | R1.6 | `claude/plugins/delivery/tests/test_ds235d_release_optout.py` |
+| R1.7 | No test yet. The OS step scripts in `templates/lifecycle/os/` do not read the OS log after a remove. |
 
 ## Versions
 

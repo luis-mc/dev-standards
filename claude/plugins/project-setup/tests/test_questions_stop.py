@@ -23,6 +23,7 @@ def skill_text(folder):
 def run(data, env=None, home=None):
     e = dict(os.environ)
     e.pop("CLAUDE_QUESTIONS_STOP", None)
+    e.pop("CLAUDE_PROJECT_DIR", None)
     e["HOME"] = e["USERPROFILE"] = home or tempfile.mkdtemp()
     e.update(env or {})
     p = subprocess.run([sys.executable, str(HOOK)], input=json.dumps(data), capture_output=True,
@@ -78,34 +79,78 @@ def main():
     if p.returncode != 0:
         errors.append("bad JSON must fail open")
 
-    # Q-5: parking is allowed while agents run.
+    # D371: a project with a .delivery/ folder gets no output from this hook; the delivery hook checks there.
     proj = Path(tempfile.mkdtemp())
     (proj / ".delivery").mkdir()
     ledger = proj / ".delivery" / "ledger.json"
-    msg = {"last_assistant_message": "Parked: I will ask later.", "cwd": str(proj)}
-    ledger.write_text(json.dumps({"agents": [{"state": "running"}]}))
-    expect("parked, agents running", 0, msg)
-    ledger.write_text(json.dumps({"agents": [{"state": "done"}]}))
-    expect("parked, agents done", 2, msg)
-    ledger.write_text(json.dumps({"agents": [{"state": "running"}]}))
-    expect("plain question, agents running", 0, {"last_assistant_message": "Should I go on?", "cwd": str(proj)})
+    plain = Path(tempfile.mkdtemp())
+    parked = "Parked: I will ask later."
 
-    # DL124: an agent with an ETA and no agent-done counts as running.
+    def silent(name, data, env=None):
+        e = dict(os.environ)
+        e.pop("CLAUDE_QUESTIONS_STOP", None)
+        e.pop("CLAUDE_PROJECT_DIR", None)
+        e["HOME"] = e["USERPROFILE"] = tempfile.mkdtemp()
+        e.update(env or {})
+        p = subprocess.run([sys.executable, str(HOOK)], input=json.dumps(data), capture_output=True,
+                           text=True, env=e)
+        if p.returncode != 0 or p.stdout or p.stderr:
+            errors.append(f"{name}: wanted exit 0 and no output, got {p.returncode} {p.stdout!r} {p.stderr!r}")
+
     from datetime import datetime, timedelta, timezone
     due = (datetime.now(timezone.utc) + timedelta(minutes=30)).isoformat()
+    silent("delivery project, parked, no ledger", {"last_assistant_message": parked, "cwd": str(proj)})
+    ledger.write_text(json.dumps({"agents": [{"state": "done"}]}))
+    silent("delivery project, parked, agents done", {"last_assistant_message": parked, "cwd": str(proj)})
+    (proj / "sub").mkdir()
+    silent("delivery project, cwd in a subfolder", {"last_assistant_message": parked, "cwd": str(proj / "sub")})
+    silent("delivery project by CLAUDE_PROJECT_DIR", {"last_assistant_message": parked, "cwd": str(plain)},
+           env={"CLAUDE_PROJECT_DIR": str(proj)})
     ledger.write_text(json.dumps({"agents": [{"task": "T1", "state": "pushed", "eta": {"due": due}}]}))
-    expect("parked, agent with eta", 0, msg)
-    p = subprocess.run([sys.executable, str(HOOK)], input=json.dumps(msg), capture_output=True, text=True)
-    if "wait for the report of agent T1" not in p.stdout:
+    silent("delivery project, soon-due agent: no note", {"last_assistant_message": parked, "cwd": str(proj)})
+    # A project without .delivery/ behaves as before.
+    expect("no .delivery/, parked", 2, {"last_assistant_message": parked, "cwd": str(plain)})
+    expect("no .delivery/, plain question", 0, {"last_assistant_message": "Should I go on?", "cwd": str(plain)})
+    expect("no .delivery/, statement", 0, {"last_assistant_message": "All done.", "cwd": str(plain)})
+
+    # Q-5 and DL124: decide() still lets a park through while agents run (checked in-process,
+    # because the hook itself now skips a project with .delivery/).
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("questions_stop_mod", HOOK)
+    qs = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(qs)
+    home = tempfile.mkdtemp()
+    msg = {"last_assistant_message": parked, "cwd": str(proj)}
+
+    def blocks(data):
+        return qs.decide(data, home) is not None
+
+    cases = [
+        ("parked, agents running", {"agents": [{"state": "running"}]}, msg, False),
+        ("parked, agents done", {"agents": [{"state": "done"}]}, msg, True),
+        ("plain question, agents running", {"agents": [{"state": "running"}]},
+         {"last_assistant_message": "Should I go on?", "cwd": str(proj)}, False),
+        ("parked, agent with eta", {"agents": [{"task": "T1", "state": "pushed", "eta": {"due": due}}]}, msg, False),
+        ("parked, eta agent done", {"agents": [{"task": "T1", "state": "done", "eta": {"due": due}}]}, msg, True),
+        ("parked, eta agent with done_at",
+         {"agents": [{"task": "T1", "state": "pushed", "eta": {"due": due}, "done_at": "x"}]}, msg, True),
+    ]
+    for name, data, inp, want in cases:
+        ledger.write_text(json.dumps(data))
+        qs.NOTE.clear()
+        if blocks(inp) != want:
+            errors.append(f"decide {name}: wanted block={want}")
+    ledger.write_text(json.dumps({"agents": [{"task": "T1", "state": "pushed", "eta": {"due": due}}]}))
+    qs.NOTE.clear()
+    qs.decide(msg, home)
+    if not qs.NOTE or "wait for the report of agent T1" not in qs.NOTE[0]:
         errors.append("soon-due agent: no 'questions wait' note")
-    ledger.write_text(json.dumps({"agents": [{"task": "T1", "state": "done", "eta": {"due": due}}]}))
-    expect("parked, eta agent done", 2, msg)
-    ledger.write_text(json.dumps({"agents": [{"task": "T1", "state": "pushed", "eta": {"due": due}, "done_at": "x"}]}))
-    expect("parked, eta agent with done_at", 2, msg)
     ledger.write_text("{bad json")
-    expect("parked, bad ledger", 2, msg)
+    if not blocks(msg):
+        errors.append("decide parked, bad ledger: wanted a block")
     ledger.unlink()
-    expect("parked, no ledger", 2, msg)
+    if not blocks(msg):
+        errors.append("decide parked, no ledger: wanted a block")
 
     # switches
     q = {"last_assistant_message": "I will ask the open questions later."}

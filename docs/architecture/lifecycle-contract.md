@@ -1,11 +1,12 @@
 ---
 title: Lifecycle contract
-status: draft
+status: final
 ---
 
 # Lifecycle contract (DS235)
 
-Shared contract for the install, update and remove standard. Four tasks build against it: DS235a (contract, words, words lint), DS235b (UI parts and design-system guards), DS235c (updater conformance kit), DS235d (OS test steps, release check, opt-out). Change this file only on the integration branch.
+This was the build contract of task DS235 (install, update and remove), which is finished.
+The live rules are in the [lifecycle spec](../features/lifecycle/spec.md) and DELIVERYSPEC.
 
 ## Files
 

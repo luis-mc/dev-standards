@@ -8,6 +8,10 @@ Blocks the stop (exit 2, reason on stderr) when the final reply says questions a
 parked or will be asked later, and the turn made no AskUserQuestion call. Claude then gathers every open
 question and asks them in one AskUserQuestion batch.
 
+Skipped with no output (D371): the project has a .delivery/ folder (in cwd or
+CLAUDE_PROJECT_DIR, or up to 6 parents). There the delivery plugin's hook checks
+the question rules, so only one hook checks them.
+
 Allowed without a block:
   - stop_hook_active is true (never loops);
   - the turn has an AskUserQuestion call;
@@ -193,6 +197,18 @@ def agents_running(dirs, now=None):
     return running, soon
 
 
+def delivery_project(dirs):
+    """True when a .delivery/ folder sits in one of dirs or up to 6 of its parents (D371)."""
+    for d in dirs:
+        if not d:
+            continue
+        p = Path(d)
+        for cand in [p, *list(p.parents)[:6]]:
+            if (cand / ".delivery").is_dir():
+                return True
+    return False
+
+
 def decide(data, home):
     """The block reason, or None to allow."""
     if data.get("stop_hook_active") or disabled(home):
@@ -222,7 +238,10 @@ def decide(data, home):
 def main():
     try:
         data = json.loads(sys.stdin.read() or "{}")
-        reason = decide(data if isinstance(data, dict) else {}, os.path.expanduser("~"))
+        data = data if isinstance(data, dict) else {}
+        if delivery_project([data.get("cwd"), os.environ.get("CLAUDE_PROJECT_DIR")]):
+            return 0
+        reason = decide(data, os.path.expanduser("~"))
     except Exception:
         return 0
     if reason:
