@@ -1738,7 +1738,7 @@ Staff alerts are immediate and go through a channel outside the application (R12
 ### 19.8 Transport and headers
 
 - **R19.18** — TLS 1.2 minimum, 1.3 preferred. Plaintext HTTP **MUST** be redirected and never served.
-- **R19.19** — `Strict-Transport-Security: max-age=31536000; includeSubDomains` (with `preload` once verified).
+- **R19.19** — `Strict-Transport-Security: max-age=31536000; includeSubDomains`. `preload` follows STACKSPEC §12.
 - **R19.20** — These headers are also required:
   - `X-Content-Type-Options: nosniff`;
   - `Referrer-Policy: strict-origin-when-cross-origin`;

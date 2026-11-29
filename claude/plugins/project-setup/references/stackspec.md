@@ -1313,7 +1313,7 @@ untested release path is a decision, and it should be a visible one.
   This section owns the rule; other sections cite it.
 - **Dependency scanning** runs in CI on every PR. It fails on known-exploitable
   advisories in production dependencies.
-- **Security headers** go on all browser-facing responses: HSTS with preload, a
+- **Security headers** go on all browser-facing responses: HSTS (with `preload` only after the domain is verified for the preload list), a
   restrictive CSP without inline script execution, content-type options,
   referrer policy and a permissions policy.
 - **CORS** uses an explicit origin allow-list per environment. Reflecting an
