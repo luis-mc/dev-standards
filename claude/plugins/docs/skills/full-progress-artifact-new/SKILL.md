@@ -1,6 +1,6 @@
 ---
 name: full-progress-artifact-new
-description: Create the project's full-progress artifact — the one claude.ai artifact, titled `Full Progress: <project>`, that lists every feature and every task of the project with its status. Use when a project starts tracking its work, when the user asks for a full-progress or overall progress artifact, or when a project has feature artifacts but no full-progress one. A project has at most one.
+description: Create the project's one full-progress artifact, the claude.ai artifact `Full Progress: <project>` that lists every feature and task with its status. Use when a project starts tracking work, when asked for a full-progress or overall progress artifact, or when feature artifacts exist without one.
 model: sonnet
 effort: medium
 ---

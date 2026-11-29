@@ -25,6 +25,28 @@ Files: `claude/plugins/docs/hooks/hooks.json`. Note: `docs/architecture/changes/
 
 The installed CLI (2.1.332) hook schema has `shell` with values `bash` and `powershell` on command hooks ("Defaults to bash (powershell on Windows without Git Bash)"). All 7 command hooks now declare `"shell": "bash"`. `claude plugin validate claude/plugins/docs` passes.
 
+### D350 shorter skill descriptions
+
+Files: the 13 `claude/plugins/docs/skills/*/SKILL.md` description lines. Note: `docs/architecture/changes/DS330-skill-descriptions-plugin.md`.
+
+Use case first, then when to use it. Trigger words kept. No `&lt;`, no `disable-model-invocation`. `claude plugin validate` passes.
+
+| Skill | Old chars | New chars |
+|---|---|---|
+| design-system-setup | 532 | 266 |
+| docs-check | 505 | 293 |
+| docs-index | 377 | 255 |
+| docs-note | 334 | 263 |
+| docs-setup | 396 | 270 |
+| feature-artifact-new | 721 | 296 |
+| feature-spec-new | 540 | 303 |
+| full-progress-artifact-new | 387 | 296 |
+| project-artifact-check | 329 | 290 |
+| spec-check | 490 | 289 |
+| spec-new | 760 | 300 |
+| task-add | 365 | 273 |
+| task-status-update | 458 | 298 |
+
 ## Not applied
 
 ## Not mine
