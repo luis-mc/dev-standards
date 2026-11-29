@@ -1198,12 +1198,32 @@ def validate_structure(rec):
             if d.get('task') and d['task'] not in task_ids:
                 f('R5.18', 'content/%s' % ckey, '%s: task %s is not in the task registry' % (d.get('id'), d['task']))
     known = {k for k in live_keys if isinstance(k, str)}
+    known.add(R.PROJECT_DECISIONS_KEY)                 # R5.67: content/project/ holds the repository-wide decisions
+    F.extend(project_decision_findings(rec, _c))
     cdir = rec.dir / 'content'
     if cdir.is_dir():
         for p in sorted(cdir.iterdir()):
             if p.is_dir() and not p.name.startswith('.') and p.name not in known:
                 f('R4.1', 'content/%s' % p.name, 'content folder has no artifact in the manifest')
     return sorted(set(F))
+
+
+def project_decision_findings(rec, contents=None):
+    """R5.67: content/project/decisions.json is valid, its tasks exist, and no feature file uses one of its IDs."""
+    decs, problems = R.load_project_decisions(str(rec.dir))
+    where = 'content/%s/decisions.json' % R.PROJECT_DECISIONS_KEY
+    out = problems_to_findings(problems, R.PROJECT_DECISIONS_KEY) if problems else []
+    task_ids = {t.get('id') for t in rec.tasks() if isinstance(t, dict)}
+    for d in decs:
+        if d.get('task') and d['task'] not in task_ids:
+            out.append(('R5.18', where, '%s: task %s is not in the task registry' % (d.get('id'), d['task'])))
+    mine = {d.get('id') for d in decs}
+    for key, content in sorted((contents if contents is not None else rec.contents()).items()):
+        both = sorted(mine & {d.get('id') for d in content.get('decisions') or []}, key=lambda x: int(x[1:]))
+        if both:
+            out.append(('R5.67', where, '%s also in content/%s/decisions.json: decision IDs are one series across the record'
+                        % (', '.join(both), key)))
+    return out
 
 
 def check_html_findings(rec, key, html=None):
@@ -2578,9 +2598,16 @@ def cmd_export_content(args):
     if not KEY_RE.match(key):
         raise Fail(1, 'key must be lowercase letters, digits and hyphens')
     _ctx, rec = load_for_read(args)
-    if rec.entry(key) is None:
+    if rec.entry(key) is None and key != R.PROJECT_DECISIONS_KEY:
         raise Fail(1, 'unknown artifact key "%s"' % key)
     src = rec.dir / 'content' / key
+    if key == R.PROJECT_DECISIONS_KEY and not src.is_dir():     # R5.67: no project decisions yet; an empty folder to fill
+        Path(args.to).mkdir(parents=True, exist_ok=True)
+        if any(Path(args.to).iterdir()):
+            raise Fail(1, '%s exists and is not an empty folder' % args.to)
+        emit(args, {'command': 'export-content', 'key': key, 'to': str(args.to), 'files': []},
+             'content/%s has no decisions yet; add decisions.json to %s and run edit-content %s' % (key, args.to, key))
+        return 0
     if not src.is_dir():
         raise Fail(2, 'content/%s is missing from the record' % key)
     dest = Path(args.to)
@@ -2699,6 +2726,8 @@ def cmd_edit_content(args):
     src = content_files(args.from_dir)       # read once; a retried push re-applies the same files
 
     def apply(rec):
+        if key == R.PROJECT_DECISIONS_KEY:
+            return _edit_project_decisions(ctx, rec, src)
         if rec.entry(key) is None:
             raise Fail(1, 'unknown artifact key "%s"' % key)
         d = rec.dir / 'content' / key
@@ -2733,6 +2762,37 @@ def cmd_edit_content(args):
     res = run_change(ctx, apply)
     emit(args, res, 'edit-content %s: %s' % (key, 'no change' if res.get('no_change') else short(res)))
     return 0
+
+
+def _edit_project_decisions(ctx, rec, src):
+    """R5.67: edit-content project replaces content/project/decisions.json (the only file of that folder)."""
+    key = R.PROJECT_DECISIONS_KEY
+    d = rec.dir / 'content' / key
+    other = sorted(n for n in src if n != 'decisions.json' and not n.startswith('assets/'))
+    if other or 'decisions.json' not in src:
+        raise Fail(1, 'content/%s holds decisions.json (and assets/) only; got %s (R5.67)' % (key, ', '.join(other) or 'no decisions.json'))
+    new = {n: (b if n.startswith('assets/') else b.replace(b'\r\n', b'\n')) for n, b in src.items()}
+    if d.is_dir() and new == content_files(d):
+        rec.noop = True
+        return {'command': 'edit-content', 'key': key, 'files': sorted(src), 'no_change': True}
+    if (d / 'decisions.json').is_file():
+        bad = decisions_edit_problems((d / 'decisions.json').read_bytes(), new['decisions.json'])
+        if bad:
+            fnd = [('R5.15', 'content/%s/decisions.json' % key, b) for b in bad]
+            raise Fail(1, with_details('content is invalid; nothing written', fnd), fnd)
+    old_files = content_files(d) if d.is_dir() else {}
+    undo, commit = replace_content_dir(d, new, old_files)
+    rec.invalidate()
+    bad = project_decision_findings(rec) + [x for k, fs in rec.broken().items() for x in fs if 'R5.15' in x[2]]
+    if bad:
+        undo()
+        rec.invalidate()
+        raise Fail(1, with_details('content is invalid; nothing written', bad), bad)
+    commit()
+    rec.render_keys[FP_NAME] = 'new'          # Full Progress draws the project decisions (R5.67)
+    rec.message = ctx.rel + ': edit %s decisions' % key
+    return {'command': 'edit-content', 'key': key, 'files': sorted(src),
+            'notes': ['run docs_index.py build: docs/architecture/decisions.md is now stale']}
 
 
 def cmd_decisions_migrate(args):

@@ -22,6 +22,16 @@ Status: in progress.
 - Tests: `claude/plugins/docs/tests/test_ds333_history.py` (20 stay; 25 -> 20 + 5; second fold appends; docs_check, R1 and spec_check accept the file and link). The R1 case fails with the R1 skip removed (checked).
 - Notes: `docs/architecture/changes/DS333-history.md`; the `docs` feature note covers it.
 
+### D358 repository-wide decisions
+
+- `render_artifacts.py`: `load_project_decisions` reads `content/project/decisions.json` with the R5.14 row format. Its IDs must rise in file order and may leave gaps. `load_decisions` takes `skip` (the project file's ID numbers), so a feature's D1, D2, ... series steps over them; `load_content` passes it. Full Progress draws a `Project decisions` section with the same decision cards.
+- `project_artifacts.py`: `export-content project` and `edit-content project` (owner `project`, the form `task-add --owner project` already uses). The folder holds `decisions.json` (and `assets/`) only, needs no manifest entry, and keeps the R5.15 edit rules (no removal, no change to a decided choice). `check` and `edit-content` refuse an ID that is in the project file and in a feature file (R5.67), and check project decision tasks (R5.18). `check` no longer flags `content/project/` as an orphan folder (R4.1).
+- `docs_index.py`: `decisions.md` already collected every `decisions.json` under the record; project rows now sort right after cross-cutting ones and the intro names the file.
+- ARTIFACTSPEC new R5.67; R5.15 says its series steps over project IDs. Old decisions stay where they are.
+- How the series works in this repository: `delivery-speed` holds D1 to D380. A first project decision takes D381; the next `delivery-speed` decision is then D382.
+- Tests: `claude/plugins/docs/tests/test_ds333_project_decisions.py` (7 cases).
+- Notes: `docs/architecture/changes/DS333-project-decisions.md`; feature note `artifacts`.
+
 ## Not applied
 
 ## Not mine
