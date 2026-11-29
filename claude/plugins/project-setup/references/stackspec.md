@@ -1746,8 +1746,9 @@ extra.
   MUST follow DOCSPEC's layout (`docs/` split by reader question, one folder per
   feature with `spec.md`, `docs/docs.json`, a generated `docs/index.html`) and run
   its checks (`docs_check.py`).
-- Archive: DOCSPEC R2.7. Agent work docs: DOCSPEC R10.1. Decisions: DOCSPEC
-  R11.1. `AGENTS.md`: DOCSPEC R10.5.
+- A replaced doc is deleted, not archived; git keeps its history. A product
+  needs no `docs/archive/` folder. Agent work docs: DOCSPEC R10.1. Decisions:
+  DOCSPEC R11.1. `AGENTS.md`: DOCSPEC R10.5.
 - Every product MUST carry: its Stack Profile (§18), the DOCSPEC overview pages
   and an architecture overview, a local-setup guide (`docs/guides/`) that works
   from a clean machine, and operational runbooks (`docs/guides/runbooks/`).
