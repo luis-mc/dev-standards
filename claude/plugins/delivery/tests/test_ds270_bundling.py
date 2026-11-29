@@ -87,5 +87,32 @@ class PcBoundTests(unittest.TestCase):
         self.assertEqual(launch(root, "PC-bound: easier\nDo it", "Agent")[1], [])
 
 
+class BranchNameTests(unittest.TestCase):
+    """DL-132 (DS320, RD-E11): a launch whose delivery block names a branch that is not <task-id>-<slug> warns."""
+    def setUp(self):
+        self.root = make_root(dict(OFF))
+
+    def brief(self, branch):
+        return "Do it\n```delivery\ntask: AB12\nbranch: %s\n```\n" % branch
+
+    def test_bad_branch_warns_and_passes(self):
+        for bad in ("fix-things", "ab12-x", "AB12", "A1-x"):
+            why, notes = launch(self.root, self.brief(bad))
+            self.assertIsNone(why, bad)
+            self.assertTrue(any("DL-132" in n for n in notes), (bad, notes))
+
+    def test_good_branch_and_join_branch_are_silent(self):
+        for good in ("AB12-fix", "DS320-delivery-fixes", "DS5-integration", "release/7"):
+            why, notes = launch(self.root, self.brief(good))
+            self.assertFalse(any("DL-132" in n for n in notes), (good, notes))
+
+    def test_no_branch_line_is_silent(self):
+        self.assertEqual(launch(self.root, "Do it")[1], [])
+
+    def test_checks_off(self):
+        root = make_root(dict(OFF, checks_off=["DL-89", "DL-37", "DL-132"]))
+        self.assertEqual(launch(root, self.brief("fix-things"))[1], [])
+
+
 if __name__ == "__main__":
     unittest.main()

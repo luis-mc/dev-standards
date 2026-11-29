@@ -65,6 +65,19 @@ class DoctorTests(unittest.TestCase):
             self.assertFalse(run(enabled_root({"tz": "Europe/Lisbon"}))["tz"]["ok"])
             self.assertTrue(run(enabled_root({"tz": "UTC"}))["tz"]["ok"])
 
+    def test_tz_match_warns_when_the_manifest_zone_differs(self):
+        # DL-66 (DS320, RD-E9): one zone; a different manifest `timezone` warns and never fails
+        root = enabled_root({"tz": "Europe/Lisbon"})
+        (root / "docs" / "project").mkdir(parents=True)
+        mf = root / "docs" / "project" / "manifest.json"
+        mf.write_text(json.dumps({"timezone": "Europe/Paris"}))
+        row = run(root)["tz-match"]
+        self.assertTrue(row["ok"])
+        self.assertIn("WARN DL-66", row["detail"])
+        self.assertIn("Europe/Paris", row["detail"])
+        mf.write_text(json.dumps({"timezone": "Europe/Lisbon"}))
+        self.assertNotIn("tz-match", run(root))
+
     def test_ledger_owner_tz_warns_on_stderr_before_falling_back(self):
         L._TZ_WARNED.clear()
         err = io.StringIO()

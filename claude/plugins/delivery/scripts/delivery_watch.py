@@ -316,7 +316,9 @@ class Watcher:
         if not paths and a.get("task"):
             rc, out, _ = self.read(["git", "ls-tree", "-r", "--name-only", ref, "--", "docs/work/"])
             if rc == 0:
-                paths = [x for x in out.split() if os.path.basename(x).startswith(str(a["task"])) and x.endswith(".md")]
+                # DS320 (RD-C3): match the task ID anywhere in the path, so docs/work/<task>/<name>.md is found too
+                tid = re.compile(r"(?:^|/)%s(?![0-9])" % re.escape(str(a["task"])))
+                paths = [x for x in out.split() if tid.search(x) and x.endswith(".md")]
         for path in paths:
             rc, out, _ = self.read(["git", "show", "%s:%s" % (ref, path)])
             lines = [x.strip() for x in out.splitlines() if x.strip()] if rc == 0 else []
@@ -1045,9 +1047,12 @@ class Watcher:
         return True
 
     def pr_body(self, train) -> str:
-        """The ready PR body: the train line, then .delivery/docs-summaries.md when join.py wrote it (DOCSPEC R10.3,
+        """The ready PR body: the train line, a `Carries: #x, #y` line from `cargo[].pr` (DL-15), then .delivery/docs-summaries.md when join.py wrote it (DOCSPEC R10.3,
         the summaries of the agent reports it stripped). A missing or unreadable file adds nothing."""
         body = "Train %s: %s" % (train["id"], ", ".join(c.get("task", "") for c in train.get("cargo", [])))
+        prs = [str(c["pr"]) for c in train.get("cargo", []) if isinstance(c, dict) and c.get("pr")]
+        if prs:   # DL-15: the ready PR body lists the drafts it carries
+            body += "\nCarries: %s" % ", ".join("#" + n for n in prs)
         try:
             extra = (self.root / DOCS_SUMMARIES).read_text(encoding="utf-8").strip()
         except OSError:
