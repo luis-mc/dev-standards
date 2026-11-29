@@ -8,9 +8,13 @@ Status: in progress.
 - **D350 shorter descriptions.** Characters, old -> new: tech-stack-setup 706 -> 286, claude-setup 1107 -> 295, auth-setup 543 -> 275, security-audit 367 -> 239, compliance-audit 409 -> 277, performance-audit 659 -> 291, architect agent 470 -> 288. No escaped angle brackets; no `disable-model-invocation`. The claude-setup asset `Explore.md` (179) was already short. Notes: `DS331-short-descriptions-{project-setup,audits,agents}.md`.
 - **D353 owner values.** The three hard-coded uses of the marketplace repository (now in `references/settings.md` and `references/plugins.md`) are replaced. "Marketplace entry" reads the source at run time: first `~/.claude/plugins/known_marketplaces.json`, then `claude plugin marketplace list`, then the documented fallback, stated once. The CI offer takes the repo from the same source. Note: `DS331-marketplace-source-project-setup.md`.
 - **D352 hook shell.** The official hooks reference lists `shell` (`"bash"` or `"powershell"`) as a command hook field, and the plugin reference says a hooks file uses the settings hook shape and names `shell` for hooks files. The one command hook in `hooks/hooks.json` now has `"shell": "bash"`. Note: `DS331-hook-shell-project-setup.md`.
+- **D364 replaced docs.** STACKSPEC section 16: "Archive: DOCSPEC R2.7" becomes "A replaced doc is deleted, not archived; git keeps its history. A product needs no `docs/archive/` folder." No ID or section number moved. No setup skill or asset in my paths creates or requires `docs/archive/` (grep found none). Notes: `DS331-replaced-docs-stackspec.md` (minor), `DS331-replaced-docs-project-setup.md`.
+- **D369 promotion reason.** STACKSPEC section 20 and the tech-stack-setup "Editing STACKSPEC" list: promoting a `CHOICE` is always major, because a promotion always grades products that were conforming. Note: `DS331-promotion-reason-stackspec.md`.
 
 ## Not applied
 
 ## Not mine
+
+- `claude/plugins/docs/references/docspec.md` R2.7 still says `docs/archive/` holds superseded docs, and R4.3 and R15.1 point to it. D364 needs the same change there (docs plugin, not mine). Suggested R2.7 text: "**R2.7** — A replaced doc is deleted. Git keeps its history. Nobody cites a deleted doc as a rule." R4.3 `retired` and R15.1's old design-system versions would then delete instead of move.
 
 ## Tests run
