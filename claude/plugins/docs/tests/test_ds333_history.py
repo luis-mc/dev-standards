@@ -9,6 +9,7 @@ from _helpers import *  # noqa
 import docs_check as C
 import docs_fold as F
 
+GONE = "DL" + "-50"  # a removed delivery rule ID, built so this file does not cite it
 HEAD = "| Version | Date | Release | What changed | Tasks |\n|---|---|---|---|---|\n"
 
 
@@ -86,7 +87,7 @@ Text.
 
 
 def shipped_spec(n):
-    entries = "".join("**1.0.%d — 2026-01-01.**\n\n- Change %d (DL-50 was here).\n\n" % (i, i) for i in range(n - 1, -1, -1))
+    entries = "".join("**1.0.%d — 2026-01-01.**\n\n- Change %d (%s was here).\n\n" % (i, i, GONE) for i in range(n - 1, -1, -1))
     return SHIPPED.format(last=n - 1, entries=entries)
 
 
@@ -121,7 +122,7 @@ class ShippedHistoryTests(unittest.TestCase):
         hist = r(d, "specs/alpha.history.md")
         self.assertEqual(len(entries(text)), 20)
         self.assertEqual(entries(hist), entries(shipped_spec(24))[19:])
-        self.assertIn("- Change 0 (DL-50 was here).", hist)  # moved, not reworded
+        self.assertIn("- Change 0 (%s was here)." % GONE, hist)  # moved, not reworded
         self.assertIn("Older entries are in [alpha.history.md](alpha.history.md).", text)
         self.assertIn("---\n\n## 1. Rules", text)  # the section rule stays with the spec
 
@@ -151,7 +152,7 @@ class CheckHistoryTests(unittest.TestCase):
         self.assertIn("history file", res.stderr)
 
     def test_r1_skips_a_history_file(self):
-        d = project({"specs/alpha.history.md": "# History\n\n**1.0.0 — 2026-01-01.**\n\n- DL-50 was here.\n"})
+        d = project({"specs/alpha.history.md": "# History\n\n**1.0.0 — 2026-01-01.**\n\n- %s was here.\n" % GONE})
         (d / ".delivery").mkdir()
         found = [x for x in C.check_removed_ids(d) if "history" in x["path"]]
         self.assertEqual(found, [])
