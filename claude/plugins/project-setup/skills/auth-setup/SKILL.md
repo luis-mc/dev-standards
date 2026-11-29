@@ -7,12 +7,12 @@ effort: medium
 # Auth setup — build and check
 
 Builds authentication and authorization to **`AUTHSPEC`**, the binding
-specification at the plugin's `references/authspec.md`. Version
-3.1.0. It governs authentication flows, authorization, sessions, MFA and
+specification at the plugin's `references/authspec.md`. Its version is the
+one on the spec's `**Version:**` line. It governs authentication flows, authorization, sessions, MFA and
 step-up, account recovery, consent, data-subject rights, abuse prevention,
 notifications, audit, and retention.
 
-**Read the spec before acting on it.** It has about 3,800 lines. This file does
+**Read the spec before acting on it.** It is long. This file does
 not summarize it. Read the sections a step needs. Never generate against a
 clause you have not read. Some `AUTHSPEC` requirements depend on their
 rationale. `R15.12` forbids soft-delete as an erasure mechanism. `R16.4` forbids
@@ -55,15 +55,15 @@ This setup follows section 13 of `docs/guides/shared-self-hosted-runners.md`.
 
 ## Mode 1 — Build the auth stack
 
-`AUTHSPEC` has no generation order of its own, unlike `STACKSPEC §26`. Use this
-one. Each step is a dependency of the next.
+Follow `AUTHSPEC §0.2`. The steps below split its steps 3 to 5 into build
+steps. Each step is a dependency of the next.
 
 1. **Resolve the stack.** Read `docs/architecture/stack-profile.md` (else the old `docs/specs/stack-profile.md`) fully
    (`AUTHSPEC §2.1`). Note the database, runtime, package manager, and the
    `AUTHSPEC` version it claims. If it claims a version older than
    `references/`, say so before generating. The difference is a finding.
-   Generating 3.1.0 code into a repo that declares 1.0.0 conformance makes the
-   profile wrong without any warning.
+   Generating code for a newer version into a repo that declares an older
+   conformance makes the profile wrong without any warning.
 
 2. **Interview for the decisions the spec does not default.** Do not guess any
    of these. `AUTHSPEC` states them as choices, not as defaults:
@@ -93,7 +93,7 @@ one. Each step is a dependency of the next.
    | 11 | The `§27.2` test gate — every suite it names | `§27` |
 
 4. **Do not weaken a `MUST` to make a step easier.** If a requirement cannot be
-   met with the stack the profile declares, stop and say so. `§0.2` defines only
+   met with the stack the profile declares, stop and say so. `§0.1` defines only
    `MUST` / `MUST NOT`, `SHOULD`, and `MAY`. A `MUST` you cannot satisfy is a
    matter to raise with the user, not a judgement call to make silently.
 
@@ -107,7 +107,7 @@ one. Each step is a dependency of the next.
 
 6. **Update the Stack Profile.** Record the `AUTHSPEC` version now implemented,
    plus every `SHOULD` not followed and every `MUST` waived, each with a named
-   approver (`§27` item 13). A profile that still claims no auth after this
+   approver (`§0.1`, `§26.4`). A profile that still claims no auth after this
    skill has run is out of date.
 
 7. **Run Mode 2 against what you built** and report the result, using the three parts of the setup pattern: Done, Left for you, What you can do now. Then say what
@@ -154,5 +154,5 @@ one. Each step is a dependency of the next.
   `--require stack --require auth`, that is, on what this skill produces.
 - **Editing `AUTHSPEC`.** The spec is maintained in the `dev-standards`
   repository, which gates every edit. A product never carries a copy of it
-  (`STACKSPEC §23`). It carries a Stack Profile that names the version it
+  (`STACKSPEC §16`). It carries a Stack Profile that names the version it
   conforms to.

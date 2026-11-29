@@ -48,9 +48,9 @@ A finding that rests only on a named framework (FedRAMP High, DoD IL6) counts on
 - **Injection Prototyping:** Audit all input targets. Block raw string concatenation in SQL queries. Prevent user inputs from touching shell execution hooks (`exec`/`spawn`). Ensure strict sanitization of user-supplied URLs to block Server-Side Request Forgery (SSRF).
 
 ### 5. Specialized Tech Stack Controls (PostgreSQL, Redis, Drizzle ORM)
-- **Drizzle RLS & Tenant Scoping (FedRAMP High):** Audit all Drizzle query builders (`db.select`, `db.update`, `db.delete`). Confirm that EVERY multi-tenant table mutation explicitly binds a `tenant_id` or `user_id` conditional clause, or verifies that native PostgreSQL Row-Level Security (RLS) is enabled on the schema.
+- **Drizzle RLS & Tenant Scoping (FedRAMP High):** Audit all Drizzle query builders (`db.select`, `db.update`, `db.delete`). Confirm that EVERY multi-tenant table mutation explicitly binds a `tenant_id` or `user_id` conditional clause, or verifies that native PostgreSQL Row-Level Security (RLS) is enabled on the schema. Where the project follows AUTHSPEC, check AUTHSPEC R11.8 and R11.10 instead.
 - **Redis State Validation (SOC 2 Type II):** Trace Redis client hooks (`redis.get`, `redis.hget`). Ensure that data extracted from Redis caches or session stores is strictly validated against a compile-time schema runtime (e.g., Zod) before properties are passed to authentication contexts.
-- **Data Erasure Execution (ISO 27040):** Verify that when a delete path is called via Drizzle, sensitive columns are cryptographically sanitized (the principal's data-encryption key is destroyed, including in backups), or the deleted data expires from backups and the write-ahead log within a documented window. `VACUUM` alone does not erase data and is not accepted.
+- **Data Erasure Execution (ISO 27040):** Verify that when a delete path is called via Drizzle, sensitive columns are cryptographically sanitized (the principal's data-encryption key is destroyed, including in backups), or the deleted data expires from backups and the write-ahead log within a documented window. `VACUUM` alone does not erase data and is not accepted. Where the project follows AUTHSPEC, only key destruction (AUTHSPEC R15.16) passes.
 
 ## Output Formatting
 
