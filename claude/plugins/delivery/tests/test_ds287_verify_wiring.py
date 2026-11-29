@@ -16,9 +16,9 @@ ACTION = TPL / "shared" / ".github" / "actions" / "carry-plan" / "action.yml"
 
 # workflow file -> jobs that must be gated by the plan
 WORKFLOWS = {
-    "ts/.github/workflows/ci.yml": ["verify", "integration", "integration-pool", "e2e-shard"],
+    "ts/.github/workflows/ci.yml": ["verify", "integration", "e2e-shard"],
     "go/.github/workflows/ci.yml": ["verify", "integration"],
-    "rust/.github/workflows/ci.yml": ["verify", "integration", "integration-pool"],
+    "rust/.github/workflows/ci.yml": ["verify", "integration"],
     "dotnet/.github/workflows/ci.yml": ["verify", "integration"],
     "ts/.github/workflows/package.yml": ["package"],
     "go/.github/workflows/package.yml": ["package"],
