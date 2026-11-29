@@ -191,7 +191,7 @@ These are the owner's choices of 31 October 2026, from the documentation standar
   - everything in `docs/reference/` that a `generated_reference` entry names
   - `docs/_site/`
 
-  Nobody edits them by hand. `docs_check.py` fails a stale one (G1, G2).
+  Nobody edits them by hand. `docs_check.py` fails a stale one (G1, G2). A branch that changes the docs runs `docs_index.py build` and commits the generated files with its change, except `docs/_site/` (R2.6).
 - **R2.6** — `docs/_site/` MUST be git-ignored. `docs/index.html` is committed and links into `_site/`. When `_site/` is missing, its search says to run `docs_index.py build`.
 - **R2.7** — `docs/archive/` holds superseded docs. A doc moved there keeps a link to its replacement. Nobody cites it as a rule.
 

@@ -47,6 +47,12 @@ Use case first, then when to use it. Trigger words kept. No `&lt;`, no `disable-
 | task-add | 365 | 273 |
 | task-status-update | 458 | 298 |
 
+### D363 generated files
+
+Files: `claude/plugins/docs/references/docspec.md` (R2.5). Notes: `docs/architecture/changes/DS330-generated-files-{docspec,plugin}.md`.
+
+`docs/README.md` already said the right thing on `origin/main` ("Run `docs_index.py build` and commit the generated files with your change"; DS321 fixed it), so it is unchanged. DOCSPEC did not say who commits them. R2.5 now says a branch that changes the docs rebuilds and commits them, except `docs/_site/`.
+
 ## Not applied
 
 ## Not mine
