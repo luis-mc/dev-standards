@@ -10,11 +10,18 @@ Status: in progress.
 - **D352 hook shell.** The official hooks reference lists `shell` (`"bash"` or `"powershell"`) as a command hook field, and the plugin reference says a hooks file uses the settings hook shape and names `shell` for hooks files. The one command hook in `hooks/hooks.json` now has `"shell": "bash"`. Note: `DS331-hook-shell-project-setup.md`.
 - **D364 replaced docs.** STACKSPEC section 16: "Archive: DOCSPEC R2.7" becomes "A replaced doc is deleted, not archived; git keeps its history. A product needs no `docs/archive/` folder." No ID or section number moved. No setup skill or asset in my paths creates or requires `docs/archive/` (grep found none). Notes: `DS331-replaced-docs-stackspec.md` (minor), `DS331-replaced-docs-project-setup.md`.
 - **D369 promotion reason.** STACKSPEC section 20 and the tech-stack-setup "Editing STACKSPEC" list: promoting a `CHOICE` is always major, because a promotion always grades products that were conforming. Note: `DS331-promotion-reason-stackspec.md`.
+- **D368 one question-rules file.** Deleted `claude-setup/assets/.claude/rules/clarifying-questions.md`. `references/rules-and-delivery.md` now copies `<luismc-delivery>/rules/clarifying-questions.md` for a user-level target, found from `installPath` in `~/.claude/plugins/installed_plugins.json` or `claude plugin list`; when that plugin is not installed it skips the file and says so in the step 5 report. Step 4 verification updated. `test_questions_stop.py` no longer reads the asset; it now fails if the asset comes back and checks the new install text. The equality test lives in the delivery plugin (see Not mine). Note: `DS331-one-question-rule-project-setup.md`.
 
 ## Not applied
 
 ## Not mine
 
 - `claude/plugins/docs/references/docspec.md` R2.7 still says `docs/archive/` holds superseded docs, and R4.3 and R15.1 point to it. D364 needs the same change there (docs plugin, not mine). Suggested R2.7 text: "**R2.7** — A replaced doc is deleted. Git keeps its history. Nobody cites a deleted doc as a rule." R4.3 `retired` and R15.1's old design-system versions would then delete instead of move.
+- D368, `claude/plugins/delivery/tests/test_questions.py`: delete the constant line
+  `ASSET = PLUGIN.parent / "project-setup/skills/claude-setup/assets/.claude/rules/clarifying-questions.md"`
+  and delete the whole test method `test_setup_asset_is_the_plugin_copy` (the two-file equality test). Without this the suite fails: the asset is gone.
+- D368, `claude/plugins/delivery/tests/test_rule_tags.py`: in `EXPECTED`, delete the line
+  `    "claude/plugins/project-setup/skills/claude-setup/assets/.claude/rules/clarifying-questions.md",`
+  Without this the suite reports an expected rule file missing.
 
 ## Tests run
