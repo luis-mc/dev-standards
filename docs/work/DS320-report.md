@@ -125,7 +125,7 @@ From `claude/plugins/delivery/tests/`:
 | `python3 -m unittest test_ledger` | OK, 41 tests |
 | `python3 -m unittest test_questions test_config` | OK, 16 and 18 tests |
 | `python3 -m unittest test_delivery_hooks test_dl171_hook_rules test_dl96_cloud_create test_delivery_cloud test_dl307_guards_on_input test_brief_template test_dp16_merge_mode test_dl212_doctor_same_content test_dl236_scripts_current_after_install test_smoke_packaged test_session_guard test_delivery_shared_fixes test_ds274_release_fold` | all OK |
-| `python3 claude/plugins/docs/scripts/docs_check.py` | 2 errors (M1, feature specs not mine, see above), 1 warning (README has no mapping doc) |
+| `python3 claude/plugins/docs/scripts/docs_check.py` | before the `Docs: none` commit: 2 errors (M1, feature specs not mine, see above) and 1 warning (README has no mapping doc). After it: 0 errors, 0 warnings |
 
 `tools/ci_areas.py --branch-advice` says heavy (`delivery`). I did not start branch CI: the brief says never start GitHub Actions workflows. The orchestrator can run `gh workflow run spec-lint.yml --ref DS320-delivery-fixes -f areas=delivery`.
 
