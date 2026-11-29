@@ -1285,7 +1285,8 @@ From `claude/plugins/docs/tests` unless noted:
 - `python3 -I test_project_artifacts_hooks.py`: 103 passed, 0 failed.
 - `python3 -I test_artifacts_ds219.py`: 7 passed, 0 failed.
 - `python3 -I test_ds_enforcement.py`: 33 passed, 0 failed.
-- Full `test_project_artifacts.py` and `test_render_artifacts.py`: still running.
+- `python3 -I test_project_artifacts.py` (full): 152 passed, 0 failed, 1 skipped.
+- `python3 -I test_render_artifacts.py`: 163 passed, 0 failed.
 - `spec_check.py` on `docspec.md` and `artifactspec.md`: 0 errors, 1 warning each. Both warnings were there before this task.
 - `change_notes.py check --config tools/change-notes.json`: ok.
 - `docs_check.py` (repo root): 4 M1 errors. Each one is a feature spec in `docs/features/**` (artifacts, docs, project-setup, specs). Those files are not mine, so the last commit carries `Docs: none, <reason>`. The shipped specs and the plugin have change notes. One L1 warning comes from the new RX-E3 check: `docs/docs.json` says `docspec` 1.0.0, and that file is not mine.
@@ -1293,4 +1294,4 @@ From `claude/plugins/docs/tests` unless noted:
 - No mutation runs and no Docker.
 
 
-Status: in progress.
+READY
