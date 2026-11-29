@@ -67,7 +67,7 @@ All three skills follow the setup pattern (plan first, do the work after a yes, 
 
 **R5.2** — `tech-stack-setup` generates for four tracks: TypeScript, Go, Rust and .NET. Each track has its own `gate.json`, `smoke.json` and CI workflows. They live in `luismc-delivery` (`templates/`), and `tech-stack-setup` calls the delivery installer at the end of its setup (see [delivery](../delivery/spec.md), R13.3). That includes `.gitleaks.toml`, which the CI secret scan reads: the installer writes it when the project has none, and `tech-stack-setup` keeps no copy of it (DL186).
 
-**R5.3** — `tech-stack-setup` writes a Stack Profile that records the STACKSPEC version claimed and the vendor choices. It does not copy either spec into the project.
+**R5.3** — `tech-stack-setup` writes the Stack Profile that STACKSPEC §18 lists. It copies neither STACKSPEC (§2.1) nor AUTHSPEC into the project.
 
 **R5.4** — `tech-stack-setup` in audit mode reports conformance section by section and shows a diff before any repair.
 
@@ -81,7 +81,7 @@ All three skills follow the setup pattern (plan first, do the work after a yes, 
 
 **R5.9** — `claude-setup` never overwrites an existing `CLAUDE.md` or an existing settings key. The two model-split keys are shown as a conflict when they hold a different model.
 
-**R5.10** — Every skill's `model:` and `effort:` front matter matches its row in `assets/model-profiles.json`.
+**R5.10** — See [models](../models/spec.md) R5.1. The table is `assets/model-profiles.json`.
 
 **R5.11** — Every rule line in the rule files `claude-setup` ships ends with a tag naming its check, or `advice`.
 
@@ -123,7 +123,7 @@ The hook reads only the current turn from the end of the transcript, in 1 MiB bl
 
 **R6.1** — `claude-setup` asks which target before reading or writing, and applies one batch after one confirmation.
 
-**R6.2** — The model-profile default is medium effort for every model (the owner's default). The profile table is the one place that sets it.
+**R6.2** — See [models](../models/spec.md) R5.2.
 
 ## 7. Design
 
@@ -145,7 +145,7 @@ flowchart TB
   cs --> ca[assets: settings, rules, hooks, statusline, model-profiles.json]
 ```
 
-- The catalog is data, not requirements. STACKSPEC defines a `CHOICE` level. A choice is reported as recorded or unrecorded, never as violating.
+- The catalog is data, not requirements. How a `CHOICE` is reported is STACKSPEC §0.2.
 - The shared delivery tooling (scripts and workflows in `luismc-delivery` `templates/`) is written into each generated repository by the delivery installer; the delivery installer also writes the `pre-push` and `commit-msg` hooks, `.delivery/config.json` and the `session_guard.py` entry in `.claude/settings.json` (DL172). The linters, guards and the `pre-commit` hook in `assets/tooling/` are copied by `tech-stack-setup`. Its rules and tests belong to [delivery](../delivery/spec.md) and [delivery-speed](../delivery-speed/spec.md). This page does not repeat them.
 - The questions Stop hook (R5.13) never loops (`stop_hook_active` allows), ignores code blocks, inline code and quoted lines, lets a park through while agents of the wave still run (Q-5, a running agent in `.delivery/ledger.json`), and fails open on any error. It blocks a list only when the line above it reads as an offer to pick from (not "Files changed:"), and a reply that says there are no open questions passes. Its hook command runs `python3` when present and `python` only otherwise, so exit 2 reaches Claude Code. Turn it off with `CLAUDE_QUESTIONS_STOP=off` (shell or settings `env` block) or `"questionsStop": "off"` in `~/.claude/settings.json`.
 

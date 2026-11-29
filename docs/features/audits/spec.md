@@ -62,7 +62,7 @@ flowchart LR
 
 **R5.3** — Each skill has a Process section, a severity rubric, a checklist and an Output Formatting section.
 
-**R5.4** — Each skill runs on `opus` at `medium` effort. Its entry in the model-profile table matches its front matter.
+**R5.4** — Each skill runs on `opus` at `medium` effort. Its front matter matches its model-profile row: see [models](../models/spec.md) R5.1.
 
 **R5.5** — The performance audit requires measured or calculated impact for each finding.
 
