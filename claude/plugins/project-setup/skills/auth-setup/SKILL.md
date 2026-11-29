@@ -76,7 +76,7 @@ steps. Each step is a dependency of the next.
    - retention windows where `§23.2` allows a range
    - whether service accounts are needed now (`§13`)
 
-3. **Build in this order.**
+3. **Build in this order.** Follow "How to generate" below at every step.
 
    | Step | What | Spec |
    |---|---|---|
@@ -113,6 +113,33 @@ steps. Each step is a dependency of the next.
 7. **Run Mode 2 against what you built** and report the result, using the three parts of the setup pattern: Done, Left for you, What you can do now. Then say what
    remains: default UX pages for the user and admin apps are **not** part of
    this skill.
+
+### How to generate
+
+These rules govern how this skill writes the code. They were `AUTHSPEC`
+R2.1 to R2.5 (D371); the spec keeps those IDs as removed rows.
+
+- **Follow the project's conventions.** Match its naming, file layout, module
+  boundaries, error handling, logging and dependency injection. When `AUTHSPEC`
+  and the project's conventions conflict on style, the project wins. When they
+  conflict on a `MUST` of behaviour or security, `AUTHSPEC` wins, and you record
+  the conflict in the configuration reference. (was R2.1)
+- **Prefer the project's libraries.** Add a new dependency only for a
+  capability that cannot be responsibly hand-rolled: password hashing (KDF),
+  WebAuthn attestation and assertion verification, SAML XML signature
+  verification, JWT/JWS signing and verification, and constant-time comparison.
+  Hand-rolling any of these is a defect. (was R2.2)
+- **Use precise native types.** Map every abstract type in `§4` to the
+  engine's most precise native equivalent (`§4.3`). Do not fall back to a
+  generic string type when a precise type exists. (was R2.3)
+- **Be idempotent and deterministic.** Re-running the generation on an
+  unchanged project produces no diff. Sort generated declarations, routes,
+  migrations and catalog entries in a stable, explicit order. Never depend on
+  hash-map iteration order. (was R2.4)
+- **Generate one self-contained module.** Give the framework an explicit public
+  interface. Application code depends only on that interface. Internals (schema,
+  session records, credential material, KDF invocation) are not reachable from
+  application code. (was R2.5)
 
 ## Mode 2 — Check an existing implementation
 
