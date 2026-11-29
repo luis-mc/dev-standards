@@ -56,43 +56,43 @@ Skills: `docs-setup`, `feature-spec-new`, `docs-index`, `docs-check`, `docs-note
 
 ## 5. Functional requirements
 
-**R5.1** — `docs_setup.py migrate` prints a plan and changes nothing unless `--apply` is given. With `--apply`, it moves files with `git mv`, rewrites relative links and never deletes a file (DOCSPEC R9.1 to R9.3).
+**R5.1** — Implements DOCSPEC R9.1 to R9.3 (`docs_setup.py migrate`).
 
-**R5.2** — `docs_setup.py migrate` run twice changes nothing the second time. A move whose target exists is skipped and kept (DOCSPEC R9.3).
+**R5.2** — Implements DOCSPEC R9.3 (a second `migrate` changes nothing).
 
-**R5.3** — `docs_setup.py init` creates the layout in a repository that has none. It never overwrites a file (DOCSPEC R9.7).
+**R5.3** — Implements DOCSPEC R9.7 (`docs_setup.py init`).
 
-**R5.4** — `docs_setup.py move-record` moves the artifacts record to `record_dir` and points the artifacts plugin at it (DOCSPEC R9.6).
+**R5.4** — Implements DOCSPEC R9.6 (`docs_setup.py move-record`).
 
-**R5.5** — `docs_index.py build` writes `docs/index.html`, one page per lasting doc, `features/index.md`, `decisions.md`, `docs-map.json` and `llms.txt`. The output is deterministic. It opens from `file://` (DOCSPEC R6.1 to R6.3).
+**R5.5** — Implements DOCSPEC R6.1 to R6.3 (`docs_index.py build`). The output is deterministic.
 
-**R5.6** — `docs_index.py build` does not index `docs/work/`, `docs/_site/` or change notes (DOCSPEC R6.7).
+**R5.6** — Implements DOCSPEC R6.7.
 
-**R5.7** — `docs_index.py check` reports a stale generated file (DOCSPEC R6.3).
+**R5.7** — Implements DOCSPEC R6.3 for `docs_index.py check`, which reports a stale generated file.
 
-**R5.8** — `docs_fold.py note` refuses an unknown doc, a duplicate and a multi-line note (DOCSPEC R7.1, R7.2).
+**R5.8** — Implements DOCSPEC R7.1 and R7.2 for `docs_fold.py note`. It refuses an unknown doc, a duplicate and a multi-line note.
 
-**R5.9** — `docs_fold.py fold` bumps each doc's version once per release, using the highest change. It writes one version row and deletes the folded notes. `--dry-run` changes nothing (DOCSPEC R7.3, R7.4).
+**R5.9** — Implements DOCSPEC R7.3 and R7.4 for `docs_fold.py fold`.
 
 **R5.23** — After a real fold (not `--dry-run`, no error), `docs_fold.py fold` runs `project_artifacts.py pending --json`. If Full Progress is listed, it prints the publish steps (settle, `pending --json --refresh`, publish, `mark-published`, commit). A failed check stays quiet and never fails the fold (DS252).
 
-**R5.9a** — A doc with a `**Version:** X.Y.Z` line and no `version:` front matter is folded in place. The fold bumps that line, adds a row only to an existing `## Versions` or `## Change log` table, and adds no front matter. A doc with both a front matter `version:` and a `**Version:**` line is refused. Test: `claude/plugins/docs/tests/test_dl243_version_line.py`.
+**R5.9a** — Implements DOCSPEC R7.8. Test: `claude/plugins/docs/tests/test_dl243_version_line.py`.
 
-**R5.10** — `docs_check.py` reports layout, front matter, link, image, `Source:`, test-path, version-table, generated-file, map and `docs/work/` findings. It exits 1 on any error (DOCSPEC R8.1).
+**R5.10** — Implements DOCSPEC R8.1 (`docs_check.py`).
 
-**R5.11** — `docs_check.py` warns on stale or missing `last_verified`, code newer than its doc, and a spec with no diagram. `--strict` turns warnings into failures (DOCSPEC R8.2).
+**R5.11** — Implements DOCSPEC R8.2 (`docs_check.py` warnings, `--strict`).
 
 **R5.11a** — The "code newer than its doc" warning (T2) gives the same result on a developer machine, in CI and on a pull request merge ref. It compares UTC dates of the last non-merge commit for the code and for the doc, so a commit's time zone and a merge commit dated "now" change nothing. On a shallow clone the dates are wrong, so T2 is skipped and one info line goes to stderr; fetch full history to run it.
 
-**R5.11b** — `docs_fold.py note` sets the doc's `last_verified` to today, because a change note says the author checked the doc. That clears T2 for a change that touched only shared code. Proof: `claude/plugins/docs/tests/test_dl421_dl422.py`.
+**R5.11b** — Implements DOCSPEC R7.9. Proof: `claude/plugins/docs/tests/test_dl421_dl422.py`.
 
-**R5.12** — `docs_work.py guard` exits 1 when a branch adds files under `docs/work/`. `strip` and `summaries` serve the join step (DOCSPEC R10.2, R10.3). `strip --apply` deletes `docs/work/` from the working tree and prints the `git commit` command; it never commits (owner decision C4). `docs_check.py` runs the same guard (W1) only at the ready-PR gate: `--ready`, `DOCS_GATE=ready`, or a GitHub pull request that is not a draft.
+**R5.12** — Implements DOCSPEC R10.2 and R10.3 (`docs_work.py guard`, `strip`, `summaries`; owner decision C4).
 
-**R5.13** — The Stop hook prints a warning, never a block, when mapped code changed without docs. The SessionStart hook adds the docs rule. Both do nothing without `docs/docs.json`. Both fail open on error (DOCSPEC R8.7).
+**R5.13** — Implements DOCSPEC R8.7 (`hook_stop_docs.py`, `hook_session_start_docs.py`).
 
-**R5.14** — `design_system.py components` copies the opt-in React and TypeScript templates (`DatePicker`, `TimePicker` with units `h`, `hm` or `hms`, `NumberKeypad`) with their unit tests, never overwrites a file, and adds one numbered section per component to `next-version/components.md` with one `CHANGES.md` entry. It adds each component's words to the "Component words" table of `content.md`, with no duplicates. A rerun adds nothing. The gallery draws the three components. The templates use tokens only, and their tests pass and typecheck in a fresh project (DOCSPEC R15.10).
+**R5.14** — Implements DOCSPEC R15.10 (`design_system.py components`). The templates' tests pass and typecheck in a fresh project.
 
-**R5.15** — The design-system starter has rule UX-56: dates use the date picker, times the time picker, and the number keypad only counts, measures and codes; never a native date, time or number input. The enforcement kit has a raw-inputs guard that fails on `type="date"`, `"time"`, `"datetime-local"` and `"number"` and honours its known list (DOCSPEC R15.11).
+**R5.15** — Implements DOCSPEC R15.11 (starter rule UX-56 and the raw-inputs guard).
 
 **R5.16** — Every page the plugin generates shows `luismc-docs X.Y.Z` in the top right of its header with a flag: green `latest`, amber `update: X.Y.Z` when a newer version is published, or neutral `latest: unknown`. The state is judged at build time from the local marketplace clone (`~/.claude/plugins/marketplaces/<name>/`); the network is never read. One module, `gen_badge.py`, serves every renderer: the site (`docs/index.html` and `_site`), the design-system gallery and the record pages. `features/index.md`, `decisions.md` and `llms.txt` get one header line, `Generated by luismc-docs X.Y.Z (state)`. The freshness checks (`docs_index.py check`, `docs_check.py` G1, and the record's INV-3) ignore that line and the flag, so a build with a clone and one without agree. A feature spec made from the template gets `generator: luismc-docs X.Y.Z`; an existing spec is never rewritten.
 
@@ -104,15 +104,15 @@ Skills: `docs-setup`, `feature-spec-new`, `docs-index`, `docs-check`, `docs-note
 
 **R5.20** — The design-system starter holds the default for install and update windows (DU13, owner decision 18 Nov): rules UX-62 to UX-65, a component "Update window" (35) and a component "Installer artwork" (36), both citing the rules. The templates are in `templates/design-system/components/windows-installer/`: a Node script that reads the token file and writes the two WixUI bitmaps (493x58 and 493x312, token colours only), a WiX snippet that wires them, and a PowerShell update window with a `-LayoutCheck` switch that exits non-zero when a control is clipped or a button is off-window at 100%, 150% and 200% text scale. The update template has no message box and no fixed pixel height on content controls. The `design-system-setup` skill names this default where it lists what the starter holds. The gallery draws both components.
 
-**R5.23a** — The design-system templates hold the lifecycle parts (React `UpdateBanner`, `UpdatesCard`, `UpdateHistory`, `RemoteUpdate`, `RemoveDialog`, `FleetRows`; Rust question window and tray menu models) and guards: the DS234 guards A to E (rendered layout at 360, 393, 1300 and 1800 px with focus glow counted, no raw px in margin, padding or gap, one component per layout role, dated `none yet`, a spec that cites a rule names its test) and the lifecycle guards LC-22, LC-23, LC-24, LC-30 and LC-34 (DOCSPEC R15.22 to R15.24; LC-34 with UX-69: a notification has no action buttons).
+**R5.23a** — Implements DOCSPEC R15.22 to R15.24 (lifecycle parts, DS234 guards A to E, lifecycle guards; LC-34 with UX-69: a notification has no action buttons).
 
 ## 6. Non-functional requirements
 
-**R5.21** — `schemas/lifecycle.schema.json` and the starter `templates/design-system/lifecycle/` (`lifecycle.json`, `words.json`) hold the install, update and remove contract of a project with a local app (DOCSPEC R15.13, R15.14). `lifecycle_check.py validate` runs LC-1; `lifecycle_check.py setup --local-app yes` writes the starter into `next-version/` once and never overwrites; with `no` it writes nothing. The `design-system-setup` skill asks whether the project has a local app and runs it.
+**R5.21** — Implements DOCSPEC R15.13 and R15.14. `lifecycle_check.py validate` runs LC-1. `lifecycle_check.py setup --local-app yes` writes the starter into `next-version/` once and never overwrites; with `no` it writes nothing. The `design-system-setup` skill asks whether the project has a local app and runs it.
 
-**R5.22** — The words-lint guard templates (`words-lint-typescript-vitest`, `words-lint-rust`, `words-lint-go`, `words-lint-python`) check LC-2 and LC-31 against the project's words table (DOCSPEC R15.15).
+**R5.22** — Implements DOCSPEC R15.15 (the words-lint guard templates).
 
-**R5.24** — `design_system.py verify` and the guard templates block from adoption (DOCSPEC R15.25): a numbered version without a complete `approvals.json` record (DS7), an enforced version without an implementation approval (DS8), and a gallery whose source stamp is stale (DS9; an error on a release branch or with `--release` or `DESIGN_GATE=release`, a warning on a task branch). A project's own generator keeps the same stamp or sets `design_gallery_digest_command` in `docs.json`. `approve-implementation vN --as-live --evidence TEXT` records a version that is already live. Each message names its fix command.
+**R5.24** — Implements DOCSPEC R15.25 (`design_system.py verify` and the guard templates).
 
 **R5.25** — The wizard behaviour guard (`wizard-behaviour.ts`) has the rule `step-bar-more-for-one`: a step bar that collapses steps never says "+ 1 more" for a single hidden step, because the one step fits where the label sits. The driver reads `stepBar: { hidden, moreLabel }` from the DOM; "+ 2 more" and up pass. The harness self-test plants the breach (DS244).
 
@@ -120,9 +120,9 @@ Skills: `docs-setup`, `feature-spec-new`, `docs-index`, `docs-check`, `docs-note
 
 **R5.27** — Implements DL-128 for `docs_fold.py` (DS274). The record is `<record_dir>/registry.json` (default `docs/project`, ARTIFACTSPEC R4.37). `pending` is unchanged. Tests: `claude/plugins/docs/tests/test_ds274_fold_release.py`.
 
-**R6.1** — The scripts use only the Python standard library and run on Python 3.9 or later (DOCSPEC R12.4).
+**R6.1** — Implements DOCSPEC R12.4.
 
-**R6.2** — The checks read Markdown, JSON, git and named paths only. They run a project command only for `generated_reference` (DOCSPEC R8.4).
+**R6.2** — Implements DOCSPEC R8.4.
 
 ## 7. Design
 
