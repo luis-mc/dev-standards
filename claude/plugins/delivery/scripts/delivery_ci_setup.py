@@ -7,7 +7,7 @@
     delivery_ci_setup.py confirm   ITEM...  [--root DIR]
     template_adopt.py status | diff PATH | adopt PATH|--all [--dry-run] [--write-conflicts]   (DL308: adopt template changes, see its docstring)
 
-The command file (`commands/delivery-ci-setup.md`) asks the owner every question and writes the answers as JSON.
+The skill (`skills/delivery-ci-setup/SKILL.md`) asks the owner every question and writes the answers as JSON.
 There is no default at any question: `apply` refuses (exit 1, lists each missing answer) when one is absent. A
 cap may be skipped, but only by an explicit `null`, so the owner decides and the tool never does.
 

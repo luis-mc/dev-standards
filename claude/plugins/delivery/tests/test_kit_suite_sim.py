@@ -34,7 +34,8 @@ class KitSuiteSim(unittest.TestCase):
 
     def test_unittest_discover(self):
         r = run([sys.executable, "-m", "unittest", "discover", "-s", "scripts/delivery", "-p", "test_*.py"], self.proj)
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        # 5: no tests ran. The kit ships script-style tests, so discover finds none (Python 3.12+).
+        self.assertIn(r.returncode, (0, 5), r.stdout + r.stderr)
 
     @unittest.skipUnless(importlib.util.find_spec("pytest"), "pytest not installed")
     def test_pytest_collects_clean(self):
@@ -46,9 +47,8 @@ class KitSuiteSim(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
 
-# DS307: no CI step runs this file, and its kit-discover case fails on Python 3.13
-# (the kit's discover exits 5, "no tests ran"). unittest discover over this folder
-# imports it, so it adds no cases there; run it on its own.
+# spec-lint runs this file on its own (DS329). unittest discover over this folder
+# imports it, so it adds no cases there.
 if __name__ != "__main__":
     def load_tests(loader, tests, pattern):
         return unittest.TestSuite()

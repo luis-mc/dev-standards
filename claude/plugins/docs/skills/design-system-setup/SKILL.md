@@ -1,6 +1,6 @@
 ---
 name: design-system-setup
-description: Create and keep a project's design system under docs/design-system to DOCSPEC section 15 - README with the order of work, a next-version draft (ux-rules with rule IDs, components, tokens, content words, CHANGES, an offline review-visuals gallery), numbered read-only versions promoted only with a recorded owner approval, and guard-test templates per stack. Use when the user wants to set up, start, version, approve or promote a design system, add UX rules or tokens, build the review gallery, or add the design-system guard tests.
+description: Set up and version a project's design system in docs/design-system (DOCSPEC section 15): UX rules, tokens, components, the review gallery and guard tests. Use to start, version, approve or promote a design system, add UX rules or tokens, or build the review gallery.
 model: sonnet
 effort: medium
 ---

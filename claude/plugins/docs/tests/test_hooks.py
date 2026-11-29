@@ -24,8 +24,8 @@ def proj():
 class HookTests(unittest.TestCase):
     def test_hooks_json_wires_both_hooks(self):
         hj = json.loads((SCRIPTS.parent / "hooks/hooks.json").read_text())
-        self.assertIn("hook_stop.py", json.dumps(hj["hooks"]["Stop"]))
-        self.assertIn("hook_session_start.py", json.dumps(hj["hooks"]["SessionStart"]))
+        self.assertIn("hook_stop_docs.py", json.dumps(hj["hooks"]["Stop"]))
+        self.assertIn("hook_session_start_docs.py", json.dumps(hj["hooks"]["SessionStart"]))
         for ev in hj["hooks"].values():
             for g in ev:
                 for h in g["hooks"]:
@@ -33,7 +33,7 @@ class HookTests(unittest.TestCase):
 
     def test_session_start_gives_the_rule_when_opted_in(self):
         d = proj()
-        rc, out = run_hook("hook_session_start.py", d)
+        rc, out = run_hook("hook_session_start_docs.py", d)
         self.assertEqual(rc, 0)
         ctx = json.loads(out)["hookSpecificOutput"]["additionalContext"]
         self.assertIn("docs_fold.py note", ctx)
@@ -42,13 +42,13 @@ class HookTests(unittest.TestCase):
 
     def test_session_start_silent_without_config(self):
         d = make_repo({"a": "b"})
-        self.assertEqual(run_hook("hook_session_start.py", d), (0, ""))
+        self.assertEqual(run_hook("hook_session_start_docs.py", d), (0, ""))
 
     def test_stop_warns_on_mapped_code_without_docs(self):
         d = proj()
         git(d, "checkout", "-q", "-b", "feat")
         w(d, "src/import/a.py", "x=2")
-        rc, out = run_hook("hook_stop.py", d)
+        rc, out = run_hook("hook_stop_docs.py", d)
         self.assertEqual(rc, 0)
         msg = json.loads(out)["systemMessage"]
         self.assertIn("docs/features/import/spec.md", msg)
@@ -60,20 +60,20 @@ class HookTests(unittest.TestCase):
         git(d, "checkout", "-q", "-b", "feat")
         w(d, "src/import/a.py", "x=2")
         w(d, "docs/features/import/changes/T1.md", "---\nchange: patch\n---\nx\n")
-        self.assertEqual(run_hook("hook_stop.py", d), (0, ""))
+        self.assertEqual(run_hook("hook_stop_docs.py", d), (0, ""))
 
     def test_stop_silent_without_config_and_fails_open(self):
         d = make_repo({"a": "b"})
-        self.assertEqual(run_hook("hook_stop.py", d), (0, ""))
+        self.assertEqual(run_hook("hook_stop_docs.py", d), (0, ""))
         d2 = proj()
         w(d2, "docs/docs-map.json", "{broken")
         git(d2, "checkout", "-q", "-b", "f"); w(d2, "src/import/a.py", "z")
-        rc, out = run_hook("hook_stop.py", d2)
+        rc, out = run_hook("hook_stop_docs.py", d2)
         self.assertEqual(rc, 0)
 
     def _counted(self, d):
         import docs_lib as D
-        import hook_stop as H
+        import hook_stop_docs as H
         calls = []
         orig = D.git
 
@@ -129,7 +129,7 @@ class HookTests(unittest.TestCase):
         git(d, "checkout", "-q", "-b", "feat")
         w(d, "src/import/a.py", "x=2")
         (d / ".git" / "luismc-docs-stop.json").write_text("{nope")
-        rc, out = run_hook("hook_stop.py", d)
+        rc, out = run_hook("hook_stop_docs.py", d)
         self.assertIn("systemMessage", out)
 
 
@@ -149,7 +149,7 @@ class GalleryHookTests(unittest.TestCase):
     def test_session_start_rebuilds_older_script_stamp(self):
         d = ds_proj()
         w(d, GAL, r(d, GAL).replace("gallery-script: %d" % DSY.GALLERY_SCRIPT_VERSION, "gallery-script: 0"))
-        rc, out = run_hook("hook_session_start.py", d)
+        rc, out = run_hook("hook_session_start_docs.py", d)
         self.assertEqual(rc, 0)
         self.assertIn("rebuilt the design-system gallery", self.ctx(out))
         self.assertIn("older gallery script", self.ctx(out))
@@ -158,14 +158,14 @@ class GalleryHookTests(unittest.TestCase):
     def test_session_start_rebuilds_when_markdown_changed(self):
         d = ds_proj()
         w(d, "docs/design-system/next-version/tokens.md", r(d, "docs/design-system/next-version/tokens.md") + "\nmore\n")
-        rc, out = run_hook("hook_session_start.py", d)
+        rc, out = run_hook("hook_session_start_docs.py", d)
         self.assertIn("design files changed", self.ctx(out))
         self.assertEqual(DSY.gallery_state(d / "docs/design-system/next-version"), "fresh")
 
     def test_session_start_silent_when_fresh(self):
         d = ds_proj()
         before = r(d, GAL)
-        rc, out = run_hook("hook_session_start.py", d)
+        rc, out = run_hook("hook_session_start_docs.py", d)
         self.assertNotIn("rebuilt", self.ctx(out))
         self.assertEqual(r(d, GAL), before)
 
@@ -176,25 +176,25 @@ class GalleryHookTests(unittest.TestCase):
         (v1 / "ux-rules.md").write_text("# r\n", encoding="utf-8")
         old = "<!-- source-digest: abc -->\n<!-- gallery-script: 0 -->\n"
         (v1 / "review-visuals/index.html").write_text(old, encoding="utf-8")
-        run_hook("hook_session_start.py", d)
-        run_hook("hook_stop.py", d)
+        run_hook("hook_session_start_docs.py", d)
+        run_hook("hook_stop_docs.py", d)
         self.assertEqual((v1 / "review-visuals/index.html").read_text(encoding="utf-8"), old)
 
     def test_stop_rebuilds_after_tokens_edit_and_is_silent_when_fresh(self):
         d = ds_proj()
-        rc, out = run_hook("hook_stop.py", d)
+        rc, out = run_hook("hook_stop_docs.py", d)
         self.assertNotIn("rebuilt", out)
         w(d, "docs/design-system/next-version/tokens.md", r(d, "docs/design-system/next-version/tokens.md") + "\nmore\n")
-        rc, out = run_hook("hook_stop.py", d)
+        rc, out = run_hook("hook_stop_docs.py", d)
         self.assertEqual(rc, 0)
         self.assertIn("rebuilt the design-system gallery", json.loads(out)["systemMessage"])
-        rc, out = run_hook("hook_stop.py", d)
+        rc, out = run_hook("hook_stop_docs.py", d)
         self.assertNotIn("rebuilt", out)
 
     def test_broken_design_file_does_not_fail_hooks(self):
         d = ds_proj()
         (d / "docs/design-system/next-version/tokens.md").write_bytes(b"\xff\xfe\x00 bad \x80")
-        for name in ("hook_session_start.py", "hook_stop.py"):
+        for name in ("hook_session_start_docs.py", "hook_stop_docs.py"):
             rc, out = run_hook(name, d)
             self.assertEqual(rc, 0)
 

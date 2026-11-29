@@ -33,8 +33,8 @@ def rule_file_text():
 
 
 SCRIPTS = os.path.join(PLUGIN, 'scripts')
-AFTER = os.path.join(SCRIPTS, 'hook_after_command.py')
-STOP = os.path.join(SCRIPTS, 'hook_end_of_turn.py')
+AFTER = os.path.join(SCRIPTS, 'hook_post_tool_use.py')
+STOP = os.path.join(SCRIPTS, 'hook_stop_artifacts.py')
 START = os.path.join(SCRIPTS, 'hook_session_start_artifacts.py')
 
 TESTS = []
@@ -802,12 +802,12 @@ def worktree_dir_is_the_working_tree():
     work = make_repo()
     sys.path.insert(0, SCRIPTS)
     try:
-        import hook_after_command
+        import hook_post_tool_use
     finally:
         sys.path.remove(SCRIPTS)
     write(os.path.join(work, '.claude', 'artifacts-local.json'),
           json.dumps({'record_worktree': os.path.join(TMP_ROOT, 'x')}))
-    assert hook_after_command.worktree_dir(work) == work
+    assert hook_post_tool_use.worktree_dir(work) == work
 
 
 @test
@@ -1507,8 +1507,8 @@ def hooks_json_registers_the_three_hooks():
     cfg = read_json(os.path.join(PLUGIN, 'hooks', 'hooks.json'))
     assert cfg and isinstance(cfg.get('hooks'), dict), cfg
     # luismc-docs holds the artifacts hooks and its own docs hooks (Stop, SessionStart): the artifacts one is among them
-    want = {'PostToolUse': 'hook_after_command.py', 'PostToolUseFailure': 'hook_after_command.py',
-            'Stop': 'hook_end_of_turn.py', 'SessionStart': 'hook_session_start_artifacts.py'}
+    want = {'PostToolUse': 'hook_post_tool_use.py', 'PostToolUseFailure': 'hook_post_tool_use.py',
+            'Stop': 'hook_stop_artifacts.py', 'SessionStart': 'hook_session_start_artifacts.py'}
     for event, script in want.items():
         groups = cfg['hooks'].get(event)
         assert groups, event
@@ -1691,8 +1691,8 @@ def start_queues_a_merge_for_an_open_task_only():
 def stop_runs_pending_in_process_with_the_same_result_as_the_child_process():
     """F4: the in-process call and `project_artifacts.py pending --json` give the same exit code and JSON."""
     sys.path.insert(0, SCRIPTS)
-    import hook_end_of_turn as E
-    from hook_after_command import command_for, run
+    import hook_stop_artifacts as E
+    from hook_post_tool_use import command_for, run
     own = os.path.join(SCRIPTS, 'project_artifacts.py')
     for queued in (False, True):
         work = make_repo(branch='main')
@@ -1722,7 +1722,7 @@ def stop_with_the_real_script_blocks_on_a_queued_event_and_passes_when_empty():
 @test
 def stop_falls_back_to_the_child_process_when_the_in_process_call_fails():
     sys.path.insert(0, SCRIPTS)
-    import hook_end_of_turn as E
+    import hook_stop_artifacts as E
     saved = E.run_pending_in_process
     E.run_pending_in_process = lambda root: None
     try:

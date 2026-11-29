@@ -158,18 +158,11 @@ The implementation's technology **MUST** be resolved by this procedure, in this 
 
 ### 2.3 Binding rules
 
-- **R2.1** — Generated code **MUST** match the project's existing conventions for naming, file layout, module boundaries, error handling, logging and dependency injection. If this specification and the project's conventions conflict on *style*, the project wins. If they conflict on a **MUST** requirement of *behaviour or security*, this specification wins, and the conflict **MUST** be recorded in the configuration reference.
-- **R2.2** — Prefer the project's existing libraries over new ones. A new dependency is permitted only for a capability that cannot be responsibly hand-rolled:
-  - password hashing (KDF);
-  - WebAuthn attestation and assertion verification;
-  - SAML XML signature verification;
-  - JWT/JWS signing and verification;
-  - constant-time comparison.
-
-  Hand-rolling any of these is a defect.
-- **R2.3** — Every abstract type in §4 **MUST** be mapped to the engine's most precise native equivalent (see §4.3). Do not fall back to a generic string type when a precise type exists.
-- **R2.4** — Generation **MUST** be idempotent and deterministic: re-running it on an unchanged project produces no diff. The order of generated declarations, routes, migrations and catalog entries **MUST** be stable and explicitly sorted. It never depends on hash-map iteration order.
-- **R2.5** — The framework **MUST** be generated as a **self-contained module** with an explicit public interface. Application code depends only on that interface. Internals (schema, session records, credential material, KDF invocation) **MUST NOT** be reachable from application code.
+- **R2.1** — Removed (D371). It described how code is generated, not the product. The guidance is in the auth-setup skill, "How to generate".
+- **R2.2** — Removed (D371). It described how code is generated, not the product. The guidance is in the auth-setup skill, "How to generate".
+- **R2.3** — Removed (D371). It described how code is generated, not the product. The guidance is in the auth-setup skill, "How to generate".
+- **R2.4** — Removed (D371). It described how code is generated, not the product. The guidance is in the auth-setup skill, "How to generate".
+- **R2.5** — Removed (D371). It described how code is generated, not the product. The guidance is in the auth-setup skill, "How to generate".
 
 ---
 
@@ -879,7 +872,7 @@ Every short-lived, single-use credential in this specification is a `one_time_cr
 
 - **R7.31** — Assertion signatures **MUST** be verified against a pre-configured IdP certificate. Certificates **MUST NOT** be accepted from the assertion itself.
 - **R7.32** — The signature **MUST** cover the assertion; `SubjectConfirmationData` recipient, `Destination`, `Audience` and `NotBefore`/`NotOnOrAfter` **MUST** all be validated; `InResponseTo` **MUST** match a stored, single-use request identifier; the assertion ID **MUST** be recorded to prevent replay.
-- **R7.33** — XML processing **MUST** disable external entity resolution and DTD processing (XXE). It **MUST** use a signature-verification implementation that resists XML Signature Wrapping. This is the area of SAML most often exploited in the past. It **MUST NOT** be hand-implemented (R2.2).
+- **R7.33** — XML processing **MUST** disable external entity resolution and DTD processing (XXE). It **MUST** use a signature-verification implementation that resists XML Signature Wrapping. This is the area of SAML most often exploited in the past. It **MUST NOT** be hand-implemented.
 
 #### 7.6.3 Identity linking
 
@@ -2322,7 +2315,7 @@ All of these **MUST** exist and pass.
 - **R27.9** — No non-constant-time comparison is applied to a secret, digest or token (R5.3).
 - **R27.10** — No log statement, at any level, emits a value from an `[ENC]`, `[HASH]` or `[BIDX]` attribute, or a session secret, password, token or raw IP address (R5.20, R6.3, R16.4).
 - **R27.11** — **Retired identifier registry.** A requirement identifier that is withdrawn is recorded here and **MUST NOT** be cited or redefined anywhere in this document. Numbering is append-only: a retired number is never reused for new meaning, because a stale citation that resolves to the *wrong* requirement is worse than one that fails to resolve. Retired to date: *none*. `tools/authspec_check.py --only retired` reads this list, so an entry added here is enforced from the next run; an empty registry is the correct state for a document that has retired nothing, not a missing one.
-- **R27.12** — An import-boundary lint enforces R3.1, R3.2 and R2.5 (STACKSPEC §3).
+- **R27.12** — An import-boundary lint enforces R3.1 and R3.2 (STACKSPEC §3).
 
 ### 27.4 Coverage map
 

@@ -29,7 +29,7 @@ export const freezeProblems = (
     const version = m[1]!;
     const rest = m[2]!;
     const oneTime = (ONE_TIME as readonly string[]).includes(rest.split('/')[0]!);
-    if (status === 'D' && archived.includes(version)) continue; // moved to docs/archive/: an archive, not an edit
+    if (status === 'D' && archived.includes(version)) continue; // a retired version: a delete, not an edit
     if (status === 'M' && linkOnly(path)) continue; // a link-only edit after files moved
     const promotion = status === 'A' && known.includes(version); // a new version folder, approved in approvals.json
     if (!(status === 'A' && oneTime) && !promotion)
@@ -60,7 +60,7 @@ describe('an approved design-system version is read-only', () => {
     expect(freezeProblems([p('D', 'tokens.md')])).toHaveLength(1);
     expect(freezeProblems([p('A', 'notes.md')])).toHaveLength(1);
     expect(freezeProblems([p('A', 'README.md')], ['v1'])).toEqual([]); // the promotion itself
-    expect(freezeProblems([p('D', 'tokens.md')], ['v1'], ['v1'])).toEqual([]); // v1 moved to docs/archive/
+    expect(freezeProblems([p('D', 'tokens.md')], ['v1'], ['v1'])).toEqual([]); // v1 retired
     expect(freezeProblems([p('M', 'README.md')], [], [], () => true)).toEqual([]); // a link-only edit
     expect(freezeProblems([p('A', 'README.md')], [], [], () => true)).toHaveLength(1);
     expect(freezeProblems([{ status: 'M', path: `${DESIGN_SYSTEM}/next-version/tokens.md` }])).toEqual([]);

@@ -32,6 +32,11 @@ class CheckTests(unittest.TestCase):
         self.assertEqual(codes(run(d), "error"), [])
         self.assertEqual(C.main(["--root", str(d), "--base", "main"]), 0)
 
+    def test_old_archive_folder_does_not_fail(self):  # R2.7: archive/ is retired, an existing one still passes
+        d = proj({"docs/archive/old.md": "# Old\n\n**R9.9** — an old rule. See [import](../features/import/spec.md).\n"})
+        self.assertEqual(codes(run(d), "error"), [])
+        self.assertEqual(C.main(["--root", str(d), "--base", "main"]), 0)
+
     def test_layout_missing(self):
         d = make_repo({"docs/x.md": "# x\n"})
         res = C.check_layout(d, D.load_config(d))

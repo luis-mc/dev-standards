@@ -85,6 +85,7 @@ RULE_LINES = [
 PLACEHOLDER = "{{SUBAGENT_EFFORT}}"
 ARTIFACTS_PLUGIN = "luismc-docs@{{MARKETPLACE}}"
 SKILL = SETUP + "/SKILL.md"
+SKILL_SETTINGS = SETUP + "/references/settings.md"
 ARCHITECT = "claude/plugins/agents/agents/architect.md"
 KEYBINDINGS = ASSETS + "/keybindings.json"
 FOLDS_HOOKS = "claude/plugins/transcript-folds/hooks"
@@ -147,7 +148,7 @@ def defaults(root):
     if top != "medium":
         found.append(f"D1 settings top-level effortLevel is {top}, want medium")
     try:
-        text = " ".join((root / SKILL).read_text(encoding="utf-8").split())
+        text = " ".join(read_skill(root).split())
     except OSError:
         text = ""
     if text.count("**Recommend medium**") < 2:
@@ -157,6 +158,13 @@ def defaults(root):
     if '| `effortLevel` | `"medium"` |' not in text:
         found.append("D1 SKILL.md effortLevel row is not medium")
     return found
+
+
+def read_skill(root):
+    """SKILL.md plus its references/*.md, which SKILL.md reads on demand (D351)."""
+    root = pathlib.Path(root)
+    parts = [root / SKILL] + sorted((root / SETUP / "references").glob("*.md"))
+    return "\n".join(p.read_text(encoding="utf-8") for p in parts if p.is_file())
 
 
 def plugin_source_present(root):
@@ -188,7 +196,7 @@ def keybindings(root):
             if action not in source:
                 found.append(f"K1 plugin source does not name the action {action}")
     try:
-        text = " ".join((root / SKILL).read_text(encoding="utf-8").split())
+        text = " ".join(read_skill(root).split())
     except OSError:
         text = ""
     for needle in ("project target only (transcript-folds included)", "~/.claude/keybindings.json",
@@ -267,7 +275,7 @@ def check(root):
         found.append("X2 .claude/agents/Explore.md differs from the claude-setup asset")
 
     try:
-        skill_body = (root / SKILL).read_text(encoding="utf-8")
+        skill_body = read_skill(root)
     except OSError:
         skill_body = ""
     if "opusplan" not in skill_body:
@@ -287,7 +295,7 @@ def check(root):
     if not on:
         found.append(f"E1 settings template does not enable {ARTIFACTS_PLUGIN}")
     try:
-        skill_text = (root / SKILL).read_text(encoding="utf-8")
+        skill_text = read_skill(root)
     except OSError:
         skill_text = ""
     if "{{MARKETPLACE}}" not in skill_text or "luismc-project-setup@" not in skill_text:
@@ -304,6 +312,7 @@ def copy_tree(dest):
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, target)
     shutil.copytree(ROOT / ASSETS, dest / ASSETS)
+    shutil.copytree(ROOT / SETUP / "references", dest / SETUP / "references")
     (dest / ARCHITECT).parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(ROOT / ARCHITECT, dest / ARCHITECT)
     # Make the copy clean: give every SKILL.md on disk its profile, so each
@@ -397,7 +406,7 @@ def m_skill_sonnet_high(r):
 
 
 def m_skill_table_high(r):
-    edit(r / SKILL, '| `effortLevel` | `"medium"` |', '| `effortLevel` | `"high"` |')
+    edit(r / SKILL_SETTINGS, '| `effortLevel` | `"medium"` |', '| `effortLevel` | `"high"` |')
 
 
 def m_placeholder(r):
@@ -433,9 +442,9 @@ def m_no_enabled_plugins(r):
 
 
 def m_marketplace_unexplained(r):
-    p = r / SKILL
-    p.write_text(p.read_text(encoding="utf-8").replace("{{MARKETPLACE}}", "x"),
-                 encoding="utf-8")
+    for p in [r / SKILL, *sorted((r / SETUP / "references").glob("*.md"))]:
+        p.write_text(p.read_text(encoding="utf-8").replace("{{MARKETPLACE}}", "x"),
+                     encoding="utf-8")
 
 
 def m_hardcoded_marketplace(r):
@@ -464,9 +473,9 @@ def m_kb_plugin_mismatch(r):
 
 
 def m_skill_no_folds(r):
-    p = r / SKILL
-    p.write_text(p.read_text(encoding="utf-8").replace(
-        "~/.claude/keybindings.json", "the keys file"), encoding="utf-8")
+    for p in [r / SKILL, *sorted((r / SETUP / "references").glob("*.md"))]:
+        p.write_text(p.read_text(encoding="utf-8").replace(
+            "~/.claude/keybindings.json", "the keys file"), encoding="utf-8")
 
 
 def m_explore_model(r):

@@ -11,7 +11,9 @@ sys.path.insert(0, str(HERE.parent / "scripts"))
 import plugin_update_offer as U  # noqa: E402
 from test_so9_update_offer import make_world  # noqa: E402
 
-SKILL = (HERE.parent / "skills/claude-setup/SKILL.md").read_text("utf-8")
+_CS = HERE.parent / "skills/claude-setup"
+# D351: SKILL.md reads its references/*.md on demand.
+SKILL = "\n".join(p.read_text("utf-8") for p in [_CS / "SKILL.md", *sorted((_CS / "references").glob("*.md"))])
 
 
 class SetupFindings(unittest.TestCase):

@@ -1,6 +1,6 @@
 ---
 name: feature-spec-new
-description: Write a new feature spec to the documentation standard, or revise one. This is the one skill that writes every feature spec (docs/features/<feature>/spec.md); luismc-docs:spec-new covers specs that are not features and hands feature specs here. Use when the user wants to document, spec or describe a feature in docs/features, add a feature folder, or turn a feature artifact's decided work into a lasting spec. Creates docs/features/<feature>/spec.md from the template with front matter, requirement IDs, a Mermaid flow and the test table.
+description: Write or revise a feature spec, docs/features/<feature>/spec.md, from the template: front matter, requirement IDs, a Mermaid flow and the test table. Use to document or spec a feature, add a feature folder, or turn a feature artifact's decided work into a spec. The only skill that writes feature specs.
 model: opus
 effort: medium
 ---

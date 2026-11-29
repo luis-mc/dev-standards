@@ -6,7 +6,7 @@ ARTIFACTSPEC section 8.2. Lets the turn end only when the queue is empty and
 {"decision": "block", "reason": ...} naming each item and the commands to run
 (R8.3). It acts on Full Progress only, the one published artifact: a pending entry
 for a feature artifact is ignored (R8.11). It also blocks when this session started background work (marked by
-hook_after_command, R8.8) and the registry has no task in Running, Waiting or
+hook_post_tool_use, R8.8) and the registry has no task in Running, Waiting or
 Needs you (R8.10); once such a task exists the marker is cleared. The check fires
 once per marker: the block that gives the background reason sets "told" on the marker,
 and the next stop drops a told marker without blocking again; a turn let through after
@@ -16,7 +16,7 @@ turn end and prints a systemMessage instead (R8.4), so a session that cannot
 publish never loops. It never commits or pushes (AR50): it only reads the record (INV-4).
 
 It also checks the plan rows of a report written in the turn (owner decision D238): a report under docs/work/
-named like plan, audit, report or findings (`*.md`, changed after the turn start that hook_turn_start.py stamped on
+named like plan, audit, report or findings (`*.md`, changed after the turn start that hook_user_prompt_submit.py stamped on
 UserPromptSubmit, D246; without a stamp, changed in the last 2 hours; and not yet found clean) whose
 numbered rows under a Plan, Proposed, Proposals or Findings heading have no task in the registry (the row key `<tag>#<id>` in a task's item or detail, see
 plan_rows_check.py) blocks the stop and lists the `task-add` lines. It reads the registry only.
@@ -39,7 +39,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from hook_after_command import (STATE_NAME, command_for, hook_root, hooks_off,  # noqa: E402
+from hook_post_tool_use import (STATE_NAME, command_for, hook_root, hooks_off,  # noqa: E402
                                 load_manifest, migration_reasons_now, origin_record_file,
                                 parse_json, read_input, read_state, record_rel_of, run, script_path, warn,
                                 worktree_dir, write_state)
@@ -195,7 +195,7 @@ def freshness(root, manifest, artifacts):
 
 
 def turn_start(state, sid):
-    """The epoch time hook_turn_start.py stamped for this session's turn; None when there is no usable stamp."""
+    """The epoch time hook_user_prompt_submit.py stamped for this session's turn; None when there is no usable stamp."""
     entry = state.get('turn:' + sid)
     start = entry.get('start') if isinstance(entry, dict) else None
     return float(start) if isinstance(start, (int, float)) and not isinstance(start, bool) else None

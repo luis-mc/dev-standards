@@ -45,12 +45,12 @@ The docs hooks act only in a project with `docs/docs.json`. The record hooks act
 
 | Event | Script | What it does |
 |---|---|---|
-| SessionStart | `hook_session_start.py` | Adds the documentation rule to the session. |
+| SessionStart | `hook_session_start_docs.py` | Adds the documentation rule to the session. |
 | SessionStart | `hook_session_start_artifacts.py` | Adds the project-artifacts rule to the session. Copies an old record worktree into the record folder when that copy is newer. Lists pull requests with `gh pr list` (read-only) and queues status changes for merged or closed task branches. |
-| Stop | `hook_stop.py` | Warns when mapped code changed on the branch without a doc, a change note or `Docs: none, <reason>`. It only warns. |
-| Stop | `hook_end_of_turn.py` | Blocks the end of a turn while status events wait or Full Progress needs publishing, when background work has no Running task, or when a plan in `docs/work/` has untasked rows. After 3 unchanged blocks it lets the turn end. |
-| PostToolUse (Bash, Agent, Task) and PostToolUseFailure (Bash) | `hook_after_command.py` | Queues a status event after `gh pr create`, `gh pr ready`, `gh pr merge` or a CI watch, and notes background work. It may run `gh run view` (read-only). |
-| UserPromptSubmit | `hook_turn_start.py` | Stamps the turn start for the Stop hook. |
+| Stop | `hook_stop_docs.py` | Warns when mapped code changed on the branch without a doc, a change note or `Docs: none, <reason>`. It only warns. |
+| Stop | `hook_stop_artifacts.py` | Blocks the end of a turn while status events wait or Full Progress needs publishing, when background work has no Running task, or when a plan in `docs/work/` has untasked rows. After 3 unchanged blocks it lets the turn end. |
+| PostToolUse (Bash, Agent, Task) and PostToolUseFailure (Bash) | `hook_post_tool_use.py` | Queues a status event after `gh pr create`, `gh pr ready`, `gh pr merge` or a CI watch, and notes background work. It may run `gh run view` (read-only). |
+| UserPromptSubmit | `hook_user_prompt_submit.py` | Stamps the turn start for the Stop hook. |
 
 Files the hooks write:
 
@@ -88,7 +88,7 @@ Network calls:
 
 Bundled: `vendor/mermaid.min.js`, Mermaid 11.4.1 from the npm package `mermaid@11.4.1` (MIT, `vendor/LICENSE-mermaid`). `docs_index.py` uses it by default (`--mermaid PATH` and `fetch-mermaid` override).
 
-Scripts (`scripts/`, Python standard library only): `docs_setup.py`, `docs_index.py`, `docs_fold.py`, `docs_check.py`, `docs_work.py`, `design_system.py`, `docs_lib.py`, `hook_stop.py`, `hook_session_start.py`, and for the artifacts `project_artifacts.py`, `render_artifacts.py`, `artifact_*.py`, `publish_hourly.py`, `hook_after_command.py`, `hook_end_of_turn.py`, `hook_session_start_artifacts.py`, `hook_turn_start.py`, `plan_rows_check.py`. Tests: `python3 -I -m unittest discover -s claude/plugins/docs/tests`. The artifacts, design-system guard and `spec_check` suites in `tests/` run on their own, for example `python3 -I claude/plugins/docs/tests/test_render_artifacts.py`.
+Scripts (`scripts/`, Python standard library only): `docs_setup.py`, `docs_index.py`, `docs_fold.py`, `docs_check.py`, `docs_work.py`, `design_system.py`, `docs_lib.py`, `hook_stop_docs.py`, `hook_session_start_docs.py`, and for the artifacts `project_artifacts.py`, `render_artifacts.py`, `artifact_*.py`, `publish_hourly.py`, `hook_post_tool_use.py`, `hook_stop_artifacts.py`, `hook_session_start_artifacts.py`, `hook_user_prompt_submit.py`, `plan_rows_check.py`. Tests: `python3 -I -m unittest discover -s claude/plugins/docs/tests`. The artifacts, design-system guard and `spec_check` suites in `tests/` run on their own, for example `python3 -I claude/plugins/docs/tests/test_render_artifacts.py`.
 
 Install: `claude plugin install luismc-docs@dev-standards --scope project`. First use in a repo: `python3 <plugin>/scripts/docs_setup.py migrate` (plan), then `--apply`, set `apps` and `topics` in `docs/docs.json`, `docs_index.py build`, `docs_check.py`.
 

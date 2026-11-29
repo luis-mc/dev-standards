@@ -1,6 +1,6 @@
 ---
 name: spec-check
-description: Validate a specification document's numbering and cross-references — duplicate or out-of-order headings and requirement IDs, orphan subsections, gaps, malformed identifiers, and dangling §/R references including citations into other specs. Use after writing or revising any spec, before handing it to anyone, and whenever a spec cites another document by name. Also use when asked to check, lint, or verify a spec, or when a spec has been renumbered, split, merged, or had sections deleted.
+description: Validate a spec's numbering and cross-references: duplicate or out-of-order headings and IDs, gaps, malformed IDs and dangling section or R references, also into other specs. Use after writing, revising, renumbering, splitting or merging a spec, or when asked to check, lint or verify one.
 model: haiku
 effort: medium
 ---

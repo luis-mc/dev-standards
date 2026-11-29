@@ -1,9 +1,12 @@
 ---
+name: delivery-ci-setup
 description: Guided CI setup for Options 1 to 4. Asks every question (no defaults), writes .delivery/config.json, installs the CI files, runs the doctor and prints the by-hand list.
+model: sonnet
+effort: medium
 ---
 # /delivery-ci-setup
 
-Set up where CI runs, one OS at a time. You are the guide; the engine is `scripts/delivery_ci_setup.py` in this plugin. Rules for you:
+Set up where CI runs, one OS at a time. You are the guide; the engine is `${CLAUDE_PLUGIN_ROOT}/scripts/delivery_ci_setup.py`. Rules for you:
 
 - **No default at any question.** Never pick an answer, never say "the usual is". If the owner has not answered, ask again. An example value is shown only as an example, and it is never taken when the owner is silent.
 - Ask one idea per question. Plain, short English.
@@ -11,7 +14,7 @@ Set up where CI runs, one OS at a time. You are the guide; the engine is `script
 
 ## 1. Read the project
 
-Run `python3 <plugin>/scripts/delivery_ci_setup.py facts` (the plugin folder is next to this file). It lists the track, whether a shard table and an installer workflow exist, which OS the shards use, and the options already chosen. Say what you found in two lines. Ask for the track if it is null. It is a multi-select: one or more of `ts`, `go`, `rust`, `dotnet`. A project with a Rust workspace and a pnpm workspace picks `rust` and `ts`. With several tracks the installer takes them comma-separated (`--track rust,ts`) and writes one `ci.yml`, one `gate.json` and one `ci-scope.json` that cover all of them. `facts` lists every track it finds in `tracks`. Put the answer in the answers file as `"track": ["rust", "ts"]` (a plain string still works for one track). `delivery_ci_setup.py apply` passes every track to the installer and prints them, so there is no need to run the installer yourself.
+Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/delivery_ci_setup.py facts`. It lists the track, whether a shard table and an installer workflow exist, which OS the shards use, and the options already chosen. Say what you found in two lines. Ask for the track if it is null. It is a multi-select: one or more of `ts`, `go`, `rust`, `dotnet`. A project with a Rust workspace and a pnpm workspace picks `rust` and `ts`. With several tracks the installer takes them comma-separated (`--track rust,ts`) and writes one `ci.yml`, one `gate.json` and one `ci-scope.json` that cover all of them. `facts` lists every track it finds in `tracks`. Put the answer in the answers file as `"track": ["rust", "ts"]` (a plain string still works for one track). `delivery_ci_setup.py apply` passes every track to the installer and prints them, so there is no need to run the installer yourself.
 
 ## 1a. Ask the merge mode (DP16)
 
@@ -43,9 +46,11 @@ For each OS the product tests on (linux, windows, macos), ask: "Which option for
 
 ## 3a. Option 1: offer the guided path (D26, D44)
 
+**Optional (D353).** This section is only for a project that uses self-hosted runners. The runner pool, the WSL machine config (`.wslconfig`) and the shared Windows runner are optional steps. Skip the whole section when no OS is answered Option 1, or when the owner says no.
+
 When an OS is answered Option 1 (and the repositories are private), offer: "I can set up shared CI on this machine for you: one pool for Linux jobs, one service per repository for Windows jobs, and one common limit of CI slots. Do you want that, or the by-hand list?" This follows contract section 13: plan first, do every install and configuration you can, one line per step, finish with Done / Left for you / What you can do now.
 
-1. **Detect** (read only): `python3 <plugin>/scripts/delivery_ci_setup.py pool-detect --root <project>`. It lists every repository the owner administers, runner services, runner folders, containers and `.wslconfig`.
+1. **Detect** (read only): `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/delivery_ci_setup.py pool-detect --root <project>`. It lists every repository the owner administers, runner services, runner folders, containers and `.wslconfig`.
 2. **Show the plan**: `pool-plan [--repos OWNER/A,OWNER/B] [--windows-repos OWNER/C]`. With no `--repos` it takes the repositories detect found and names them in the plan. The pool cap is measured on this machine; `--total-gib`, `--used-gib`, `--cpus` only override it. It lists every old runner that will be removed (start clean), the machine config, the pool cap (`sizing`, contract 6.4), the repository variables, and what needs the owner. Public repositories are refused. Show it as printed and ask: "Run it for you, or print the steps for you to run?"
 3. **Run** only after a yes: `pool-run ... --yes`. Each step prints one line. A deletion (a runner folder, a container, a volume) needs its own yes that names what goes: ask, then pass the exact names in `--yes-delete`. Steps that need an administrator shell are printed for the owner; the engine checks them afterwards.
 4. **Windows on the shared machine runner (D269 to D272).** Ask: "Does this project's Windows CI run on the shared machine runner of this PC?" It uses the same CI slots and the same 85% memory / 60% CPU limits as the Linux pool, so there are no separate Windows slots. If yes, add the repository to `--windows-repos` and offer: "I can set up everything for you: a dedicated non-admin account `ci-<name>` for the service, a group `luismc-ci-runners`, the folder rights, the runner download (SHA-256 checked), the registration, the `.env` and the service start. Do you want that?" Then:
@@ -65,7 +70,7 @@ The owner can say no to the guided path. Then print the by-hand list as in secti
 
 Write the answers as JSON in the shape documented in the engine's header, to a scratch file, then run:
 
-`python3 <plugin>/scripts/delivery_ci_setup.py apply --answers <file> --root <project>`
+`python3 ${CLAUDE_PLUGIN_ROOT}/scripts/delivery_ci_setup.py apply --answers <file> --root <project>`
 
 Add `--set-variables` only if the owner says yes to running `gh variable set` for them. If the engine refuses, it lists the missing answers: ask them, do not fill them in. The engine writes `.delivery/config.json`, runs `delivery_ci_install.py install`, runs the doctor and prints the numbered by-hand list.
 

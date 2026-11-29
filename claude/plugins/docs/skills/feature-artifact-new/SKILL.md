@@ -1,6 +1,6 @@
 ---
 name: feature-artifact-new
-description: Create a feature artifact — the standalone HTML file `feature-<slug>.html` in the record folder (ARTIFACTSPEC R4.37) of one feature, titled `Feature: <name>`, with a status checklist, written content and a history. It opens by double-click in any browser and is never published. Use when the user starts a feature and wants it tracked, asks for a feature artifact or feature page, or says a feature needs its own status view. Creates the project's full-progress artifact first when it does not exist yet. Also promotes a feature page's decided content into the feature's spec (`docs/features/<x>/spec.md`, DOCSPEC; the file `luismc-docs:feature-spec-new` owns) when the user asks to promote, finish or document a feature.
+description: Create a feature artifact: the standalone HTML file feature-<slug>.html in the record folder, with a status checklist and history, never published. Use when a feature starts and needs tracking, or when asked for a feature artifact or page. Also promotes its decided content into the feature spec.
 model: opus
 effort: medium
 ---

@@ -13,6 +13,13 @@ SKILL = ROOT / "claude/plugins/project-setup/skills/claude-setup"
 HOOK = SKILL / "assets/.claude/hooks/questions_stop.py"
 
 
+def skill_text(folder):
+    """SKILL.md plus its references/*.md, which SKILL.md reads on demand (D351)."""
+    folder = Path(folder)
+    parts = [folder / "SKILL.md"] + sorted((folder / "references").glob("*.md"))
+    return "\n".join(p.read_text(encoding="utf-8") for p in parts if p.is_file())
+
+
 def run(data, env=None, home=None):
     e = dict(os.environ)
     e.pop("CLAUDE_QUESTIONS_STOP", None)
@@ -116,7 +123,7 @@ def main():
     stop = json.dumps(settings.get("hooks", {}).get("Stop", []))
     if "questions_stop.py" not in stop:
         errors.append("settings template has no Stop hook for questions_stop.py")
-    skill = (SKILL / "SKILL.md").read_text()
+    skill = skill_text(SKILL)
     for need in ("questions_stop.py", "CLAUDE_QUESTIONS_STOP", "hooks.Stop"):
         if need not in skill:
             errors.append(f"SKILL.md lacks {need}")
@@ -126,8 +133,13 @@ def main():
                  "For a project target, write no copy"):
         if need not in skill:
             errors.append(f"SKILL.md lacks {need!r}")
-    for rule in (SKILL / "assets/.claude/rules/clarifying-questions.md",
-                 ROOT / "claude/plugins/delivery/rules/clarifying-questions.md"):
+    # D368: the delivery plugin's file is the one copy; claude-setup copies it at install time.
+    if (SKILL / "assets/.claude/rules/clarifying-questions.md").exists():
+        errors.append("claude-setup still ships its own clarifying-questions.md")
+    for need in ("<luismc-delivery>/rules/clarifying-questions.md", "skip the file"):
+        if need not in skill:
+            errors.append(f"SKILL.md lacks {need!r}")
+    for rule in (ROOT / "claude/plugins/delivery/rules/clarifying-questions.md",):
         # SO7: a rule tag names a rule ID, never the hook path; DELIVERYSPEC Q-1/Q-2 name the hook.
         text = rule.read_text()
         for tag in ("<!-- check: Q-1 -->", "<!-- check: Q-2 -->"):

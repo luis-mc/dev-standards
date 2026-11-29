@@ -27,7 +27,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from hook_after_command import (RULE_HEADING, RULE_PATH, TASK_ID_RE, command_for, context_text, record_rel_of,  # noqa: E402,F401
+from hook_post_tool_use import (RULE_HEADING, RULE_PATH, TASK_ID_RE, command_for, context_text, record_rel_of,  # noqa: E402,F401
                                 hook_root, hooks_off, load_manifest, mark_delivered,
                                 merged_status_of, origin_record_file, parse_json, read_input,
                                 rule_text, run, script_path, warn)

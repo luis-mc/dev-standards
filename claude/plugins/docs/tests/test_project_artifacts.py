@@ -1434,7 +1434,7 @@ def test_deferred_local_page_open_is_skipped_in_ci_tests_and_without_a_display(e
 def test_deferred_hook_line_names_the_local_copy(env):
     """DL238: the end-of-turn line names the local copy."""
     sys.path.insert(0, str(REAL_PLUGIN / 'scripts'))
-    import hook_end_of_turn as HE
+    import hook_stop_artifacts as HE
     msg = HE.deferred_message([{'reason': 'deferred until 01:00 (Lisbon)', 'local_path': '/work/full-progress/demo/fp.html'}])
     assert 'Full Progress is deferred until 01:00 (Lisbon); local copy: /work/full-progress/demo/fp.html' in msg, msg
 
@@ -3890,7 +3890,7 @@ def test_hooks_read_the_record_dir_setting(env):
     p = env.baseline()
     p.ok('move-record', NEW_REC, '--yes')
     hooks = str(env.plugin / 'scripts')
-    code = ("import sys, json; sys.path.insert(0, %r); import hook_after_command as A, publish_hourly as P; "
+    code = ("import sys, json; sys.path.insert(0, %r); import hook_post_tool_use as A, publish_hourly as P; "
             "root = sys.argv[1]; m = A.load_manifest(root); "
             "print(json.dumps([A.record_rel_of(root), bool(m and m.get('project')), A.record_dir_and_rev(root, m or {})[0]]))" % hooks)
     r = subprocess.run([sys.executable, '-c', code, str(p.clone)], capture_output=True, text=True, env=base_env())

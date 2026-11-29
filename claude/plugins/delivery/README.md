@@ -26,8 +26,8 @@ Then, in a project that has no `.delivery/` yet, run `/luismc-delivery:delivery-
 
 ## What it adds
 
-- Command `/luismc-delivery:delivery-onboard`: turns the rules on in warn mode for a project that has none. It asks the merge mode, then writes `.delivery/`.
-- Command `/luismc-delivery:delivery-ci-setup`: guided CI setup for Options 1 to 4. It asks every question, writes `.delivery/config.json`, installs the CI files and runs the doctor.
+- Skill `/luismc-delivery:delivery-onboard`: turns the rules on in warn mode for a project that has none. It asks the merge mode, then writes `.delivery/`.
+- Skill `/luismc-delivery:delivery-ci-setup`: guided CI setup for Options 1 to 4. It asks every question, writes `.delivery/config.json`, installs the CI files and runs the doctor.
 - Hooks: PreToolUse, PostToolUse, PostToolUseFailure, UserPromptSubmit, Stop and SessionStart (listed below).
 - Scripts: the ledger (`delivery_ledger.py`), the watcher (`delivery_watch.py`), the config check (`delivery_config.py`), the doctor (`delivery_doctor.py`) and the CI tools.
 - Templates: the delivery scripts and CI files that `delivery_ci_install.py` and tech-stack-setup write into a project.
@@ -148,9 +148,9 @@ python <plugin>/scripts/delivery_ledger.py cleaned --pr N
 - **DL-03** a train is green only when every workflow in `watcher.ci_workflows` (default `["ci.yml"]`) completed with `success` on the PR head commit. `ci_watch.py` passing no longer sets green; the watcher does, and revokes green when a required run is running again.
 - **DL-76** one CI per release. `pr_proven_jobs` in `.delivery/config.json` lists the job names the release PR proves (globs ok), e.g. `["Windows tests", "test-*"]`. After the merge the Stop hook finds the PR's merge commit, and when its tree equals the PR head tree it flags every such job that ran on the default branch. Rule: "A release runs CI once: nothing after the merge re-runs what the release PR proved on the same tree; only publish, deploy and production smoke run on the default branch." Off while `pr_proven_jobs` is empty.
 
-## Branch gate order (DL-84) and runner split (DL-85)
+## Branch gate order (DL-84)
 
-The branch gate runs the always-on guards, then typecheck + lint of the touched packages and their dependents, then the test steps. A time limit never skips lint or types. `gate_verify.py` refuses a result where they did not run. The generated pre-push hook runs them too. On one shared Linux runner, OS-neutral CI jobs (lint, types, boundaries, portable contract/unit tests) should run on another available runner in parallel.
+The branch gate runs the always-on guards, then typecheck + lint of the touched packages and their dependents, then the test steps. A time limit never skips lint or types. `gate_verify.py` refuses a result where they did not run. The generated pre-push hook runs them too.
 
 ## CI-gate path (opt-in, DL-80..83)
 

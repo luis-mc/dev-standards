@@ -16,6 +16,13 @@ PS = ROOT / "claude/plugins/project-setup/skills"
 CS = PS / "claude-setup"
 TS = PS / "tech-stack-setup"
 AS = PS / "auth-setup"
+
+
+def skill_text(folder):
+    """SKILL.md plus its references/*.md, which SKILL.md reads on demand (D351)."""
+    folder = Path(folder)
+    parts = [folder / "SKILL.md"] + sorted((folder / "references").glob("*.md"))
+    return "\n".join(p.read_text(encoding="utf-8") for p in parts if p.is_file())
 PSCRIPTS = ROOT / "claude/plugins/project-setup/scripts"
 HOOKS = TS / "assets/tooling/shared/.githooks"
 DELIV = ROOT / "claude/plugins/delivery/templates/shared"
@@ -57,7 +64,7 @@ def commit(d, name, text="API_TOKEN=sk_live_realvalue123\n"):  # secret-scan:ign
 
 def f14():
     e = []
-    for p in (CS / "assets/.claude/settings.json", CS / "SKILL.md"):
+    for p in (CS / "assets/.claude/settings.json", CS / "SKILL.md", *sorted((CS / "references").glob("*.md"))):
         for ln in p.read_text().splitlines():
             if re.search(r'python3 \\?"[^"]*\\?" \|\| python', ln):
                 e.append(f"F14 {p.name}: '|| python' fallback swallows exit 2")
@@ -74,7 +81,7 @@ def f15():
 
 
 def f16():
-    t = (TS / "SKILL.md").read_text()
+    t = skill_text(TS)
     i = t.index("update-index --chmod=+x")
     ctx = t[i - 300:i + 200]
     e = []
@@ -187,7 +194,7 @@ def f23():
 
 def f24():
     t = (CS / "assets/ci/dev-standards.yml").read_text()
-    s = (CS / "SKILL.md").read_text()
+    s = skill_text(CS)
     e = []
     if "branches: [main]" in t or "|| 'main'" in t:
         e.append("F24 workflow hardcodes main")
@@ -220,7 +227,7 @@ def f27():
 
 
 def f28():
-    t = (CS / "SKILL.md").read_text()
+    t = skill_text(CS)
     return [] if "gitattributes" in t else ["F28 SKILL.md has no .gitattributes LF rule for statusline.sh"]
 
 
