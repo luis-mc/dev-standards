@@ -17,8 +17,8 @@ code:
   - claude/plugins/docs/scripts/render_artifacts.py
   - claude/plugins/docs/scripts/publish_hourly.py
   - claude/plugins/docs/scripts/plan_rows_check.py
-  - claude/plugins/docs/scripts/hook_after_command.py
-  - claude/plugins/docs/scripts/hook_end_of_turn.py
+  - claude/plugins/docs/scripts/hook_post_tool_use.py
+  - claude/plugins/docs/scripts/hook_stop_artifacts.py
   - claude/plugins/docs/tests/test_artifacts_dp7.py
   - claude/plugins/docs/tests/test_artifacts_dl429.py
   - claude/plugins/docs/tests/test_artifacts_ds258.py
@@ -346,8 +346,8 @@ Source: claude/plugins/docs/scripts/project_artifacts.py
 Source: claude/plugins/docs/scripts/render_artifacts.py
 Source: claude/plugins/docs/scripts/ci_live.py
 Source: claude/plugins/docs/templates/project-artifact.css
-Source: claude/plugins/docs/scripts/hook_after_command.py
-Source: claude/plugins/docs/scripts/hook_end_of_turn.py
+Source: claude/plugins/docs/scripts/hook_post_tool_use.py
+Source: claude/plugins/docs/scripts/hook_stop_artifacts.py
 Source: claude/plugins/docs/scripts/hook_session_start_artifacts.py
 
 | Path | Holds |

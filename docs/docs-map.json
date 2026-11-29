@@ -19,9 +19,6 @@
     "claude/plugins/delivery/.claude-plugin/plugin.json": [
       "docs/features/delivery/spec.md"
     ],
-    "claude/plugins/delivery/commands/*.md": [
-      "docs/features/delivery/spec.md"
-    ],
     "claude/plugins/delivery/hooks/hooks.json": [
       "docs/features/delivery/spec.md"
     ],
@@ -35,6 +32,9 @@
       "docs/features/delivery-speed/spec.md"
     ],
     "claude/plugins/delivery/scripts/*.py": [
+      "docs/features/delivery/spec.md"
+    ],
+    "claude/plugins/delivery/skills/*/SKILL.md": [
       "docs/features/delivery/spec.md"
     ],
     "claude/plugins/delivery/templates/**": [
@@ -97,13 +97,13 @@
     "claude/plugins/docs/scripts/artifact_*.py": [
       "docs/features/artifacts/spec.md"
     ],
-    "claude/plugins/docs/scripts/hook_after_command.py": [
-      "docs/features/artifacts/spec.md"
-    ],
-    "claude/plugins/docs/scripts/hook_end_of_turn.py": [
+    "claude/plugins/docs/scripts/hook_post_tool_use.py": [
       "docs/features/artifacts/spec.md"
     ],
     "claude/plugins/docs/scripts/hook_session_start_artifacts.py": [
+      "docs/features/artifacts/spec.md"
+    ],
+    "claude/plugins/docs/scripts/hook_stop_artifacts.py": [
       "docs/features/artifacts/spec.md"
     ],
     "claude/plugins/docs/scripts/plan_rows_check.py": [

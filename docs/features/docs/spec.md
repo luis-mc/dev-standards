@@ -52,7 +52,7 @@ flowchart LR
 
 `docs-setup` and `design-system-setup` follow the setup pattern (plan first, do the work after a yes, one line per step, a summary with Done, Left for you and What you can do now, safe to run again). See [the setup skills guide](../../guides/setup-skills.md) for a flow of each.
 
-Skills: `docs-setup`, `feature-spec-new`, `docs-index`, `docs-check`, `docs-note`. Scripts: `docs_setup.py`, `docs_index.py`, `docs_fold.py`, `docs_check.py`, `docs_work.py`, `docs_lib.py`, `hook_stop.py`, `hook_session_start.py`.
+Skills: `docs-setup`, `feature-spec-new`, `docs-index`, `docs-check`, `docs-note`. Scripts: `docs_setup.py`, `docs_index.py`, `docs_fold.py`, `docs_check.py`, `docs_work.py`, `docs_lib.py`, `hook_stop_docs.py`, `hook_session_start_docs.py`.
 
 ## 5. Functional requirements
 
@@ -134,8 +134,8 @@ flowchart TB
   lib --> check[docs_check.py]
   lib --> work[docs_work.py]
   index --> check
-  lib --> hs[hook_stop.py]
-  lib --> hss[hook_session_start.py]
+  lib --> hs[hook_stop_docs.py]
+  lib --> hss[hook_session_start_docs.py]
   hooks[hooks/hooks.json] --> hs
   hooks --> hss
   tpl[templates/] --> setup
@@ -196,8 +196,8 @@ Source: claude/plugins/docs/scripts/docs_fold.py
 Source: claude/plugins/docs/scripts/docs_check.py
 Source: claude/plugins/docs/scripts/docs_work.py
 Source: claude/plugins/docs/scripts/docs_lib.py
-Source: claude/plugins/docs/scripts/hook_stop.py
-Source: claude/plugins/docs/scripts/hook_session_start.py
+Source: claude/plugins/docs/scripts/hook_stop_docs.py
+Source: claude/plugins/docs/scripts/hook_session_start_docs.py
 Source: claude/plugins/docs/hooks/hooks.json
 Source: claude/plugins/docs/templates/feature-spec.md
 

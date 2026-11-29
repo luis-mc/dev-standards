@@ -185,7 +185,7 @@ Goal: each delivery and orchestration rule is a mechanical check in the plugins 
 
 | ID | Rule (imperative) | Source | Scope | Kind | The check reads | Today |
 |---|---|---|---|---|---|---|
-| DL-60 | On every task state change, update the task and publish Full Progress in the same turn. | owner lesson | G | STOP | `pending --json` | Y artifacts `hook_end_of_turn.py` (R8.3) |
+| DL-60 | On every task state change, update the task and publish Full Progress in the same turn. | owner lesson | G | STOP | `pending --json` | Y artifacts `hook_stop_artifacts.py` (R8.3) |
 | DL-61 | Merged into ARTIFACTSPEC R9.8. |
 | DL-62 | Merged into ARTIFACTSPEC R9.11. |
 | DL-63 | Merged into ARTIFACTSPEC R8.19 (DS303). The docs plugin's end-of-turn hook owns the past-due Expected check; the delivery Stop check is removed. |

@@ -39,7 +39,6 @@ EXPECTED = (
     "claude/plugins/delivery/rules/clarifying-questions.md",
     "claude/plugins/docs/rules/project-artifacts.md",
     "claude/plugins/project-setup/skills/claude-setup/assets/.claude/rules/agents-and-integration.md",
-    "claude/plugins/project-setup/skills/claude-setup/assets/.claude/rules/clarifying-questions.md",
     "claude/plugins/project-setup/skills/claude-setup/assets/.claude/rules/delivery-timing.md",
 )
 

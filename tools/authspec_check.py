@@ -738,10 +738,12 @@ def check_citations_in_gates(spec: Spec) -> list[Finding]:
 # §27.2 (test gate) and §27.3 (static gate) do not cite the ID, and §27.4
 # (audit map) cites neither the ID nor a section that holds it. The count may
 # fall but never rise. When a change lowers it, lower this number in the same
-# change, so the gain is kept. Counted on 2026-11-29 (DS326: 206 -> 205).
-UNCITED_CEILING = 205
+# change, so the gain is kept. Counted on 2026-11-29 (DS326: 206 -> 205;
+# DS331: removed rows R2.1-R2.5 no longer count, 205 -> 201).
+UNCITED_CEILING = 201
 
 _RANGE_RE = re.compile(r"\bR(\d+)\.(\d+)\s*[–-]\s*R\1\.(\d+)\b")
+REMOVED_ROW_RE = re.compile(r"^- \*\*R\d+\.\d+[a-z]?\*\* — Removed\b")
 
 
 def uncited_ids(spec: Spec) -> list[str] | None:
@@ -769,6 +771,9 @@ def uncited_ids(spec: Spec) -> list[str] | None:
     out = []
     for ident, lines in spec.definitions().items():
         if ident in cited:
+            continue
+        # A removed row keeps its ID but holds no rule a gate could reach (D371).
+        if REMOVED_ROW_RE.search(spec.lines[lines[0] - 1]):
             continue
         if any(lo <= lines[0] <= hi for lo, hi in spans):
             continue

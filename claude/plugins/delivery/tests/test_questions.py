@@ -12,7 +12,6 @@ import hook_post_tool as P
 
 NOW = datetime(2026, 10, 18, 14, 0, tzinfo=timezone.utc)
 PLUGIN = SCRIPTS.parent
-ASSET = PLUGIN.parent / "project-setup/skills/claude-setup/assets/.claude/rules/clarifying-questions.md"
 LONG = "Should RELEASE-29 merge now, given that the smoke test of RELEASE-28 passed an hour ago and CI is green?"
 
 
@@ -152,11 +151,6 @@ class RulesDeliveryTests(unittest.TestCase):
     def test_no_delivery_folder_gets_nothing(self):
         import tempfile
         self.assertIsNone(run("hook_session_start.py", tempfile.mkdtemp(prefix="nodl-"), {}))
-
-    def test_setup_asset_is_the_plugin_copy(self):
-        self.assertEqual((PLUGIN / "rules/clarifying-questions.md").read_text(encoding="utf-8"),
-                         ASSET.read_text(encoding="utf-8"))
-
 
 if __name__ == "__main__":
     unittest.main()
