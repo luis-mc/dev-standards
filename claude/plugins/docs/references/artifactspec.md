@@ -502,7 +502,8 @@ docs/artifacts/
   `checkout`, `switch`, `stash`, `add`, `worktree add` or `worktree remove`, nor a
   `gh` command that writes. The git calls it makes are read-only: `rev-parse`,
   `symbolic-ref`, `status`, `diff`, `log`, `show`, `ls-files`, `config --get` and
-  `worktree list`. Verified by `test_writing_commands_change_files_and_leave_git_alone`
+  `worktree list`. The `gh` calls it makes are read-only too: `pr list`,
+  `pr view`, `run list` and `run view`. Verified by `test_writing_commands_change_files_and_leave_git_alone`
   and `test_only_read_only_git_is_run`.
 - **R4.14** — Retired in 1.8.0: the script commits nothing (R4.13). A writing command
   changes only paths under `docs/artifacts/` (and `.gitignore` for `init` and
@@ -756,6 +757,8 @@ The templates hold `{{placeholders}}`: `title`, `fonts_link`, `design_css`,
   contract. A project's `design.css` needs only the accent tokens: the page,
   surface, ink and rule tokens and the size tokens come from the default, and
   a file that sets them is accepted with a warning that they are ignored.
+  `design set` and `check` refuse a `design.css` that lacks an accent token,
+  or its dark value, and name the token.
 - **R5.12** — A project's own design is found by the `feature-artifact-new` or
   `full-progress-artifact-new` skill, in this order: design-token files,
   Tailwind or theme configuration, CSS custom properties in the app, the live
@@ -883,7 +886,11 @@ double-click.
 - **R5.29** — The full-progress artifact's rendered file stays a fragment
   beginning with `<meta charset="utf-8">` and then `<title>`, with no `<html>`,
   `<head>` or `<body>`, as the Artifact tool expects. Verified by `full_progress_is_a_fragment_beginning_with_title`
-  and `check_r529_full_progress_fragment`.
+  and `check_r529_full_progress_fragment`. Every HTML page the plugin writes
+  (feature pages, the Full Progress repo copy, its publish copy and its local
+  copy) declares UTF-8 in its first 1024 bytes, so a page opened as a local
+  file shows `·` and `…` correctly. The artifact host wraps the fragment and
+  keeps the tag.
 
 **Links to the feature files**
 
@@ -973,6 +980,11 @@ double-click.
   statuses. Records written before this requirement stay valid.
   The same warning applies to a lede that names a train
   label such as `train-2026-10-11-47` or a pull request as `#NN`; both go stale.
+  `check` also warns, never as an error, when the Full Progress lede names
+  `RELEASE-n` and a higher-numbered release is Live:
+  `content/full-progress/meta.json: the lede names RELEASE-14 but RELEASE-35 is live; update it with edit-content`.
+  `render` prints the same line as a note. Only the release number is
+  compared; the record keeps no content change times.
 
 - **R5.38** — Right under the stamp, a feature artifact shows `Full Progress
   published: DD Mon HH:MM (<timezone_label>)` in `<p class="full-progress-published">`,
@@ -1409,6 +1421,34 @@ double-click.
   Full Progress draws the project decisions in a section titled `Project decisions`, as R5.20 to R5.23 draw a
   feature's. `docs_index.py` lists them in `docs/architecture/decisions.md` with the scope `project`. Verified
   by `test_ds333_project_decisions`.
+- **R5.68** — Live CI runs (DS295). At `pending --refresh` and `render`, the
+  plugin asks `gh` for the workflow runs of each open task and release:
+  `gh pr view N --json headRefOid,mergeCommit`, then
+  `gh run list --commit <sha> --json name,status,conclusion,url,createdAt,updatedAt,headBranch,event`
+  for the PR head and, once merged, the merge commit; runs whose branch is the
+  release's `tag`; and, for a task with no PR, runs of a pushed branch named
+  `<task-id>-*`. Live and Dropped tasks are not fetched. The runs are stored on
+  the task as `ci_runs` (`fetched_at`, `runs` with `name`, `state`, `url`,
+  `created`, `updated`, `kind`). The fetch is read-only (R4.13) and takes an
+  injectable runner. `CLAUDE_ARTIFACTS_NO_GH=1` skips it. With no `gh`, no
+  network or any error, the runs stored last stay with their fetched time, and
+  the render never fails. `ci_runs` is not part of the publish fingerprint.
+  Verified by `claude/plugins/docs/tests/test_ds295_live_ci.py`.
+- **R5.69** — A release row in the next-releases table shows the PR link and
+  each workflow run of the PR head commit: workflow name, state (queued,
+  running, passed, failed, cancelled), a link to the run, the start time as UTC
+  HH:MM, and the duration (finished) or the elapsed time at fetch (running). A
+  carrier PR row shows the PR runs; a release under it shows its tag runs and
+  the merge commit runs. A release with no carrier shows the PR link and every
+  run. The runs show until the release is Live; a run list always says when it
+  was fetched. Each run is a `.ci-chip` with the status colours of the
+  checklist chips (`--done-bg` passed, `--failed` failed, `--running-bg`
+  queued, teal running). Only https run links are made. Verified by
+  `claude/plugins/docs/tests/test_ds295_live_ci.py`.
+- **R5.70** — A task row that has a PR, or a pushed branch `<task-id>-*` with
+  runs, shows the PR link and the same run list (R5.69) as a compact cell under
+  the Item. No column is added; the Full Progress fonts and widths are
+  unchanged. Verified by `claude/plugins/docs/tests/test_ds295_live_ci.py`.
 
 ---
 
@@ -1557,6 +1597,15 @@ These are the task statuses. A decision has its own decision status (R5.16), and
   that names the fix: `task-add --release` for the release, then `--rides` on
   the task. It is a warning; the exit code is 0. Verified by
   `test_task_add_warns_without_a_release_to_ride`.
+- **R6.16** — A task with no `--expected` gets a default Expected by task type
+  (owner decision D2 of the artifacts feature). `task-add` and
+  `set-task-status` take `--type agent|ci|join|test|docs|study|release|other`;
+  the default type is `other`. The minutes are 15, 5, 10, 10, 15, 20, 30 and
+  30, in that order. The time is now plus those minutes, rounded up to 5
+  minutes, in the project's zone, and the basis (§6.6) reads
+  `default ETA, <type>: <n> min`. An explicit `--expected` wins; a To do or On
+  hold row stays `Not scheduled`. Verified by
+  `claude/plugins/docs/tests/test_artifacts_dp7.py`.
 
 ---
 
@@ -1906,12 +1955,16 @@ delivery watcher, merges are caught up at session start (R8.5).
   beside it is copied into the same folder, so each link opens offline. Each
   local page has `<meta http-equiv="refresh" content="60">` in its head; the
   repo copy and the publish copy do not. The page opens once in the default
-  browser per deferral (not with `--no-open`, with `CI` set, or with no
-  display); `local_opened` records it, and a second
+  browser per deferral (not with `--no-open`, with `CI` or
+  `CLAUDE_ARTIFACTS_NO_OPEN` set, or with no display); `local_opened` records it, and a second
   `mark-deferred` in the same deferral does not open it again. `<dir>` is
   `--local DIR`, else `work_root` of `.delivery/config.json`, else `work_root`
   of `machine.json` in the delivery machine folder, else the publish-copy
-  folder (with a warning that names `machine.json`). The path is recorded as
+  folder (with a warning that names `machine.json`). `--local DIR` may name
+  the work root, its `full-progress` folder or the full
+  `full-progress/<project slug>` folder: all three give the same folder, and a
+  nested `full-progress/full-progress` is never made. The command prints the
+  folder it used. The path is recorded as
   `local_path`. Both fields live under `deferred_local.<key>` in the git-ignored
   `.claude/artifacts-local.json`, never in the committed manifest (R4.26); the
   next writing command moves them out of an older manifest. While the deferral is active, every writing
@@ -2092,10 +2145,10 @@ delivery watcher, merges are caught up at session start (R8.5).
   to each hook and asserts the queue, the exit code and the output, including
   R8.4, R8.8 to R8.17 and INV-4, and that every hook does nothing without a
   manifest.
-- **R13.3** — Before release, the plugin is run on a scratch clone of the
-  plugin's own repository: its existing record is converted to this format,
-  rendered and checked with no findings, and a status change runs end to end
-  and the git state is unchanged.
+- **R13.3** — CI runs `project_artifacts.py check --no-render` on the record
+  of the plugin's own repository. It checks every record invariant except the
+  HTML render comparison (INV-3), because the committed pages are rendered by
+  the installed plugin and carry live stamps.
 - **R13.4** — `spec_check.py` passes on this document. The model and effort of
   each SKILL.md are checked by the `profiles` job of spec-lint, not by this
   plugin.
