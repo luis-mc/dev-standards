@@ -13,21 +13,16 @@ import math
 import os
 import statistics
 import sys
-from datetime import datetime, timezone
 from pathlib import Path
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hooklib as H  # noqa: E402
 
 KINDS = ("agent", "ci", "join")
 MIN_SAMPLES = 3
 
 
-def _ts(text):
-    if not isinstance(text, str) or not text:
-        return None
-    try:
-        dt = datetime.fromisoformat(text.strip().replace("Z", "+00:00"))
-    except ValueError:
-        return None
-    return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+_ts = H.parse_ts  # D356: the one definition is hooklib.parse_ts
 
 
 def _span(start, end):

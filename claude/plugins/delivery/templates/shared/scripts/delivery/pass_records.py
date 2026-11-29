@@ -52,13 +52,16 @@ import time
 from datetime import datetime, timezone
 from urllib.parse import quote
 
+sys.dont_write_bytecode = True  # importing delivery_common leaves no __pycache__ in scripts/delivery/
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import delivery_common as dc  # noqa: E402
+
 RECORDS_BRANCH = "ci-pass-records"
 SCHEMA = 1
 PUSH_TRIES = 5
 
 
-def now_iso() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+now_iso = dc.utc_now  # D356: the one definition is delivery_common.utc_now
 
 
 def git(root, *args, env=None, input_=None):
