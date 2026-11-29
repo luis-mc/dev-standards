@@ -1,39 +1,52 @@
 # dev-standards
 
-A toolkit of Claude Code plugins for building software to one set of standards.
+`dev-standards` is a public Claude Code plugin marketplace. Its plugins set up a repository to written standards, keep its docs and delivery rules, audit what already exists and fold long transcript output.
 
-This repo publishes **`dev-standards`**, a private Claude Code plugin
-marketplace. Install it once per machine. Then use its plugins from any
-project: scaffold a new product, write specs before you build, or audit what
-already exists. You no longer start from a blank repo and hope you remembered
-everything.
+## Plugins
 
-## Install (marketplace once per machine, plugins per project)
+| Plugin | Use it to | README |
+|---|---|---|
+| `luismc-agents` | get a second opinion on a hard design call or on audit findings, from a read-only architect agent | [agents](claude/plugins/agents/README.md) |
+| `luismc-audits` | audit a repository for security, performance or compliance problems, with findings ranked by severity | [audits](claude/plugins/audits/README.md) |
+| `luismc-delivery` | enforce delivery rules (trains, CI, agents, owner questions) in a repository that opts in with `.delivery/` | [delivery](claude/plugins/delivery/README.md) |
+| `luismc-docs` | keep docs, feature specs, the project record and normative specs to DOCSPEC and ARTIFACTSPEC | [docs](claude/plugins/docs/README.md) |
+| `luismc-project-setup` | generate a repository to STACKSPEC, add auth to AUTHSPEC, and apply an opinionated Claude Code config | [project-setup](claude/plugins/project-setup/README.md) |
+| `luismc-transcript-folds` | fold long diffs and finished shell commands in the transcript to one line each | [transcript-folds](claude/plugins/transcript-folds/README.md) |
+
+## Install
+
+Add the marketplace once per machine, then install the plugins you want:
+
+```
+/plugin marketplace add luis-mc/dev-standards
+/plugin install luismc-docs@dev-standards
+```
+
+From a shell, install a plugin for one project only:
 
 ```bash
 claude plugin marketplace add luis-mc/dev-standards   # once per machine
-# then, inside each project:
-claude plugin install luismc-audits@dev-standards --scope project
-claude plugin install luismc-agents@dev-standards --scope project
-claude plugin install luismc-project-setup@dev-standards --scope project
 claude plugin install luismc-docs@dev-standards --scope project
-claude plugin install luismc-delivery@dev-standards --scope project
-claude plugin install luismc-transcript-folds@dev-standards --scope project
 ```
 
-A machine that registered the marketplace under another name uses that name after the `@`.
-
-Plugins install at project scope. Each project turns on only what it uses.
-Run the `claude plugin marketplace add` line once per machine. Run the install lines inside each project.
+Use the same line for each plugin in the table. A machine that registered the marketplace under another name uses that name after the `@`.
 
 Already have a plugin installed at user scope? Uninstall it with `claude plugin uninstall <name>@dev-standards --scope user`. Then install it with `--scope project` inside each project.
 
-The repo is private. The install uses your existing git/gh credentials. You
-configure nothing extra.
+Claude Code tracks plugins by name, so a renamed plugin needs a clean install: `claude plugin uninstall <old-name>`, then install it again.
 
-Do you have older versions of these plugins installed? Remove them first
-(`claude plugin uninstall <old-name>`), then reinstall from the list above.
-Claude Code tracks plugins by name, so renamed plugins need a clean install.
+## Requirements
+
+- Claude Code.
+- Python 3.11 or newer, for the plugins with hooks or scripts (delivery, docs, project-setup).
+- git, and gh signed in, where a plugin uses them. Each plugin README lists what it needs.
+- Git Bash on Windows, because the hooks run through bash.
+
+agents, audits and transcript-folds need nothing beyond Claude Code.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE). To report a vulnerability, see [SECURITY.md](SECURITY.md). To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 
@@ -47,7 +60,7 @@ DOCSPEC (`claude/plugins/docs/references/docspec.md`) says where each document l
 - Each release gets one version, folded from one-line change notes.
 - Agent briefs and reports never reach the default branch.
 
-Skills: `docs-setup` (lay out a repo or move an existing one, dry run first), `feature-spec-new`, `docs-index`, `docs-check`, `docs-note`. Hooks remind the agent at session start and at the end of a turn when mapped code changed without docs; the docs gate blocks. The plugin is generic: nothing in it belongs to one project. See the plugin's `README.md`.
+Skills: `docs-setup` (lay out a repo or move an existing one, dry run first), `feature-spec-new`, `docs-index`, `docs-check`, `docs-note`, `design-system-setup`. Hooks remind the agent at session start and at the end of a turn when mapped code changed without docs; the docs gate blocks. The plugin is generic: nothing in it belongs to one project. See the plugin's `README.md`.
 
 ---
 
@@ -62,49 +75,14 @@ authentication, and a configured coding agent.
 Configures Claude Code itself, so every session in this repo (or on this
 machine) behaves the same way.
 
-Sets up:
-- A `CLAUDE.md` with your working conventions
-- `.claude/settings.json` — auto-compact window, output style, model split
-  (project level by default; you can pick user level or both)
-- A status line showing model, context, and rate-limit info
-- The Caveman output style
-- `.claude/rules/agents-and-integration.md` — how agents are run and work is
-  integrated (replaces `model-delegation.md`)
-- `~/.claude/rules/clarifying-questions.md` — gather every clarifying question
-  and ask them all at once; written only for a user-level setup outside a
-  project. In a project, `luismc-delivery` injects the rule each session, so
-  claude-setup writes no copy and removes an unchanged old one
-- `.claude/rules/delivery-timing.md` — ETA and train-timing rules; every rule
-  line in the three rule files ends with `<!-- check: DL-nn -->` / `Q-n`
-  naming the DELIVERYSPEC id that enforces it, or `<!-- advice -->`
-- `.delivery/config.json` (from `assets/delivery-config.json`, never
-  overwritten) and a `.delivery/` line in `.gitignore`; `luismc-delivery` in the
-  project's `enabledPlugins`; a user-level `no-tomorrow.mjs` Stop entry offered
-  for removal; and a table mapping your memory notes to the rule ids that now
-  enforce them (reported only, nothing deleted)
-- `.claude/hooks/effort_drift.py` — a SessionStart alias-drift warning
-- `enabledPlugins` — turns on all six plugins for the project, including
-  `luismc-transcript-folds` (project target only; other entries are kept, and an
-  entry you set to `false` stays)
-- `extraKnownMarketplaces.dev-standards` in the project's `.claude/settings.json`
-  when it is missing; an existing entry is never overwritten
-- On every run, at user level: the two transcript-folds chords (`ctrl+x d`,
-  `ctrl+x f`) merged into `~/.claude/keybindings.json`, because keybindings have
-  no project scope; an existing binding is never changed, and a chord bound to
-  something else is shown as a conflict for you to decide
-
-**Model split:** the main session runs on Sonnet. Switch to Opus with `/model`
-for planning or a risky review only. Subagents run on Sonnet and write the code.
-The auto-compact window is 150000 tokens, and the rule files go to the project
-only, never to both `~/.claude/rules` and the project. Every project gets the
-split. The skill asks whether to enforce it for all your projects too. Each run
-it also asks whether each model should run at medium or high effort. Medium is
-preselected for both Opus and the code agents (Sonnet). The skill writes your
-answer to the settings and to the rule file. Cloud agents run Opus and have no
-per-model entry. They default to medium through a top-level `effortLevel`.
+It applies opinionated defaults: a model split (the main session on Sonnet,
+Opus by `/model` for planning only, subagents on Sonnet) with a chosen effort,
+the Caveman output style, a status line, and key bindings for the transcript-folds chords.
+It writes `CLAUDE.md` and `.delivery/config.json` only when they are missing, and turns on the six plugins in the project.
+Every file it writes, and what you can do after: [setup-skills guide](docs/guides/setup-skills.md).
 
 The rule file also carries the integrate-once, deploy-once workflow. It cites
-the `scripts/delivery/*` tools that `tech-stack-setup` 12+ generates. At session
+the `scripts/delivery/*` tools that tech-stack-setup generates. At session
 start, the alias-drift warning tells you when the model an alias now resolves to
 has no saved effort. You can then re-run the skill. Every skill in the
 marketplace also pins its own model and effort in its frontmatter, from one
@@ -136,26 +114,8 @@ What you get when it finishes generating:
 - Consent-gated analytics wired to an endpoint you control, not a vendor's
 - Three-tier environment promotion (dev → staging → production)
 
-Since `STACKSPEC` 6.0.0 it also generates how work gets delivered. Every branch
-runs one gate command. The command writes a result you can verify against the
-branch's current head and base. A pre-push hook runs the fast guards. A merge
-script joins branches and stops at a conflict it cannot resolve. The ready pull
-request runs the only full CI run, end-to-end tests included, and a CI watcher
-follows it by commit. The default-branch run that follows skips a tree CI has
-already tested.
-
-Since 7.0.0 the gate installs from the lockfile before it checks anything. It
-stops at the first failure and gives up after 30 minutes. A merged train's
-branches, gate results and worktrees are removed automatically. GitHub keeps only
-the newest build artifact of each name (an installer, a bundle, a report).
-
-Since 7.1.0 the gate fetches its base first and runs only the end-to-end specs a
-change affects, the pre-push hook compares with the branch a push forks from,
-scanner checksums are pinned, runners are a repository setting, and a
-default-branch run skips merges that differ only in documentation. Branches add
-change notes instead of editing spec versions; the release folds them.
-
-Since 8.0.0 each delivery layer does only its share: a gate result stays valid while the base moves only by docs, lockfile changes widen only when they cannot be tied to a package, the join runs a quick check instead of a second full gate, a train branch is frozen while its ready PR's CI runs, runner problems are warned about, build-artifact workflows run only when their inputs change, each train's release notes carry its delivery log, and a product that ships a packaged program has CI start it and every worker it starts (the one new MUST).
+It also generates the delivery tooling: a branch gate with a result you can verify, a pre-push hook, a join script, CI and the scripts that clean up after a merge.
+The rules that tooling follows are in [DELIVERYSPEC](claude/plugins/delivery/references/deliveryspec.md).
 
 It supports four language tracks: **TypeScript, Go, Rust, and .NET**. Every
 vendor choice is yours: Postgres or MySQL, Neon or RDS, Vercel or Fly. The
@@ -200,12 +160,12 @@ Keeps a project's status in front of you. It makes one **feature artifact** per
 feature and one **full-progress artifact** for the whole project. Each has a
 status checklist, written content and a stamp of the last update. A feature
 artifact is a standalone HTML file in the repository
-(`docs/artifacts/feature-<slug>.html`). It opens by double-click and is never
+(`<record_dir>/feature-<slug>.html`, with `<record_dir>` (default `docs/artifacts`)). It opens by double-click and is never
 published. The full-progress artifact is the project's one claude.ai artifact.
 It is published once at the end of each turn (claude.ai allows 200 publishes per
 account per day), and it links to the feature files as local files.
 The plugin generates them from a record in the project's repository
-(`docs/artifacts/` in the working tree: a manifest, a task registry, content),
+(`<record_dir>` (default `docs/artifacts`) in the working tree: a manifest, a task registry, content),
 to the binding `ARTIFACTSPEC`. The plugin writes these files and never commits
 or pushes them. The project commits when it chooses. Status is typed in one
 place, so every view agrees. A deleted full-progress artifact is recreated from
@@ -290,7 +250,7 @@ more than one file.
 Interviews you about a feature, component, or migration. It asks about scope
 boundaries, what data must never be lost, how the feature should fail when a
 dependency goes down, and what happens on retries and duplicate requests. Then
-it writes a precise, numbered specification to `specs/<feature-name>.md`.
+it writes a precise, numbered specification from `assets/spec-template.md`: to `docs/` in a repo that follows DOCSPEC, else `specs/`.
 
 Every requirement in the spec gets a citable ID and a named test that proves it.
 Nothing goes in that cannot be verified. The skill stops once it has written the
@@ -308,31 +268,9 @@ write a spec, and again after every revision.
 
 ## `luismc-delivery` — make the delivery rules mechanical
 
-Rules written in a memory note get forgotten. This plugin turns them into
-checks. Hooks (Stop, PreToolUse, PostToolUse, SessionStart) and a watcher read
-a per-repository ledger, `.delivery/ledger.json`, and enforce trains and CI
-(merge on green, never `--auto`, one train in CI at a time), agent launches
-(ETA breakdown, concurrency caps, cloud first), owner questions (the
-questions wizard, context inside each question), and attribution. The
-rules are numbered in
-[`claude/plugins/delivery/references/deliveryspec.md`](claude/plugins/delivery/references/deliveryspec.md)
-(DL-nn, Q-n); the rule files `claude-setup` installs tag each line with the id
-that enforces it.
-
-`/luismc-project-setup:claude-setup` enables it for a project, writes
-`.delivery/config.json` (caps, work root, time zone, label patterns, ETA
-table, outbound deny list, `no_attribution`, `runners[]` with their repair
-commands) and git-ignores `.delivery/`. The plugin is built in `claude/plugins/delivery`.
-
-The config is checked by `delivery_config.py validate` (a JSON Schema in the
-plugin; unknown keys warn) and `delivery_doctor.py` self-checks the setup (config,
-gh sign-in, time zone, hooks, ledger). From 0.2.0 the watcher obeys the config
-(`watcher.push_trains|open_prs|merge_on_green`, `runner_plan.cancel_replaced_runs|
-hold_dependabot_during_train`), and `enforcement` sets the mode (`block`/`warn`), the block ceiling and an
-optional `.delivery/blocks.log`. From 0.3.0 a train is green only when every
-`watcher.ci_workflows` run succeeded on the PR head, DL-31 skips measured
-durations, and DL-76 (`pr_proven_jobs`) enforces one CI per release. See `claude/plugins/delivery/README.md` and
-DELIVERYSPEC section 6.
+It turns delivery rules into checks: hooks and a watcher keep a ledger of trains, CI, agents and owner questions, and block what breaks a rule.
+It needs a `.delivery/` folder in the project, Python 3.11 or newer, git and gh; without `.delivery/` it does nothing.
+Commands, hooks, config keys and what it sends: [delivery plugin README](claude/plugins/delivery/README.md).
 
 ## `luismc-transcript-folds` — keep long diffs and commands from flooding the transcript
 
