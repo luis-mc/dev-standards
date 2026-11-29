@@ -38,8 +38,10 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(m["docs/specs/stack-auth.md"], "docs/architecture/stack-auth.md")
         self.assertEqual(m["docs/guides/notes/setup.md"], "docs/guides/setup.md")
         self.assertEqual(m["docs/guides/notes/release-runbook.md"], "docs/guides/runbooks/release-runbook.md")
-        self.assertEqual(m["docs/guides/research/r1.md"], "docs/archive/research/r1.md")
-        self.assertEqual(m["docs/design/specs/web.md"], "docs/archive/design-specs/web.md")
+        self.assertNotIn("docs/guides/research/r1.md", m)  # R2.7: never moved to docs/archive/
+        self.assertNotIn("docs/design/specs/web.md", m)
+        self.assertTrue(any(f.startswith("left in place: docs/guides/research/r1.md") for f in findings))
+        self.assertTrue(any(f.startswith("left in place: docs/design/specs/web.md") for f in findings))
         self.assertEqual(m["docs/work/agents/BRIEF.md"], "AGENTS.md")
         self.assertEqual(m["docs/work/artifacts/manifest.json"], "docs/project/manifest.json")
         self.assertNotIn("docs/work/agents/reports/T1.md", m)

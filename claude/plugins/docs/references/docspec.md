@@ -173,7 +173,6 @@ These are the owner's choices of 31 October 2026, from the documentation standar
     ├── guides/      setup, runbooks/, how-to guides
     ├── reference/   generated
     ├── project/     the artifacts record
-    ├── archive/     superseded docs, never binding
     ├── _site/       generated, git-ignored
     └── work/        branch-only
 ```
@@ -193,7 +192,7 @@ These are the owner's choices of 31 October 2026, from the documentation standar
 
   Nobody edits them by hand. `docs_check.py` fails a stale one (G1, G2). A branch that changes the docs runs `docs_index.py build` and commits the generated files with its change, except `docs/_site/` (R2.6).
 - **R2.6** — `docs/_site/` MUST be git-ignored. `docs/index.html` is committed and links into `_site/`. When `_site/` is missing, its search says to run `docs_index.py build`.
-- **R2.7** — `docs/archive/` holds superseded docs. A doc moved there keeps a link to its replacement. Nobody cites it as a rule.
+- **R2.7** — A replaced doc is deleted, not archived. Git history keeps the old text. No doc moves to `docs/archive/`. A project that still has `docs/archive/` passes the checks; nothing there is binding and nobody cites it as a rule.
 
 ---
 
@@ -231,7 +230,7 @@ These are the owner's choices of 31 October 2026, from the documentation standar
   - `code` (a list of globs; MAY be empty for a feature with no code yet)
 
   It SHOULD also carry `design_system` (rule IDs cited), `last_verified` (a date) and `artifact` (the feature artifact's file name). `docs_check.py` reports a missing or invalid key (F1).
-- **R4.3** — `status: live` means the code has shipped and the checks pass. `building` marks unfinished parts `NOT YET IMPLEMENTED`. `retired` moves the spec to `archive/` (R2.7).
+- **R4.3** — `status: live` means the code has shipped and the checks pass. `building` marks unfinished parts `NOT YET IMPLEMENTED`. `retired` means the feature is gone; the spec is then deleted (R2.7).
 - **R4.4** — The values of `apps` and `topics` MUST come from the lists in `docs/docs.json` when those lists are not empty. A feature that two apps use lists both, and the index shows it under both.
 - **R4.5** — Retired: merged into R2.5.
 
@@ -465,7 +464,7 @@ These are the owner's choices of 31 October 2026, from the documentation standar
 
 The design system is the one home of a project's UX rules, tokens, components and words (R11.2, R11.3). This section fixes how it is laid out, versioned and approved, so every project keeps it the same way. The skill `design-system-setup` and the script `design_system.py` build and keep it.
 
-- **R15.1** — `docs/design-system/` MUST hold only `README.md`, `approvals.json` and version folders. A version folder is `v` and a whole number from 1 (`v1`, `v2` ...), numbered without a gap, or the single draft `next-version`. An old version may move to `docs/archive/design-system-vN/` (R2.7); a missing number is not a gap when its folder is there. `design_system.py init` creates the layout from `templates/design-system/` and never overwrites a file.
+- **R15.1** — `docs/design-system/` MUST hold only `README.md`, `approvals.json` and version folders. A version folder is `v` and a whole number from 1 (`v1`, `v2` ...), numbered without a gap, or the single draft `next-version`. An old version may be deleted (R2.7) when its entry in `approvals.json` gets `"retired"` with the date; a missing number is not a gap then. A version moved to `docs/archive/design-system-vN/` before this rule is not a gap either. `design_system.py init` creates the layout from `templates/design-system/` and never overwrites a file.
 - **R15.2** — Every version folder MUST hold `README.md` (status and what the version is), `CHANGES.md` (the change list from the version before, entries `- C<n>: ...`), `ux-rules.md` (numbered rules with IDs `UX-<n>`, each naming its guard), `components.md` (numbered sections), `tokens.md` (colour, type, spacing), `content.md` (the words users see and the retired words, R11.3) and `review-visuals/index.html` (an offline gallery the owner reviews, built by `design_system.py visuals`, loading nothing from the network). A folder is self-contained: it links only inside itself and to the management README. The root `README.md` MUST state what lives there, the order of work (R15.3) and the promotion steps (R15.4).
 - **R15.2a** — The gallery MUST draw the design, not only print the Markdown. It reads `tokens.md` and `components.md` as they are and draws: colour swatches, type, spacing, radius and shadow samples, and one sample for every numbered component section (a section named like the starter's has its own drawing; a rule section such as "Shared component rules" is drawn as a short annotated sample of what the rules govern). A section with no drawing, for example one a project added, MUST be listed under "Not drawn" by name. Light and dark samples sit side by side when `tokens.md` has dark values; otherwise only light is drawn and the page says no dark values were found. A token a sample needs that is missing or not a plain value (a name instead of a hex colour, an unparsable size) is drawn with a neutral fallback and a visible "token missing: <name>" label, and every gap is listed at the top of the gallery. Contrast uses WCAG 2.2 AA (4.5:1 for text, 3:1 for large text and UI parts), computed from relative luminance, and each text and background pair, and each component's text on its fill, shows its ratio and a pass or FAIL word. The text sections (Version, Changes, Rules, Components, Tokens, Words) stay below the drawn samples. The page uses no script, no font file and no network.
 - **R15.3** — Order of work: the highest numbered folder is the version every app follows and the guard tests enforce (until `v1` exists, `next-version`). Every design change, even a typo, goes into `next-version`. UI work for a new version starts only after the owner approves the version and an audit of the apps, and then approves the implementation (`approve-implementation`). UI fixes that restore what the current version promises are allowed at any time. Code and comments cite rules by ID without a version or path.

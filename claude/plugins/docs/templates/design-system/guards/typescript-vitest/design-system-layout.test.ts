@@ -24,7 +24,7 @@ export const layoutProblems = (
     .map(([n]) => Number(n.slice(1)))
     .sort((a, b) => a - b);
   for (let k = 1; k <= (numbers[numbers.length - 1] ?? 0); k++) {
-    // a missing number is no gap when its folder sits in docs/archive/ (R2.7)
+    // a missing number is no gap when approvals.json marks it retired, or its folder sits in an older docs/archive/ (R2.7)
     if (!numbers.includes(k) && !archived(k)) problems.push(`v${k}/: versions are numbered v1, v2 ... without a gap`);
   }
   return problems;
@@ -37,7 +37,7 @@ describe('the design system folder', () => {
     expect(layoutProblems([['README.md', false], [DRAFT, true], ['v1', true]])).toEqual([]);
     expect(layoutProblems([['tokens.md', false]])).toHaveLength(1);
     expect(layoutProblems([['v2', true]])).toHaveLength(1);
-    expect(layoutProblems([['v2', true]], (n) => n === 1)).toEqual([]); // v1 is in docs/archive/
+    expect(layoutProblems([['v2', true]], (n) => n === 1)).toEqual([]); // v1 is retired
     expect(layoutProblems([['1', true]])).toHaveLength(1);
   });
 
