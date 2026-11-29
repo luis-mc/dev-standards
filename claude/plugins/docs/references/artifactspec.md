@@ -1325,14 +1325,16 @@ double-click.
   offset) and `release_waits_on` (a list of other existing release IDs, no cycle). They
   are set with `--pr`, `--release-start` and `--release-waits-on` on `task-add` and
   `set-task-status`, and only on a release. They are in the publish fingerprint.
+  `--pr` takes `N` or `#N`, and an empty value clears a field.
 - **R5.56** — A release that waits on others is never live before them: its Live ETA is
-  the latest of its own and theirs. Rows are sorted by that ETA.
+  the latest of its own and theirs. The timeline and the table are sorted by that ETA;
+  a dependency comes first on a tie.
 - **R5.57** — When any release is open (R5.60), a table follows the
   timeline: Item, Live ETA, CI, Waits on, Status. A `tr.pr` row per PR, its releases as
   `tr.ch` rows (the last `tr.ch.last`), each with the sub-line `<task id> · in PR N`.
-- **R5.58** — In the same case the timeline is a tree: a left bar, a trunk at x=22, 18px
+- **R5.58** — In the same case the timeline is a tree: a 4px left bar, a trunk at x=22, 18px
   elbows into each release, labels at x=46, dashed arrows for release-waits-on-release,
-  no dashed box. The figure is at most 880 wide, about 52 per release row.
+  no dashed box. The figure is at most 880 wide, about 52 per release row, and uses the page font.
 - **R5.59** — Nothing needs hand input. For an open release with no `pr`, the PR is read
   from `.delivery/ledger.json`: the train whose `branch` is `<TASK-ID>-integration` belongs to
   the release with that task ID, and its `pr` is the release's PR. For an open release with no
