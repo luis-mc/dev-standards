@@ -12,9 +12,9 @@
     "title": "Full Progress: dev-standards",
     "url": "https://claude.ai/artifact/Niw1dVxGJczpzPrnyg2arv",
     "file": "full-progress-dev-standards.html",
-    "published_sha256": "ced2e4312e35b9a6d7d5656b477457613f4c4c2d200c96f048c1907c22e01de0",
-    "published_at": "2026-11-29T17:59+00:00",
-    "published_fingerprint": "244788ea2b4f90d94f5ff9156620f28e615e187f2edfb0d64f8dbf8767bf8a04"
+    "published_sha256": "001013b9df3907f0b79e060f7a177c415c9502192bd8d4822a33cb2c36af54f8",
+    "published_at": "2026-11-29T21:37+00:00",
+    "published_fingerprint": "facd328d9e2a0f686b509f1e62321cd8e4672c41032f1625022fc044eb4ea120"
   },
   "feature_artifacts": [
     {
@@ -37,7 +37,7 @@
         "STACKSPEC",
         "tech-stack-setup"
       ],
-      "updated": "2026-11-29T17:47+00:00"
+      "updated": "2026-11-29T21:35+00:00"
     },
     {
       "key": "transcript-folds",
@@ -54,7 +54,7 @@
   "project_prefixes": [
     "DS"
   ],
-  "updated": "2026-11-29T17:59+00:00",
+  "updated": "2026-11-29T21:37+00:00",
   "retired": [],
   "deleted": [
     {

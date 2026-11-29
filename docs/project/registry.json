@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-11-29T17:55+00:00",
+  "updated": "2026-11-29T21:33+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -13958,6 +13958,18 @@
       "no_release": "a config change in this repository only",
       "expected_basis": "config set; needs delivery 1.78.0+ installed and the watcher restarted",
       "waits_on": "owner"
+    },
+    {
+      "id": "DS345",
+      "owner": "project",
+      "app": "",
+      "status": "Live",
+      "item": "Apply new project config after plugin update (claude-setup)",
+      "detail": "Owner said Apply on 29 Nov. Run claude-setup for this project, then record the installed plugin versions as applied.",
+      "expected": "29 Nov",
+      "changed": "2026-11-29T21:33+00:00",
+      "no_release": "local project settings only",
+      "started": "2026-11-29T21:16+00:00"
     },
     {
       "id": "DU1",

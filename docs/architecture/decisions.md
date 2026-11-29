@@ -351,6 +351,8 @@ Feature decisions come from each feature's `decisions.json` (and the Decisions t
 | delivery-speed | D385 | Which label does the renderer print for the runner kind pool? | Runner pool | decided | 2026-11-29 |
 | delivery-speed | D386 | Which model profile do the delivery-ci-setup and delivery-onboard skills use? | Mechanical: Sonnet, medium | decided | 2026-11-29 |
 | delivery-speed | D387 | What happens to the delivery helper copies that differ (D356)? | Leave them | decided | 2026-11-29 |
+| delivery-speed | D388 | Apply the new project config after the plugin update (delivery 1.78.0, docs 2.35.0, project-setup 1.25.0)? | Apply | decided | 2026-11-29 |
+| delivery-speed | D389 | Apply the plugin project config in this repo, the source of the plugins? | Decline | decided | 2026-11-29 |
 | delivery-speed | D39 | Runner pool: persistent or ephemeral runners? | Persistent only | decided | 2026-11-04 |
 | delivery-speed | D4 | Point 4: what does the pre-push hook do when it cannot reach GitHub? | Allow and warn | decided | 2026-10-11 |
 | delivery-speed | D40 | Runner pool: how are test databases offered? | One shared DB sidecar | decided | 2026-11-04 |
