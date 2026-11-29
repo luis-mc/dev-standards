@@ -20,7 +20,7 @@ A new foldable section in every project's Full Progress page, folded by default.
 - **In progress:** run, why, where, started, and now (the current step, or "waiting for a runner").
 - **Latest 20 finished:** result, run, why, where, total time, finish time. Each row opens to a bar per step: GitHub queue, then every job step; a failed step is marked.
 - **Why** is the trigger: ready PR, push to the default branch, agent branch, schedule, re-run by the owner, or a fallback with its wait.
-- **Where** is the runner kind and name: Linux pool, Windows service, GitHub-hosted, Claude cloud.
+- **Where** is the runner kind and name: Runner pool, Windows service, GitHub-hosted, Claude cloud.
 - The approved sample is the "New in Full Progress: CI runs" section of the Shared CI Plan page.
 
 Data:
