@@ -113,6 +113,8 @@ Light per `python3 tools/ci_areas.py --branch-advice` ("light: test locally only
 | `spec_check.py` (all specs) | 0 errors, 0 warnings |
 | `spec_check.py .../stack-profile.md` | 0 errors, 0 warnings |
 | `change_notes.py check --config tools/change-notes.json` | ok |
-| `docs_check.py` | 2 M1 errors before the `Docs: none` commit (see notes); rerun below |
+| `docs_check.py` | 2 M1 errors before the `Docs: none` commit (see notes); 0 errors, 0 warnings after it |
 
 The session guard refused the first plain runs of `test_rule_tags.py` and `test_setup_pattern.py` (unmeasured suites). Each was then run once with `run_suite.py --measure`, as the guard says.
+
+READY
