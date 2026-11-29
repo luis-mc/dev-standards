@@ -433,6 +433,9 @@ jobs:
       - name: Prove the warn-mode report still holds (DP8)
         run: python3 -I claude/plugins/delivery/tests/test_delivery_report.py
 
+      - name: Prove the kit's shipped tests pass in a fresh adopting project (DL390)
+        run: python3 -I claude/plugins/delivery/tests/test_kit_suite_sim.py
+
   delivery-smoke:
     name: delivery - packaged-program smoke test
     needs: areas
