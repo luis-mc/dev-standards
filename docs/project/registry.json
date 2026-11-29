@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-11-29T09:14+00:00",
+  "updated": "2026-11-29T09:17+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -13320,15 +13320,13 @@
       "id": "DS315",
       "owner": "project",
       "app": "",
-      "status": "Waiting",
+      "status": "Live",
       "item": "Review 3 cleanup: local leftovers and finished branches",
       "detail": "D345: local leftovers deleted (42 MB) and branches DL403, DS298, DS300 deleted; the five DS312 branches go after RELEASE-213 merges",
-      "expected": "29 Nov ~09:40",
-      "changed": "2026-11-29T09:06+00:00",
-      "expected_basis": "the five DS312 branches go after RELEASE-213 merges",
+      "expected": "29 Nov",
+      "changed": "2026-11-29T09:15+00:00",
       "no_release": "cleanup: local files and branches only",
-      "started": "2026-11-29T08:46+00:00",
-      "waits_on": "work"
+      "started": "2026-11-29T08:46+00:00"
     },
     {
       "id": "DS316",
@@ -13429,6 +13427,70 @@
       "changed": "2026-11-29T09:14+00:00",
       "rides": "DS314",
       "started": "2026-11-29T08:47+00:00"
+    },
+    {
+      "id": "DS325",
+      "owner": "project",
+      "app": "",
+      "status": "Running",
+      "item": "RELEASE: public files and AUTHSPEC decisions",
+      "detail": "Join DS316 part 1 (licence, READMEs, manifests, marketplace, SECURITY, CONTRIBUTING, validate in CI) and DS319 (D372-D379); ready PR, CI, watcher merges on green, fold, record Live",
+      "expected": "29 Nov ~10:02",
+      "changed": "2026-11-29T09:15+00:00",
+      "release": 214,
+      "phases": [
+        {
+          "name": "agents",
+          "start": "2026-11-29T09:20+00:00",
+          "end": "2026-11-29T09:45+00:00"
+        },
+        {
+          "name": "join",
+          "start": "2026-11-29T09:45+00:00",
+          "end": "2026-11-29T09:52+00:00"
+        },
+        {
+          "name": "ci",
+          "start": "2026-11-29T09:52+00:00",
+          "end": "2026-11-29T10:00+00:00"
+        },
+        {
+          "name": "merge",
+          "start": "2026-11-29T10:00+00:00",
+          "end": "2026-11-29T10:02+00:00"
+        }
+      ],
+      "risk": {
+        "label": "fix round",
+        "minutes": 15
+      },
+      "started": "2026-11-29T09:15+00:00"
+    },
+    {
+      "id": "DS326",
+      "owner": "project",
+      "app": "",
+      "status": "Running",
+      "item": "AUTHSPEC decisions D372-D379",
+      "detail": "Eight decided conflicts applied to AUTHSPEC, the route map and the check",
+      "expected": "29 Nov ~09:50",
+      "changed": "2026-11-29T09:17+00:00",
+      "expected_basis": "default ETA, other: 30 min",
+      "rides": "DS325",
+      "started": "2026-11-29T09:17+00:00"
+    },
+    {
+      "id": "DS327",
+      "owner": "project",
+      "app": "",
+      "status": "Running",
+      "item": "Public files: licence, READMEs, manifests, SECURITY, CONTRIBUTING",
+      "detail": "D347 MIT, D348 full kit, D354 Python 3.11 stated, validate --strict in CI; README rows left by RELEASE-213",
+      "expected": "29 Nov ~09:50",
+      "changed": "2026-11-29T09:17+00:00",
+      "expected_basis": "default ETA, other: 30 min",
+      "rides": "DS325",
+      "started": "2026-11-29T09:17+00:00"
     },
     {
       "id": "DU1",
