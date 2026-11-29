@@ -731,7 +731,7 @@ call `pass_records.py check|write` itself.
 result is not green. `ci_watch.py SHA --context NAME ...` waits for statuses with the same exit codes as the
 workflow watch (0, 1, 4).
 
-## Tests (in `tools/` of this repository)
+## Tests (in `claude/plugins/<plugin>/tests/`)
 
 - `claude/plugins/delivery/tests/test_delivery_gate.py` — branch_gate, gate_verify, fast_guards, join (light check,
   train freeze)
@@ -895,14 +895,14 @@ change: minor                          # patch | minor | major
 One or two sentences for the change log.
 ```
 - `change_notes.py check [--base-ref REF]` (a `gate.json` step `change-notes`,
-  scope `always`, `pre_push: true`): on a branch that is not a release branch,
-  fails when the diff against the base changes a spec's `**Version:**` line or
+  scope `always`, `pre_push: true`): on every branch, fails when the diff against the base changes a spec's `**Version:**` line or
   its change-log section, or any `CHANGELOG*` file, and names the files and the
   fix ("add a change note instead"). A spec is any file listed in `gate.json`
   `specs` (default: `docs/specs/*.md`); its change-log section is the heading
   named in `gate.json` `changelog_heading` (default: a heading starting
-  `What changed`). Release branches: `gate.json` `release_branches` (globs;
-  default `["*-integration", "release/*"]`).
+  `What changed`). The one exception is the fold commit: on the default branch,
+  a change that deletes a change note is the fold, and only its notes are
+  checked. A release or integration branch has no exemption (DS320).
 - `change_notes.py check --staged`: the same check on the staged changes (index
   against HEAD), run by the pre-commit hook so the edit is refused at commit time
   (STACKSPEC §13.8); a repository with no commit yet or no change-note settings
@@ -930,8 +930,8 @@ One or two sentences for the change log.
   `changelog_heading` for that spec; `""` = the spec has no change log, so only
   its version is guarded and bumped) and `plugins` (globs of plugin manifests).
   A note may also carry `plugin: <path of plugin.json>` (with or without
-  `spec:`); `check` refuses a `"version"` edit in a listed manifest off release
-  branches, and `fold` bumps that `"version"` by the highest kind of the notes
+  `spec:`); `check` refuses a `"version"` edit in a listed manifest on every
+  branch except in the fold commit, and `fold` bumps that `"version"` by the highest kind of the notes
   naming it (no change-log entry).
 - Template `gate.json`s get the step; the README documents notes and fold.
 

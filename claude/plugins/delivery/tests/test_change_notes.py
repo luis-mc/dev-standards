@@ -6,8 +6,8 @@ copied from the plugin assets, a minimal gate.json and two specs, then runs
 `change_notes.py check` / `fold` in it.
 
 "Every check must be able to fail" is proved two ways: the scenarios hold both
-sides of each rule (an edit that is refused on a feature branch and accepted on a
-release branch), and a mutation pass breaks one rule in a copy of the script and
+sides of each rule (an edit that is refused on every branch and accepted only in
+the fold commit on the default branch), and a mutation pass breaks one rule in a copy of the script and
 requires the scenario guarding it to fail. An undetected mutant fails this run.
 
 Run:  python3 claude/plugins/delivery/tests/test_change_notes.py [--no-mutants] [-k SUBSTRING]
@@ -258,6 +258,7 @@ def sc_check_changelog_file(t: T, s: Path) -> None:
 
 
 def sc_release(t: T, s: Path) -> None:
+    # DS320: a version edit is refused on every branch; only the fold commit on the default branch may make one.
     for name in ("DS5-integration", "release/7.1"):
         b = box(s)
         b.branch(name)
@@ -265,24 +266,29 @@ def sc_release(t: T, s: Path) -> None:
         b.write("CHANGELOG.md", "# Changelog\n\n- x\n")
         b.commit("release edits")
         r = b.check()
-        t.check("%s accepts Version and CHANGELOG edits" % name, r.code == 0 and "release branch" in r.out, r.text)
-    b = box(s, {"release_branches": ["train-*", "hotfix/**"]})
-    b.branch("train-7")
-    b.write("CHANGELOG.md", "# Changelog\n\n- x\n")
-    b.commit("cl")
-    t.check("a custom release glob accepts", b.check().code == 0)
-    b.git("checkout", "-q", "-b", "DS5-integration", "main")
-    b.write("CHANGELOG.md", "# Changelog\n\n- y\n")
-    b.commit("cl")
-    t.check("the default glob is replaced by a custom one", b.check().code == 1)
-    b.git("checkout", "-q", "-b", "hotfix/a/b", "main")
-    b.write("CHANGELOG.md", "# Changelog\n\n- z\n")
-    b.commit("cl")
-    t.check("a ** glob matches nested names", b.check().code == 0)
-    b.git("checkout", "-q", "--detach", "train-7")
-    b.git("branch", "-f", "train-pointing", "HEAD")
-    t.check("a detached HEAD uses the branches that point at it", b.check().code == 0)
-    t.check("--branch overrides", b.check("--branch", "DS5-plain").code == 1)
+        t.check("%s refuses Version and CHANGELOG edits" % name, r.code == 1 and "alpha.md:3:" in r.out, r.text)
+        t.check("%s: the message names the default branch" % name, "default branch after the release merges" in r.out, r.text)
+        t.check("%s: the message no longer names a release branch" % name, "release branch" not in r.out, r.text)
+    f = box(s)
+    f.git("checkout", "-q", "-b", "work", "main")
+    f.note("DS5-a", "docs/specs/alpha.md", "minor", "Added.")
+    f.commit("note")
+    f.git("checkout", "-q", "main")
+    f.git("merge", "-q", "--ff-only", "work")
+    f.git("branch", "-q", "base", "HEAD")
+    r = f.fold()
+    f.commit("fold")
+    r = f.check("--base-ref", "base")
+    t.check("the fold commit on the default branch passes", r.code == 0 and "fold commit" in r.out, r.text)
+    r = f.check("--base-ref", "base", "--branch", "DS5-integration")
+    t.check("the same fold on another branch is refused", r.code == 1, r.text)
+    h = box(s)
+    h.git("branch", "-q", "base", "HEAD")
+    h.write("docs/specs/alpha.md", SPEC_A.replace("7.0.0\n\n## 1", "7.1.0\n\n## 1"))
+    h.commit("hand bump")
+    r = h.check("--base-ref", "base")
+    t.check("a hand edit on the default branch is refused", r.code == 1 and "alpha.md:3:" in r.out, r.text)
+    t.check("--branch overrides", f.check("--base-ref", "base", "--branch", "DS5-plain").code == 1)
 
 
 def sc_custom_specs(t: T, s: Path) -> None:
@@ -464,7 +470,7 @@ def sc_config(t: T, s: Path) -> None:
     b.git("checkout", "-q", "-b", "DS14-integration", "main")
     b.write("docs/specs/alpha.md", SPEC_A.replace("7.0.0\n\n## 1", "7.1.0\n\n## 1"))
     b.commit("release bump")
-    t.check("--config: release_branches is honoured", cfg_run(b, "check").code == 0)
+    t.check("--config: a release branch may not edit a version (DS320)", cfg_run(b, "check").code == 1)
     b.git("checkout", "-q", "-b", "release/9", "main")
     b.write("CHANGELOG.md", "# Changelog\n\n- x\n")
     b.commit("cl")
@@ -536,7 +542,7 @@ def sc_plugins(t: T, s: Path) -> None:
     t.check("a plugin version edit fails and names file:line", r.code == 1 and "%s:4:" % PLUGIN in r.out and "version" in r.out, r.text)
     t.check("and points at a change note", "change note" in r.out, r.text)
     b.git("checkout", "-q", "-b", "DS16-integration")
-    t.check("a release branch accepts a plugin version edit", cfg_run(b, "check").code == 0)
+    t.check("a release branch refuses a plugin version edit (DS320)", cfg_run(b, "check").code == 1)
     n = box_cfg(s, dict(CFG, plugins=[]))
     n.branch("DS16-unlisted")
     n.write(PLUGIN, PLUGIN_JSON.replace("2.3.4", "2.4.0"))
@@ -624,7 +630,16 @@ def sc_staged(t: T, s: Path) -> None:
     r = run(cmd, p.root)
     t.check("staged: a plugin version edit fails", r.code == 1 and "plugin.json:4:" in r.out, r.text)
     r = staged(b, "--branch", "TC10-integration")
-    t.check("staged: a release branch is exempt", r.code == 0 and "release branch" in r.out, r.text)
+    t.check("staged: a release branch is not exempt (DS320)", r.code == 1, r.text)
+    f = box(s)
+    f.note("TC10-a", "docs/specs/alpha.md", "minor", "Added.")
+    f.commit("note on main")
+    f.fold()
+    f.git("add", "-A")
+    r = staged(f)
+    t.check("staged: the fold commit on the default branch passes", r.code == 0 and "fold commit" in r.out, r.text)
+    r = staged(f, "--branch", "TC10-integration")
+    t.check("staged: the same fold off the default branch fails", r.code == 1, r.text)
     c = box(s)
     c.git("checkout", "-q", "-b", "TC10-other")
     c.write("docs/specs/alpha.md", BUMPED)
@@ -669,7 +684,7 @@ def sc_staged_hook(t: T, s: Path) -> None:
     c.git("checkout", "-q", "-b", "TC10-integration")
     c.write("docs/specs/alpha.md", BUMPED)
     c.git("add", "-A")
-    t.check("hook: a release branch may edit the version", hook_run(c).code == 0)
+    t.check("hook: a release branch may not edit the version (DS320)", hook_run(c).code == 1)
     d = box(s)
     d.write(".githooks/pre-commit", hook.read_text(encoding="utf-8"))
     d.git("rm", "-q", "--cached", "scripts/delivery/gate.json")
@@ -718,7 +733,7 @@ def sc_plugin_notes(t: T, s: Path) -> None:
     i.branch("DS17-integration")
     i.write("plugins/p/scripts/run.py", "print(1)\n")
     i.commit("script")
-    t.check("a release branch is not asked for a note", cfg_run(i, "check").code == 0)
+    t.check("a release branch is asked for a note too (DS320)", cfg_run(i, "check").code == 1)
 
 
 def sc_pending(t: T, s: Path) -> None:
@@ -779,7 +794,9 @@ SCENARIOS = [
 
 # (script, old text, new text, scenarios that must notice). Each breaks one rule.
 MUTANTS = [
-    ("change_notes.py", "if not release:\n        base_ref", "if True:\n        base_ref", ["release"]),
+    ("change_notes.py", "return cfg[\"default_branch\"] in names and deletes_a_note(root, cfg, base)", "return True", ["release", "staged"]),
+    ("change_notes.py", "return cfg[\"default_branch\"] in names and deletes_a_note(root, cfg, base)", "return cfg[\"default_branch\"] in names", ["release"]),
+    ("change_notes.py", "return cfg[\"default_branch\"] in names and deletes_a_note(root, cfg, base)", "return deletes_a_note(root, cfg, base)", ["release", "staged"]),
     ("change_notes.py", "if VERSION_RE.match(text) or text.startswith(\"**Version:**\"):", "if False:", ["check-version"]),
     ("change_notes.py", "elif rng and rng[0] <= no <= rng[1]:", "elif False:", ["check-changelog"]),
     ("change_notes.py", "if re.match(r\"(?i)^changelog\"", "if re.match(r\"^NEVER\"", ["check-changelog-file"]),

@@ -14,12 +14,15 @@ A change note is docs/specs/changes/<task-id>-<slug>.md:
     ---
     One or two sentences for the change log.
 
-check (a gate.json step, scope "always", pre_push): on a branch that is not a
-release branch, fails when the diff against the base (the merge base with REF)
-changes a spec's **Version:** line or its change-log section, a plugin
+check (a gate.json step, scope "always", pre_push): on every branch, fails when
+the diff against the base (the merge base with REF), or the staged change with
+--staged, changes a spec's **Version:** line or its change-log section, a plugin
 manifest's "version" line, or any CHANGELOG* file; each offence is named as file:line with the fix (add a change note
-instead). It also fails on a malformed note. On a release branch only the notes
-are checked. With "plugin_notes_required" set, it also fails (branch diff only, not
+instead). It also fails on a malformed note. The one exception is the fold
+commit: on the default branch, a change that deletes a change note is the fold,
+and only its notes are checked (owner decision, DS320: only the fold commit on
+the default branch may change a version). A release or integration branch has no
+exemption. With "plugin_notes_required" set, it also fails (branch diff only, not
 --staged) when the diff changes a file of a plugin (the folder holding its
 .claude-plugin/plugin.json) and no note names that plugin's manifest; paths matching
 "plugin_note_exempt" globs (tests, say) need no note.
@@ -46,7 +49,8 @@ starting with this text; default "What changed"), "changelog_headings" (an objec
 spec path -> heading overriding that for one spec; "" means the spec has no change
 log, so only its version is guarded and bumped), "plugins" (globs of plugin
 manifests whose "version" is guarded; default none), "release_branches" (globs;
-default *-integration and release/*), "default_branch" (default main),
+default *-integration and release/*; validated here, read by other tools, not an
+exemption), "default_branch" (default main),
 "plugin_notes_required" (default false), "plugin_note_exempt" (globs; default none),
 "known_lists" (globs of known-breach lists that only shrink; default scripts/design/*.known.json).
 
@@ -62,7 +66,6 @@ from __future__ import annotations
 
 import argparse
 import datetime
-import fnmatch
 import json
 import re
 import sys
@@ -229,8 +232,21 @@ def missing_plugin_notes(root: Path, cfg: dict, paths: list[str], notes: list["N
     return found
 
 
-def is_release_branch(names: list[str], cfg: dict) -> bool:
-    return any(fnmatch.fnmatchcase(n, g) for n in names for g in cfg["release_branches"])
+def deletes_a_note(root: Path, cfg: dict, base: str | None) -> bool:
+    """True when the change deletes a change note: the mark of the fold commit.
+    base None: the staged change (index against HEAD)."""
+    args = ["diff", "--name-only", "--no-renames", "--diff-filter=D", "-z"]
+    args += ["--cached"] if base is None else [base, "HEAD"]
+    out = dc.run_git(args, cwd=root, check=False).stdout
+    folder = cfg["notes_dir"] + "/"
+    return any(f.startswith(folder) and f.endswith(".md") and not f.endswith("/README.md")
+               for f in out.split(chr(0)) if f)
+
+
+def is_fold(root: Path, cfg: dict, names: list[str], base: str | None) -> bool:
+    """DS320: only the fold commit on the default branch may change a version. Every other branch,
+    a release or integration branch too, is checked in full."""
+    return cfg["default_branch"] in names and deletes_a_note(root, cfg, base)
 
 
 def branch_names(root: Path, forced: str | None) -> list[str]:
@@ -406,14 +422,16 @@ def cmd_check(args: argparse.Namespace) -> int:
     cfg = load_config(root, args.config)
     notes, problems = read_notes(root, cfg)
     names = branch_names(root, args.branch)
-    release = is_release_branch(names, cfg)
-    if not release and args.staged:
+    fold = False
+    if args.staged:
         # The index against HEAD: what the commit about to be made changes. No base ref, no fetch.
         if dc.rev("HEAD", root) is not None:  # a repository with no commit yet has nothing to protect
+            fold = is_fold(root, cfg, names, None)
+        if dc.rev("HEAD", root) is not None and not fold:
             out = dc.run_git(["diff", "--cached", "--name-only", "--no-renames", "-z"], cwd=root).stdout
             for path in sorted(f for f in out.split(chr(0)) if f):
                 problems += path_offences(root, cfg, "HEAD", "", path)
-    elif not release:
+    else:
         base_ref = args.base_ref or "origin/" + cfg["default_branch"]
         if dc.rev(base_ref, root) is None:
             raise dc.DeliveryError("base ref '%s' not found. Run 'git fetch' or pass --base-ref." % base_ref)
@@ -421,20 +439,22 @@ def cmd_check(args: argparse.Namespace) -> int:
         if mb.returncode != 0 or not mb.stdout.strip():
             raise dc.DeliveryError("HEAD and '%s' have no common ancestor" % base_ref)
         base = mb.stdout.strip()
-        paths = list(dc.changed_files(base, root))
-        for path in paths:
-            problems += path_offences(root, cfg, base, "HEAD", path)
-        problems += missing_plugin_notes(root, cfg, paths, notes)
+        fold = is_fold(root, cfg, names, base)
+        if not fold:
+            paths = list(dc.changed_files(base, root))
+            for path in paths:
+                problems += path_offences(root, cfg, base, "HEAD", path)
+            problems += missing_plugin_notes(root, cfg, paths, notes)
     if problems:
         print("change-notes: FAIL")
         for p in problems:
             print("  " + p)
-        if not release:
-            print("Do not edit a spec's or plugin's version, a spec's change log, or a CHANGELOG file, on a feature branch.")
+        if not fold:
+            print("Do not edit a spec's or plugin's version, a spec's change log, or a CHANGELOG file, on any branch.")
             print("Add a change note instead (and one for each changed plugin): %s/<task-id>-<slug>.md with 'spec:' (or 'plugin:') and 'change: patch|minor|major'." % cfg["notes_dir"])
-            print("It is folded into the version and the change log on the release branch (change_notes.py fold).")
+            print("It is folded on the default branch after the release merges (DL-24).")
         return dc.EXIT_FAIL
-    print("change-notes: ok (%s)" % ("release branch" if release else "no version, change-log or CHANGELOG edits"))
+    print("change-notes: ok (%s)" % ("fold commit on the default branch" if fold else "no version, change-log or CHANGELOG edits"))
     return dc.EXIT_OK
 
 
@@ -596,7 +616,7 @@ def cmd_pending(args: argparse.Namespace) -> int:
             len(waiting), "" if len(waiting) == 1 else "s"))
         for w in waiting:
             print("  " + w)
-        print("Fold them: change_notes.py fold (on a release branch), then push.")
+        print("Fold them: change_notes.py fold (on the default branch, after the release merges), then push.")
         return dc.EXIT_FAIL
     print("change-notes: nothing waits to be folded")
     return dc.EXIT_OK
@@ -607,7 +627,7 @@ def main() -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     conf = argparse.ArgumentParser(add_help=False)
     conf.add_argument("--config", help="settings JSON (relative to the repository root) used instead of scripts/delivery/gate.json")
-    c = sub.add_parser("check", parents=[conf], help="fail on a version or change-log edit off a release branch")
+    c = sub.add_parser("check", parents=[conf], help="fail on a version or change-log edit (only the fold commit on the default branch may make one)")
     c.add_argument("--base-ref", help="base to diff against (default origin/<default_branch>); the merge base is used")
     c.add_argument("--staged", action="store_true", help="judge the staged changes (index against HEAD), as the pre-commit hook does; no base ref")
     c.add_argument("--branch", help="branch name to judge (default: the checked-out branch)")
