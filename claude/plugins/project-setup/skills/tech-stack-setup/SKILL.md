@@ -387,6 +387,7 @@ process in its README. A product never edits its copy, because it never has one.
 Two governance rules worth knowing before proposing a change (`§20`):
 
 - **A new `MUST` is a major version only when it breaks a conforming product (`§20`).**
-- **Promoting a `CHOICE` to a `SHOULD` or `MUST` is a major version, and naming a
-  vendor anywhere in the spec is a defect, not an edit.** Technology belongs in
+- **Promoting a `CHOICE` to a `SHOULD` or `MUST` is always a major version, and naming a
+  vendor anywhere in the spec is a defect, not an edit.** A promotion always grades
+  products that were conforming. Technology belongs in
   the catalog.

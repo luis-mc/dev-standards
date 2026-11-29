@@ -1988,8 +1988,9 @@ Every item is checkable regardless of stack.
 
 - Semantic versioning. **A new `MUST` is a major version only when it breaks a
   conforming product.**
-- Promoting a `CHOICE` to a `SHOULD` or `MUST` is a major version. Naming a
-  vendor anywhere in this document is a defect, not an edit.
+- Promoting a `CHOICE` to a `SHOULD` or `MUST` is always a major version: a
+  promotion always grades products that were conforming. Naming a vendor
+  anywhere in this document is a defect, not an edit.
 - Products record the `STACKSPEC` version they satisfy in their Stack Profile.
 - A conflict between a product's needs and this spec is resolved by a recorded
   deviation with a named approver, not by silent divergence.
