@@ -20,7 +20,7 @@ code:
   - claude/plugins/project-setup/tests/test_project_setup_fixes.py
   - claude/plugins/project-setup/tests/test_dl334_pr_allow_rules.py
   - claude/plugins/project-setup/tests/test_check_stack_rust.py
-last_verified: 2026-11-27
+last_verified: 2026-11-29
 ---
 # Project setup (luismc-project-setup)
 
@@ -111,7 +111,7 @@ The hook reads only the current turn from the end of the transcript, in 1 MiB bl
 
 **R5.23** — The CI workflow that `claude-setup` ships (`assets/ci/dev-standards.yml`) takes its Node version from the project. A step picks the first file that exists of `.nvmrc`, `.node-version`, `.tool-versions` and a `package.json` that names a Node version (`engines.node` or `volta.node`), and `actions/setup-node` reads it with `node-version-file`. With none of them, the workflow uses Node 24. It never pins Node 22. (DL332)
 
-**R5.24** — `claude-setup` writes the project allow rules `Bash(gh pr create:*)`, `Bash(gh pr ready:*)` and `Bash(gh pr edit:*)` into `permissions.allow` of the project's `.claude/settings.json`. It merges with the entries there, adds no duplicate and never adds `gh pr merge`. The rules asset carries the DL-73 exception: on repositories the owner owns, agents may open pull requests, mark them ready and edit their title and description. Issues, comments, reviews, email and messages stay drafts, and merging stays the owner's. (DL334, D290 to D292)
+**R5.24** — `claude-setup` writes the project allow rules `Bash(gh pr create:*)`, `Bash(gh pr ready:*)` and `Bash(gh pr edit:*)` into `permissions.allow` of the project's `.claude/settings.json`. It merges with the entries there, adds no duplicate and never adds `gh pr merge`. The rules asset carries the DL-73 exception: on repositories the owner owns, an agent may open pull requests and edit their title and description. Who opens a ready PR is DL-08; who merges is DL-03. Issues, comments, reviews, email and messages stay drafts. (DL334, D290 to D292)
 
 **R5.25** — The shipped pre-commit hook matches secret-shaped names with case: an UPPER_CASE `*_KEY`, `*_TOKEN`, `*_SECRET` or `*_PASS` name matches `=` or `:` then a value; a lower- or mixed-case name matches only the way `.gitleaks.toml` does, `=` then a value or `:` then a quoted value. Typed names (`path_key: &str`), Rust paths (`path_key::Name`) and CSS selectors pass; a quoted or assigned value is still blocked. `DATABASE_URL` keeps its wider shape. (DL358)
 

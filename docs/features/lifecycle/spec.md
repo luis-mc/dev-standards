@@ -14,7 +14,7 @@ code:
   - claude/plugins/docs/templates/design-system/guards/**
   - claude/plugins/delivery/templates/lifecycle/**
   - claude/plugins/delivery/templates/shared/scripts/delivery/lifecycle_*.py
-last_verified: 2026-11-26
+last_verified: 2026-11-29
 ---
 # Install, update and remove
 
@@ -94,13 +94,13 @@ stateDiagram-v2
 
 **R1.2** — Every lifecycle UI string comes from the words table and no banned word appears (LC-2, LC-31).
 
-**R1.3** — The updater passes the conformance runner (LC-3 to LC-7, LC-25, LC-26, LC-28).
+**R1.3** — See delivery-speed R5.27 (LC-3 to LC-7, LC-25, LC-26, LC-28).
 
-**R1.4** — Each target in `targets` that the pull request affects passes its lane (DL-125); a target it does not affect is proven by a pass record from the default branch. A path that maps to no target runs every target. Each target lists `inputs` (path globs) and the file may list `no_target` paths. The lane covers: install, upgrade, broken update and rollback, downgrade refused, remove, purge, leftover scan and package lints (LC-8 to LC-21, LC-29, LC-32, LC-33). LC-32 requires the artifact name `<Product>-<version>-<os>-<arch>.<ext>` per target. A system not in `targets` is not checked.
+**R1.4** — See delivery-speed R5.29 (DL-125). Each target lists `inputs` (path globs) and the file may list `no_target` paths. The lane covers: install, upgrade, broken update and rollback, downgrade refused, remove, purge, leftover scan and package lints (LC-8 to LC-21, LC-29, LC-32, LC-33). LC-32 requires the artifact name `<Product>-<version>-<os>-<arch>.<ext>` per target. A system not in `targets` is not checked.
 
 **R1.5** — The UI parts use the shared templates and tokens only and render without overlap or clipping (LC-22 to LC-24, LC-30).
 
-**R1.6** — An opt-out names an owner decision, a reason and a review date; past the date the check fails again (LC-27).
+**R1.6** — See delivery-speed R5.30 (LC-27).
 
 ## 5. Tests
 
