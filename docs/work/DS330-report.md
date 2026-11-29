@@ -1,6 +1,6 @@
 # DS330 report: docs plugin
 
-Status: in progress.
+Status: done.
 
 ## Applied
 
@@ -93,3 +93,15 @@ The join must apply these. Without the `Source:` fixes `docs_check.py` reports m
 - `docs/project/registry.json` task details name old files as history: leave them.
 
 ## Tests run
+
+Run the way `.github/workflows/spec-lint.yml` runs them, on the final head:
+
+- `python3 -I claude/plugins/docs/tests/test_<x>.py` for render_artifacts, project_artifacts, artifacts_ar59/ar60/ar63/ar66/ar67, artifacts_dp7, artifacts_ds219/ds256/ds258/ds272/ds278, artifacts_dl173/dl251/dl259/dl260/dl264/dl269/dl429, project_artifacts_hooks, ds_guard_templates (vitest, real), ds_enforcement, spec_check: all pass.
+- `python3 -I -m unittest discover -s claude/plugins/docs/tests -t claude/plugins/docs/tests`: pass (includes the 4 new tests).
+- `spec_check.py` on docspec.md and artifactspec.md: 0 errors (1 warning in docspec, there before this task).
+- `claude plugin validate claude/plugins/docs`: passed.
+- `python3 tools/plugin_smoke.py`: 6 plugins, 0 failed.
+- `change_notes.py check --config tools/change-notes.json`: ok.
+- `python3 claude/plugins/docs/scripts/docs_check.py`: 4 S1 errors, all the old hook paths in the `Source:` lines of `docs/features/artifacts/spec.md` and `docs/features/docs/spec.md`. The fixes are under Not mine. No stale generated file was reported.
+
+NOT READY: the join must apply the Not mine `Source:` fixes in docs/features/{artifacts,docs}/spec.md, or docs_check fails S1
