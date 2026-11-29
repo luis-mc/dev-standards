@@ -127,37 +127,37 @@ flowchart LR
 
 **R5.1** — A project has feature artifacts and exactly one full-progress artifact. Creating the first feature artifact creates Full Progress when none exists.
 
-**R5.2** — A task's status is stored once, in `<record_dir>/registry.json`. Every checklist and tile is generated from it.
+**R5.2** — Implements ARTIFACTSPEC INV-1 (the registry in `<record_dir>/registry.json`).
 
-**R5.3** — `set-task-status` updates the registry, renders each page that shows the task, and writes the files in one run.
+**R5.3** — Implements ARTIFACTSPEC R7.2.
 
 **R5.4** — Implements ARTIFACTSPEC R7.3 (`set-task-status` and the nine statuses of ARTIFACTSPEC section 6.1).
 
-**R5.5** — Rendering is deterministic: the same record and stamp give identical HTML.
+**R5.5** — Implements ARTIFACTSPEC R7.4.
 
-**R5.6** — A writing command refuses a change that adds a finding, but not one that leaves earlier findings in place.
+**R5.6** — Implements ARTIFACTSPEC R7.1 and R7.1a.
 
-**R5.7** — A feature artifact is never published and has no URL. Only Full Progress is published.
+**R5.7** — Implements ARTIFACTSPEC R9.5.
 
-**R5.8** — Full Progress needs a publish only when what the owner sees changes. A detail-only change does not.
+**R5.8** — Implements ARTIFACTSPEC R9.6.
 
-**R5.9** — When claude.ai refuses a publish for its daily limit, the publish is deferred until the reset, and the end-of-turn hook does not block on it.
+**R5.9** — Implements ARTIFACTSPEC R9.7 (the deferral).
 
-**R5.9a** — While the publish is deferred, `mark-deferred` writes a local copy of Full Progress: the repo copy, with every `feature-*.html` beside it so each row link opens offline. The folder is `<work root>/full-progress/<project slug>/`. `--local DIR` may also name the `full-progress` folder or the full `full-progress/<project slug>` folder; all three give the same folder, and a nested `full-progress/full-progress` is never made. The command prints the folder used. The work root is `--local DIR`, else `work_root` in the project's `.delivery/config.json`, else `work_root` in `machine.json` of the delivery machine folder, else the publish-copy folder with a warning. Each local page has a 60-second auto-refresh tag; the repo and publish copies do not. The page opens in the browser once per deferral, recorded as `local_opened`; `local_opened` and `local_path` live in the git-ignored `.claude/artifacts-local.json`, never in the committed manifest (DS298 U11); it never opens when `CI` or `CLAUDE_ARTIFACTS_NO_OPEN` is set, and the artifact tests set the second (DS283). Every writing command refreshes the copies until the reset. (DL246, DL264, D245, D246; ARTIFACTSPEC R9.7)
+**R5.9a** — Implements ARTIFACTSPEC R9.7 (the local copy; DL246, DL264, D245, D246, DS283, DS298 U11). The artifact tests set `CLAUDE_ARTIFACTS_NO_OPEN`.
 
-**R5.10** — Full Progress is published at least every 60 minutes while work is open (a task is Running, Waiting or Needs you).
+**R5.10** — Implements ARTIFACTSPEC R9.8.
 
-**R5.11** — A release's Expected time is the end of its last phase. Without `--expected`, a write sets it from the phases; an `--expected` that differs is refused.
+**R5.11** — Implements ARTIFACTSPEC R5.41.
 
-**R5.11b** — `--expected` takes `DD Mon HH:MM` as well as `DD Mon ~HH:MM`, and stores the second form. Expected is optional on a To do or On hold row and shows as `Not scheduled`; Running and Waiting need one.
+**R5.11b** — Implements ARTIFACTSPEC R6.6.
 
-**R5.11c** — When `mark-published` refuses a stale copy, it names the steps in order: `pending --json --refresh`, publish the copy unedited, `mark-published` again. The end-of-turn hook says to make every status change before running `pending`.
+**R5.11c** — Implements ARTIFACTSPEC R9.10, R9.11 and R9.12.
 
-**R5.11a** — A release has a number, `RELEASE-n`. `--release` takes the next one past the delivery ledger and the record; `--release N` sets or corrects it and refuses a number in use. A phase may cross midnight: its end rolls to the next day. A phase given as HH:MM that starts before the previous phase ends is the next day, with or without a gap between them (DL359). When the ledger knows the number of an Item's `RELEASE-n` lead, `check` gives the exact `set-task-status <id> --release <n>` command.
+**R5.11a** — Implements ARTIFACTSPEC R5.45 and R5.52 (DL359).
 
-**R5.11d** — A project's `design.css` is checked against the accents contract: the token contract minus the page, surface and ink tokens (`--paper`, `--surface`, `--surface-2`, `--ink`, `--ink-muted`, `--rule`, `--rule-strong`) and the size tokens. `design set` and `check` accept a file without them; a file that sets them is accepted with the ignored-tokens warning; a missing accent token, or its dark value, is refused and named. The plugin's own default design keeps the full contract. (DL259; ARTIFACTSPEC R5.11)
+**R5.11d** — Implements ARTIFACTSPEC R5.11 (DL259).
 
-**R5.12** — A finished feature artifact can be retired. Its tasks and decisions are kept. Its file and content are deleted.
+**R5.12** — Implements ARTIFACTSPEC R4.31 to R4.36.
 
 **R5.13** — `promote-to-spec` writes a feature artifact's content to a feature spec in the luismc-docs template.
 
@@ -169,15 +169,15 @@ flowchart LR
 
 **R5.17** — The Full Progress and feature pages show the generator badge in the header (`luismc-docs X.Y.Z` and its latest flag) and use the plugin's default page colours and 0.9x font sizes; a project's `design.css` changes accents only (see [Documentation standard plugin](../docs/spec.md) R5.16 to R5.18). The latest flag does not make a page stale: INV-3 compares pages without it. (DL239)
 
-**R5.17a** — Every HTML page the docs plugin writes declares UTF-8 in its first 1024 bytes, so a page opened as a local file shows `·` and `…` correctly. A feature page has `<meta charset="utf-8">` in its head. The Full Progress fragment begins with `<meta charset="utf-8">`, then `<title>`; the artifact host wraps the fragment and keeps the tag. The local copy is the repo copy, so it carries the tag too. (DL260; ARTIFACTSPEC R5.29)
+**R5.17a** — Implements ARTIFACTSPEC R5.27 and R5.29 (DL260).
 
-**R5.37a** — `check` warns (never an error) when the Full Progress lede names `RELEASE-n` and a higher-numbered release is Live. The text is `content/full-progress/meta.json: the lede names RELEASE-14 but RELEASE-35 is live; update it with edit-content`. `render` prints the same line as a note. Only the release-number test exists; the record keeps no content change times. (DL251, ARTIFACTSPEC R5.37)
+**R5.37a** — Implements ARTIFACTSPEC R5.37 (DL251).
 
 **R5.18** — Implements ARTIFACTSPEC R9.12 (AR70).
 
 **R5.19** — Implements ARTIFACTSPEC R6.15 (AR70).
 
-**R5.20** — Full Progress is published once after a burst of record changes. While the previous publish, or the last record change, is less than `full_progress.settle_sec` seconds old (default 60, in `.delivery/config.json`), `pending` does not list it and the end-of-turn hook says `Full Progress changes are settling; publish once after the last change` instead of blocking. Once the window has passed and the page still differs, it is asked for as before. `mark-published` warns when the previous publish was inside the window. The hourly fail-safe is not delayed. At the end of a turn only the previous publish holds it back: changes made seconds before the turn ends are asked for once, at that turn end. (AR72, ARTIFACTSPEC R9.13)
+**R5.20** — Implements ARTIFACTSPEC R9.13 (AR72).
 
 **R5.21** — Implements ARTIFACTSPEC R9.14 (AR72).
 
@@ -185,45 +185,45 @@ flowchart LR
 
 **R5.23** — Implements ARTIFACTSPEC R5.53 and R5.54 (AR77).
 
-**R5.24** — A task with no `--expected` gets a default Expected by task type. `task-add` and `set-task-status` take `--type agent|ci|join|test|docs|study|release|other`; the default is `other`. The minutes are 15, 5, 10, 10, 15, 20, 30 and 30. The time is now plus those minutes, rounded up to 5 minutes, in the project's zone, and the basis reads `default ETA, <type>: <n> min`. An explicit `--expected` wins; a To do or On hold row stays `Not scheduled`. (DP7, owner decision D2)
+**R5.24** — Implements ARTIFACTSPEC R6.16 (DP7, owner decision D2). Proof: `claude/plugins/docs/tests/test_artifacts_dp7.py`.
 
 **R5.25** — Past-due Expected follows ARTIFACTSPEC R8.19, the one past-due check: warn once, then block a Running or Waiting row more than 60 minutes past due, naming `overdue-sweep`. `overdue-sweep` is this plugin's command that moves such a row to Needs you. (DP7, owner decisions D2 and C12)
 
-**R5.26** — A release is the main unit and a pull request is its carrier. `task-add` and `set-task-status` take `--pr N` (or `#N`), `--release-start TIME` and `--release-waits-on RELEASE-n[,RELEASE-m]`; an empty value clears one. The fields sit on a release only. A waits-on entry must name another existing release, with no cycle. Without `pr` and `release-waits-on` on any open release, the timeline keeps its older look. (DS256, ARTIFACTSPEC R5.55)
+**R5.26** — Implements ARTIFACTSPEC R5.55 and R5.60 (DS256).
 
-**R5.27** — A release that waits on others is never live before them: its Live ETA is the latest of its own and theirs. The timeline and the table are sorted by that ETA; a dependency comes first on a tie. (DS256, ARTIFACTSPEC R5.56)
+**R5.27** — Implements ARTIFACTSPEC R5.56 (DS256).
 
-**R5.28** — The timeline is a tree: a PR row with a 4px left bar and a trunk at x=22, an 18px elbow into each of its releases, dashed arrows from a release to the release it waits on, and no dashed box. It is at most 880 wide, about 52 per row, uses the page font and the CSS colour variables. Under it a table lists Item, Live ETA, CI, Waits on and Status: a `tr.pr` row, then `tr.ch` rows (the last `tr.ch.last`) with the sub-line `<task id> · in PR N`. (DS256, ARTIFACTSPEC R5.57, R5.58)
+**R5.28** — Implements ARTIFACTSPEC R5.57, R5.58 and R5.43 (DS256).
 
-**R5.29** — Nothing needs hand input. An open release with no `pr` takes it from `.delivery/ledger.json`: the train whose branch is `<TASK-ID>-integration` belongs to that release. An open release with no `release_waits_on` waits on every earlier open release when its train holds commits of the other train not yet on the base branch (git ancestry, skipped when git cannot say), or when `deploy.serial` is true in `.delivery/config.json` and the other train merged first. `--pr` and `--release-waits-on` win. Both reads are read-only; with no ledger nothing changes. The tree (R5.28) then shows for any project with a linked PR. (DL420, ARTIFACTSPEC R5.59) Proof: `claude/plugins/docs/tests/test_dl420_ledger_links.py`.
+**R5.29** — Implements ARTIFACTSPEC R5.59 (DL420). Proof: `claude/plugins/docs/tests/test_dl420_ledger_links.py`.
 
-**R5.30** — The release table shows below the timeline whenever any release is open; the figure is the tree only with a carrier PR or a dependency. A release with no PR is a row of its own with CI "own run". (DL428, ARTIFACTSPEC R5.60) Proof: `claude/plugins/docs/tests/test_artifacts_ds256.py`.
+**R5.30** — Implements ARTIFACTSPEC R5.60 (DL428). Proof: `claude/plugins/docs/tests/test_artifacts_ds256.py`.
 
-**R5.31** — Section 0 of Full Progress opens with one full-width row of badges, not collapsible lines. A badge is a small labelled chip. The row shows the count of tasks that need you, are running, built, waiting, to do and live in the last 24 hours (a count of 0 shows no badge, except Needs you); each active release with its Live ETA; the carrier PRs; the CI runs; the agents, running now and launched in all, each split into local and cloud; and the last Live release with its time. A Needs you badge with tasks, and a CI badge with a failed run that no later run fixed, are marked in the status colours. The count badges replace the count tiles. No task listing is lost: every task stays in the release groups. A feature artifact keeps its At a glance block and its tiles. (DL429, ARTIFACTSPEC R5.61) Proof: `claude/plugins/docs/tests/test_artifacts_dl429.py`.
+**R5.31** — Implements ARTIFACTSPEC R5.61 (DL429). Proof: `claude/plugins/docs/tests/test_artifacts_dl429.py`.
 
-**R5.32** — Under the badges, Full Progress shows a "What is happening" list of at most 8 short bullets, built on every render from the record, the ledger and the CI runs file. There is one bullet for each active release and each of the last 3 Live releases. A bullet names the release as `RELEASE-n` with its PR, then says what went wrong (failed CI jobs by name, fix rounds, a hold, what needs you, a merge not cleaned up, no smoke test), what is being done about it (a running agent, a CI run in progress, or that nothing is running yet) and what went well. With no active release the list says so. This text replaces the lede in Full Progress; a feature artifact keeps its lede. (DL429, ARTIFACTSPEC R5.62) Proof: `claude/plugins/docs/tests/test_artifacts_dl429.py`.
+**R5.32** — Implements ARTIFACTSPEC R5.62 (DL429). Proof: `claude/plugins/docs/tests/test_artifacts_dl429.py`.
 
-**R5.33** — The badges and the bullets read `.delivery/ci-runs.json` and `.delivery/ledger.json` and write nothing. A run belongs to a release when its `why` names the release's PR (`#N`) or the train lists its run ID. With no CI runs file there is no CI badge; with no ledger there is no PR, agent or train detail, and the rest still shows. (DL429, ARTIFACTSPEC R5.63) Proof: `claude/plugins/docs/tests/test_artifacts_dl429.py`.
+**R5.33** — Implements ARTIFACTSPEC R5.63 (DL429). Proof: `claude/plugins/docs/tests/test_artifacts_dl429.py`.
 
-**R5.34** — Next to the CI badge, Full Progress shows a CI waste badge, built from the finished runs in `.delivery/ci-runs.json`: `62% green · 31 min per merged PR · 14 min cancelled (7 d)`. Green is the finished runs that succeeded over all finished runs. Minutes per merged PR is the time of the finished runs that name a PR, over the PRs of releases Live in the last 7 days (`n/a` with none). Cancelled minutes count runs completed in the last 7 days. With no CI runs, or no finished run, there is no badge. It is a plain badge, never marked failed. (DS258, ARTIFACTSPEC R5.64) Proof: `claude/plugins/docs/tests/test_artifacts_ds258.py`.
+**R5.34** — Implements ARTIFACTSPEC R5.64 (DS258). Proof: `claude/plugins/docs/tests/test_artifacts_ds258.py`.
 
-**R5.35** — Every place in Full Progress that names a pull request by number is a link to that PR when a URL can be built: the release table, the tree figure label, the `(PR #N)` of a "What is happening" bullet and the Carrier PR badge. The link keeps its text, opens with `target="_blank" rel="noopener noreferrer"`, and is plain text when no URL can be built. A provider table in `pr_links.py` maps `github`, `gitlab` and `custom` to a URL pattern; only `https` is linked and every value is escaped. Whether `target="_blank"` opens a new window on a published claude.ai page is unverified (the page is sandboxed); the link still works as a normal link. (DS272, ARTIFACTSPEC R5.65) Proof: `claude/plugins/docs/tests/test_artifacts_ds272.py`.
+**R5.35** — Implements ARTIFACTSPEC R5.65 (DS272). Proof: `claude/plugins/docs/tests/test_artifacts_ds272.py`.
 
-**R5.36** — The manifest holds an optional `pr_links` (`provider`, `repo`, `host`, `template`), checked by `check`. When it is absent, `render` reads `git config --get remote.origin.url` (https or ssh, github or gitlab) and writes it to the manifest through `project_artifacts.py`; when it cannot be derived, labels stay plain text. `pr-links` sets it by hand. The render itself never runs git. (DS272, ARTIFACTSPEC R5.66) Proof: `claude/plugins/docs/tests/test_artifacts_ds272.py`.
+**R5.36** — Implements ARTIFACTSPEC R5.66 (DS272). Proof: `claude/plugins/docs/tests/test_artifacts_ds272.py`.
 
-**R5.37** — A release that is Running or Waiting has phases. `set-task-status` exits 1 when it moves a task to Running or Waiting and the task's release (its own, or the one it rides) has none; the message says to give `--phase agents=HH:MM-HH:MM` and the other phases. To do, Built, Live, Dropped and `--no-release` tasks are exempt. `--no-phases REASON` (two words or more, Running or Waiting only) stores the reason on the release and is the only way round it. `check` reports an open release with neither, with a warning instead for a row changed before 26 Nov 2026. (DS278, ARTIFACTSPEC R5.41a) Proof: `claude/plugins/docs/tests/test_artifacts_ds278.py`.
+**R5.37** — Implements ARTIFACTSPEC R5.41a (DS278). Proof: `claude/plugins/docs/tests/test_artifacts_ds278.py`.
 
-**R5.38** — A release with no phases is an outline diamond on the timeline, never a filled one. Its Live ETA cell in the release table reads `<time> · no phases`, and a `--no-phases` reason shows in the Item cell. (DS278, ARTIFACTSPEC R5.42c) Proof: `claude/plugins/docs/tests/test_artifacts_ds278.py`.
+**R5.38** — Implements ARTIFACTSPEC R5.42c (DS278). Proof: `claude/plugins/docs/tests/test_artifacts_ds278.py`.
 
-**R5.39** — At `pending --refresh` and `render`, the plugin asks `gh` for the workflow runs of each open task and release: `gh pr view N --json headRefOid,mergeCommit`, then `gh run list --commit <sha> --json name,status,conclusion,url,createdAt,updatedAt,headBranch,event` for the PR head and, once merged, the merge commit; runs whose branch is the release's `tag`; and, for a task with no PR, runs of a pushed branch named `<task-id>-*`. Live and Dropped tasks are not fetched. The runs are stored on the task as `ci_runs` (`fetched_at`, `runs` with `name`, `state`, `url`, `created`, `updated`, `kind`). The fetch is read-only and takes an injectable runner. `CLAUDE_ARTIFACTS_NO_GH=1` skips it. With no `gh`, no network or any error, the runs stored last stay with their fetched time, and the render never fails. `ci_runs` is not part of the publish fingerprint. (DS295) Proof: `claude/plugins/docs/tests/test_ds295_live_ci.py`.
+**R5.39** — Implements ARTIFACTSPEC R5.68 (DS295). The fetch is in `ci_live.py`. Proof: `claude/plugins/docs/tests/test_ds295_live_ci.py`.
 
-**R5.40** — A release row in the next-releases table shows the PR link and each workflow run of the PR head commit: workflow name, state (queued, running, passed, failed, cancelled), a link to the run, the start time as UTC HH:MM, and the duration (finished) or the elapsed time at fetch (running). A carrier PR row shows the PR runs; a release under it shows its tag runs and the merge commit runs. A release with no carrier shows the PR link and every run. Until the release is Live; a run list always says when it was fetched. Each run is a `.ci-chip` with the status colours of the checklist chips (`--done-bg` passed, `--failed` failed, `--running-bg` queued, teal running). Only https run links are made. (DS295) Proof: `claude/plugins/docs/tests/test_ds295_live_ci.py`.
+**R5.40** — Implements ARTIFACTSPEC R5.69 (DS295). Proof: `claude/plugins/docs/tests/test_ds295_live_ci.py`.
 
-**R5.41** — A task row that has a PR, or a pushed branch `<task-id>-*` with runs, shows the PR link and the same run list as a compact cell under the Item. No column is added; the Full Progress fonts and widths are unchanged. (DS295) Proof: `claude/plugins/docs/tests/test_ds295_live_ci.py`.
+**R5.41** — Implements ARTIFACTSPEC R5.70 (DS295). Proof: `claude/plugins/docs/tests/test_ds295_live_ci.py`.
 
 ## 6. Non-functional requirements
 
-**R6.1** — The plugin never runs a git write and never runs a `gh` command that writes. It may run read-only git calls and read-only `gh pr view` and `gh run list` (R5.39).
+**R6.1** — Implements ARTIFACTSPEC R4.13 (read-only git and `gh` calls only).
 
 **R6.2** — The scripts use the Python standard library only.
 
@@ -231,7 +231,7 @@ flowchart LR
 
 **R6.4** — Hooks fail open on an internal error. They exit 0 and print one line on stderr. A turn is released after three unchanged blocks.
 
-**R6.5** — The two pages show no sideways page scroll at 360 px wide. Wide tables scroll inside their box.
+**R6.5** — Implements ARTIFACTSPEC R5.13.
 
 **R6.6** — Times are shown in the project's own time zone, named in the page.
 
