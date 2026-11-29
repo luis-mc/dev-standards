@@ -1,7 +1,7 @@
 # Product Invariants Specification
 
 **Spec ID:** `STACKSPEC`
-**Version:** 8.9.1
+**Version:** 8.10.0
 **Status:** Binding
 **Applies to:** every new product built by this organization
 
@@ -60,6 +60,10 @@ records the choice in its Stack Profile (§18). This document does not name or
 rank vendors.
 
 ### 0.1 What changed
+
+**8.10.0 — 2026-11-29.**
+
+- Section 12: HSTS `preload` is sent only after the domain is verified for the preload list (D377). AUTHSPEC R19.19 cites this rule.
 
 **8.9.1 — 2026-11-29.**
 

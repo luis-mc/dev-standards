@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-11-29T09:17+00:00",
+  "updated": "2026-11-29T09:34+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -13435,47 +13435,73 @@
       "status": "Running",
       "item": "RELEASE: public files and AUTHSPEC decisions",
       "detail": "Join DS316 part 1 (licence, READMEs, manifests, marketplace, SECURITY, CONTRIBUTING, validate in CI) and DS319 (D372-D379); ready PR, CI, watcher merges on green, fold, record Live",
-      "expected": "29 Nov ~10:02",
-      "changed": "2026-11-29T09:15+00:00",
+      "expected": "29 Nov ~09:44",
+      "changed": "2026-11-29T09:28+00:00",
       "release": 214,
       "phases": [
         {
           "name": "agents",
-          "start": "2026-11-29T09:20+00:00",
-          "end": "2026-11-29T09:45+00:00"
+          "start": "2026-11-29T09:18+00:00",
+          "end": "2026-11-29T09:27+00:00"
         },
         {
           "name": "join",
-          "start": "2026-11-29T09:45+00:00",
-          "end": "2026-11-29T09:52+00:00"
+          "start": "2026-11-29T09:27+00:00",
+          "end": "2026-11-29T09:33+00:00"
         },
         {
           "name": "ci",
-          "start": "2026-11-29T09:52+00:00",
-          "end": "2026-11-29T10:00+00:00"
+          "start": "2026-11-29T09:33+00:00",
+          "end": "2026-11-29T09:42+00:00"
         },
         {
           "name": "merge",
-          "start": "2026-11-29T10:00+00:00",
-          "end": "2026-11-29T10:02+00:00"
+          "start": "2026-11-29T09:42+00:00",
+          "end": "2026-11-29T09:44+00:00"
         }
       ],
       "risk": {
         "label": "fix round",
         "minutes": 15
       },
-      "started": "2026-11-29T09:15+00:00"
+      "started": "2026-11-29T09:15+00:00",
+      "expected_basis": "agents DS326 and DS327 from 09:18, ~27 min; then join, CI, merge",
+      "pr": 314,
+      "ci_runs": {
+        "fetched_at": "2026-11-29T09:32+00:00",
+        "runs": [
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/46247571209",
+            "created": "2026-11-29T09:28:27Z",
+            "updated": "2026-11-29T09:28:47Z",
+            "branch": "DS325-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "spec-lint",
+            "state": "running",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/46247571184",
+            "created": "2026-11-29T09:28:27Z",
+            "updated": "2026-11-29T09:31:28Z",
+            "branch": "DS325-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          }
+        ]
+      }
     },
     {
       "id": "DS326",
       "owner": "project",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "AUTHSPEC decisions D372-D379",
       "detail": "Eight decided conflicts applied to AUTHSPEC, the route map and the check",
-      "expected": "29 Nov ~09:50",
-      "changed": "2026-11-29T09:17+00:00",
-      "expected_basis": "default ETA, other: 30 min",
+      "expected": "29 Nov",
+      "changed": "2026-11-29T09:33+00:00",
       "rides": "DS325",
       "started": "2026-11-29T09:17+00:00"
     },
@@ -13483,12 +13509,11 @@
       "id": "DS327",
       "owner": "project",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "Public files: licence, READMEs, manifests, SECURITY, CONTRIBUTING",
       "detail": "D347 MIT, D348 full kit, D354 Python 3.11 stated, validate --strict in CI; README rows left by RELEASE-213",
-      "expected": "29 Nov ~09:50",
-      "changed": "2026-11-29T09:17+00:00",
-      "expected_basis": "default ETA, other: 30 min",
+      "expected": "29 Nov",
+      "changed": "2026-11-29T09:34+00:00",
       "rides": "DS325",
       "started": "2026-11-29T09:17+00:00"
     },

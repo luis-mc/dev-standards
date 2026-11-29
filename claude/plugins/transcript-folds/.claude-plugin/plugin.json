@@ -1,7 +1,7 @@
 {
   "name": "luismc-transcript-folds",
   "description": "Fold long diffs and finished shell commands in the transcript to one line each, with a band above the prompt, two toggle chords and a session tally.",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "author": {
     "name": "Luis Carvalho",
     "url": "https://github.com/luis-mc"

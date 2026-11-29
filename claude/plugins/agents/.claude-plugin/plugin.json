@@ -1,7 +1,7 @@
 {
   "name": "luismc-agents",
   "description": "Get a second opinion on a hard design call, or rank the findings of a security, performance or compliance audit, from a read-only architect agent.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "author": {
     "name": "Luis Carvalho",
     "url": "https://github.com/luis-mc"
