@@ -392,7 +392,7 @@ The authoritative session record for `user` and `admin` principals.
 | `token_hash` | `bytes` **[HASH]** | SHA-256 of the presented session secret. **UNIQUE**. The plaintext secret is never stored |
 | `principal_type` | `enum(user, admin)` | Immutable after creation (INV-2) |
 | `principal_id` | `id` | |
-| `device_id` | `id?` | FK → `device`. Required for native clients (§6.7) |
+| `device_id` | `id` | FK → `device`. Required for every session, web and native (§6.7) |
 | `transport` | `enum(cookie, bearer)` | Fixed at issuance; a session **MUST NOT** be presentable over the other transport |
 | `amr` | `json` | Authentication methods actually used, e.g. `["pwd","otp"]`, or `["hwk","user"]` for a device-bound passkey (R7.12b). Ordered, deduplicated |
 | `acr` | `enum(aal1, aal2, aal3)` | Assurance level reached (§8.6) |
@@ -411,7 +411,7 @@ The authoritative session record for `user` and `admin` principals.
 
 ### 4.8 Entity: `device`
 
-Per-principal device registry, enabling "sign out this phone" (§6.7).
+Per-principal device registry for native apps and web browsers, enabling "sign out this phone" (§6.7).
 
 | Attribute | Type | Notes |
 |---|---|---|
@@ -523,7 +523,7 @@ Tamper-evident, append-only (§16).
 
 **`data_export`** — `id`, `principal_type`, `principal_id`, `status` (`enum(pending, running, ready, expired, failed)`), `requested_at`, `completed_at?`, `expires_at`, `artifact_ref?` (`text` — storage pointer, not content), `artifact_size_bytes?`, `download_count` (`int`), `error_code?`.
 
-**`service_account`** — `id`, `name` (`text`, **UNIQUE**), `description`, `status` (`enum(active, suspended, retired)`), `owner_admin_id`, `created_at`, `last_used_at?`.
+**`service_account`** — `id`, `name` (`text`, **UNIQUE**), `description`, `status` (`enum(active, suspended, retired)`), `owner_principal_type` (`enum(user, admin)`), `owner_principal_id`, `created_at`, `last_used_at?`. The owner pair has the R4.15 form. Today the owner is always an admin; `user` is the R13.12 seam. Index on (`owner_principal_type`, `owner_principal_id`).
 
 **`service_credential`** — `id`, `service_account_id`, `client_id` (`text`, **UNIQUE**), `secret_hash` **[HASH]** or `public_key` (`bytes`), `algorithm`, `created_at`, `expires_at`, `rotated_from_id?`, `revoked_at?`, `last_used_at?`. Index on `expires_at` (rotation warning job).
 
@@ -578,7 +578,7 @@ KMS/HSM root key (never leaves the KMS)
   - NFKC normalization before hashing;
   - **no** composition rules;
   - **no** forced periodic rotation;
-  - reject a password only if it is on a breach list (§17.4) or contains the account identifier.
+  - reject a password only if it is on a breach list (§17.4), contains the account identifier or contains the service name.
 
   Paste **MUST NOT** be blocked (§21.4).
 
@@ -717,7 +717,15 @@ If the project has no cache tier (§2.2), validation reads the authoritative sto
 
 - **R6.23** — Native clients **MUST** be issued a **server-generated** device identifier on first authentication, stored in platform secure storage and presented on subsequent authentications. A client-asserted device identifier is advisory only and **MUST NOT** be trusted for authorization.
 - **R6.23a** — `device.platform` is one of `web`, `ios`, `android`, `other`. It is set from the authenticated client's own registration, never from a request header. `other` exists so an unrecognised client is recorded as such, not mislabelled as `web`.
-- **R6.24** — Every native session **MUST** reference a `device` row. Users **MUST** be able to list their devices and revoke any one, which revokes all of that device's sessions.
+- **R6.23b** — A web browser is recognised by a device cookie. No mechanism in this document already did this, so this rule adds the smallest one.
+  - At the first sign-in on a browser with no valid device cookie, the server creates a `device` row with `platform = web` and sets the cookie.
+  - The cookie holds only the server-generated `device.id`. It has its own `__Host-` name and the R6.13 attributes.
+  - The cookie is persistent, for no longer than the `device` retention in §23.2. Logout does not clear it.
+  - A cookie that names an unknown or revoked device, or another principal's device, is ignored. The server then creates a new row and replaces the cookie.
+  - The cookie is not a credential. It authenticates nothing and is not a credential source under §6.5.3.
+  - It is a strictly necessary security cookie, not tracking (§25.4).
+  - No other signal recognises a browser: not the user agent, not the address, not any fingerprint (R4.11).
+- **R6.24** — Every session, web and native, **MUST** reference a `device` row. Users **MUST** be able to list their devices and revoke any one, which revokes all of that device's sessions.
 - **R6.25** — A first authentication from a previously unseen device **MUST** emit a `new_device_login` security event and notify the user (§18.2).
 
 ### 6.8 Revocation
@@ -1336,7 +1344,7 @@ Erasure is real only if it is exhaustive. "Delete the obvious tables" is how per
 | `consent_record` | both | **retain** — rewritten | The record that consent was given and withdrawn is the accountability evidence for having processed the data at all. `ip_hash` and `user_agent_hash` are nulled by step 2; what remains is a document version, timestamps, and the tombstone reference |
 | `credential` | both | **delete** | |
 | `session` | both | **delete** | Already revoked in phase 1; the rows go here |
-| `device` | user | **delete** | |
+| `device` | both | **delete** | |
 | `one_time_credential` | both | **delete** | |
 | `recovery_code` | user | **delete** | |
 | `principal_role` | both | **delete** | |
@@ -1350,12 +1358,12 @@ Erasure is real only if it is exhaustive. "Delete the obvious tables" is how per
 | `role` | — | **not affected** | Authorization catalog, declared in code (R4.13) |
 | `permission` | — | **not affected** | Authorization catalog (R4.13) |
 | `role_permission` | — | **not affected** | Authorization catalog (R4.13) |
-| `service_account` | service | **not affected** | No natural person. `owner_admin_id` is repointed by R15.15b, not erased |
+| `service_account` | service | **not affected** | No natural person. The owner (`owner_principal_type`, `owner_principal_id`) is repointed by R15.15b, not erased |
 | `service_credential` | service | **not affected** | No natural person |
 | `admin` | admin | **retain** — tombstone | Same shape as `user`; reached through R15.15b, not the user-plane path |
 
 - **R15.15a** — This table **MUST** name every entity declared in §4. An entity that appears in §4 and not here is an unanswered erasure question, and CI fails on it (`authspec_check.py --only erasure`). When §4 gains an entity, this table gains a row in the same change. That is the point of the check.
-- **R15.15b** — Admins are data subjects. An admin erasure **MUST** run the same phase 3 against the admin-plane rows of this table, with two additions. First, `service_account.owner_admin_id` **MUST** be repointed to a surviving admin **before** erasure, because an ownerless service account cannot be rotated. Second, any open `break_glass_activation` **MUST** be closed and reviewed first. There is no self-service admin erasure path. It is an operator procedure.
+- **R15.15b** — Admins are data subjects. An admin erasure **MUST** run the same phase 3 against the admin-plane rows of this table, with two additions. First, a `service_account` that the admin owns (`owner_principal_type` = `admin`, `owner_principal_id` = that admin) **MUST** be repointed to a surviving admin **before** erasure, because an ownerless service account cannot be rotated. Second, any open `break_glass_activation` **MUST** be closed and reviewed first. There is no self-service admin erasure path. It is an operator procedure.
 
 ### 15.5 Backups
 
@@ -1459,21 +1467,23 @@ The counters are independent. Exceeding any one triggers its own response.
 | Password reset request | 3 / hour | 10 / hour | Silent throttle |
 | Registration | — | 5 / hour | Challenge seam (§17.6) |
 | Email verification resend | 3 / hour | 20 / hour | Silent throttle |
-| **Admin login** | **3 failures / 15 min** | 10 / 15 min | Lock + **staff alert** |
+| **Admin login** | **3 failures / 15 min** | 10 / 15 min | Temporary block that self-releases after 15 min + **staff alert**. The block is the failure counter only: `admin` has no `locked` state and gains no field |
 | Data export request | 1 / 24 h | — | Reject |
 | Service token issuance | 60 / min per client | — | Reject |
 | Session validation (authenticated) | 1000 / min | — | Reject |
+| Public metadata, `/.well-known/*` (R17.7a) | — | 300 / min | Reject |
 
 - **R17.5** — Progressive lockout escalates: 1 min → 5 min → 15 min → 60 min. It **MUST** self-release (R10.2).
 - **R17.6** — Both identifier-scoped and source-scoped counters are required. Identifier-only limits do not stop password spraying across many accounts. Source-only limits do not stop distributed attacks on one account.
 - **R17.7** — Rate-limited responses use the generic envelope with `Retry-After`. They **MUST NOT** reveal which limit was hit, the remaining budget or whether the account exists. They send no other rate-limit header.
+- **R17.7a** — The public-metadata row covers every `/.well-known/*` route in §19.4. These routes need no identity and change only at key rotation (R5.30), so clients cache them. Their limit is per source only. It is high enough for a relying party that refetches on a cache miss, and it still bounds scraping.
 
 ### 17.4 Breached-credential checking
 
 - **R17.8** — Passwords **MUST** be checked against a known-breach corpus at set and change time.
 - **R17.9** — The check **MUST** use a k-anonymity range protocol: send only a short hash prefix and match candidates locally. The full hash or the password itself **MUST NEVER** leave the system. This is also the §25.6 third-party data-flow entry.
 - **R17.10** — When the provider is unavailable, the check fails **open** (permit), with an audit event, an operational alert and a metric. A password-set path that hard-fails on a third-party outage is a self-inflicted denial of service. This is a deliberate fail-open. The asymmetry is intentional: §17.4 protects against a probabilistic quality issue, while §17.2 protects against active attack.
-- **R17.11** — Passwords **MUST** also be rejected if they contain the account identifier or the service name.
+- **R17.11** — The full list of password rejection reasons is in R5.12.
 
 ### 17.5 Outbound send caps
 
@@ -1630,7 +1640,7 @@ Staff alerts are immediate and go through a channel outside the application (R12
 | DELETE | `/v1/me/credentials/federated/{id}` | `credential.write` | **yes** |
 | POST | `/v1/me/recovery-codes` | `credential.write` | **yes** |
 | GET | `/v1/me/sessions` | `session.read` | no |
-| DELETE | `/v1/me/sessions/{id}` | `session.revoke` | **yes** |
+| DELETE | `/v1/me/sessions/{id}` | `session.revoke` | no |
 | GET | `/v1/me/devices` | `device.read` | no |
 | DELETE | `/v1/me/devices/{id}` | `device.revoke` | **yes** |
 | GET | `/v1/me/security-events` | `profile.read` | no |
@@ -1728,7 +1738,7 @@ Staff alerts are immediate and go through a channel outside the application (R12
 ### 19.8 Transport and headers
 
 - **R19.18** — TLS 1.2 minimum, 1.3 preferred. Plaintext HTTP **MUST** be redirected and never served.
-- **R19.19** — `Strict-Transport-Security: max-age=31536000; includeSubDomains` (with `preload` once verified).
+- **R19.19** — `Strict-Transport-Security: max-age=31536000; includeSubDomains`. `preload` follows STACKSPEC §12.
 - **R19.20** — These headers are also required:
   - `X-Content-Type-Options: nosniff`;
   - `Referrer-Policy: strict-origin-when-cross-origin`;
@@ -1883,13 +1893,13 @@ Normative for **every** visual interface built against this API. The compliance 
 
 ### 22.1 Latency budgets (P95, server-side)
 
-These budgets narrow STACKSPEC §14.
+These budgets narrow STACKSPEC §14, with one deviation. STACKSPEC §14 gives session validation 10 ms. Here a cache hit keeps 10 ms and a cache miss gets 30 ms. The reason: a miss needs one session-store read (§6.6.1).
 
 | Operation | Budget | Notes |
 |---|---|---|
-| Session validation (cache hit) | ≤5 ms | Hot path on every request |
+| Session validation (cache hit) | ≤10 ms | Hot path on every request; equals STACKSPEC §14 |
 | Authenticated read (`GET /v1/me`) | ≤100 ms | Core read SLA |
-| Session validation (cache miss) | ≤30 ms | Single indexed lookup |
+| Session validation (cache miss) | ≤30 ms | Single indexed lookup. Deviation from STACKSPEC §14 (10 ms): a miss needs one store read |
 | Password authentication | ≤500 ms | KDF-dominated (100–250 ms by design) |
 | Passkey authentication | ≤150 ms | Signature verification |
 | Token/assertion issuance | ≤50 ms | |
@@ -2223,6 +2233,7 @@ All of these **MUST** exist and pass.
 - The pre-auth session identifier is not reused after authentication (R6.30).
 - The pending-MFA credential grants no permission at any endpoint (R6.31).
 - Locking an account invalidates live sessions (R4.8).
+- A web sign-in without a valid device cookie creates a `device` row and emits `new_device_login`. A sign-in with a valid device cookie does neither (R6.23b, R6.25).
 
 **Authentication:**
 - Timing and response body are indistinguishable for an unknown account and a wrong password (R7.3, R19.10).
@@ -2252,7 +2263,9 @@ All of these **MUST** exist and pass.
 - Auth endpoints fail closed when the counter store is unavailable (R17.4).
 - Outbound send caps engage (R17.12).
 - Breached passwords are rejected; the provider never receives the full hash (R17.9).
+- A password that contains the account identifier or the service name is rejected (R5.12).
 - Rate-limit responses do not reveal which limit or remaining budget (R17.7).
+- `/.well-known/*` routes use the public-metadata bucket, not the registration bucket (R17.7a).
 
 **Privacy:**
 - Erasure destroys the DEK, and previously encrypted values are unrecoverable afterward (R15.16).

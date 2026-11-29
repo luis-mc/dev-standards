@@ -11,7 +11,7 @@ code:
   - claude/plugins/transcript-folds/**
   - claude/plugins/project-setup/skills/claude-setup/assets/keybindings.json
   - claude/plugins/project-setup/tests/test_model_profiles.py
-last_verified: 2026-11-27
+last_verified: 2026-11-29
 artifact: feature-transcript-folds.html
 ---
 # Transcript folds

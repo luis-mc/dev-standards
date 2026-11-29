@@ -10,8 +10,8 @@
     "the endpoint dispatches to a per-factor counter and every listed bucket",
     "applies to its own branch."
   ],
-  "/.well-known/openid-configuration": "default",
-  "/.well-known/jwks.json": "default",
+  "/.well-known/openid-configuration": "public_metadata",
+  "/.well-known/jwks.json": "public_metadata",
   "/v1/auth/register": "registration",
   "/v1/auth/email/verify": "otp_verify",
   "/v1/auth/email/verify/resend": "email_verification_resend",

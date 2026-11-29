@@ -1,10 +1,20 @@
 {
   "name": "luismc-transcript-folds",
-  "description": "Folds long diffs and finished shell commands to one line in the transcript. A diff over a set number of changed lines draws as one dim line with its path, first changed line and +added -removed counts; a finished Bash or PowerShell call draws as one row with its command and outcome, and the files it edited. A band above the prompt holds two buttons (diffs, commands) bound to the chords the person gives the engine actions theme:toggleSyntaxHighlighting (ctrl+x d) and theme:editCustom (ctrl+x f), and the session's tally of files and lines changed. /fold-diffs and /fold-commands flip the same switches. Three settings: foldAbove, marker, compactCounts. The mod writes no files and runs no commands.",
+  "description": "Fold long diffs and finished shell commands in the transcript to one line each, with a band above the prompt, two toggle chords and a session tally.",
   "version": "1.2.0",
   "author": {
-    "name": "Luis Carvalho"
+    "name": "Luis Carvalho",
+    "url": "https://github.com/luis-mc"
   },
+  "license": "MIT",
+  "homepage": "https://github.com/luis-mc/dev-standards/blob/main/claude/plugins/transcript-folds/README.md",
+  "repository": "https://github.com/luis-mc/dev-standards",
+  "keywords": [
+    "transcript",
+    "diff",
+    "fold",
+    "display"
+  ],
   "types": "./types/state.d.ts",
   "userConfig": {
     "foldAbove": {

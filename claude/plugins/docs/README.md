@@ -1,6 +1,78 @@
 # luismc-docs
 
-The documentation standard for every project, to **DOCSPEC** (`references/docspec.md`). It is generic: nothing in it belongs to one project.
+## What it does
+
+It keeps a project's docs to DOCSPEC (`references/docspec.md`): a layout by reader question, feature specs, a generated offline `docs/index.html`, change notes folded at release, and checks that keep docs true to the code.
+It keeps the project record and its artifacts to ARTIFACTSPEC (`references/artifactspec.md`): one feature artifact per feature, one Full Progress artifact and a task registry.
+It also writes and checks normative specs. It is generic: nothing in it belongs to one project.
+
+## Install
+
+```
+/plugin marketplace add luis-mc/dev-standards
+/plugin install luismc-docs@dev-standards
+```
+
+On Claude Code 2.1.275 or later, one step also works: `/plugin install luismc-docs --marketplace luis-mc/dev-standards`.
+
+## Requirements
+
+- Python 3.11 or newer, on `PATH` as `python3` or `python`. The scripts use the standard library only.
+- git: the Stop hook compares the branch with its base, and `docs-setup` moves files with `git mv`.
+- gh, signed in, for the project record: the session-start catch-up and the CI watch follow-up read pull requests and runs. Without gh the catch-up is skipped with one message.
+- Git Bash on Windows: every hook command runs through bash.
+
+## What it adds
+
+- Skill `docs-setup`: lays out `docs/`, or moves an existing repository to the layout (dry run first).
+- Skill `feature-spec-new`: writes or revises `docs/features/<feature>/spec.md` from the template.
+- Skill `docs-index`: builds `docs/index.html`, `docs/_site/`, `features/index.md`, `decisions.md`, `docs-map.json` and `llms.txt`.
+- Skill `docs-check`: checks links, `Source:` lines, front matter, generated files, the code-to-doc map, the `docs/work` guard and UX rules.
+- Skill `docs-note`: writes a one-line change note, and folds notes at release.
+- Skill `design-system-setup`: creates and keeps `docs/design-system/`, and promotes a draft to a read-only version after a recorded owner approval.
+- Skill `feature-artifact-new`: creates the standalone HTML file of one feature.
+- Skill `full-progress-artifact-new`: creates the project's one Full Progress artifact.
+- Skill `task-add`: adds a task to the record before work starts.
+- Skill `task-status-update`: changes a task's status.
+- Skill `project-artifact-check`: checks the record and artifacts against ARTIFACTSPEC.
+- Skill `spec-new`: interviews you and writes a normative spec that is not a feature spec.
+- Skill `spec-check`: checks a spec's numbering and cross-references.
+- Hooks: SessionStart, Stop, PostToolUse, PostToolUseFailure and UserPromptSubmit (listed below).
+
+## What it runs and sends
+
+The docs hooks act only in a project with `docs/docs.json`. The record hooks act only in a project with a record manifest.
+
+| Event | Script | What it does |
+|---|---|---|
+| SessionStart | `hook_session_start.py` | Adds the documentation rule to the session. |
+| SessionStart | `hook_session_start_artifacts.py` | Adds the project-artifacts rule to the session. Copies an old record worktree into the record folder when that copy is newer. Lists pull requests with `gh pr list` (read-only) and queues status changes for merged or closed task branches. |
+| Stop | `hook_stop.py` | Warns when mapped code changed on the branch without a doc, a change note or `Docs: none, <reason>`. It only warns. |
+| Stop | `hook_end_of_turn.py` | Blocks the end of a turn while status events wait or Full Progress needs publishing, when background work has no Running task, or when a plan in `docs/work/` has untasked rows. After 3 unchanged blocks it lets the turn end. |
+| PostToolUse (Bash, Agent, Task) and PostToolUseFailure (Bash) | `hook_after_command.py` | Queues a status event after `gh pr create`, `gh pr ready`, `gh pr merge` or a CI watch, and notes background work. It may run `gh run view` (read-only). |
+| UserPromptSubmit | `hook_turn_start.py` | Stamps the turn start for the Stop hook. |
+
+Files the hooks write:
+
+- `.claude/artifacts-queue.json`, the queue of status events.
+- `.claude/artifacts-stop-state.json`, per-session state.
+- The record folder, only when the session-start hook copies an old record worktree into it.
+
+Network calls:
+
+- The hooks run `gh` read-only calls to api.github.com.
+- Full Progress is a private claude.ai artifact. The agent publishes it through Claude Code's Artifact tool when the Stop hook asks for it. The hooks themselves publish nothing.
+- `docs_index.py fetch-mermaid` downloads Mermaid from cdn.jsdelivr.net, only when you run it. The plugin ships its own copy.
+- No hook commits, pushes or runs a git or gh write.
+
+## Turn it off or remove it
+
+- Turn the docs hooks off in a project: remove `docs/docs.json`.
+- Turn the record hooks off for a shell: `CLAUDE_ARTIFACTS_HOOKS=off`.
+- Turn the plugin off: `/plugin disable luismc-docs@dev-standards`.
+- Remove: `/plugin uninstall luismc-docs@dev-standards`. The docs and record files stay in the project.
+
+## Details
 
 | Part | What it does |
 |---|---|
