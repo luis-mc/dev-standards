@@ -3,4 +3,4 @@ plugin: claude/plugins/agents/.claude-plugin/plugin.json
 change: patch
 task: DS327
 ---
-The plugin is MIT licensed: plugin.json gains `license`, and the repository root has a LICENSE file.
+The plugin is MIT licensed: plugin.json gains `license`, and the repository root has a LICENSE file. plugin.json also gains `homepage`, `repository`, `keywords` and an author URL, and one shorter description that the marketplace entry uses too.

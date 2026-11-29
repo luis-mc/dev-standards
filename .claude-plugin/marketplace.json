@@ -8,32 +8,32 @@
     {
       "name": "luismc-agents",
       "source": "./claude/plugins/agents",
-      "description": "Shared custom agents (e.g. architect) for hard design judgment calls and audit-finding review, available across any project."
+      "description": "Get a second opinion on a hard design call, or rank the findings of a security, performance or compliance audit, from a read-only architect agent."
     },
     {
       "name": "luismc-audits",
       "source": "./claude/plugins/audits",
-      "description": "Security, performance, and compliance audit skills (security-audit, performance-audit, compliance-audit) \u2014 systematic checklists producing severity-ranked findings, no auto-fix."
+      "description": "Audit a repository for security, performance or compliance problems. Each of three skills gives a severity-ranked list of findings and changes no code."
     },
     {
       "name": "luismc-docs",
       "source": "./claude/plugins/docs",
-      "description": "The documentation standard for every project, to DOCSPEC, now covering docs, the project record and artifacts, and specs. Docs layout by reader question, feature-spec template, a generated offline docs/index.html with search, one version per release folded from change notes, checks that keep docs true to the code, a scripted move for existing repos, and a guard that keeps agent briefs and reports off the default branch. The project record and artifacts (feature artifacts, one full-progress artifact, task registry, hooks and five skills, to ARTIFACTSPEC) and spec-new and spec-check for normative specs come with it."
+      "description": "Keep a project's docs to DOCSPEC: a docs layout, feature specs, an offline docs index, change notes and checks. Also the project record and artifacts, and normative specs."
     },
     {
       "name": "luismc-delivery",
       "source": "./claude/plugins/delivery",
-      "description": "Enforces delivery discipline from a ledger: Stop, PreToolUse, PostToolUse and SessionStart hooks plus a watcher for trains, CI, agent ETAs, concurrency caps, owner questions and attribution, to DELIVERYSPEC."
+      "description": "Enforce delivery rules in a repository that opts in with a .delivery/ folder: hooks and a watcher keep a ledger of trains, CI, agents and owner questions, to DELIVERYSPEC."
     },
     {
       "name": "luismc-project-setup",
       "source": "./claude/plugins/project-setup",
-      "description": "Generates a new product monorepo conforming to the binding STACKSPEC/AUTHSPEC specifications, or audits an existing product against them. Ships the specs as references \u2014 products carry only a Stack Profile naming the version they conform to."
+      "description": "Set up a project: pick a tech stack and generate a repository to STACKSPEC, add auth to AUTHSPEC, and apply an opinionated Claude Code config. Two skills also audit a repo."
     },
     {
       "name": "luismc-transcript-folds",
       "source": "./claude/plugins/transcript-folds",
-      "description": "Folds long diffs and finished shell commands in the transcript into one line each, with a band above the prompt, two toggle chords and a session tally."
+      "description": "Fold long diffs and finished shell commands in the transcript to one line each, with a band above the prompt, two toggle chords and a session tally."
     }
   ]
 }
