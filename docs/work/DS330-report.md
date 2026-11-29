@@ -19,6 +19,12 @@ Files: `claude/plugins/docs/scripts/hook_*.py` (git mv), `hooks/hooks.json`, `RE
 
 The delivery plugin's own `hook_stop.py` and `hook_session_start.py` are a different plugin and were not touched. Change-log entries that name old files were left as history.
 
+### D352 portable hooks
+
+Files: `claude/plugins/docs/hooks/hooks.json`. Note: `docs/architecture/changes/DS330-hook-shell-plugin.md`.
+
+The installed CLI (2.1.332) hook schema has `shell` with values `bash` and `powershell` on command hooks ("Defaults to bash (powershell on Windows without Git Bash)"). All 7 command hooks now declare `"shell": "bash"`. `claude plugin validate claude/plugins/docs` passes.
+
 ## Not applied
 
 ## Not mine
