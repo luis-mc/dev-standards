@@ -148,7 +148,7 @@ jobs:
           if [ "$RUNNER_ENVIRONMENT" = "github-hosted" ]; then
             pnpm exec playwright install --with-deps chromium
           else
-            echo "Self-hosted runner: system libraries come from the pool's POOL_BROWSERS=chromium layer."
+            echo "Self-hosted runner: the system libraries must already be on the runner."
             pnpm exec playwright install chromium
           fi
 

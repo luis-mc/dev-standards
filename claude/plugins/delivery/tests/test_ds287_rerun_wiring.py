@@ -14,8 +14,8 @@ PLUGIN = Path(__file__).resolve().parent.parent
 TPL = PLUGIN / "templates"
 SCRIPTS = TPL / "shared" / "scripts" / "delivery"
 ACTION = TPL / "shared" / ".github" / "actions" / "rerun-narrow" / "action.yml"
-TEST_JOBS = {"ts": ["verify", "integration", "integration-pool"], "go": ["verify", "integration"],
-             "rust": ["verify", "integration", "integration-pool"]}
+TEST_JOBS = {"ts": ["verify", "integration"], "go": ["verify", "integration"],
+             "rust": ["verify", "integration"]}
 RUNNER = {"ts": "vitest", "go": "go", "rust": "cargo"}
 
 
