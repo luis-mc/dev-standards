@@ -1,16 +1,15 @@
 ---
 name: feature-artifact-new
-description: Create a feature artifact — the standalone HTML file `docs/artifacts/feature-<slug>.html` of one feature, titled `Feature: <name>`, with a status checklist, written content and a history. It opens by double-click in any browser and is never published. Use when the user starts a feature and wants it tracked, asks for a feature artifact or feature page, or says a feature needs its own status view. Creates the project's full-progress artifact first when it does not exist yet. Also promotes a feature page's decided content into the feature's spec (`docs/features/<x>/spec.md`, DOCSPEC; the file `luismc-docs:feature-spec-new` owns) when the user asks to promote, finish or document a feature.
+description: Create a feature artifact — the standalone HTML file `feature-<slug>.html` in the record folder (ARTIFACTSPEC R4.37) of one feature, titled `Feature: <name>`, with a status checklist, written content and a history. It opens by double-click in any browser and is never published. Use when the user starts a feature and wants it tracked, asks for a feature artifact or feature page, or says a feature needs its own status view. Creates the project's full-progress artifact first when it does not exist yet. Also promotes a feature page's decided content into the feature's spec (`docs/features/<x>/spec.md`, DOCSPEC; the file `luismc-docs:feature-spec-new` owns) when the user asks to promote, finish or document a feature.
 model: opus
 effort: medium
 ---
 
 # Feature artifact — new
 
-Creates one feature artifact from the project's record (`docs/artifacts/`,
-ARTIFACTSPEC 1.8.0). The script is the only writer of `manifest.json` and
+Creates one feature artifact from the project's record (the record folder (ARTIFACTSPEC R4.37)). The script is the only writer of `manifest.json` and
 `registry.json`. Never edit either by hand. A feature artifact is a standalone
-HTML file in the repository (`docs/artifacts/feature-<slug>.html`, CSS inlined,
+HTML file in the repository (`feature-<slug>.html` in the record folder, CSS inlined,
 opens by double-click). It is never published to claude.ai, because claude.ai
 allows 200 publishes per account per day: only Full Progress is published, once
 at the end of the turn.
@@ -21,10 +20,10 @@ from anywhere inside the project's repository. Exit 0 is success. On any other
 exit, read the message, fix the cause and rerun. Never work around a refusal by
 editing the record.
 
-The record lives in `docs/artifacts/` of the session's working tree
-(`python "${CLAUDE_PLUGIN_ROOT}/scripts/project_artifacts.py" worktree` prints
+The record lives in the record folder (ARTIFACTSPEC R4.37) of the session's working tree
+(`python "${CLAUDE_PLUGIN_ROOT}/scripts/project_artifacts.py" path` prints
 the directory). The plugin writes the files there and stops. It never commits,
-pushes or otherwise writes git state. The project commits `docs/artifacts/`
+pushes or otherwise writes git state. The project commits the record folder
 when it chooses. Edit content in a scratch directory outside the repository
 and pass it to the script. Never edit the record files by hand.
 
@@ -34,7 +33,7 @@ and pass it to the script. Never edit the record files by hand.
    touches (comma-separated), and its task prefix (2 to 5 capital letters, not
    used by any other feature or project prefix). Derive the key from the name:
    lowercase letters, digits and hyphens. If the project has no record yet
-   (no `docs/artifacts/manifest.json` in the repo or on the default branch),
+   (no `manifest.json` in the record folder in the repo or on the default branch),
    also ask for the project name and time zone (IANA name, short label; offer
    the machine's), and for the Windows zone ID and default branch if they
    differ from the machine's.
@@ -96,10 +95,10 @@ and pass it to the script. Never edit the record files by hand.
 7. **Do not publish the feature artifact**, and do not publish Full Progress
    yet. Publish it once, at the end of the turn, per "Publishing" below.
 8. **Check:** run `check`. Report any finding with its requirement ID. The
-   script writes the record to `docs/artifacts/` in the working tree and never
+   script writes the record to the record folder in the working tree and never
    commits or pushes it; the project commits when it chooses. If `pending`
    fails, say so and stop.
-9. **Tell the owner** where the file is (`docs/artifacts/<file>` in the
+9. **Tell the owner** where the file is (`<file>` in the record folder of the
    repository; open it by double-click), its task IDs, and that branch names
    for these tasks must start with the task ID (`<ID>-short-name`).
 
@@ -135,7 +134,7 @@ write that section by hand.
 
 ## Publishing
 
-Only Full Progress is published, once, at the end of the turn. Status changes
+Only Full Progress is published, once, at the end of the turn (ARTIFACTSPEC R9.1). Status changes
 accumulate during the turn and never trigger a publish of their own. Feature
 artifacts are never published and have no URL; `mark-published` refuses them.
 

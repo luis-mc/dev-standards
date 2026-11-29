@@ -21,9 +21,21 @@ for _s in (sys.stdout, sys.stderr):
         _s.reconfigure(encoding="utf-8")
 
 CONFIG_REL = "docs/docs.json"
+SHIPPED_DOCSPEC = Path(__file__).resolve().parent.parent / "references" / "docspec.md"
+
+
+def shipped_docspec_version(path: Path = SHIPPED_DOCSPEC) -> str | None:
+    """The `**Version:**` of the DOCSPEC this plugin ships (R14.2), or None when it cannot be read."""
+    try:
+        m = re.search(r"^\*\*Version:\*\*\s*(\S+)", path.read_text(encoding="utf-8"), re.M)
+    except OSError:
+        return None
+    return m.group(1) if m else None
+
+
 DEFAULTS = {
     "schema": 1,
-    "docspec": "1.0.0",
+    "docspec": shipped_docspec_version() or "1.0.0",
     "apps": [],
     "topics": [],
     "record_dir": "docs/project",

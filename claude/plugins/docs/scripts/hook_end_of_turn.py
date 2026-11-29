@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """End-of-turn hook (Stop).
 
-ARTIFACTSPEC 1.10.0 section 8.2. Lets the turn end only when the queue is empty and
+ARTIFACTSPEC section 8.2. Lets the turn end only when the queue is empty and
 `project_artifacts.py pending` lists nothing; otherwise blocks the stop with
 {"decision": "block", "reason": ...} naming each item and the commands to run
 (R8.3). It acts on Full Progress only, the one published artifact: a pending entry
@@ -176,7 +176,7 @@ def has_active_task(root, manifest):
 
 
 def freshness(root, manifest, artifacts):
-    """R8.18, R8.19, R9.8 to R9.10, R6.14: (stale, overdue). `stale` is a list of reasons to publish Full Progress although
+    """R8.18, R8.19, R9.8 to R9.10: (stale, overdue). `stale` is a list of reasons to publish Full Progress although
     pending does not list it (published over 60 minutes ago, or a release task changed since); `overdue` is
     [(task, expected)] for open rows whose Expected time has passed. Both [] when Full Progress was never
     published or the registry cannot be read (fail open)."""

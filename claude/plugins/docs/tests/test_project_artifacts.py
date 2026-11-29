@@ -1994,6 +1994,14 @@ def _script_in_section(rec):
         '<!-- title: What and why -->\n<script>x()</script>\n', encoding='utf-8')
 
 
+def _extra_css_redefines(rec):
+    """R4.11 (RX-E10): extra_css redefines a selector of the structure stylesheet."""
+    meta = rec / 'content' / 'site' / 'meta.json'
+    data = json.loads(meta.read_text(encoding='utf-8'))
+    data['extra_css'] = 'body { color: red; }'
+    meta.write_text(json.dumps(data), encoding='utf-8')
+
+
 def _design_missing(m):
     m['design'] = 'design.css'
 
@@ -2086,6 +2094,7 @@ RECORD_FIXTURES = [
     ('orphan content folder', 'R4.1', _orphan, 'content/ghost'),
     ('missing meta.json', None, _no_meta, 'content/site'),
     ('script in a section', None, _script_in_section, 'content/site'),
+    ('extra_css redefines a structure selector', 'R4.11', _extra_css_redefines, 'content/site'),
     ('html differs from a fresh render', 'INV-3', _html_differs, 'feature-the-site.html'),
     ('html missing', 'INV-3', _html_missing, 'feature-the-site.html'),
     ('html without stamp', 'INV-3', _html_no_stamp, 'feature-the-site.html'),

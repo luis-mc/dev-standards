@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """project_artifacts.py - the only writer of a project's artifact record.
 
-Implements ARTIFACTSPEC 1.10.0: section 4 (the record, time, the record in the
+Implements ARTIFACTSPEC: section 4 (the record, time, the record in the
 working tree; the plugin writes files and never commits or pushes), section 7 (every command), the bookkeeping of
 section 9 (`pending`, `mark-published`; only Full Progress is published, a
 feature artifact is a standalone file) and the record-level checks of
@@ -3368,7 +3368,7 @@ def cmd_check(args):
 
 
 def overdue_warnings(rec):
-    """R6.14 (DL-63): an open row whose Expected time is in the past. [(file, message)]"""
+    """R8.19 (DL-63): an open row whose Expected time is in the past. [(file, message)]"""
     if H is None:
         return []
     return [('registry.json', '%s: set a new Expected (set-task-status %s <status> --expected ...) or the real status'

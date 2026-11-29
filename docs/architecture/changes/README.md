@@ -1,6 +1,6 @@
 # Change notes
 
-A branch never edits a spec's `**Version:**` line or change log, or a plugin's `"version"`; it adds a note here instead, so parallel branches do not conflict.
+A branch never edits a spec's `**Version:**` line or change log, or a plugin's `"version"`; it adds a note here instead, so parallel branches do not conflict (DOCSPEC R7.1).
 
 A note is `docs/architecture/changes/<task-id>-<slug>.md`, front matter `spec:` (and/or `plugin:` with the path of its `plugin.json`) and `change: patch|minor|major`, then one or two sentences for the change log.
 

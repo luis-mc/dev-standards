@@ -1,5 +1,5 @@
 {
-  "description": "luismc-docs: SessionStart hands the agent the documentation rule and the project-artifacts rule; Stop warns when mapped code changed without its docs, a change note or `Docs: none` (DOCSPEC section 8.2), and keeps Full Progress published; after commands the hooks queue status events, note background work and stamp the turn start. Docs hooks are opt-in: nothing happens in a project without docs/docs.json. No hook commits, pushes or runs any git or gh write (ARTIFACTSPEC 1.10.0, section 8).",
+  "description": "luismc-docs: SessionStart hands the agent the documentation rule and the project-artifacts rule; Stop warns when mapped code changed without its docs, a change note or `Docs: none` (DOCSPEC section 8.2), and keeps Full Progress published; after commands the hooks queue status events, note background work and stamp the turn start. Docs hooks are opt-in: nothing happens in a project without docs/docs.json. No hook commits, pushes or runs any git or gh write (ARTIFACTSPEC section 8, R4.13).",
   "hooks": {
     "Stop": [
       {
