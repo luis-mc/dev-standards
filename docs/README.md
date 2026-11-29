@@ -27,7 +27,6 @@ Start with the [overview](overview/README.md).
 - [Adopt the lifecycle kit in a project](guides/lifecycle-adoption.md)
 - [Rust beside a JS stack](guides/rust-beside-js.md)
 - [VM checks on a kvm runner](guides/vm-checks.md)
-- [Windows packaging on the Linux pool](guides/windows-packaging.md)
 - [Fix a citation of a removed delivery rule](guides/removed-delivery-ids.md)
 
 ## Settings

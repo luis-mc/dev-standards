@@ -2,6 +2,7 @@
 title: Set up CI for a project
 type: how-to
 version: 0.1.0
+last_verified: 2026-11-29
 ---
 # Set up CI for a project
 
@@ -48,7 +49,7 @@ Do the steps that match your option. The doctor re-checks them.
 6. **Ruleset: "Any source".** Required checks are commit statuses. In the repository ruleset, set each required check to accept **Any source**. The doctor cannot see or change this. If you skip it, the checks stay missing.
 7. **Cloud access (Option 3 and a cloud fallback).** Give the cloud sessions access to the repository.
 8. **Shard names.** Name each job's key after its shard in `ci-shards.json` (the templates do). Matrix legs share the key of their job.
-9. **Git credentials for the runner account (Option 4).** The wait marker is pushed from the kept checkout with the runner account's git credentials. A service account such as `NETWORK SERVICE` has none. Store a fine-grained token for that account with contents write on the repository, or use the runner pool. The doctor tries a dry-run push from each runner's checkout and warns when it fails.
+9. **Git credentials for the runner account (Option 4).** The wait marker is pushed from the kept checkout with the runner account's git credentials. A service account such as `NETWORK SERVICE` has none. Store a fine-grained token for that account with contents write on the repository. The doctor tries a dry-run push from each runner's checkout and warns when it fails.
 10. Run `python3 claude/plugins/delivery/scripts/delivery_doctor.py` and fix what it names.
 
 ## Good to know
