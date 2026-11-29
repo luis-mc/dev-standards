@@ -1,7 +1,7 @@
 ---
 id: delivery-speed
 title: Delivery speed
-apps: [luismc-project-setup]
+apps: [luismc-delivery, luismc-project-setup]
 topics: [delivery, ci]
 status: live
 version: 0.20.2
