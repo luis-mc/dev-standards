@@ -904,7 +904,7 @@ def sc_logs(t: T, shared: Path) -> None:
 
     # a step name that is not a safe file name
     cfg = Box.gate_json()
-    cfg["steps"][2]["name"] = "type check/ts"  # "unit": typecheck and lint are required steps now (DL-84/DL-85)
+    cfg["steps"][2]["name"] = "type check/ts"  # "unit": typecheck and lint are required steps now (DL-84)
     box2 = Box(shared, gate_json=cfg)
     box2.branch("feat/names", {"apps/web/a.txt": "a\n"})
     r = box2.gate("--no-publish")
