@@ -971,8 +971,8 @@ details.status-fold.release-group > summary { color: var(--ink); }
 <div class="layout"><nav aria-label="Contents" class="contents"><button class="contents-toggle" id="contents-toggle" type="button" aria-expanded="true" aria-controls="contents-links"><span class="contents-toggle-icon" aria-hidden="true">&lsaquo;</span><span class="contents-toggle-label">Hide contents</span></button><div class="contents-title">Contents</div><div class="contents-links" id="contents-links"><a href="#s0"><b>0</b>Status and checklist</a><a href="#s1"><b>1</b>What and why</a><a href="#s2"><b>2</b>The plan (rewritten prompt)</a><a href="#s3"><b>3</b>Decisions</a><a href="#s4"><b>4</b>History</a></div><button class="theme-toggle" id="theme-toggle" type="button">Light / dark</button></nav><main>
 <header class="artifact-header"><span class="gen-badge" data-gen-state="latest">luismc-docs 2.32.1 <span class="gen-flag gen-latest">latest</span></span><div class="artifact-kind">Feature artifact &middot; dev-standards</div><h1>Feature: Delivery speed</h1><p>Each delivery layer does only its share, so a finished change goes live sooner</p><div class="artifact-meta">dev-standards &middot; feature artifact</div></header>
 <section id="s0"><h2><span class="section-number">&sect; 0</span>Status and checklist</h2>
-<p class="last-update">Last update: <time datetime="2026-11-27T21:47+00:00">27 Nov 21:47</time> (Lisbon)</p>
-<p class="full-progress-published">Full Progress published: <a href="https://claude.ai/artifact/Niw1dVxGJczpzPrnyg2arv">27 Nov 21:47</a> (Lisbon)</p>
+<p class="last-update">Last update: <time datetime="2026-11-29T08:45+00:00">29 Nov 08:45</time> (Lisbon)</p>
+<p class="full-progress-published">Full Progress published: <a href="https://claude.ai/artifact/Niw1dVxGJczpzPrnyg2arv">29 Nov 08:04</a> (Lisbon)</p>
 <p class="lede">Live: RELEASE-156 (luismc-delivery 1.51.0, 20 Nov): red release runs finish, rerun narrowing for every test job, test guardrails G1-G7. Waiting: DL346-DL348 on the new pool (about 23 Nov); then DL349.</p>
 <div class="at-a-glance">
 <details class="glance-group glance-you" data-glance="you" open><summary><span class="glance-label">Needs you</span><span class="fold-count">0 tasks</span></summary>
@@ -1449,6 +1449,602 @@ details.status-fold.release-group > summary { color: var(--ink); }
 </section>
 <section id="s3"><h2><span class="section-number">&sect; 3</span>Decisions</h2>
 <div class="decision-list">
+<article class="decision decision-decided" data-decision="D380">
+<h3 class="decision-head"><span class="decision-id">D380</span> <span class="decision-question">How do the fixes ship?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS313</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">No-decision fixes now, decisions after</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">One small release for the fixes; then small file-disjoint trains per decided group</p>
+<blockquote class="decision-words">&ldquo;No-decision fixes now, decisions after (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Everything in small trains</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Wait for the decisions, then ship by group</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Wait</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">The owner reviews the page first</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D379">
+<h3 class="decision-head"><span class="decision-id">D379</span> <span class="decision-question">Does the web have devices?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS313</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Web gets device rows</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">A row is created at first sign-in on that browser</p>
+<blockquote class="decision-words">&ldquo;Web gets device rows (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Web never fires it</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">The event is native only</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D378">
+<h3 class="decision-head"><span class="decision-id">D378</span> <span class="decision-question">How is /.well-known/* rate limited?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS313</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">A public-metadata row</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">Section 17.3 gains a row with a high limit</p>
+<blockquote class="decision-words">&ldquo;A public-metadata row (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Exempt, served from the edge</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">State that the edge serves it</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D377">
+<h3 class="decision-head"><span class="decision-id">D377</span> <span class="decision-question">When is HSTS preload sent?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS313</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">After verification, in both</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">R19.19 cites STACKSPEC section 12</p>
+<blockquote class="decision-words">&ldquo;After verification, in both (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Always</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">STACKSPEC drops the condition</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D376">
+<h3 class="decision-head"><span class="decision-id">D376</span> <span class="decision-question">Does revoking one session need step-up?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS313</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">No step-up</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">Revoking a session only protects the account; the route is corrected</p>
+<blockquote class="decision-words">&ldquo;No step-up (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Step-up</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">R8.12 gains the entry</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D375">
+<h3 class="decision-head"><span class="decision-id">D375</span> <span class="decision-question">How does a token record its owner?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS313</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">owner_principal_type and owner_principal_id</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">Section 4.13 takes the R4.15 form now</p>
+<blockquote class="decision-words">&ldquo;owner_principal_type and owner_principal_id (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Say a migration is needed</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">R13.12 drops the promise</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D374">
+<h3 class="decision-head"><span class="decision-id">D374</span> <span class="decision-question">What is the session-check time budget on a cache miss?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS313</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">AUTHSPEC states a deviation</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">10 ms on a cache hit, 30 ms on a miss, named as a deviation with its reason</p>
+<blockquote class="decision-words">&ldquo;AUTHSPEC states a deviation (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">STACKSPEC says cache hit</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">STACKSPEC section 14 limits its 10 ms to the hit path</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">10 ms always</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">AUTHSPEC drops the 30 ms</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D373">
+<h3 class="decision-head"><span class="decision-id">D373</span> <span class="decision-question">What stops admin brute force?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS313</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Temporary block and staff alert</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">Counter only, self-releasing; no new state</p>
+<blockquote class="decision-words">&ldquo;Temporary block and staff alert (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Add locked and locked_until to admin</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">A real lock state</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D372">
+<h3 class="decision-head"><span class="decision-id">D372</span> <span class="decision-question">Does the password policy reject the service name?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS313</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Add the service name to R5.12</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">One list; R17.11 retires with a pointer</p>
+<blockquote class="decision-words">&ldquo;Add the service name to R5.12 (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Drop the service-name rule</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">R5.12 stays as is</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D371">
+<h3 class="decision-head"><span class="decision-id">D371</span> <span class="decision-question">Six small spec items: take the recommended picks?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS313</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Take all six</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">As recommended</p>
+<blockquote class="decision-words">&ldquo;Take all six (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Ask me each one</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Six more questions</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">None</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Leave all six</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D370">
+<h3 class="decision-head"><span class="decision-id">D370</span> <span class="decision-question">Lifecycle O-1: where is the result of a remove kept?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS313</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">OS log</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">The uninstaller writes one line to the Windows Event Log, journald or the unified log</p>
+<blockquote class="decision-words">&ldquo;OS log (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Remove-log file</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">A small file outside the product folders, kept after remove; the leftover scan needs an exception</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Server record</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">The fleet server records the intent when the machine reports before the remove</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D369">
+<h3 class="decision-head"><span class="decision-id">D369</span> <span class="decision-question">Is promoting a STACKSPEC CHOICE still always a major version?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS313</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Keep: always major</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">A promotion always grades products that were conforming; add the reason in one line</p>
+<blockquote class="decision-words">&ldquo;Keep: always major (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Relax like D337</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Major only when it breaks a conforming product</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D368">
+<h3 class="decision-head"><span class="decision-id">D368</span> <span class="decision-question">Is the second copy of the question rules deleted?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS313</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Delete the asset copy</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">claude-setup copies the file of the delivery plugin at install time; the equality test goes</p>
+<blockquote class="decision-words">&ldquo;Delete the asset copy (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Accept two files</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">R5.15 says they are one source</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D367">
+<h3 class="decision-head"><span class="decision-id">D367</span> <span class="decision-question">What happens to text about the removed Linux runner pool?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS313</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Retire it</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">Retire windows-packaging.md and R5.53; drop pool-refresh from R13.89 and the rust guide</p>
+<blockquote class="decision-words">&ldquo;Retire it (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Reword it</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Say a self-hosted Linux runner you run, with no pool commands</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D366">
+<h3 class="decision-head"><span class="decision-id">D366</span> <span class="decision-question">What happens to the runner rules DL-21 and DL-85?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS313</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Retire both</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">Where CI runs is the ci.options of the project; IDs stay as removed rows</p>
+<blockquote class="decision-words">&ldquo;Retire both (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Retire DL-21 only</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">DL-85 stays as advice</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Keep both</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Fix the README instead</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D365">
+<h3 class="decision-head"><span class="decision-id">D365</span> <span class="decision-question">May an integration branch edit a version line?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS313</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Refuse on every branch</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">Only the fold commit on the default branch may change a version</p>
+<blockquote class="decision-words">&ldquo;Refuse on every branch (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Keep the exemption</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">DL-24 says why</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D364">
+<h3 class="decision-head"><span class="decision-id">D364</span> <span class="decision-question">Is a replaced doc deleted or archived?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS313</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Delete; git keeps history</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">The specs take the practice of this repository</p>
+<blockquote class="decision-words">&ldquo;Delete; git keeps history (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Archive stays the rule</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">This repository records a deviation with its reason</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D363">
+<h3 class="decision-head"><span class="decision-id">D363</span> <span class="decision-question">Do task branches commit generated doc files?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS313</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Task branches commit them</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">The code of today; docs/README.md is corrected</p>
+<blockquote class="decision-words">&ldquo;Task branches commit them (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Default branch only</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">docs_check.py checks them only on main; the release regenerates</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D362">
+<h3 class="decision-head"><span class="decision-id">D362</span> <span class="decision-question">Who runs the release fold on main?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS313</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">The watcher, after it merges</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">The only actor that already pushes and merges</p>
+<blockquote class="decision-words">&ldquo;The watcher, after it merges (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">A workflow on push to main</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">CI folds and commits</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">The orchestrator session</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">A session with push rights to main</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D361">
+<h3 class="decision-head"><span class="decision-id">D361</span> <span class="decision-question">Does ARTIFACTSPEC keep HTML-level render detail?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS313</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Keep for now</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">High churn; revisit after the one-home decision is applied</p>
+<blockquote class="decision-words">&ldquo;Keep for now (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Move to a render contract</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">One owner-level sentence per rule stays; tests hold the detail</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D360">
+<h3 class="decision-head"><span class="decision-id">D360</span> <span class="decision-question">Where do old change-log rows go?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS313</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Keep the last 20 rows</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">The fold moves older rows to a history file beside the spec</p>
+<blockquote class="decision-words">&ldquo;Keep the last 20 rows (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Move all rows out</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">The spec keeps only its Version line and a link</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Keep all rows</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">No change</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D359">
+<h3 class="decision-head"><span class="decision-id">D359</span> <span class="decision-question">Where is the one home of a rule that a shipped spec and a feature spec both state?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS313</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Shipped spec is the home</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">A feature spec keeps screens, flows, decisions and proof, and cites the shipped ID with no rule text. A rule only the feature spec has moves into the shipped spec</p>
+<blockquote class="decision-words">&ldquo;Shipped spec is the home (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Feature spec is the home after DL-99</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">DELIVERYSPEC keeps only hook-checked rows</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Leave</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Both keep their text</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D358">
+<h3 class="decision-head"><span class="decision-id">D358</span> <span class="decision-question">Where do repository-wide decisions live?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS313</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">A project decisions file</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">New decisions go under the project owner; old IDs stay where they are</p>
+<blockquote class="decision-words">&ldquo;A project decisions file (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Stay in delivery-speed</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">No change</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D357">
+<h3 class="decision-head"><span class="decision-id">D357</span> <span class="decision-question">Is there one change-note tool?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS313</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">One tool</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">docs_fold.py is the tool; change_notes.py becomes a thin caller or is retired with a pointer</p>
+<blockquote class="decision-words">&ldquo;One tool (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Keep two</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Write the role of each tool in one place and fix the wrong message</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D356">
+<h3 class="decision-head"><span class="decision-id">D356</span> <span class="decision-question">Are the copied helpers in delivery scripts merged?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS313</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Merge into delivery_common.py</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">One definition each, behind the existing tests; no behaviour change</p>
+<blockquote class="decision-words">&ldquo;Merge into delivery_common.py (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Leave</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Keep the copies</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D355">
+<h3 class="decision-head"><span class="decision-id">D355</span> <span class="decision-question">Do hook scripts take one naming pattern?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS313</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">One pattern</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">hook_&lt;event&gt;.py, or hook_&lt;event&gt;_&lt;purpose&gt;.py when an event has two scripts; docs hooks renamed</p>
+<blockquote class="decision-words">&ldquo;One pattern (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Leave</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Keep the names of today</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D354">
+<h3 class="decision-head"><span class="decision-id">D354</span> <span class="decision-question">Which Python version do the plugins require?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS313</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">One floor: 3.11</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">Every plugin states 3.11 in its README and spec</p>
+<blockquote class="decision-words">&ldquo;One floor: 3.11 (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">One floor: 3.9</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Needs a check that every delivery script runs on 3.9</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Per plugin</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Keep the three floors, write each in its plugin README</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D353">
+<h3 class="decision-head"><span class="decision-id">D353</span> <span class="decision-question">Are the owner-specific defaults removed from shipped files?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS313</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Derive and label</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">Read the marketplace source at run time; mark the pool steps optional; README says claude-setup applies opinionated defaults</p>
+<blockquote class="decision-words">&ldquo;Derive and label (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Leave</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Keep the hard-coded values</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D352">
+<h3 class="decision-head"><span class="decision-id">D352</span> <span class="decision-question">How are plugin hooks made portable?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS313</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Declare bash and requirements</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">Each hook sets shell: bash; each README lists Git Bash on Windows, Python, git, gh</p>
+<blockquote class="decision-words">&ldquo;Declare bash and requirements (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Exec-form launcher</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">One small launcher per OS, no shell logic; more work, also passes the directory scan</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Leave</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">No change</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D351">
+<h3 class="decision-head"><span class="decision-id">D351</span> <span class="decision-question">Are the two oversized SKILL.md files split?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS313</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Split both</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">Settings and plugin tables, Mode 2 and Phase 7 move to references/ files</p>
+<blockquote class="decision-words">&ldquo;Split both (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Leave</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Keep one file each</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D350">
+<h3 class="decision-head"><span class="decision-id">D350</span> <span class="decision-question">How is the per-session cost of skill descriptions cut?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS313</p>
+<div class="decision-options">
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Trim and hide setup skills</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Each description about 300 characters, use case first, no angle brackets; the five setup skills get disable-model-invocation so their text leaves the context</p>
+</div>
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Trim only</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">Shorter descriptions; every skill stays model-invocable</p>
+<blockquote class="decision-words">&ldquo;First answer: I do not understand what is model-invocable and the effects of the change. Asked again in plain words with Trim only recommended: Trim only (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Leave</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">No change</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D349">
+<h3 class="decision-head"><span class="decision-id">D349</span> <span class="decision-question">Do the two delivery commands become skills?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS313</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Move to skills</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">delivery/skills/&lt;name&gt;/SKILL.md, same slash names, plugin-root paths</p>
+<blockquote class="decision-words">&ldquo;Move to skills (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Keep commands</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Only fix the script paths</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D348">
+<h3 class="decision-head"><span class="decision-id">D348</span> <span class="decision-question">How much of the public-readiness kit is built?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS313</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Full kit</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">README per plugin (what it does, requirements, what it runs and sends), manifest and marketplace fields, one description per plugin, SECURITY.md, CONTRIBUTING.md, validate --strict in CI, root README corrected</p>
+<blockquote class="decision-words">&ldquo;Full kit (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Minimum</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Root README corrected, licence fields, manifest fields. No new READMEs, no CI step</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Nothing now</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Leave as is</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D347">
+<h3 class="decision-head"><span class="decision-id">D347</span> <span class="decision-question">Which licence does the repository take?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS313</p>
+<div class="decision-options">
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Apache-2.0</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Permissive, with a patent grant; same as the official plugin repositories</p>
+</div>
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">MIT</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">Permissive, shortest text, no patent grant</p>
+<blockquote class="decision-words">&ldquo;MIT&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">No licence yet</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">The repository stays source-visible only</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D346">
+<h3 class="decision-head"><span class="decision-id">D346</span> <span class="decision-question">test_kit_suite_sim.py runs nowhere. What happens to it?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS313</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Add it to CI</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">It runs in the delivery area of spec-lint</p>
+<blockquote class="decision-words">&ldquo;Add it to CI (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Delete it</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Remove the file and its suites.json row</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D345">
+<h3 class="decision-head"><span class="decision-id">D345</span> <span class="decision-question">Unused files: what is deleted?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS313</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Delete all, ignore the stamp</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">Local leftovers and the eight finished branches go; plugin-versions.json is added to .gitignore</p>
+<blockquote class="decision-words">&ldquo;Delete all, ignore the stamp (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Local leftovers only</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Remote branches stay</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Nothing</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Keep as is</p>
+</div>
+</div>
+</article>
 <article class="decision decision-decided" data-decision="D344">
 <h3 class="decision-head"><span class="decision-id">D344</span> <span class="decision-question">How should the no-decision batches and these decisions ship?</span></h3>
 <p class="decision-meta">Asked 27 Nov · Decided 27 Nov · Task DS301</p>

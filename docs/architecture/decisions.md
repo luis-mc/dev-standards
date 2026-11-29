@@ -304,10 +304,46 @@ Feature decisions come from each feature's `decisions.json` (and the Decisions t
 | delivery-speed | D342 | U8: which finished feature pages to retire? | All three | decided | 2026-11-27 |
 | delivery-speed | D343 | U9: four stale MADRs (0031, 0036, 0037, 0050)? | Delete all four | decided | 2026-11-27 |
 | delivery-speed | D344 | How should the no-decision batches and these decisions ship? | One release now | decided | 2026-11-27 |
+| delivery-speed | D345 | Unused files: what is deleted? | Delete all, ignore the stamp | decided | 2026-11-29 |
+| delivery-speed | D346 | test_kit_suite_sim.py runs nowhere. What happens to it? | Add it to CI | decided | 2026-11-29 |
+| delivery-speed | D347 | Which licence does the repository take? | MIT | decided | 2026-11-29 |
+| delivery-speed | D348 | How much of the public-readiness kit is built? | Full kit | decided | 2026-11-29 |
+| delivery-speed | D349 | Do the two delivery commands become skills? | Move to skills | decided | 2026-11-29 |
 | delivery-speed | D35 | How do DL27 (PC-wide CI queue) and PR #140 (Docker runner pool) combine? | One combined design first | decided | 2026-11-04 |
+| delivery-speed | D350 | How is the per-session cost of skill descriptions cut? | Trim only | decided | 2026-11-29 |
+| delivery-speed | D351 | Are the two oversized SKILL.md files split? | Split both | decided | 2026-11-29 |
+| delivery-speed | D352 | How are plugin hooks made portable? | Declare bash and requirements | decided | 2026-11-29 |
+| delivery-speed | D353 | Are the owner-specific defaults removed from shipped files? | Derive and label | decided | 2026-11-29 |
+| delivery-speed | D354 | Which Python version do the plugins require? | One floor: 3.11 | decided | 2026-11-29 |
+| delivery-speed | D355 | Do hook scripts take one naming pattern? | One pattern | decided | 2026-11-29 |
+| delivery-speed | D356 | Are the copied helpers in delivery scripts merged? | Merge into delivery_common.py | decided | 2026-11-29 |
+| delivery-speed | D357 | Is there one change-note tool? | One tool | decided | 2026-11-29 |
+| delivery-speed | D358 | Where do repository-wide decisions live? | A project decisions file | decided | 2026-11-29 |
+| delivery-speed | D359 | Where is the one home of a rule that a shipped spec and a feature spec both state? | Shipped spec is the home | decided | 2026-11-29 |
 | delivery-speed | D36 | How many heavy local Claude jobs may run at once on this PC (own limit, separate from CI slots)? | 2 at once | decided | 2026-11-04 |
+| delivery-speed | D360 | Where do old change-log rows go? | Keep the last 20 rows | decided | 2026-11-29 |
+| delivery-speed | D361 | Does ARTIFACTSPEC keep HTML-level render detail? | Keep for now | decided | 2026-11-29 |
+| delivery-speed | D362 | Who runs the release fold on main? | The watcher, after it merges | decided | 2026-11-29 |
+| delivery-speed | D363 | Do task branches commit generated doc files? | Task branches commit them | decided | 2026-11-29 |
+| delivery-speed | D364 | Is a replaced doc deleted or archived? | Delete; git keeps history | decided | 2026-11-29 |
+| delivery-speed | D365 | May an integration branch edit a version line? | Refuse on every branch | decided | 2026-11-29 |
+| delivery-speed | D366 | What happens to the runner rules DL-21 and DL-85? | Retire both | decided | 2026-11-29 |
+| delivery-speed | D367 | What happens to text about the removed Linux runner pool? | Retire it | decided | 2026-11-29 |
+| delivery-speed | D368 | Is the second copy of the question rules deleted? | Delete the asset copy | decided | 2026-11-29 |
+| delivery-speed | D369 | Is promoting a STACKSPEC CHOICE still always a major version? | Keep: always major | decided | 2026-11-29 |
 | delivery-speed | D37 | How many Claude cloud sessions may run CI at once (main and fallback together)? | 10 at once | decided | 2026-11-04 |
+| delivery-speed | D370 | Lifecycle O-1: where is the result of a remove kept? | OS log | decided | 2026-11-29 |
+| delivery-speed | D371 | Six small spec items: take the recommended picks? | Take all six | decided | 2026-11-29 |
+| delivery-speed | D372 | Does the password policy reject the service name? | Add the service name to R5.12 | decided | 2026-11-29 |
+| delivery-speed | D373 | What stops admin brute force? | Temporary block and staff alert | decided | 2026-11-29 |
+| delivery-speed | D374 | What is the session-check time budget on a cache miss? | AUTHSPEC states a deviation | decided | 2026-11-29 |
+| delivery-speed | D375 | How does a token record its owner? | owner_principal_type and owner_principal_id | decided | 2026-11-29 |
+| delivery-speed | D376 | Does revoking one session need step-up? | No step-up | decided | 2026-11-29 |
+| delivery-speed | D377 | When is HSTS preload sent? | After verification, in both | decided | 2026-11-29 |
+| delivery-speed | D378 | How is /.well-known/* rate limited? | A public-metadata row | decided | 2026-11-29 |
+| delivery-speed | D379 | Does the web have devices? | Web gets device rows | decided | 2026-11-29 |
 | delivery-speed | D38 | Runner pool: offer the GitHub organization variant? | Offer org as a later variant | decided | 2026-11-04 |
+| delivery-speed | D380 | How do the fixes ship? | No-decision fixes now, decisions after | decided | 2026-11-29 |
 | delivery-speed | D39 | Runner pool: persistent or ephemeral runners? | Persistent only | decided | 2026-11-04 |
 | delivery-speed | D4 | Point 4: what does the pre-push hook do when it cannot reach GitHub? | Allow and warn | decided | 2026-10-11 |
 | delivery-speed | D40 | Runner pool: how are test databases offered? | One shared DB sidecar | decided | 2026-11-04 |
