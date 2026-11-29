@@ -587,13 +587,13 @@ def _real_day(value) -> bool:
 
 
 PROJECT_DECISIONS_TITLE = 'Project decisions'
-PROJECT_DECISIONS_KEY = 'project'   # ARTIFACTSPEC R5.67 (D358): content/project/decisions.json, repository-wide decisions
+PROJECT_DECISIONS_OWNER = 'project'   # ARTIFACTSPEC R5.67 (D358): content/project/decisions.json, repository-wide decisions
 
 
 def project_decision_numbers(record_dir: str) -> frozenset:
     """The numbers of the IDs in content/project/decisions.json (R5.67); empty when it is missing or unreadable."""
     try:
-        data = json.loads(_read(os.path.join(record_dir, 'content', PROJECT_DECISIONS_KEY, 'decisions.json')))
+        data = json.loads(_read(os.path.join(record_dir, 'content', PROJECT_DECISIONS_OWNER, 'decisions.json')))
         return frozenset(int(m.group(1)) for d in data['decisions'] if isinstance(d, dict)
                          for m in [DECISION_ID_RE.match(str(d.get('id', '')))] if m)
     except (OSError, ValueError, KeyError, TypeError, ContentError):
@@ -602,12 +602,12 @@ def project_decision_numbers(record_dir: str) -> frozenset:
 
 def load_project_decisions(record_dir: str):
     """(decisions, problems) of content/project/decisions.json (R5.67); ([], []) when the file is missing."""
-    folder = os.path.join(record_dir, 'content', PROJECT_DECISIONS_KEY)
+    folder = os.path.join(record_dir, 'content', PROJECT_DECISIONS_OWNER)
     if not os.path.isfile(os.path.join(folder, 'decisions.json')):
         return [], []
-    problems = ['content/%s/%s: the project folder holds only decisions.json (R5.67)' % (PROJECT_DECISIONS_KEY, n)
+    problems = ['content/%s/%s: the project folder holds only decisions.json (R5.67)' % (PROJECT_DECISIONS_OWNER, n)
                 for n in sorted(os.listdir(folder)) if n not in ('decisions.json', 'assets')]
-    decisions, found = load_decisions(folder, PROJECT_DECISIONS_KEY, project=True)
+    decisions, found = load_decisions(folder, PROJECT_DECISIONS_OWNER, project=True)
     return decisions, problems + found
 
 

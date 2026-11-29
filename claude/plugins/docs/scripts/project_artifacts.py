@@ -1198,7 +1198,7 @@ def validate_structure(rec):
             if d.get('task') and d['task'] not in task_ids:
                 f('R5.18', 'content/%s' % ckey, '%s: task %s is not in the task registry' % (d.get('id'), d['task']))
     known = {k for k in live_keys if isinstance(k, str)}
-    known.add(R.PROJECT_DECISIONS_KEY)                 # R5.67: content/project/ holds the repository-wide decisions
+    known.add(R.PROJECT_DECISIONS_OWNER)                 # R5.67: content/project/ holds the repository-wide decisions
     F.extend(project_decision_findings(rec, _c))
     cdir = rec.dir / 'content'
     if cdir.is_dir():
@@ -1211,8 +1211,8 @@ def validate_structure(rec):
 def project_decision_findings(rec, contents=None):
     """R5.67: content/project/decisions.json is valid, its tasks exist, and no feature file uses one of its IDs."""
     decs, problems = R.load_project_decisions(str(rec.dir))
-    where = 'content/%s/decisions.json' % R.PROJECT_DECISIONS_KEY
-    out = problems_to_findings(problems, R.PROJECT_DECISIONS_KEY) if problems else []
+    where = 'content/%s/decisions.json' % R.PROJECT_DECISIONS_OWNER
+    out = problems_to_findings(problems, R.PROJECT_DECISIONS_OWNER) if problems else []
     task_ids = {t.get('id') for t in rec.tasks() if isinstance(t, dict)}
     for d in decs:
         if d.get('task') and d['task'] not in task_ids:
@@ -2598,10 +2598,10 @@ def cmd_export_content(args):
     if not KEY_RE.match(key):
         raise Fail(1, 'key must be lowercase letters, digits and hyphens')
     _ctx, rec = load_for_read(args)
-    if rec.entry(key) is None and key != R.PROJECT_DECISIONS_KEY:
+    if rec.entry(key) is None and key != R.PROJECT_DECISIONS_OWNER:
         raise Fail(1, 'unknown artifact key "%s"' % key)
     src = rec.dir / 'content' / key
-    if key == R.PROJECT_DECISIONS_KEY and not src.is_dir():     # R5.67: no project decisions yet; an empty folder to fill
+    if key == R.PROJECT_DECISIONS_OWNER and not src.is_dir():     # R5.67: no project decisions yet; an empty folder to fill
         Path(args.to).mkdir(parents=True, exist_ok=True)
         if any(Path(args.to).iterdir()):
             raise Fail(1, '%s exists and is not an empty folder' % args.to)
@@ -2726,7 +2726,7 @@ def cmd_edit_content(args):
     src = content_files(args.from_dir)       # read once; a retried push re-applies the same files
 
     def apply(rec):
-        if key == R.PROJECT_DECISIONS_KEY:
+        if key == R.PROJECT_DECISIONS_OWNER:
             return _edit_project_decisions(ctx, rec, src)
         if rec.entry(key) is None:
             raise Fail(1, 'unknown artifact key "%s"' % key)
@@ -2766,7 +2766,7 @@ def cmd_edit_content(args):
 
 def _edit_project_decisions(ctx, rec, src):
     """R5.67: edit-content project replaces content/project/decisions.json (the only file of that folder)."""
-    key = R.PROJECT_DECISIONS_KEY
+    key = R.PROJECT_DECISIONS_OWNER
     d = rec.dir / 'content' / key
     other = sorted(n for n in src if n != 'decisions.json' and not n.startswith('assets/'))
     if other or 'decisions.json' not in src:
