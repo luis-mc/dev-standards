@@ -2206,6 +2206,8 @@ delivery watcher, merges are caught up at session start (R8.5).
 | `retired_features` entries well-formed, keys and prefixes unique, each decisions archive present, no content folder for a retired key | R4.31, R4.32, R4.1 |
 | Note, not a finding: retired pages still to delete; feature `url` fields still to move | R4.18, R4.22 |
 
+`check --no-render` runs every check above except the INV-3 comparison with a fresh render, and says that it skipped it. spec-lint runs it on the record of this repository (R13.3), whose pages are rendered by the installed plugin.
+
 Exit 0 clean, 1 findings, 2 unreadable.
 
 ---
