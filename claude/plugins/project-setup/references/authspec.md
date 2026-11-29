@@ -578,7 +578,7 @@ KMS/HSM root key (never leaves the KMS)
   - NFKC normalization before hashing;
   - **no** composition rules;
   - **no** forced periodic rotation;
-  - reject a password only if it is on a breach list (§17.4) or contains the account identifier.
+  - reject a password only if it is on a breach list (§17.4), contains the account identifier or contains the service name.
 
   Paste **MUST NOT** be blocked (§21.4).
 
@@ -1473,7 +1473,7 @@ The counters are independent. Exceeding any one triggers its own response.
 - **R17.8** — Passwords **MUST** be checked against a known-breach corpus at set and change time.
 - **R17.9** — The check **MUST** use a k-anonymity range protocol: send only a short hash prefix and match candidates locally. The full hash or the password itself **MUST NEVER** leave the system. This is also the §25.6 third-party data-flow entry.
 - **R17.10** — When the provider is unavailable, the check fails **open** (permit), with an audit event, an operational alert and a metric. A password-set path that hard-fails on a third-party outage is a self-inflicted denial of service. This is a deliberate fail-open. The asymmetry is intentional: §17.4 protects against a probabilistic quality issue, while §17.2 protects against active attack.
-- **R17.11** — Passwords **MUST** also be rejected if they contain the account identifier or the service name.
+- **R17.11** — The full list of password rejection reasons is in R5.12.
 
 ### 17.5 Outbound send caps
 
@@ -2252,6 +2252,7 @@ All of these **MUST** exist and pass.
 - Auth endpoints fail closed when the counter store is unavailable (R17.4).
 - Outbound send caps engage (R17.12).
 - Breached passwords are rejected; the provider never receives the full hash (R17.9).
+- A password that contains the account identifier or the service name is rejected (R5.12).
 - Rate-limit responses do not reveal which limit or remaining budget (R17.7).
 
 **Privacy:**
