@@ -18,7 +18,8 @@ exit, read the message, fix the cause and rerun. Never work around a refusal by
 editing the record.
 
 Full Progress is the only artifact of a project that is published to claude.ai.
-Publish it once per turn, at the end of the turn, never mid-turn: claude.ai
+Publish it once per turn, at the end of the turn, never mid-turn (ARTIFACTSPEC
+R9.1): claude.ai
 allows 200 publishes per account per day and every republish counts. Feature
 artifacts are standalone HTML files in the repository. Full Progress links to
 them as local files.

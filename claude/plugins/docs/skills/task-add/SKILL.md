@@ -74,7 +74,7 @@ exit, read the message, fix the cause and rerun.
    working tree. It never commits or pushes; the project commits when it
    chooses.
 4. **Do not publish now.** Status changes accumulate during the turn.
-   Publish Full Progress once, at the end of the turn, per "Publishing" in
+   Publish Full Progress once, at the end of the turn (ARTIFACTSPEC R9.1), per "Publishing" in
    the `task-status-update` skill (claude.ai allows 200 publishes per account
    per day). Feature artifacts are files in the repository and are never
    published.

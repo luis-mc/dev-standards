@@ -3368,7 +3368,7 @@ def cmd_check(args):
 
 
 def overdue_warnings(rec):
-    """R6.14 (DL-63): an open row whose Expected time is in the past. [(file, message)]"""
+    """R8.19 (DL-63): an open row whose Expected time is in the past. [(file, message)]"""
     if H is None:
         return []
     return [('registry.json', '%s: set a new Expected (set-task-status %s <status> --expected ...) or the real status'

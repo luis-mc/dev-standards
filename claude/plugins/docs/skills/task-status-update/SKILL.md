@@ -8,7 +8,8 @@ effort: medium
 # Task — status update
 
 Changes a task's status through the script. Full Progress shows the status.
-Publish Full Progress once, at the end of the turn, never after each change:
+Publish Full Progress once, at the end of the turn, never after each change
+(ARTIFACTSPEC R9.1):
 claude.ai allows 200 publishes per account per day and every republish counts.
 Feature artifacts are files in the repository and are never published.
 

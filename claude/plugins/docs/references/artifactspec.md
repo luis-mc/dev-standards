@@ -382,7 +382,7 @@ The record format string stays `ARTIFACTSPEC 1.0.0`; a record without the new fi
 | D22 | Where does the record worktree live? | Retired in 1.8.0: there is none; the record is `docs/artifacts/` of the working tree. | The old setting is ignored, and an old worktree's record is copied once when newer (R4.24). |
 | D23 | Does the plugin commit or push? | No: it writes files; the project commits and pushes. | A record change never triggers a deploy by itself (R4.13, R4.28). |
 | D24 | What happens to a finished feature artifact? | `retire` moves it to `retired_features`, keeps its decisions and tasks, deletes its file and content (owner, 30 Oct). | Finished features stop taking most of `docs/artifacts` without breaking INV-3 or R4.6 (R4.31 to R4.36). |
-| D25 | How does Full Progress know where a pull request lives? | A provider table (`github`, `gitlab`, `custom`) in `pr_links.py` and an optional manifest field `pr_links`, derived from `git config --get remote.origin.url` when absent (DS272). | A new host needs one table row, not a code path in the renderer; the render never runs git (R5.65, R5.66). |
+| D25 | How does Full Progress know where a pull request lives? | A provider table (`github`, `gitlab`, `custom`) in `pr_links.py` and an optional manifest field `pr_links`, derived from `git config --get remote.origin.url` when absent (DS272). | A new host needs one table row, not a code path in the renderer; `render` runs only the read-only `git config --get` of R4.13 (R5.65, R5.66). |
 | D26 | What if a running release has no phases? | `set-task-status` refuses a Running or Waiting release without phases; `--no-phases REASON` (two words or more) is the one way round it, and `check` fails an open release with neither (DS278). | A release with only an Expected shows one diamond and no bars, so the timeline says nothing about its phases (R5.41a, R5.42c). |
 
 ---
@@ -419,19 +419,22 @@ The record format string stays `ARTIFACTSPEC 1.0.0`; a record without the new fi
 
 | Term | Meaning |
 |---|---|
-| project artifact | A feature artifact or the full-progress artifact of a project. Never "page". |
+| project artifact | A feature artifact or the full-progress artifact of a project. "Page" means its rendered HTML file. |
 | feature artifact | The artifact of one feature, titled `Feature: <name>`: a standalone HTML file in the repository, `docs/artifacts/feature-<slug>.html`, never published (§5.1, R9.5). |
 | full-progress artifact | The project's one artifact of all ongoing work, titled `Full Progress: <project>`: the only claude.ai artifact of the project, published once per turn (R9.1). |
 | publish copy | The full-progress artifact rendered for publishing, with absolute `file:///` links to the feature files, written by `pending` to a git-ignored path (R5.31). |
 | task | One unit of work with an ID, a status and a feature (the field `owner`). |
-| owner (of a task) | The task's feature: the feature artifact it belongs to (its `key`), or `project`. The JSON field keeps the name `owner`; in text, "owner" means the person. |
+| feature (of a task) | The feature artifact a task belongs to (its `key`), or `project`. The JSON field is named `owner`. In text, "owner" means the person. |
 | Running (task) | Any work for the task runs now. A task blocked on something or someone is Waiting or Needs you instead (R3.3). |
 | Built (task) | The work is finished but not released. Release work still to come (join, CI, release) is its own task, Running or To do (R3.4). |
-| project task | A task whose owner is `project`. |
+| project task | A task whose feature is `project`. |
 | task registry | `docs/artifacts/registry.json`, the only store of task state. |
 | manifest | `docs/artifacts/manifest.json`, the list of the project's artifacts and settings. |
-| record | Everything under `docs/artifacts/`. |
+| record | Everything in the record folder (R4.37). |
 | record worktree | Retired in 1.8.0. A git worktree of the default branch where earlier versions wrote and committed the record; `migrate` copies its record once (R4.24). |
+| retired page | An old claude.ai page of a feature artifact, listed in the manifest's `retired` (R4.19). |
+| retired feature | A finished feature removed by `retire`, listed in `retired_features` (§4.10). |
+| retired ID | A requirement number that is no longer in force. It keeps its place and is never reused. |
 | render | Generating an artifact's HTML from the record. |
 | publish | Sending the full-progress artifact's publish copy to claude.ai through the session's Artifact tool. |
 | queue | Status events waiting for the session to apply (§8.1). |
@@ -448,9 +451,9 @@ The record format string stays `ARTIFACTSPEC 1.0.0`; a record without the new fi
 | `scripts/project_artifacts.py` | The only writer of the record. Every command in §7. Python 3.10+, standard library only. |
 | `scripts/render_artifacts.py` | Pure functions: record in, HTML out (§5). Imported by the script. |
 | `scripts/artifact_queue.py` | Reads and writes the queue (§8.1). Imported by the hooks and the script. |
-| `scripts/artifact_hourly.py`, `scripts/publish_hourly.py` | The hourly, release-change and overdue checks (R6.14, R8.18, R8.19, R9.8 to R9.10): pure helpers imported by the end-of-turn hook and the script, and the command a session's hourly cron runs. |
+| `scripts/artifact_hourly.py`, `scripts/publish_hourly.py` | The hourly, release-change and overdue checks (R8.18, R8.19, R9.8 to R9.10): pure helpers imported by the end-of-turn hook and the script, and the command a session's hourly cron runs. |
 | `scripts/artifact_retire.py` | Retired and deleted pages, the history recovery, the migration check and the shipped rule hashes (R4.19 to R4.23, R10.6). Pure and read-only except where the script applies it. Imported by the hooks and the script. |
-| `scripts/hook_after_command.py`, `hook_end_of_turn.py`, `hook_session_start_artifacts.py` | The three hooks (§8). The docs plugin's own `hook_session_start.py` is not one of them. |
+| `scripts/hook_after_command.py`, `hook_end_of_turn.py`, `hook_session_start_artifacts.py`, `hook_turn_start.py` | The four artifacts hooks (§8). The docs hooks `hook_stop.py` and `hook_session_start.py` are DOCSPEC's (R8.7). |
 | `templates/feature-artifact.html`, `templates/full-progress-artifact.html` | Skeletons with placeholders: the first is a complete HTML document, the second a fragment (§5.1). |
 | `templates/project-artifact.css` | The fixed structure stylesheet. |
 | `design/default-design.css`, `design/DESIGN.md` | Default tokens and the token contract (§5.3). |
@@ -460,16 +463,16 @@ The record format string stays `ARTIFACTSPEC 1.0.0`; a record without the new fi
 ### 3.2 Invariants
 
 - **INV-1** — A task's status exists in exactly one place, the task registry.
-  Verified by `test_render_from_registry_only`.
+  Verified by `check_inv1_checklist_equals_registry`.
 - **INV-2** — A project has at most one full-progress artifact, and has one
   whenever it has a feature artifact. Verified by `test_one_full_progress`.
 - **INV-3** — Every rendered HTML file in the record equals what rendering the
   record produces now: a feature artifact's standalone document and the
   full-progress artifact with relative links. The publish copy (R5.31) is not in
   the record; it differs from the committed render only in its links. Verified
-  by `test_rendered_matches_record`.
+  by the INV-3 rows of `test_check_fixtures`.
 - **INV-4** — No hook modifies the record. Verified by
-  `test_hooks_never_write_record`.
+  `hooks_never_write_record`.
 
 ### 3.3 Status change lifecycle
 
@@ -487,10 +490,7 @@ The record format string stays `ARTIFACTSPEC 1.0.0`; a record without the new fi
    empty, Full Progress is not pending, and background work started in the turn
    has a Running task (R8.10).
 
-- **R3.1** — Steps 3 to 5 complete in the same turn as the event. Status
-  changes accumulate during the turn, and Full Progress is published as R9.1
-  says. The end-of-turn hook keeps blocking until it is published (R8.3). Verified by
-  `stop_blocks_when_an_artifact_is_pending` and `test_session_sequence_ends_clean`.
+- **R3.1** — Retired: merged into R9.1.
 - **R3.2** — Every activity is a task before it starts, whoever does it: work
   given to agents and the session's own work (contracts, specs, reviews, joins,
   test runs, releases, deploys, cleanup). The rule file has a line saying so.
@@ -519,7 +519,7 @@ docs/artifacts/
   design.css                     only when the project has its own design
   content/<key>/meta.json        one folder per artifact; full-progress key is "full-progress"
   content/<key>/NN-<slug>.html   one file per section 1..N, in order
-  content/<key>/history.json     feature artifacts only
+  content/<key>/history.json     feature artifacts only, optional; absent means an empty History (R5.4)
   content/<key>/decisions.json   feature artifacts only, optional (§5.4)
   content/<key>/assets/<file>    images of decision options, optional (§5.4)
   retired/<key>.decisions.json   the decisions of a retired feature (§4.10), only after `retire`
@@ -852,15 +852,9 @@ The templates hold `{{placeholders}}`: `title`, `fonts_link`, `design_css`,
 
 - **R5.7** — The lede is the content lede alone, in `<p class="lede">`: a short
   note (§4.4). When the content lede is empty the paragraph is omitted. The
-  statuses are not in it. The At a glance block's Needs you group (R5.34) lists,
-  in this order:
-  1. every task in Needs you;
-  2. every Waiting or On hold task that waits on the owner (R5.34a);
-  3. every task in Failed;
-  4. every open decision (R5.25).
-
-  It reads `Nothing needs you.` when none waits. `check` finds a Needs you
-  group that differs from the generated set.
+  statuses are not in it. The At a glance block's Needs you group is the one
+  R5.34 lists. It reads `Nothing needs you.` when no task and no decision
+  waits. `check` finds a Needs you group that differs from the generated set.
 
 §5.6 specifies the At a glance block itself (R5.33 to R5.35).
 
@@ -984,9 +978,7 @@ written as a content section.
 
 **Where decisions surface**
 
-- **R5.25** — The Needs you group (R5.7, R5.34) also lists every open,
-  unreplaced decision after the tasks, as `<ID> <question>`; it reads
-  `Nothing needs you.` only when no task and no decision waits. In the
+- **R5.25** — Open, unreplaced decisions also count as Needs you (R5.34). In the
   full-progress artifact's section 1 a feature's line ends with `n decisions
   open.` (`1 decision open.`) when it has any.
 - **R5.26** — `check` warns, without failing, for an open, unreplaced decision
@@ -1066,7 +1058,8 @@ double-click.
 - **R5.34** — The groups, in this order, each omitted when empty except the
   first:
   1. `you` *Needs you*: tasks in Needs you, then Waiting or On hold tasks that
-     wait on the owner (R5.34a), then Failed, then open decisions as in R5.25.
+     wait on the owner (R5.34a), then Failed, then every open, unreplaced
+     decision as `<ID> <question>` (R5.25).
   2. `running` *Running now*: Running tasks, soonest Expected first.
   3. `built` *Built, not released*: Built tasks, newest first.
   4. `waiting` *Waiting for other work*: Waiting, then On hold, except those
@@ -1119,7 +1112,7 @@ double-click.
   those stamps, does not change and is not listed by `pending` again. A command
   that renders features and Full Progress draws the features first, then Full
   Progress, so its section 1 shows the stamps just written (R7.4, INV-3).
-  Verified by `test_publish_does_not_loop` and `check_r538_published_line`.
+  Verified by `test_publish_does_not_loop` and `feature_page_says_when_full_progress_was_published`.
 - **R5.39** — The headers `Feature artifact` and `Last updated` of section 1 are
   buttons (`<button type="button" class="sort-header" data-sort="name|updated">`).
   A click sorts the rows by that column. A second click reverses the order. An
@@ -1127,8 +1120,8 @@ double-click.
   in Last updated, newest first (the committed order). The template's own
   script does the sorting on the page. It stores nothing and calls nothing
   outside the page, so it works in the publish copy, whose Copy link buttons
-  (R5.31) keep working in any order. Verified by `check_r539_sort_headers` and
-  `test_full_progress_sort_script`.
+  (R5.31) keep working in any order. Verified by `check_r539_sort_headers_and_order` and
+  `full_progress_sort_script`.
 
 ### 5.7 Releases, the release timeline and the State column
 
@@ -1545,7 +1538,7 @@ double-click.
 | Status | Meaning |
 |---|---|
 | Live | Released or in production. |
-| Built | Finished, but not merged or released yet. |
+| Built | Finished, not released yet (it may be merged). |
 | Running | Being worked on now. |
 | Needs you | Waits on the owner. |
 | Waiting | Waits on something else: CI, a dependency, a time. |
@@ -1674,14 +1667,7 @@ double-click.
   number of items it lists. Verified by `glance_groups_are_collapsible_details`,
   `check_finds_a_wrong_glance_state` and `at_a_glance_css_uses_tokens_and_fits_a_phone`.
 
-- **R6.14** — An open row (Running, Waiting, To do, Needs you, On hold) whose
-  Expected time is in the past is flagged. A date alone (`DD Mon`)
-  ends at 23:59 of that day in the project's zone. `check` prints one warning
-  per such row, in `--json` under `warnings`, naming the task and its
-  Expected. It is a warning and not a finding, so a writing command is never
-  refused for it. The end-of-turn hook warns on it first and blocks only a row
-  more than 60 minutes past due (R8.19). Verified by
-  `test_check_flags_open_rows_past_their_expected_time`.
+- **R6.14** — Retired: merged into R8.19.
 
 - **R6.15** — `task-add` of a To do, Running or Built task with no `--rides`,
   no `--release`, no `--no-release` and no open release row prints a warning
@@ -1722,7 +1708,12 @@ they do nothing (R4.17).
 | `pending` | Lists the full-progress artifact when the hash of its committed render differs from `published_sha256` (a feature artifact is never listed, R9.5), and queued events. When it lists Full Progress it writes the publish copy (R5.31). Exit 1 when anything is listed. `--refresh` lists Full Progress even when unchanged (R9.8). `--json` prints `{"artifacts": [{"key", "kind", "title", "file", "path", "url", "reason", "copy_sha256", "copy_written_at"}], "queue": [events]}`; `path` is the absolute path of the publish copy to publish. It also lists the retired pages (R4.22): `--json` adds `"retired": [{"key", "title", "url", "retired"}]`, and they never change the exit code. |
 | `mark-published KEY --url URL` | Records the URL and the hash of the committed render (R5.32). Refuses a feature artifact (R9.5). |
 | `mark-deleted [KEY] --url URL [--gone]` | Records that the owner confirmed and the session deleted a retired page (or that it no longer exists): moves it to `deleted` (R4.21). |
-| `worktree` | Prints the record directory, `<repo root>/docs/artifacts` (R4.24). |
+| `worktree` | Deprecated alias of `path` (R4.24). |
+| `path` | Prints the record folder, `<root>/<record_dir>` (R4.37). |
+| `pr-links [--provider P] [--repo R] [--host H] [--template T]` | Sets where pull requests live, so Full Progress links them. With no options it reads `git config --get remote.origin.url` (R5.66). |
+| `overdue-sweep` | Moves Running and Waiting rows more than 60 minutes past their Expected to Needs you (R8.19). |
+| `mark-deferred KEY --until ISO [--local DIR] [--no-open]` | Records that claude.ai refused the publish for its daily limit; `pending` stops asking until then (R9.7). |
+| `decisions-migrate --feature KEY [--fill-from-title] [--dry-run]` | Fills empty option summaries of a feature's decisions (R5.14). |
 | `migrate` | Copies the old record worktree's `docs/artifacts/` into the working tree when it is newer, and prints the one-line note only when it copies; otherwise prints nothing. Idempotent; exit 0 (R4.24). |
 | `queue list\|clear [--id ID]` | Shows or removes queued events. |
 | `push` | Removed in 1.8.0: exits 1 with the message of R4.28. |
@@ -1758,19 +1749,20 @@ they do nothing (R4.17).
   the stylesheet brings every page up to date at the next change, not only the
   pages that change names (INV-3). An artifact whose content is invalid is
   skipped as in R7.1a. A page that is already up to date keeps its stamp.
-- **R7.6** — `pending` writes no git state (R4.13): it reads the record in
-  the working tree and lists, as before. Its output format is unchanged.
-  Verified by `test_pending_does_not_push`.
+- **R7.6** — Retired: merged into R4.13. `pending` writes no git state, like
+  every command. Verified by `test_pending_does_not_push`.
 
 ---
 
 ## 8. Hooks
 
-Three hooks are registered in the plugin's `hooks/hooks.json`:
+The plugin's `hooks/hooks.json` registers the docs hooks (DOCSPEC R8.7) and
+these artifacts hooks:
 
-- the after-command hook for `Bash`, `Agent` and `Task`;
-- the end-of-turn hook;
-- the session-start hook.
+- the after-command hook for `Bash`, `Agent` and `Task` (§8.1);
+- the end-of-turn hook (§8.2);
+- the session-start hook (§8.3);
+- the turn-start hook (R8.20).
 
 The before-command hook (`Bash` and `PowerShell`) is retired (AR50) and its
 script is removed (DS304). An installed plugin version carries its own
@@ -1792,15 +1784,19 @@ the queue `<repo>/.claude/artifacts-queue.json` (gitignored):
 | `gh pr create` | Running |
 | `gh pr ready` | Waiting |
 | `gh pr merge` (not `--auto`, which only schedules) | `merged_status` |
-| `scripts/delivery/ci_watch.py`, `gh run watch` with exit ≠ 0 | Failed |
-| `scripts/delivery/ci_watch.py`, `gh run watch` with exit 0 | Waiting |
+| `ci_watch.py` (any path), `gh run watch` with exit ≠ 0 | Failed |
+| `ci_watch.py` (any path), `gh run watch` with exit 0 | Waiting |
 | a production deploy (`vercel deploy --prod`, `fly deploy`, `wrangler deploy`, `firebase deploy`) | Live |
+
+The `gh pr merge` row is for a project that merges in a session. With the
+delivery watcher, merges are caught up at session start (R8.5).
 
 - **R8.1** — The hook only queues; it never writes the record (INV-4). A
   command with no task ID in the branch queues nothing. (It also delivers the
   rule, R8.12, which writes only the stop state.)
 - **R8.2** — The hook finishes in under 2 s and never fails the tool call: any
-  error exits 0 with a one-line message on stderr.
+  error exits 0 with a one-line message on stderr. The line names the
+  dependency that failed and its exit code (R11.1 is merged here).
 
 ### 8.2 End-of-turn hook (Stop)
 
@@ -1810,7 +1806,7 @@ the queue `<repo>/.claude/artifacts-queue.json` (gitignored):
   run, Full Progress's as one publish of its publish copy (R5.31) and a
   `mark-published`. It keeps blocking until Full Progress is published, so
   a status change made at any point of the turn is published once, at its end
-  (R3.1).
+  (R9.1).
 - **R8.4** — After 3 consecutive blocks in one session with no change in what
   is pending, the hook lets the turn end and prints a `systemMessage` naming
   what is still unpublished. A session that cannot publish (no Artifact tool)
@@ -1931,8 +1927,7 @@ the queue `<repo>/.claude/artifacts-queue.json` (gitignored):
   registers no `PreToolUse` hook, nothing pushes the record before `gh pr create`,
   `gh pr ready` or `gh pr merge`, and `hook_before_command.py` is removed (DS304). Verified by
   `hooks_json_registers_no_before_command_hook` in `claude/plugins/docs/tests/test_project_artifacts_hooks.py`.
-- **R8.17** — The end-of-turn hook does not push (R4.13). The publish gate and the
-  background-work checks (R8.4, R8.8 to R8.10) are unchanged. Verified by
+- **R8.17** — Retired: merged into R4.13. No hook pushes. Verified by
   `hooks_never_write_record` in the same file.
 
 - **R8.18** — The hook also blocks when Full Progress has a URL and (a) its
@@ -1947,25 +1942,47 @@ the queue `<repo>/.claude/artifacts-queue.json` (gitignored):
   `stop_blocks_when_full_progress_is_over_an_hour_old`,
   `stop_blocks_when_a_release_task_changed_since_the_publish` and
   `stop_hourly_and_overdue_checks_need_a_published_record_and_respect_the_ceiling`.
-- **R8.19** — The one past-due check (owner decision C12). For an open row past
-  its Expected time (R6.14) the hook first warns: it prints a `systemMessage`
+- **R8.19** — The one past-due check (owner decision C12). An open row whose
+  Expected time is in the past is past due. A date alone (`DD Mon`) ends at
+  23:59 of that day in the project's zone. `check` prints one warning per such
+  row, in `--json` under `warnings`, naming the task and its Expected. It is a
+  warning and not a finding, so a writing command is never refused for it.
+  For a past-due row the hook first warns: it prints a `systemMessage`
   naming each row and the fix, and does not block. It tells again only when the
   row gets a new Expected. A Running or Waiting row more than 60 minutes past
   due blocks the stop once, naming `overdue-sweep` (which moves it to Needs you)
   and the `set-task-status ... --expected` command. A Needs you row is not
   named. The R8.4 ceiling applies. Verified by
+  `test_check_flags_open_rows_past_their_expected_time`,
   `stop_warns_once_on_open_rows_past_their_expected_time` and
   `stop_blocks_once_to_move_a_row_over_an_hour_past_due_and_leaves_needs_you_alone`.
+
+### 8.7 Turn-start hook (UserPromptSubmit) and plan rows
+
+- **R8.20** — The turn-start hook (`hook_turn_start.py`, UserPromptSubmit)
+  stamps the turn's start per session in `.claude/artifacts-stop-state.json`.
+  It runs no git and no `gh` command, and it never blocks. Verified by
+  `the_turn_start_hook_stamps_the_session_and_is_wired_on_user_prompt_submit`.
+- **R8.21** — The end-of-turn hook blocks while a report under `docs/work/`
+  written in this turn has plan rows with no task (`plan_rows_check.py`). A
+  report counts as written in this turn when it changed after the R8.20 stamp,
+  or, with no stamp, in the last 2 hours. The reason lists one `task-add` line
+  per row. The R8.4 ceiling applies. Verified by
+  `a_report_of_an_earlier_turn_does_not_block_and_one_of_this_turn_does` and
+  `without_a_turn_stamp_the_two_hour_window_still_applies`.
 
 ---
 
 ## 9. Publishing and recreation
 
 - **R9.1** — The session publishes the full-progress artifact with the Artifact
-  tool once per turn, at the end of the turn, never mid-turn (R3.1). It
-  publishes the publish copy that `pending` names in `path` (R5.31), unedited,
-  passing the manifest URL when there is one, then runs `mark-published`. No
-  other artifact is published.
+  tool once per turn, at the end of the turn, never mid-turn. Steps 3 to 5 of
+  §3.3 complete in the same turn as the event, and status changes accumulate
+  during the turn. It publishes the publish copy that `pending` names in `path`
+  (R5.31), unedited, passing the manifest URL when there is one, then runs
+  `mark-published`. No other artifact is published. The end-of-turn hook keeps
+  blocking until it is published (R8.3). Verified by
+  `stop_blocks_when_an_artifact_is_pending` and `test_session_sequence_ends_clean`.
 - **R9.2** — When the manifest URL no longer opens (the publish is refused
   because the artifact does not exist), the session lists the owner's
   artifacts. If one has the same title, it publishes to that one and runs
@@ -2166,8 +2183,7 @@ the queue `<repo>/.claude/artifacts-queue.json` (gitignored):
 | Time zone data | **fall back** (R4.12) | A slightly wrong label beats no stamp; the warning says so. |
 | Project design discovery | **fall back** to the default (R5.12) | The look never blocks a status. |
 
-- **R11.1** — Each failure prints one line naming the dependency and the exit
-  code; no failure is silent.
+- **R11.1** — Retired: merged into R8.2.
 
 ---
 
@@ -2176,7 +2192,7 @@ the queue `<repo>/.claude/artifacts-queue.json` (gitignored):
 | Key | Default | Ceiling | Direction | Section |
 |---|---|---|---|---|
 | `merged_status` | `Live` | — | `Live` or `Built` | §8.1 |
-| Earlier-rows age (`Live` rows only, R6.3) | 14 days | 60 days | may only be lengthened | §6.2 |
+| Earlier-rows age (`Live` rows only, R6.3) | 14 days | — | fixed (`EARLIER_DAYS`) | §6.2 |
 | End-of-turn blocks | 3 | 3 | fixed | §8.2 |
 | `CLAUDE_ARTIFACTS_HOOKS` | `on` | — | `off` disables all hooks | §8 |
 | `record_dir` in `.claude/artifacts.json` | the order of R4.37 (`docs/project` when nothing is set) | under `docs/` | any folder under `docs/` | §4.11 |
@@ -2197,8 +2213,9 @@ the queue `<repo>/.claude/artifacts-queue.json` (gitignored):
   plugin's own repository: its existing record is converted to this format,
   rendered and checked with no findings, and a status change runs end to end
   and the git state is unchanged.
-- **R13.4** — `spec_check.py` passes on this document; every SKILL.md declares
-  the model and effort of its kind in the model profiles.
+- **R13.4** — `spec_check.py` passes on this document. The model and effort of
+  each SKILL.md are checked by the `profiles` job of spec-lint, not by this
+  plugin.
 
 ---
 
@@ -2219,7 +2236,7 @@ the queue `<repo>/.claude/artifacts-queue.json` (gitignored):
 | Only the nine statuses; each row in its group; no `Live` row older than 14 days drawn, one earlier-rows line instead | R6.1, R6.2, R6.3 |
 | Every group a `<details class="status-fold">` with its heading in the `<summary>`; Full Progress: all closed; feature artifact: `Live or built` closed, the others open; the earlier-rows line inside `Live or built` | R6.12 |
 | Expected format on open rows | R6.6 |
-| Warning: open row whose Expected time has passed | R6.14 |
+| Warning: open row whose Expected time has passed | R8.19 |
 | `expected_basis`: a string of 1 to 80 characters, on open rows only | R6.10 |
 | Checklists and tiles equal the registry | INV-1, R5.8 |
 | Every feature task on the full-progress artifact, linked to the feature file by a relative link | R6.5, R5.30 |

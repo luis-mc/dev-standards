@@ -57,7 +57,7 @@ def hooks_off():
 
 
 def warn(message):
-    """One line on stderr naming the dependency and the exit code (R8.2, R11.1)."""
+    """One line on stderr naming the dependency and the exit code (R8.2)."""
     try:
         print('luismc-docs: ' + message.replace('\n', ' '), file=sys.stderr)
     except Exception:

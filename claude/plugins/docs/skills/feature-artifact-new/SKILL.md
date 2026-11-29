@@ -134,7 +134,7 @@ write that section by hand.
 
 ## Publishing
 
-Only Full Progress is published, once, at the end of the turn. Status changes
+Only Full Progress is published, once, at the end of the turn (ARTIFACTSPEC R9.1). Status changes
 accumulate during the turn and never trigger a publish of their own. Feature
 artifacts are never published and have no URL; `mark-published` refuses them.
 
