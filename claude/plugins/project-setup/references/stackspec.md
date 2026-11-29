@@ -1746,8 +1746,9 @@ extra.
   MUST follow DOCSPEC's layout (`docs/` split by reader question, one folder per
   feature with `spec.md`, `docs/docs.json`, a generated `docs/index.html`) and run
   its checks (`docs_check.py`).
-- Archive: DOCSPEC R2.7. Agent work docs: DOCSPEC R10.1. Decisions: DOCSPEC
-  R11.1. `AGENTS.md`: DOCSPEC R10.5.
+- A replaced doc is deleted, not archived; git keeps its history. A product
+  needs no `docs/archive/` folder. Agent work docs: DOCSPEC R10.1. Decisions:
+  DOCSPEC R11.1. `AGENTS.md`: DOCSPEC R10.5.
 - Every product MUST carry: its Stack Profile (§18), the DOCSPEC overview pages
   and an architecture overview, a local-setup guide (`docs/guides/`) that works
   from a clean machine, and operational runbooks (`docs/guides/runbooks/`).
@@ -1987,8 +1988,9 @@ Every item is checkable regardless of stack.
 
 - Semantic versioning. **A new `MUST` is a major version only when it breaks a
   conforming product.**
-- Promoting a `CHOICE` to a `SHOULD` or `MUST` is a major version. Naming a
-  vendor anywhere in this document is a defect, not an edit.
+- Promoting a `CHOICE` to a `SHOULD` or `MUST` is always a major version: a
+  promotion always grades products that were conforming. Naming a vendor
+  anywhere in this document is a defect, not an edit.
 - Products record the `STACKSPEC` version they satisfy in their Stack Profile.
 - A conflict between a product's needs and this spec is resolved by a recorded
   deviation with a named approver, not by silent divergence.

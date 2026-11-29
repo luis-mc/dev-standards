@@ -1,6 +1,6 @@
 ---
 name: architect
-description: Use for hard architectural or design judgment calls in any project — ambiguous technology/library/pattern tradeoffs, cross-cutting design decisions, or a second opinion on a risky approach — and for reviewing findings from security, performance, or compliance audits (severity assessment, prioritization, synthesis). Do NOT use for routine implementation, mechanical coding, or well-specified work where the approach is already decided — that stays on the default model.
+description: Judgment on hard architecture and design calls: technology, library or pattern tradeoffs, cross-cutting decisions, a second opinion on a risky approach, and review of security, performance or compliance audit findings. Use when the approach is not decided. Not for routine implementation.
 model: opus
 effort: medium
 disallowedTools: Edit, Write, NotebookEdit, Bash

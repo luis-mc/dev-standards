@@ -9,10 +9,17 @@ ROOT = pathlib.Path(__file__).resolve().parents[4]  # claude/plugins/project-set
 SKILL = ROOT / "claude/plugins/project-setup/skills/claude-setup"
 
 
+def skill_text(folder):
+    """SKILL.md plus its references/*.md, which SKILL.md reads on demand (D351)."""
+    folder = pathlib.Path(folder)
+    parts = [folder / "SKILL.md"] + sorted((folder / "references").glob("*.md"))
+    return "\n".join(p.read_text(encoding="utf-8") for p in parts if p.is_file())
+
+
 def main():
     names = [p["name"] for p in json.loads((ROOT / ".claude-plugin/marketplace.json").read_text())["plugins"]]
     enabled = json.loads((SKILL / "assets/.claude/settings.json").read_text())["enabledPlugins"]
-    skill = (SKILL / "SKILL.md").read_text()
+    skill = skill_text(SKILL)
     errors = []
     if not names:
         errors.append("marketplace lists no plugins")

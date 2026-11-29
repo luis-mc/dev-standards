@@ -1,5 +1,5 @@
 ---
-description: Advanced, production-grade regulatory and data privacy compliance audit of the current repo. Grounded in GDPR, CCPA/CPRA, HIPAA, SOC 2 Type II, NIST SP 800-53 Rev. 5, FedRAMP High, and NIS2 frameworks. Produces severity-ranked, statutory-mapped engineering findings. Does not auto-fix. Use when the user requests a compliance audit, privacy review, GDPR assessment, or invokes /luismc-audits:compliance-audit.
+description: Privacy and regulatory compliance audit of the current repo against GDPR, CCPA/CPRA, HIPAA, SOC 2, NIST SP 800-53, FedRAMP High and NIS2, with ranked findings and no auto-fix. Use for a compliance audit, privacy review or GDPR assessment, or on /luismc-audits:compliance-audit.
 model: opus
 effort: medium
 ---

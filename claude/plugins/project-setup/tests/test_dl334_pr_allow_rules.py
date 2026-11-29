@@ -9,6 +9,7 @@ ASSETS = os.path.join(ROOT, 'claude/plugins/project-setup/skills/claude-setup')
 RULES = os.path.join(ASSETS, 'assets/.claude/rules/agents-and-integration.md')
 SETTINGS = os.path.join(ASSETS, 'assets/.claude/settings.json')
 SKILL = os.path.join(ASSETS, 'SKILL.md')
+REFS = os.path.join(ASSETS, 'references')
 WANT = ['Bash(gh pr create:*)', 'Bash(gh pr ready:*)', 'Bash(gh pr edit:*)']
 
 
@@ -31,7 +32,8 @@ class PrAllowRules(unittest.TestCase):
         assert not any('merge' in a for a in allow)
 
     def test_skill_describes_the_step(self):
-        s = read(SKILL)
+        # D351: SKILL.md reads its references/*.md on demand.
+        s = read(SKILL) + ''.join(read(os.path.join(REFS, n)) for n in sorted(os.listdir(REFS)))
         for w in WANT:
             assert w in s
         assert 'gh pr merge' in s and 'DL-73' in s
