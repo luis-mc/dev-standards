@@ -67,6 +67,8 @@ Files: `references/docspec.md` (layout tree, R2.7, R4.3, R15.1; IDs unchanged), 
 
 ## Not applied
 
+Nothing. All five decisions are applied.
+
 ## Not mine
 
 The join must apply these. Without the `Source:` fixes `docs_check.py` reports missing paths.
