@@ -1,6 +1,6 @@
 # DS333 report: one change-note tool, a shorter change log, project decisions
 
-Status: in progress.
+Status: done. Three commits, one per decision, plus one test fix.
 
 ## Applied
 
@@ -34,6 +34,27 @@ Status: in progress.
 
 ## Not applied
 
+- I did not run the fold on the real specs (as the brief says). DOCSPEC's change log is not a list of entries, and ARTIFACTSPEC (45 entries in `0.4 What changed`) and STACKSPEC (19) get trimmed at the next release fold on `main`. In ARTIFACTSPEC the text below the oldest kept entry in 0.4 (the original 1.1.0 explanation) moves to `artifactspec.history.md` with the older entries. It is moved unchanged, not lost.
+- The `change_notes.py` fallback (its own code, used when it finds no `docs_fold.py`) keeps its old behaviour. It does not trim to 20 rows. DOCSPEC R7.7 says so.
+- `docs_fold.py fold` with no `--shipped` or `--config` still folds only doc notes. The two kinds are separate modes of one tool, so every existing caller keeps working.
+- Generated files are not rebuilt. `docs_check.py` reports G1 for `docs/architecture/decisions.md` because `docs_index.py` now has a new intro sentence. The join rebuilds it.
+- I started no branch CI run (common.md forbids it). `ci_areas.py --branch-advice` says heavy: specs, delivery, artifacts, docs.
+
 ## Not mine
 
+None. Every change is inside the owned paths.
+
 ## Tests run
+
+- `python3 -I -m unittest discover -s claude/plugins/docs/tests -t claude/plugins/docs/tests`: 450 tests OK, including the new `test_ds333_shipped_notes`, `test_ds333_history` and `test_ds333_project_decisions` (23 tests).
+- `test_change_notes.py --no-mutants`, run as named groups through `run_suite.py change-notes <case>` because the session guard refuses a full local run. All 24 scenarios pass in both modes (own code and via `docs_fold.py`). The new `delegate` scenario passes too. No mutation pass was run.
+- `run_suite.py --measure spec-check` (24/24) and `--measure render-artifacts` (163 passed).
+- `run_suite.py project-artifacts` with 20 named cases on export-content, edit-content, decisions, check, render and retire: 20 passed. The full suite has `measure: false` and runs in CI only, so I did not run it whole.
+- `run_suite.py --measure` for each `artifacts-*` suite: all passed (18 suites). I did not run `project-artifacts-hooks` (CI only).
+- `spec_check.py` with the default specs, on `docspec.md` and on `artifactspec.md`: 0 errors. The one warning was already there.
+- `change_notes.py check --config tools/change-notes.json`: ok, through `docs_fold.py`.
+- `python3 claude/plugins/docs/scripts/docs_check.py`: 1 error, G1 stale `decisions.md` (generated; left for the join, see above).
+- `python3 tools/plugin_smoke.py`: 6 plugins, 0 failed.
+- I did not run `test_model_profiles.py` or `test_kit_suite_sim.py`. No skill or shipped script was added, moved or renamed; only test files are new.
+
+READY
