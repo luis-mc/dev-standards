@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-11-29T08:49+00:00",
+  "updated": "2026-11-29T09:14+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -13256,52 +13256,79 @@
       "id": "DS314",
       "owner": "project",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "RELEASE: review 3 no-decision fixes",
       "detail": "Join the five fix branches, rebuild the docs index, ready PR, CI, watcher merges on green, fold, record Live (D380)",
-      "expected": "29 Nov ~09:32",
-      "changed": "2026-11-29T08:46+00:00",
+      "expected": "29 Nov",
+      "changed": "2026-11-29T09:14+00:00",
       "release": 213,
       "phases": [
         {
           "name": "agents",
-          "start": "2026-11-29T08:45+00:00",
-          "end": "2026-11-29T09:10+00:00"
+          "start": "2026-11-29T08:49+00:00",
+          "end": "2026-11-29T09:04+00:00"
         },
         {
           "name": "join",
-          "start": "2026-11-29T09:10+00:00",
-          "end": "2026-11-29T09:20+00:00"
+          "start": "2026-11-29T09:04+00:00",
+          "end": "2026-11-29T09:08+00:00"
         },
         {
           "name": "ci",
-          "start": "2026-11-29T09:20+00:00",
-          "end": "2026-11-29T09:30+00:00"
+          "start": "2026-11-29T09:08+00:00",
+          "end": "2026-11-29T09:13+00:00"
         },
         {
           "name": "merge",
-          "start": "2026-11-29T09:30+00:00",
-          "end": "2026-11-29T09:32+00:00"
+          "start": "2026-11-29T09:13+00:00",
+          "end": "2026-11-29T09:14+00:00"
         }
       ],
       "risk": {
         "label": "fix round",
         "minutes": 15
       },
-      "started": "2026-11-29T08:46+00:00"
+      "started": "2026-11-29T08:46+00:00",
+      "pr": 313,
+      "ci_runs": {
+        "fetched_at": "2026-11-29T09:10+00:00",
+        "runs": [
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/46245701757",
+            "created": "2026-11-29T09:05:47Z",
+            "updated": "2026-11-29T09:06:07Z",
+            "branch": "DS314-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "spec-lint",
+            "state": "running",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/46245701802",
+            "created": "2026-11-29T09:05:47Z",
+            "updated": "2026-11-29T09:08:47Z",
+            "branch": "DS314-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          }
+        ]
+      }
     },
     {
       "id": "DS315",
       "owner": "project",
       "app": "",
-      "status": "Running",
+      "status": "Waiting",
       "item": "Review 3 cleanup: local leftovers and finished branches",
-      "detail": "D345: local leftovers deleted (42 MB) and branches DL403, DS298, DS300 deleted; the five DS312 branches go after RELEASE-212 merges; .gitignore line rides the release (DS324)",
+      "detail": "D345: local leftovers deleted (42 MB) and branches DL403, DS298, DS300 deleted; the five DS312 branches go after RELEASE-213 merges",
       "expected": "29 Nov ~09:40",
-      "changed": "2026-11-29T08:49+00:00",
-      "expected_basis": "local deletes now; DS312 branches after the fix release merges",
+      "changed": "2026-11-29T09:06+00:00",
+      "expected_basis": "the five DS312 branches go after RELEASE-213 merges",
       "no_release": "cleanup: local files and branches only",
-      "started": "2026-11-29T08:46+00:00"
+      "started": "2026-11-29T08:46+00:00",
+      "waits_on": "work"
     },
     {
       "id": "DS316",
@@ -13347,12 +13374,11 @@
       "id": "DS320",
       "owner": "project",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "Delivery plugin: review 3 low-churn fixes",
       "detail": "RD rows with no decision: merge and fold wording, test_rule_ids pipes, report path in DL-32a, stale section 4",
-      "expected": "29 Nov ~09:15",
-      "changed": "2026-11-29T08:47+00:00",
-      "expected_basis": "cloud agent, about 25 min",
+      "expected": "29 Nov",
+      "changed": "2026-11-29T09:14+00:00",
       "rides": "DS314",
       "started": "2026-11-29T08:47+00:00"
     },
@@ -13360,12 +13386,11 @@
       "id": "DS321",
       "owner": "project",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "Docs plugin: review 3 low-churn fixes",
       "detail": "RX rows with no decision: skills say the old fold place and record folder, D25 text, missing test names, hooks named in section 8",
-      "expected": "29 Nov ~09:15",
-      "changed": "2026-11-29T08:47+00:00",
-      "expected_basis": "cloud agent, about 25 min",
+      "expected": "29 Nov",
+      "changed": "2026-11-29T09:14+00:00",
       "rides": "DS314",
       "started": "2026-11-29T08:47+00:00"
     },
@@ -13373,12 +13398,11 @@
       "id": "DS322",
       "owner": "project",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "STACKSPEC and setup skills: review 3 low-churn fixes",
       "detail": "RS rows with no decision: merge wording, fold place, release asset name, checklist lines, stale version numbers",
-      "expected": "29 Nov ~09:15",
-      "changed": "2026-11-29T08:47+00:00",
-      "expected_basis": "cloud agent, about 25 min",
+      "expected": "29 Nov",
+      "changed": "2026-11-29T09:14+00:00",
       "rides": "DS314",
       "started": "2026-11-29T08:47+00:00"
     },
@@ -13386,12 +13410,11 @@
       "id": "DS323",
       "owner": "project",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "AUTHSPEC: review 3 low-churn fixes",
       "detail": "RA rows with no decision: event kinds, wrong cross-references and counts, ceilings sentence, skill claims, check ratchet",
-      "expected": "29 Nov ~09:15",
-      "changed": "2026-11-29T08:47+00:00",
-      "expected_basis": "cloud agent, about 25 min",
+      "expected": "29 Nov",
+      "changed": "2026-11-29T09:14+00:00",
       "rides": "DS314",
       "started": "2026-11-29T08:47+00:00"
     },
@@ -13399,12 +13422,11 @@
       "id": "DS324",
       "owner": "project",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "Overview, guides and feature specs: review 3 low-churn fixes",
       "detail": "RF rows with no decision: who merges, plugin count, record path, other-project name; .gitignore line",
-      "expected": "29 Nov ~09:15",
-      "changed": "2026-11-29T08:47+00:00",
-      "expected_basis": "cloud agent, about 25 min",
+      "expected": "29 Nov",
+      "changed": "2026-11-29T09:14+00:00",
       "rides": "DS314",
       "started": "2026-11-29T08:47+00:00"
     },

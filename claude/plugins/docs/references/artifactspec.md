@@ -1,7 +1,7 @@
 # ARTIFACTSPEC — Project Artifacts Specification
 
 **Status:** Normative
-**Version:** 1.33.1
+**Version:** 1.34.0
 **Applies to:** every project that keeps feature artifacts and a full-progress artifact with the `luismc-docs` plugin
 **Audience:** Claude Code sessions in those projects, and the implementers of `luismc-docs`
 **Owner:** Luis Carvalho
@@ -104,6 +104,10 @@ sections are never renumbered to close a gap. Invariants are numbered
 `INV-<n>`: a property that holds at every instant.
 
 ### 0.4 What changed in 1.1.0
+
+**1.34.0 — 2026-11-29.**
+
+- Review fixes (DS312). R3.1, R6.14, R7.6, R8.17 and R11.1 are retired into R9.1, R8.19, R4.13 and R8.2. Section 8 names every hook, with new R8.20 (turn-start hook) and R8.21 (plan-rows block). D25, Built, the record and the command table match the code, and every Verified by name exists.
 
 **1.33.1 — 2026-11-27.**
 

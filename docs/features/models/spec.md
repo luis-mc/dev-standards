@@ -4,7 +4,7 @@ title: Model and effort profiles
 apps: [luismc-project-setup, luismc-agents]
 topics: [models]
 status: live
-version: 0.5.3
+version: 0.5.4
 owner: agents
 type: reference
 code:
@@ -190,6 +190,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.5.4 | 2026-11-29 | RELEASE-213 | The shipped agents-and-integration rule says who opens a ready pull request (DL-08) and who merges (DL-03). | DS314 |
 | 0.5.3 | 2026-11-27 | RELEASE-211 | Test paths only: the tests that lived in tools/ now sit in their plugin's tests/ folder (DS307). No requirement changes. | DS307 |
 | 0.5.2 | 2026-11-27 | RELEASE-210 | Decision row 0014 says page D6 reversed it for Explore, which runs on Haiku. | DS306 |
 | 0.5.1 | 2026-11-27 | RELEASE-206 | dev-standards runs the Explore agent on Haiku itself; check X2 keeps its .claude/agents/Explore.md equal to the claude-setup asset. | DS285 |

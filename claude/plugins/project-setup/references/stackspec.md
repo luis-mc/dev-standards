@@ -1,7 +1,7 @@
 # Product Invariants Specification
 
 **Spec ID:** `STACKSPEC`
-**Version:** 8.9.0
+**Version:** 8.9.1
 **Status:** Binding
 **Applies to:** every new product built by this organization
 
@@ -60,6 +60,10 @@ records the choice in its Stack Profile (§18). This document does not name or
 rank vendors.
 
 ### 0.1 What changed
+
+**8.9.1 — 2026-11-29.**
+
+- Duplicate rules become citations (§6, §8.1, §10.1, §10.3, §12.1, §13.5, §13.6, §16). The §19 checklist matches §4.1, §5.7 and §8.1. Release asset names cite DL-96 only, and "queued merge", "heavy suite", "integration branch" and "branch gate" each have one sense. No rule is added or removed.
 
 **8.9.0 — 2026-11-27.**
 
