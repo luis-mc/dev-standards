@@ -79,7 +79,7 @@ the split, and all are needed:
 | `.claude/rules/agents-and-integration.md` | the behaviour — the main loop hands implementation to subagents instead of writing it itself, and passes the chosen `effort` on each Agent call |
 | `.claude/hooks/effort_drift.py` | the warning when a model has no saved effort (see "The alias-drift warning" in `references/effort-drift.md`) |
 | `.claude/agents/Explore.md` | lookups on Haiku at medium: it replaces the built-in Explore, which would run on Sonnet (MP14: same answers on 10 of 10 lookups, about a seventeenth of the cost) |
-| `~/.claude/hooks/questions_stop.py` | the Stop hook that enforces Q-1 and Q-2, user level only (see "The questions Stop hook") |
+| `~/.claude/hooks/questions_stop.py` | the Stop hook that enforces Q-1 and Q-5, user level only, silent in a project with `.delivery/` (see "The questions Stop hook") |
 
 Settings alone pick only models and effort. Without the rule, the main session
 still writes all the code itself, and the subagent default is rarely used. The
