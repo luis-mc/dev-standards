@@ -12,12 +12,12 @@
 - Agents write their report first, push after every step, and keep the report current. <!-- check: DL-44 -->
 - Commit shared contracts to the integration branch before launching agents. <!-- check: DL-45 -->
 - Run work in the cloud first; a local agent needs a `PC-bound:` reason line in its prompt unless the cloud cap is full. <!-- check: DL-39 -->
-- Never send email, messages, posts, issues, comments or reviews in the owner's name; write drafts as files. On repositories the owner owns, agents may open pull requests, mark them ready and edit their title and description; merging stays the owner's. <!-- check: DL-73 -->
+- Never send email, messages, posts, issues, comments or reviews in the owner's name; write drafts as files. On repositories the owner owns, an agent may open pull requests and edit their title and description. Who opens a ready PR is DL-08; who merges is DL-03. <!-- check: DL-73, DL-08, DL-03 -->
 - No Co-Authored-By or AI attribution in commits or PR bodies when `.delivery/config.json` sets `no_attribution`. <!-- check: DL-74 -->
 
 ## Integrate once, deploy once
 - Each change: own branch named `<task-id>-<slug>`, draft PR, branch gate in the agent sandbox. <!-- check: DL-08 -->
-- Task agents open drafts only; the orchestrator or the watcher opens the one ready PR when the join is pushed. Its first CI run is the only full suite, and later pushes carry the jobs they do not reach. Merge on green, never auto-merge. <!-- check: DL-05, DL-06, DL-08 -->
+- Task agents open drafts only; the orchestrator or the watcher opens the one ready PR when the join is pushed. Its first CI run is the only full suite, and later pushes carry the jobs they do not reach. Merge on green, never by a queued merge (`gh pr merge --auto`). <!-- check: DL-05, DL-06, DL-08 -->
 - Watch CI by the workflow runs for the head commit (`scripts/delivery/ci_watch.py`), never by the PR check list. <!-- check: DL-07 -->
 - One deploy per merge; smoke-test production; fix forward on a new branch. <!-- check: DL-18 -->
 - Details (CI-gate path, join, CI scope, watching CI, cleanup, artifacts, tools): read `docs/guides/agent-delivery-details.md` when you join, run CI or clean up. <!-- advice -->

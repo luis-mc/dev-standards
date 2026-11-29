@@ -21,7 +21,7 @@ class PrAllowRules(unittest.TestCase):
     def test_rules_carry_exception_and_tag(self):
         line = [l for l in read(RULES).splitlines() if 'check: DL-73' in l]
         assert len(line) == 1
-        assert 'open pull requests' in line[0] and 'merging stays the owner' in line[0]
+        assert 'open pull requests' in line[0] and 'who merges is DL-03' in line[0]
         assert 'comments or reviews' in line[0]
 
     def test_settings_allow_three_pr_rules_not_merge(self):
