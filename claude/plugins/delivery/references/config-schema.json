@@ -261,6 +261,22 @@
           "default": "auto",
           "description": "DL-03: auto: the watcher merges a green PR. manual: the owner merges and the watcher never does. In both modes the hooks refuse a session's gh pr merge (DS303)."
         },
+        "release_fold": {
+          "type": "boolean",
+          "default": false,
+          "description": "DL-133: after a merge the watcher folds the change notes on the default branch in a temporary clone and pushes the fold commit, never forced. Off unless true."
+        },
+        "release_fold_commands": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "DL-133: the fold commands, run in the clone. {release} is RELEASE-n, {pr} the PR number. Unset: python3 scripts/delivery/change_notes.py fold when that file exists."
+        },
+        "release_fold_config": {
+          "type": "string",
+          "description": "DL-133: the --config path of the default fold command."
+        },
         "merge_on_green": {
           "type": "boolean",
           "default": true,

@@ -87,7 +87,7 @@ All three skills follow the setup pattern (plan first, do the work after a yes, 
 
 **R5.12** — The shipped STACKSPEC and AUTHSPEC have valid heading numbers, requirement IDs and references, and AUTHSPEC passes its own content checks.
 
-**R5.13** — At user level, `claude-setup` installs `~/.claude/hooks/questions_stop.py` and adds it to `hooks.Stop` in `~/.claude/settings.json`, without removing another hook. The hook blocks a stop when the final reply asks the owner a question in plain text, lists options to pick, or says questions are parked, and the turn made no AskUserQuestion call. It enforces Q-1 and Q-2.
+**R5.13** — At user level, `claude-setup` installs `~/.claude/hooks/questions_stop.py` and adds it to `hooks.Stop` in `~/.claude/settings.json`, without removing another hook. The hook blocks a stop when the final reply asks the owner a question in plain text, lists options to pick, or says questions are parked, and the turn made no AskUserQuestion call. It enforces Q-1 and Q-5; Q-2 is checked by the delivery hook (DL171). It skips a project with a `.delivery/` folder (R5.27).
 
 **R5.14** — The `questions_stop.py` hook counts an agent as running when its state is queued or running, or when it has an `eta`, no `done_at` and a state that is not done, empty, failed or stopped. When the parked-question check finds a running agent due within 60 minutes, the hook allows the stop and prints `Questions wait for the report of agent <task> (due within 60 minutes); do not ask now.` Plain-text questions (Q-2) still block. A missing or bad ledger adds no agents and the check carries on. (DL124)
 
@@ -116,6 +116,8 @@ The hook reads only the current turn from the end of the transcript, in 1 MiB bl
 **R5.25** — The shipped pre-commit hook matches secret-shaped names with case: an UPPER_CASE `*_KEY`, `*_TOKEN`, `*_SECRET` or `*_PASS` name matches `=` or `:` then a value; a lower- or mixed-case name matches only the way `.gitleaks.toml` does, `=` then a value or `:` then a quoted value. Typed names (`path_key: &str`), Rust paths (`path_key::Name`) and CSS selectors pass; a quoted or assigned value is still blocked. `DATABASE_URL` keeps its wider shape. (DL358)
 
 **R5.26** — A SessionStart hook of the plugin (`hooks/hooks.json`, `scripts/plugin_update_offer.py`) offers to apply the new project config when the luismc plugins changed. It acts only in a project that turns on a luismc plugin in `.claude/settings.json`. It compares the plugin versions of the installed marketplace checkout with `applied` in the project's `.claude/plugin-versions.json` (no stamp: every plugin counts as new). When a version differs it prints the changes and tells the agent to ask the owner once with AskUserQuestion. On a yes the agent runs `claude-setup` and then `plugin_update_offer.py apply`; on a no, `plugin_update_offer.py decline`, which stops the offer for those versions. `status` prints the same text with no write, and `claude-setup status` lists it. The hook only prints; it writes nothing, never commits and fails open. (SO9)
+
+**R5.27** — The user-level `questions_stop.py` hook skips a project that has a `.delivery/` folder, in `cwd` or `CLAUDE_PROJECT_DIR` or up to 6 folders above. It exits 0 and prints nothing there, so only the delivery plugin's Stop hook checks the question rules in that project. A project without `.delivery/` is checked as before. (D371)
 
 ## 6. Non-functional requirements
 
@@ -180,7 +182,7 @@ flowchart TD
 | R5.11 | `claude/plugins/delivery/tests/test_rule_tags.py` |
 | R5.24 | `claude/plugins/project-setup/tests/test_dl334_pr_allow_rules.py`, `claude/plugins/delivery/tests/test_delivery_hooks.py` (the deny list still blocks outbound sends and never blocks PR create, ready or edit) |
 | R5.25 | `f31` in `claude/plugins/project-setup/tests/test_project_setup_fixes.py` (typed names and a Rust path committed; quoted and assigned values blocked) |
-| R5.13, R5.15 | `claude/plugins/project-setup/tests/test_questions_stop.py` (the hook on recorded inputs, its wiring, and the user-level-only copy) |
+| R5.13, R5.15, R5.27 | `claude/plugins/project-setup/tests/test_questions_stop.py` (the hook on recorded inputs, its wiring, the user-level-only copy, and no output in a project with `.delivery/`) |
 | R5.12 | `claude/plugins/docs/tests/test_spec_check.py`, `tools/test_authspec_check.py` |
 | R5.23 | `claude/plugins/project-setup/tests/test_dl332_ci_node_version.py` |
 | R5.1 to R5.5, R5.8, R5.9, R6.1 | not covered by a test yet; see section 11 |

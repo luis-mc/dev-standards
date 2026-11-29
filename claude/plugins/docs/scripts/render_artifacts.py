@@ -586,8 +586,37 @@ def _real_day(value) -> bool:
     return True
 
 
-def load_decisions(folder: str, key: str):
+PROJECT_DECISIONS_TITLE = 'Project decisions'
+PROJECT_DECISIONS_OWNER = 'project'   # ARTIFACTSPEC R5.67 (D358): content/project/decisions.json, repository-wide decisions
+
+
+def project_decision_numbers(record_dir: str) -> frozenset:
+    """The numbers of the IDs in content/project/decisions.json (R5.67); empty when it is missing or unreadable."""
+    try:
+        data = json.loads(_read(os.path.join(record_dir, 'content', PROJECT_DECISIONS_OWNER, 'decisions.json')))
+        return frozenset(int(m.group(1)) for d in data['decisions'] if isinstance(d, dict)
+                         for m in [DECISION_ID_RE.match(str(d.get('id', '')))] if m)
+    except (OSError, ValueError, KeyError, TypeError, ContentError):
+        return frozenset()
+
+
+def load_project_decisions(record_dir: str):
+    """(decisions, problems) of content/project/decisions.json (R5.67); ([], []) when the file is missing."""
+    folder = os.path.join(record_dir, 'content', PROJECT_DECISIONS_OWNER)
+    if not os.path.isfile(os.path.join(folder, 'decisions.json')):
+        return [], []
+    problems = ['content/%s/%s: the project folder holds only decisions.json (R5.67)' % (PROJECT_DECISIONS_OWNER, n)
+                for n in sorted(os.listdir(folder)) if n not in ('decisions.json', 'assets')]
+    decisions, found = load_decisions(folder, PROJECT_DECISIONS_OWNER, project=True)
+    return decisions, problems + found
+
+
+def load_decisions(folder: str, key: str, skip=frozenset(), project: bool = False):
     """Read and validate content/<key>/decisions.json (R5.14 to R5.19).
+
+    `skip` holds the ID numbers the project file uses (R5.67): a feature's series steps over them. With
+    `project` the file is the project file: its IDs rise in file order and may leave gaps, since they share
+    one series with every feature file.
 
     Returns (decisions, problems). A decision is normalised: every key of DECISION_KEYS present, each option
     with label, summary, recommended (bool), preview and image ('' when absent) and image_uri (the image as a
@@ -602,7 +631,11 @@ def load_decisions(folder: str, key: str):
     if not (isinstance(data, dict) and list(data) == ['decisions'] and isinstance(data['decisions'], list)):
         return [], ['%s: it must hold exactly {"decisions": [...]} (R5.14)' % where]
     out, seen = [], []
+    expected, last = 0, 0
     for position, raw in enumerate(data['decisions'], 1):
+        expected += 1
+        while expected in skip:
+            expected += 1
         tag = '%s decision %d' % (where, position)
         if not isinstance(raw, dict):
             problems.append('%s is not an object (R5.14)' % tag)
@@ -616,9 +649,14 @@ def load_decisions(folder: str, key: str):
             did = '#%d' % position
         else:
             tag = '%s %s' % (where, did)
-            if did != 'D%d' % position:
-                problems.append('%s: ids run D1, D2, ... in file order with no gap, none reused or removed; this is decision %d (R5.15)'
-                                % (tag, position))
+            number = int(did[1:])
+            if project:
+                if number <= last:
+                    problems.append('%s: project decision ids rise in file order, none reused (R5.67)' % tag)
+                last = max(last, number)
+            elif did != 'D%d' % expected:
+                problems.append('%s: ids run D1, D2, ... in file order with no gap, none reused or removed; this is decision %d%s (R5.15)'
+                                % (tag, position, '' if expected == position else ', so its id is D%d (the project file holds the ids between, R5.67)' % expected))
         if not _is_text(raw.get('question'), DECISION_LIMITS['question']):
             problems.append('%s: "question" must be text of 1 to %d characters (R5.14)' % (tag, DECISION_LIMITS['question']))
         if not _real_day(raw.get('asked')):
@@ -839,7 +877,7 @@ def load_content(record_dir: str, key: str, plugin_dir: str = PLUGIN_DIR) -> dic
         if key == FULL_PROGRESS_NAME:
             problems.append('content/%s/decisions.json: the full-progress artifact has no decisions (R5.14)' % key)
         else:
-            decisions, found = load_decisions(folder, key)
+            decisions, found = load_decisions(folder, key, skip=project_decision_numbers(record_dir))
             problems += found
     content = {'meta': meta, 'sections': sections, 'history': history, 'decisions': decisions}
     if problems:
@@ -2778,6 +2816,12 @@ def render_artifact(manifest: dict, registry: dict, contents: dict, key: str, pl
         if feature_problems:
             raise ContentError(feature_problems)
     sections += [(s['title'], s['html']) for s in content['sections']]
+    if kind == 'full-progress' and record_dir:
+        project_decisions, found = load_project_decisions(record_dir)
+        if found:
+            raise ContentError(found)
+        if project_decisions:   # R5.67: repository-wide decisions, drawn like a feature's (R5.20 to R5.23)
+            sections.append((PROJECT_DECISIONS_TITLE, _decisions(project_decisions)))
     if kind == 'full-progress' and ci_runs_valid(ci_runs):
         sections.append((CI_RUNS_TITLE, ci_runs_section(ci_runs, moment.tzinfo or timezone.utc)))
     if kind == 'full-progress' and warn_report_line(warn_report):

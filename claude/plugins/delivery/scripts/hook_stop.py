@@ -577,6 +577,21 @@ def check_watcher(ledger, cfg, at):
 # DL-63 is retired (merged into ARTIFACTSPEC R8.19, DS303): the docs plugin's end-of-turn hook owns the
 # past-due Expected check, so this hook no longer reads the record's Expected times.
 
+FOLD_PREFIX = 'DL-133:'      # a warning said once per session, never a block
+
+
+def check_fold(ledger):
+    """DL-133 (D362): a release whose fold failed after the merge (`fold.state` pending) is said once per session."""
+    out = []
+    for t in ledger['trains']:
+        f = t.get('fold') if isinstance(t.get('fold'), dict) else {}
+        if f.get('state') == 'pending':
+            out.append((FOLD_PREFIX + str(t.get('id')), 'DL-133 the release fold of %s is pending (%s): run the fold '
+                        'commands on the default branch and push the fold commit.' % (
+                            H.release_name(t), f.get('detail') or 'no detail')))
+    return out
+
+
 WARN_ONLY = ('DL-124',)
 
 
@@ -673,6 +688,7 @@ def findings(root, data, cfg):
     out += check_watcher(ledger, cfg, at)
     out += check_running_idle(root, ledger, cfg)
     out += check_one_ci_per_release(root, ledger, cfg)
+    out += check_fold(ledger)
     if text:
         out += check_eta_text(text)
         out += check_label_text(text, cfg, ledger)
@@ -691,8 +707,9 @@ def main():
     found = findings(root, data, cfg)
     sid = str(data.get('session_id') or 'default')
     warns = [m for k, m in found if k.split(':')[0] in WARN_ONLY]       # DS267: said, never blocking
-    warns += [m for k, m in found if k.startswith(MANUAL_PREFIX) and first_warning(root, sid, k)]
-    found = [(k, m) for k, m in found if k.split(':')[0] not in WARN_ONLY and not k.startswith(MANUAL_PREFIX)]
+    once = (MANUAL_PREFIX, FOLD_PREFIX)
+    warns += [m for k, m in found if k.startswith(once) and first_warning(root, sid, k)]
+    found = [(k, m) for k, m in found if k.split(':')[0] not in WARN_ONLY and not k.startswith(once)]
     if warns and not found:
         print(json.dumps({'systemMessage': 'luismc-delivery: ' + '; '.join(warns)}))
         return 0

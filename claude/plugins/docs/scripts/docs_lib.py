@@ -240,7 +240,13 @@ def is_generated(rel: str) -> bool:
 
 
 def is_binding(rel: str, cfg: dict) -> bool:
-    return any(rel == b or rel.startswith(b.rstrip("/") + "/") for b in cfg["binding"]) and not rel.endswith("/README.md") and not rel.endswith("/index.md") and not rel.endswith("decisions.md") and "/decisions/" not in rel and "/archive/" not in rel
+    return any(rel == b or rel.startswith(b.rstrip("/") + "/") for b in cfg["binding"]) and not rel.endswith("/README.md") and not rel.endswith("/index.md") and not rel.endswith("decisions.md") and "/decisions/" not in rel and "/archive/" not in rel and not is_history(rel)
+
+
+def is_history(rel: str) -> bool:
+    """A history file the fold writes beside a doc (DOCSPEC R7.7): `history.md` in a feature folder, or `<name>.history.md`."""
+    name = rel.replace("\\", "/").rsplit("/", 1)[-1]
+    return name.endswith(".history.md") or (name == "history.md" and rel.replace("\\", "/").startswith("docs/features/"))
 
 
 def feature_dirs(root: Path):
