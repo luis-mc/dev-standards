@@ -245,7 +245,8 @@ through `python3`. See "The alias-drift warning" in `references/effort-drift.md`
 Q-1 and Q-2 say: gather every open question and ask them in one
 AskUserQuestion batch, never as plain text. `hooks/questions_stop.py` checks
 that at every Stop. It is installed at **user level only**, so it applies in
-every project. A project target never gets it.
+every project. A project target never gets it. In a project with a
+`.delivery/` folder it does nothing: the delivery plugin's Stop hook checks there (D371).
 
 Plan these two steps for the user target, on every run, and list them in step 3
 under "writes outside the repo":
