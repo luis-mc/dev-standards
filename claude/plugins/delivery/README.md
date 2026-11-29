@@ -1,6 +1,75 @@
 # luismc-delivery
 
-Delivery guard rails for a project that opts in with a `.delivery/` folder. Rules: `claude/plugins/delivery/references/deliveryspec.md`. Without `.delivery/` the delivery hooks do nothing.
+## What it does
+
+It enforces delivery rules in a repository that opts in with a `.delivery/` folder. Without `.delivery/` the delivery hooks do nothing.
+Hooks keep a ledger (`.delivery/ledger.json`) of trains, CI runs, agents, installs, publishes and owner questions, and block a turn or a tool call that breaks a rule.
+A background watcher pushes the next train, opens its pull request and merges it at green CI, per `watcher.merge_mode`. The rules are in DELIVERYSPEC (`references/deliveryspec.md`).
+
+## Install
+
+```
+/plugin marketplace add luis-mc/dev-standards
+/plugin install luismc-delivery@dev-standards
+```
+
+On Claude Code 2.1.275 or later, one step also works: `/plugin install luismc-delivery --marketplace luis-mc/dev-standards`.
+
+Then, in a project that has no `.delivery/` yet, run `/luismc-delivery:delivery-onboard`. It writes the config in warn mode, so nothing is blocked at first.
+
+## Requirements
+
+- Python 3.11 or newer, on `PATH` as `python3` or `python`. The scripts use the standard library only. On Windows, `pip install tzdata` so the time zone loads.
+- git: the hooks read branches and pushes, and the watcher pushes trains.
+- gh, signed in: the hooks read pull requests and CI runs, and the watcher opens and merges pull requests.
+- Git Bash on Windows: every hook command runs through bash.
+
+## What it adds
+
+- Command `/luismc-delivery:delivery-onboard`: turns the rules on in warn mode for a project that has none. It asks the merge mode, then writes `.delivery/`.
+- Command `/luismc-delivery:delivery-ci-setup`: guided CI setup for Options 1 to 4. It asks every question, writes `.delivery/config.json`, installs the CI files and runs the doctor.
+- Hooks: PreToolUse, PostToolUse, PostToolUseFailure, UserPromptSubmit, Stop and SessionStart (listed below).
+- Scripts: the ledger (`delivery_ledger.py`), the watcher (`delivery_watch.py`), the config check (`delivery_config.py`), the doctor (`delivery_doctor.py`) and the CI tools.
+- Templates: the delivery scripts and CI files that `delivery_ci_install.py` and tech-stack-setup write into a project.
+
+## What it runs and sends
+
+Every hook does nothing in a project without `.delivery/`, except the design-edit guard: it acts in any project that has `docs/design-system/`.
+
+| Event | Script | What it does |
+|---|---|---|
+| PreToolUse (Bash, PowerShell, Agent, Workflow, RemoteTrigger, AskUserQuestion, Write, Edit, MultiEdit) | `hook_pre_tool.py` | Denies a call that breaks a delivery rule, with the rule ID and the fix. It reads the ledger and the config. It may run `gh run view` (read-only). |
+| PreToolUse (Edit, MultiEdit, Write) | `hook_design_edit.py` | In a project with `docs/design-system/`, warns on the first edit that adds CSS or a hand-made UI part to app code in a turn, and denies a repeat. |
+| PostToolUse and PostToolUseFailure | `hook_post_tool.py` | Records pushes, pull requests, merges, installs, agent launches, artifact publishes and questions in the ledger. It never blocks. |
+| UserPromptSubmit | `hook_post_tool.py`, `hook_design_edit.py` | Marks questions answered and stamps the owner's prompt. Clears the design-edit count for the turn. |
+| Stop | `hook_stop.py`, `hook_design_edit.py` | Blocks the end of a turn while the ledger or the last reply breaks a rule, at most `enforcement.block_ceiling` times for the same findings. It may run `gh` read-only calls. |
+| SessionStart | `hook_session_start.py` | Adds a ledger summary and the question rules to the session. Lists merged pull requests with `gh pr list` (read-only). Starts the watcher in the background when no watcher has a fresh heartbeat, and stops a hung or older one by its recorded process ID. |
+| SessionStart | `hook_cloud_setup.py` | In a cloud session only, runs the project's `scripts/delivery/cloud_setup.sh` when it exists. |
+
+Files it writes, all in the project unless noted:
+
+- `.delivery/ledger.json`, the ledger.
+- `.delivery/hook-state.json`, the per-session loop limit.
+- `.delivery/blocks.log`, when `enforcement.log_every_block` is true, and one line per hook error.
+- `.delivery/ci-runs.json`, written by the watcher for Full Progress.
+- A small design-edit count file in the system temp folder.
+
+Network calls:
+
+- The hooks run `gh` read-only calls to api.github.com.
+- The watcher runs `git push` and `gh` calls to github.com and api.github.com. It pushes train branches, opens pull requests, merges a green pull request when `watcher.merge_mode` is `auto`, and cancels or re-runs CI runs per `runner_plan`.
+- Nothing else is sent.
+
+## Turn it off or remove it
+
+- Turn the rules to warnings: set `enforcement.mode` to `warn` in `.delivery/config.json`.
+- Turn one check off: list its ID in `checks_off` in `.delivery/config.json`.
+- Turn every hook off for a shell: `CLAUDE_DELIVERY_HOOKS=off`.
+- Stop the watcher: stop its process. Its process ID is in the `watchers` rows of the ledger.
+- Turn the plugin off: `/plugin disable luismc-delivery@dev-standards`.
+- Remove: `/plugin uninstall luismc-delivery@dev-standards`. Delete `.delivery/` to remove its files from a project.
+
+## Details
 
 | Script | What it does |
 |---|---|
@@ -17,14 +86,14 @@ The plugin no longer owns machine limits, runner hooks or CI slots. Another proj
 
 ## `.delivery/config.json`
 
-Every key is optional. Defaults reproduce 0.1.0. Unknown keys warn. `_` keys are comments. Check it with
+Every key is optional. The defaults keep the plugin's first behaviour. Unknown keys warn. `_` keys are comments. Check it with
 
 ```
 python3 scripts/delivery_config.py validate --root .      # exit 0 valid, 1 errors, 2 unreadable
 python3 scripts/delivery_doctor.py                        # exit 0 all ok
 ```
 
-New in 0.2.0:
+An example:
 
 ```json
 {
@@ -73,7 +142,7 @@ python <plugin>/scripts/delivery_ledger.py cleaned --pr N
 
 `tz` must load through zoneinfo. Where tzdata is missing (Windows: `pip install tzdata`), the validator and the doctor fail, and the ledger warns on stderr instead of quietly using UTC.
 
-## 0.3.0 (folded on the release branch)
+## Green trains, measured durations and one CI per release
 
 - **DL-31** no longer flags measured durations (`took`, `saves`, `costs`, `each`...), a sentence listing two or more durations, or a sentence whose bullet already carries a clock time or the dependency. `ready in about 5 minutes` and `takes about 1 hour` about future work are still flagged.
 - **DL-03** a train is green only when every workflow in `watcher.ci_workflows` (default `["ci.yml"]`) completed with `success` on the PR head commit. `ci_watch.py` passing no longer sets green; the watcher does, and revokes green when a required run is running again.
