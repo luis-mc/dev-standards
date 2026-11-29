@@ -452,7 +452,7 @@ These consequences MUST hold:
 
 ### 4.1 Contract-first: one machine-readable contract is the source of truth
 
-The OpenAPI document is **authored and reviewed first**, and everything else
+The contract document is **authored and reviewed first**, and everything else
 derives from it. A change to the contract is a reviewable diff. That matters
 because every shipped client binary depends on the contract.
 
@@ -749,8 +749,8 @@ The cache technology is a `CHOICE`. The rules bind whatever is chosen, including
 - The cache MUST be treated as **ephemeral and untrusted**: anything read back
   MUST be schema-validated before use, and **no data may exist only in the
   cache**.
-- Each use declares its failure policy explicitly. Rate limiting on credential
-  endpoints fails closed. Caches fail open.
+- Each use declares its failure policy explicitly. Rate-limit buckets fail as
+  §4.6 says. Caches fail open.
 - Cache keys MUST be namespaced by product and environment.
 - Any cache holding user-derived data MUST be enumerable for erasure.
 - **Invalidation is explicit.** A write that changes cached data MUST invalidate
@@ -871,8 +871,7 @@ The provider and the transport are a `CHOICE`. What binds is the feedback loop:
   SMTP with no event channel, by consequence and not by name.
 - The provider MUST sit behind the mail adapter module (§3.3).
 - All sends MUST be **enqueued as jobs**, never awaited inline in a request.
-- Webhooks MUST be signature-verified and MUST update a **suppression list** that
-  the adapter consults before every send.
+- Webhooks MUST be signature-verified.
 - Delivery state (queued, sent, delivered, bounced, complained) MUST be
   persisted and exposed through the API. Any interface can then show honest
   status and offer a rate-limited resend.
@@ -1156,9 +1155,8 @@ not.** §10.3 requires every non-essential event to be gated on server-side
 consent, yet §10.4 assumes the error tracker is an external processor. These do
 not conflict, because the two rest on different lawful bases:
 
-- Product analytics is **non-essential** processing. Non-essential events MUST
-  NOT be emitted or buffered before consent is recorded server-side, and that
-  MUST be enforced at the ingestion endpoint. A vendor SDK that reports directly
+- Product analytics is **non-essential** processing. Its consent rule is in
+  §10.3. A vendor SDK that reports directly
   to a backend the product does not control cannot be gated on consent state that
   backend never sees. The *architecture* fails §10.3, and any vendor whose
   ingestion the product does control passes it.
@@ -1187,10 +1185,7 @@ obey the same list.
 The analytics technology is a `CHOICE`. One property constrains it, and most
 vendor SDKs cannot meet that property:
 
-- **Non-essential events MUST NOT leave the device before affirmative consent
-  has been recorded server-side, and the classification MUST be enforced at the
-  ingestion endpoint** — not merely in the client. Any pipeline able to honour
-  that qualifies.
+- Any pipeline that meets the consent rule below qualifies.
 - In practice this means first-party collection to the product's own API. It
   excludes an SDK that reports directly to a vendor backend, because such an SDK
   cannot be gated on consent state the vendor does not hold. That follows from
@@ -1204,7 +1199,6 @@ vendor SDKs cannot meet that property:
 - Events MUST carry a pseudonymous principal reference, never an email.
 - Analytics data is personal data: it appears in the erasure inventory, the
   export and the collection inventory, and has a declared retention period.
-- Cost accepted: dashboards are yours to build.
 
 **Consent applies even though the analytics are first-party.** Being your own
 processor removes the sub-processor problem. It does not remove the lawful-basis
@@ -1337,9 +1331,7 @@ These MUST be implemented as features, not as manual operations:
   Where a field cannot be self-corrected, there MUST be a documented request path
   with a defined response window, and every operator-side correction MUST write an
   audit record with a reason.
-- **Export completeness** is enforced structurally by §5.7. A table that holds
-  principal-owned personal data is either in the export or explicitly excluded
-  with a reason, and CI fails on a table that is neither.
+- **Export completeness:** §5.7.
 - **Erasure** MUST propagate to every store that holds the data: datastore,
   object storage, cache, analytics and any registered sub-processor.
 
@@ -1412,7 +1404,7 @@ rounded up to a whole unit of time:
   head of that pull request unless a commit since that head reaches the job's
   areas. Such a job is carried: it is skipped, counts as passed in the required
   check, and names the run that proved it. A release pull request runs everything
-  on its first run only. Every tracked file MUST belong to an area, the
+  on its first run only (DL-80). Every tracked file MUST belong to an area, the
   documentation paths or the explicit run-everything list; the pull request check
   fails and names any file that does not.
 - Test shards SHOULD be balanced by measured seconds from a committed timings
@@ -1489,7 +1481,7 @@ review controls mobile release timing, so the sequence is always
 on an unreleased endpoint.
 
 - Release assets (installers, packages, archives, SHA256SUMS entries) SHOULD carry
-  the version in the file name, `<name>_<version>.<ext>` (DL-96). CI build
+  the version in the file name, as DL-96 sets. CI build
   artifacts keep stable names (§13.1).
 
 ### 13.5 Branch gate
@@ -1518,7 +1510,7 @@ the branch it will join. It runs these steps:
 
 The order is binding. The checks that take seconds or minutes and fail most
 often (guards, type check, lint) come before the slow test steps, so a
-time-limited gate always reaches them. Type check and lint are required steps
+time-limited branch gate always reaches them. Type check and lint are required steps
 (the repository's gate configuration may name others). The gate MUST NOT skip
 them because the time limit is used up, and the result's verifier MUST refuse a
 result in which a required step is missing or was skipped for any reason other
@@ -1559,7 +1551,7 @@ was merged. The ready pull request's CI still tests the real merge, which is why
 this is safe. The check reports why it accepted the result, and a strict mode
 keeps the exact-base rule.
 
-The guard tests and the secret scan (§12) MUST also run as a pre-push hook. They take
+The guard tests MUST also run as a pre-push hook, with the secret scan (§12). They take
 seconds and catch the failures that otherwise reach pull-request CI. The hook
 SHOULD also run type check and lint of the touched packages and their dependents.
 The task runner's cache makes a repeat cheap, and a push that changes no package
@@ -1582,16 +1574,16 @@ scanner CI runs.
   lint of every package any joined branch changed, and the fast guards of the
   pre-push hook. The join runs no test and no branch gate. It waits for no
   sandbox gate before the ready pull request and does not re-run a gate after a
-  join fix. The ready pull request's first CI run is the one full run; a later
+  join fix. The ready pull request's first CI run is the one full run (§13.1); a later
   push runs only the jobs its changes reach and carries the rest. A project picks the
   steps in `gate.json` (`"join"` on a step, `join_guards`). The script can skip
   that check when the joined tree equals the tree of a joined branch head whose
   gate result is trusted for that head and the same base. It records the time of
   each step.
 - When the last join is pushed, one ready pull request goes from the integration
-  branch to the default branch. Its first CI run is the only full suite,
+  branch to the default branch. Its first CI run is the only full suite (§13.1),
   end-to-end tests included (§11.2). A fix push after a red run reruns the jobs
-  that did not pass and the jobs its changes reach; every other job is carried. It merges when that run is green, never by auto-merge.
+  that did not pass and the jobs its changes reach; every other job is carried. It merges when that run is green, never by a queued merge (`gh pr merge --auto`, DL-05). The merger is set by DL-03.
 - While that run is going, the train is frozen. A push to the branch the ready
   pull request comes from is refused until its CI has finished, passed or failed
   (so a fix goes forward), or the ready pull request is closed unmerged. When
@@ -1661,7 +1653,7 @@ action instead. Each says why and what to do instead.
   `scripts/delivery/suites.json`. Each entry has a name, the command of a full
   run, and how to run named cases only. `scripts/delivery/run_suite.py` runs a
   suite (all of it, or named cases) and records how long it took, per machine, in
-  a git-ignored file. A suite is **heavy** when its last full local run took over
+  a git-ignored file. A suite is a **heavy suite** when its last full local run took over
   3 minutes, or when it has no local measurement yet. CI runs record their times
   the same way from the job's step times, kept apart from local ones.
 - **Test guard.** A hook that runs before each shell command of an agent session
@@ -1673,11 +1665,11 @@ action instead. Each says why and what to do instead.
   recognises the suites by the commands declared in `suites.json`, whether they
   are typed directly or through `run_suite.py`.
 - **Change notes at commit.** The pre-commit hook runs the change-note check
-  (§13.6) on staged changes. A version or change-log edit off a release branch
+  (§13.6) on staged changes. A version or change-log edit off an integration branch
   is refused at commit time, not in CI. The check takes under 2 seconds and does
   nothing in a repository with no change-note settings.
 - **Ready pull requests.** A hook before `gh pr create` and `gh pr ready` MUST
-  refuse a ready (non-draft) pull request whose head branch is not a release
+  refuse a ready (non-draft) pull request whose head branch is not an integration
   branch (by default `*-integration`). Draft pull requests from task branches
   stay allowed.
 - **Join without a gate config.** The merge script of §13.6 MUST work in a
@@ -1746,23 +1738,13 @@ extra.
   MUST follow DOCSPEC's layout (`docs/` split by reader question, one folder per
   feature with `spec.md`, `docs/docs.json`, a generated `docs/index.html`) and run
   its checks (`docs_check.py`).
-- A spec of one feature is `docs/features/<feature>/spec.md`. A binding rule that
-  spans features lives in `docs/architecture/`. Anything under `docs/features/`,
-  `docs/architecture/` and `docs/design-system/` is authoritative for behaviour.
-- A superseded doc **moves** to `docs/archive/`. It is not deleted and not left in
-  place. The archive is never authoritative.
-- Agent briefs, reports and scratch notes are temporary. They live under
-  `docs/work/` on the agent's branch and never reach the default branch
-  (DOCSPEC §10).
+- Archive: DOCSPEC R2.7. Agent work docs: DOCSPEC R10.1. Decisions: DOCSPEC
+  R11.1. `AGENTS.md`: DOCSPEC R10.5.
 - Every product MUST carry: its Stack Profile (§18), the DOCSPEC overview pages
   and an architecture overview, a local-setup guide (`docs/guides/`) that works
   from a clean machine, and operational runbooks (`docs/guides/runbooks/`).
 - A product MUST NOT carry a copy of this specification (§2.1).
-- Every non-obvious decision MUST be recorded with its rationale and the
-  alternatives rejected (DOCSPEC §11.1). Comments MUST explain *why*, including
-  known residual limitations.
-- Agent-facing instructions live in `AGENTS.md` at the root, which `CLAUDE.md`
-  imports.
+- Comments MUST explain *why*, including known residual limitations.
 
 ---
 
@@ -1795,7 +1777,7 @@ stopped grading technology:
 ## 18. The product Stack Profile
 
 Every product MUST carry a Stack Profile at `docs/architecture/stack-profile.md`
-(a cross-feature normative document, DOCSPEC R12.2) recording:
+(a cross-feature normative document, DOCSPEC R5.1) recording:
 
 1. **`STACKSPEC` version** implemented.
 2. **Track and selections** — every `CHOICE` this spec defers: language and
@@ -1853,7 +1835,7 @@ Every item is checkable regardless of stack.
 - [ ] No copy of this spec in the repository
 
 **Contract**
-- [ ] OpenAPI document is the committed source of truth
+- [ ] One committed contract document is the source of truth; its format has generators for every client language
 - [ ] A client generated and committed for every client surface; CI fails on drift
 - [ ] Request validation and response types generated from the contract
 - [ ] Breaking-change check against the previous released contract
@@ -1886,7 +1868,7 @@ Every item is checkable regardless of stack.
 - [ ] PITR or a documented equivalent; backups encrypted; restore drill performed and dated
 - [ ] RPO and RTO declared; restore runbook replays the erasure suppression list
 - [ ] Every field classified; every table has declared retention, enforced by a job
-- [ ] Encryption at rest on datastore, object storage and backups; `secret` fields encrypted at the application layer
+- [ ] Encryption at rest on datastore, object storage and backups; `secret` fields encrypted at the application layer (a one-way hash meets this, §5.7)
 - [ ] CI fails on an unmapped field or a table missing retention
 - [ ] Every table with principal-owned PII is in the export or explicitly excluded
 - [ ] Application role holds no update/delete on audit records
@@ -1900,7 +1882,7 @@ Every item is checkable regardless of stack.
 - [ ] All §7.4 required jobs implemented
 - [ ] Trigger endpoints authenticated with a constant-time secret comparison
 - [ ] Fan-out concurrency bounded; listeners and timers cleaned up
-- [ ] Mail via provider API with signature-verified webhooks and a suppression list
+- [ ] Mail feedback (bounce, complaint) authenticated and feeding a suppression list
 - [ ] All mail enqueued, never inline; templates escape interpolated values
 - [ ] Storage behind an adapter; signed-URL uploads; server-side content sniffing
 - [ ] Large uploads, downloads and exports streamed, never buffered whole
@@ -2002,7 +1984,7 @@ Every item is checkable regardless of stack.
 - Products record the `STACKSPEC` version they satisfy in their Stack Profile.
 - A conflict between a product's needs and this spec is resolved by a recorded
   deviation with a named approver, not by silent divergence.
-- Superseded versions move to `docs/archive/`.
+- Old versions are in §0.1 and git.
 - This spec answers the question "what makes a product of ours correct?" When
   reality outgrows it, the spec changes. The codebase does not quietly drift
   ahead of it.
