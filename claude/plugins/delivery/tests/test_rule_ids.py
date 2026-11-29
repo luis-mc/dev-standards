@@ -10,6 +10,7 @@
    a key of it or is cited in it (a rule that shapes another rule's check, like DL-130). A key that only warns
    (never denies or blocks) says W.
 4. The counts line under the tables matches the rows. `--fix` rewrites it.
+5. A live row has exactly 7 cells. An unescaped `|` inside a cell splits it and shifts the Today column (DS320).
 
 Run:  python3 claude/plugins/delivery/tests/test_rule_ids.py [--fix]
 Exit: 0 all passed, 1 otherwise.
@@ -53,7 +54,7 @@ def spec_rows(text: str) -> dict[str, dict]:
             continue
         c = cells(line)
         retired = len(c) < 7 or bool(RETIRED_RE.match(c[1]))
-        rows[m.group(1)] = {"retired": retired, "today": "" if retired else c[6]}
+        rows[m.group(1)] = {"retired": retired, "today": "" if retired else c[6], "cells": len(c)}
     return rows
 
 
@@ -93,6 +94,9 @@ def problems(text: str, sources: dict[str, str], hooks: dict[str, str]) -> list[
     rows = spec_rows(text)
     known = set(rows) | removed_ids(text)
     found: list[str] = []
+    for rid, row in sorted(rows.items()):
+        if not row["retired"] and row["cells"] != 7:
+            found.append("%s: a live row has %d cells, not 7; escape a `|` inside a cell as `\\|`" % (rid, row["cells"]))
     for rel, src in sorted(sources.items()):
         for no, line in enumerate(src.splitlines(), 1):
             for rid in CITE_RE.findall(line):
@@ -154,6 +158,9 @@ def selftest() -> list[str]:
         bad.append("a warning-only key marked Y was not reported")
     if not problems(spec + "Counts: 1 rule.\n", {}, {}):
         bad.append("a stale counts line was not reported")
+    split = good.replace("a \\| b", "a | b")
+    if not any("not 7" in m for m in problems(split, {}, {"hook_pre_tool.py": ok_hook})):
+        bad.append("a live row with an unescaped pipe was not reported")
     if spec_rows(spec)["Q-1"]["today"] != "W `hook_pre_tool.py`":
         bad.append("an escaped pipe split a cell")
     return bad

@@ -143,6 +143,25 @@ CASES = [
      mutate("| `assertion.lifetime` | 120 s | 300 s | §6.4 |",
             "| `assertion.lifetime` | 120 s | 300 s | §6.99 |"),
      AC.check_config_keys, "does not resolve"),
+    # RA-N1: the ceiling column is compared too, not only the default.
+    ("config: a clause that drifts from the §24.2 ceiling",
+     mutate("10 s for background jobs", "30 s for background jobs"),
+     AC.check_config_keys, "ceiling of 10 s"),
+    # 300 s matches "5 minutes" in the clean run; another value must not.
+    ("config: a ceiling the clause does not state in any unit",
+     mutate("| `assertion.lifetime` | 120 s | 300 s |",
+            "| `assertion.lifetime` | 120 s | 420 s |"),
+     AC.check_config_keys, "ceiling of 420 s"),
+
+    # -- check 10, ungated-ID ratchet (RA-E1) -------------------------------
+    ("gate-citations: a new requirement no gate cites raises the count",
+     mutate("- **R13.11** —",
+            "- **R13.99** — A new rule **MUST** hold.\n- **R13.11** —"),
+     AC.check_citations_in_gates, "the ratchet allows"),
+    ("gate-citations: the ratchet is below today's count",
+     BASE,
+     lambda spec: AC.check_uncited_ratchet(spec, AC.UNCITED_CEILING - 1),
+     "the ratchet allows"),
 ]
 
 # Checks that must report nothing against the real, unmutated document. A fire

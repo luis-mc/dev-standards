@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "docspec": "1.0.0",
+  "docspec": "1.10.1",
   "apps": [
     "luismc-agents",
     "luismc-audits",

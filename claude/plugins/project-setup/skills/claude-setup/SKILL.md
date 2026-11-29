@@ -66,7 +66,7 @@ and write the code. Opus is the default for no session: it costs several times
 more per token, and a session re-reads its whole context on every request. Each
 model also gets an **effort level**, **medium** or **high**, chosen by the user
 on every run. The owner's default is **medium for both**, Opus and Sonnet. The
-question below preselects it, and the shipped files carry it. Six pieces carry
+question below preselects it, and the shipped files carry it. These pieces carry
 the split, and all are needed:
 
 | Piece | Enforces |
@@ -93,8 +93,8 @@ The rule file does more than the split. `agents-and-integration.md` is the
 plugin's one rule file for how agents run and how work is integrated. It holds
 role lines for the orchestrator, code agents, scripts and log triage; the
 integrate-once, deploy-once workflow; and where docs live. Its workflow lines
-cite `scripts/delivery/*` by path. Those scripts exist only in repos generated
-or repaired by `tech-stack-setup` 12 or later. In any other repo, the lines name
+cite `scripts/delivery/*` by path. Those scripts exist only where
+`delivery_ci_install.py` installed them. In any other repo, the lines name
 tools that are not there, and `tech-stack-setup` puts them there. The file is
 the same for every target and is never edited per repo. It replaces
 `model-delegation.md`, which earlier versions of this skill wrote.
@@ -594,10 +594,10 @@ two rule files never contradict each other. Queue it in the change plan as a
 **removal**, and list it under "removed" in the step 3 summary. Only that exact
 file name is removed, and only from a target being applied.
 
-**The `scripts/delivery/*` paths.** The rule cites
-`scripts/delivery/reach_check.py`, `gate_verify.py`, `join.py` and
-`ci_watch.py`. Those scripts exist only in repos generated or repaired by
-`tech-stack-setup` 12 or later. This skill does not install them. In a repo
+**The `scripts/delivery/*` paths.** The rule and the guide
+`docs/guides/agent-delivery-details.md` cite the scripts under
+`scripts/delivery/`. Those scripts exist only where `delivery_ci_install.py`
+installed them. This skill does not install them. In a repo
 without them, the cited lines are guidance for tooling that has not been
 generated yet. Say so in the step 5 report when the
 project target has no `scripts/delivery/` directory.
@@ -715,8 +715,7 @@ file it points at exists.
 
 ## Step 3 — Present one batch summary and confirm once
 
-This is the **plan first** part of the setup pattern (section 13 of
-`docs/guides/shared-self-hosted-runners.md`). Show one plan before
+This is the **plan first** part of the setup pattern. Show one plan before
 any change: what it will install, configure and write (with paths), what it
 changes outside the repository, what needs the owner (a yes, an administrator
 shell, a sign-in, a web setting, a secret) and about how long it takes. Do not
@@ -853,7 +852,7 @@ Under the heading **Left for you**, before the enforcement table, give one numbe
 the steps that need the owner, in order. Each has its exact command or link and
 one line on why. Typical entries:
 
-1. Commit and push the new files (plugins never commit or push). Suggest the branch name `<task>-integration` (for example `DL423-integration`): the session guard refuses a ready pull request from any other branch name.
+1. Commit and push the new files (plugins never commit or push). Suggest the branch name `<task>-integration` (for example `DL423-integration`): setup opens the one ready pull request, and the session guard refuses a ready pull request from any other branch name (DL-08).
 2. Approve design system v1 from its review gallery (how to open it, the approval command or words).
 3. Steps held for PC load, with the command to run them later.
 4. Anything a run could not do.

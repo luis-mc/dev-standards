@@ -9,40 +9,40 @@
 | Feature | Apps | Topics | Status | Version | Last verified |
 |---|---|---|---|---|---|
 | [Architect agent (luismc-agents)](agents/spec.md) | luismc-agents | audits, models | live | 0.1.2 | 2026-11-27 |
-| [Model and effort profiles](models/spec.md) | luismc-project-setup, luismc-agents | models | live | 0.5.3 | 2026-11-27 |
+| [Model and effort profiles](models/spec.md) | luismc-project-setup, luismc-agents | models | live | 0.5.3 | 2026-11-29 |
 
 ### luismc-audits
 
 | Feature | Apps | Topics | Status | Version | Last verified |
 |---|---|---|---|---|---|
-| [Audit skills (luismc-audits)](audits/spec.md) | luismc-audits | audits, models | live | 0.1.2 | 2026-11-27 |
+| [Audit skills (luismc-audits)](audits/spec.md) | luismc-audits | audits, models | live | 0.1.2 | 2026-11-29 |
 
 ### luismc-delivery
 
 | Feature | Apps | Topics | Status | Version | Last verified |
 |---|---|---|---|---|---|
-| [Delivery guard rails](delivery/spec.md) | luismc-delivery, luismc-project-setup | delivery, hooks, ci | live | 0.59.1 | 2026-11-27 |
-| [Install, update and remove](lifecycle/spec.md) | luismc-docs, luismc-delivery | delivery, docs, testing | live | 0.4.0 | 2026-11-26 |
+| [Delivery guard rails](delivery/spec.md) | luismc-delivery, luismc-project-setup | delivery, hooks, ci | live | 0.59.1 | 2026-11-29 |
+| [Install, update and remove](lifecycle/spec.md) | luismc-docs, luismc-delivery | delivery, docs, testing | live | 0.4.0 | 2026-11-29 |
 
 ### luismc-docs
 
 | Feature | Apps | Topics | Status | Version | Last verified |
 |---|---|---|---|---|---|
-| [Documentation standard plugin (luismc-docs)](docs/spec.md) | luismc-docs | docs, hooks | live | 1.19.1 | 2026-11-27 |
-| [Install, update and remove](lifecycle/spec.md) | luismc-docs, luismc-delivery | delivery, docs, testing | live | 0.4.0 | 2026-11-26 |
-| [Project artifacts](artifacts/spec.md) | luismc-docs | artifacts | live | 0.27.1 | 2026-11-27 |
-| [Spec authoring and checking (luismc-docs)](specs/spec.md) | luismc-docs | specs | live | 0.2.3 | 2026-11-27 |
-| [Test and validation cost](test-cost/spec.md) | luismc-project-setup, luismc-docs | ci, testing | live | 0.4.1 | 2026-11-27 |
+| [Documentation standard plugin (luismc-docs)](docs/spec.md) | luismc-docs | docs, hooks | live | 1.19.1 | 2026-11-29 |
+| [Install, update and remove](lifecycle/spec.md) | luismc-docs, luismc-delivery | delivery, docs, testing | live | 0.4.0 | 2026-11-29 |
+| [Project artifacts](artifacts/spec.md) | luismc-docs | artifacts | live | 0.27.1 | 2026-11-29 |
+| [Spec authoring and checking (luismc-docs)](specs/spec.md) | luismc-docs | specs | live | 0.2.3 | 2026-11-29 |
+| [Test and validation cost](test-cost/spec.md) | luismc-project-setup, luismc-docs | ci, testing | live | 0.4.1 | 2026-11-29 |
 
 ### luismc-project-setup
 
 | Feature | Apps | Topics | Status | Version | Last verified |
 |---|---|---|---|---|---|
-| [Delivery guard rails](delivery/spec.md) | luismc-delivery, luismc-project-setup | delivery, hooks, ci | live | 0.59.1 | 2026-11-27 |
-| [Delivery speed](delivery-speed/spec.md) | luismc-project-setup | delivery, ci | live | 0.20.1 | 2026-11-27 |
-| [Model and effort profiles](models/spec.md) | luismc-project-setup, luismc-agents | models | live | 0.5.3 | 2026-11-27 |
-| [Project setup (luismc-project-setup)](project-setup/spec.md) | luismc-project-setup | stack, auth, delivery, models, testing, ci | live | 0.20.1 | 2026-11-27 |
-| [Test and validation cost](test-cost/spec.md) | luismc-project-setup, luismc-docs | ci, testing | live | 0.4.1 | 2026-11-27 |
+| [Delivery guard rails](delivery/spec.md) | luismc-delivery, luismc-project-setup | delivery, hooks, ci | live | 0.59.1 | 2026-11-29 |
+| [Delivery speed](delivery-speed/spec.md) | luismc-project-setup | delivery, ci | live | 0.20.1 | 2026-11-29 |
+| [Model and effort profiles](models/spec.md) | luismc-project-setup, luismc-agents | models | live | 0.5.3 | 2026-11-29 |
+| [Project setup (luismc-project-setup)](project-setup/spec.md) | luismc-project-setup | stack, auth, delivery, models, testing, ci | live | 0.20.1 | 2026-11-29 |
+| [Test and validation cost](test-cost/spec.md) | luismc-project-setup, luismc-docs | ci, testing | live | 0.4.1 | 2026-11-29 |
 | [Transcript folds](transcript-folds/spec.md) | luismc-transcript-folds, luismc-project-setup | transcripts | live | 0.4.1 | 2026-11-27 |
 
 ### luismc-transcript-folds
@@ -57,81 +57,81 @@
 
 | Feature | Apps | Topics | Status | Version | Last verified |
 |---|---|---|---|---|---|
-| [Project artifacts](artifacts/spec.md) | luismc-docs | artifacts | live | 0.27.1 | 2026-11-27 |
+| [Project artifacts](artifacts/spec.md) | luismc-docs | artifacts | live | 0.27.1 | 2026-11-29 |
 
 ### audits
 
 | Feature | Apps | Topics | Status | Version | Last verified |
 |---|---|---|---|---|---|
 | [Architect agent (luismc-agents)](agents/spec.md) | luismc-agents | audits, models | live | 0.1.2 | 2026-11-27 |
-| [Audit skills (luismc-audits)](audits/spec.md) | luismc-audits | audits, models | live | 0.1.2 | 2026-11-27 |
+| [Audit skills (luismc-audits)](audits/spec.md) | luismc-audits | audits, models | live | 0.1.2 | 2026-11-29 |
 
 ### auth
 
 | Feature | Apps | Topics | Status | Version | Last verified |
 |---|---|---|---|---|---|
-| [Project setup (luismc-project-setup)](project-setup/spec.md) | luismc-project-setup | stack, auth, delivery, models, testing, ci | live | 0.20.1 | 2026-11-27 |
+| [Project setup (luismc-project-setup)](project-setup/spec.md) | luismc-project-setup | stack, auth, delivery, models, testing, ci | live | 0.20.1 | 2026-11-29 |
 
 ### ci
 
 | Feature | Apps | Topics | Status | Version | Last verified |
 |---|---|---|---|---|---|
-| [Delivery guard rails](delivery/spec.md) | luismc-delivery, luismc-project-setup | delivery, hooks, ci | live | 0.59.1 | 2026-11-27 |
-| [Delivery speed](delivery-speed/spec.md) | luismc-project-setup | delivery, ci | live | 0.20.1 | 2026-11-27 |
-| [Project setup (luismc-project-setup)](project-setup/spec.md) | luismc-project-setup | stack, auth, delivery, models, testing, ci | live | 0.20.1 | 2026-11-27 |
-| [Test and validation cost](test-cost/spec.md) | luismc-project-setup, luismc-docs | ci, testing | live | 0.4.1 | 2026-11-27 |
+| [Delivery guard rails](delivery/spec.md) | luismc-delivery, luismc-project-setup | delivery, hooks, ci | live | 0.59.1 | 2026-11-29 |
+| [Delivery speed](delivery-speed/spec.md) | luismc-project-setup | delivery, ci | live | 0.20.1 | 2026-11-29 |
+| [Project setup (luismc-project-setup)](project-setup/spec.md) | luismc-project-setup | stack, auth, delivery, models, testing, ci | live | 0.20.1 | 2026-11-29 |
+| [Test and validation cost](test-cost/spec.md) | luismc-project-setup, luismc-docs | ci, testing | live | 0.4.1 | 2026-11-29 |
 
 ### delivery
 
 | Feature | Apps | Topics | Status | Version | Last verified |
 |---|---|---|---|---|---|
-| [Delivery guard rails](delivery/spec.md) | luismc-delivery, luismc-project-setup | delivery, hooks, ci | live | 0.59.1 | 2026-11-27 |
-| [Delivery speed](delivery-speed/spec.md) | luismc-project-setup | delivery, ci | live | 0.20.1 | 2026-11-27 |
-| [Install, update and remove](lifecycle/spec.md) | luismc-docs, luismc-delivery | delivery, docs, testing | live | 0.4.0 | 2026-11-26 |
-| [Project setup (luismc-project-setup)](project-setup/spec.md) | luismc-project-setup | stack, auth, delivery, models, testing, ci | live | 0.20.1 | 2026-11-27 |
+| [Delivery guard rails](delivery/spec.md) | luismc-delivery, luismc-project-setup | delivery, hooks, ci | live | 0.59.1 | 2026-11-29 |
+| [Delivery speed](delivery-speed/spec.md) | luismc-project-setup | delivery, ci | live | 0.20.1 | 2026-11-29 |
+| [Install, update and remove](lifecycle/spec.md) | luismc-docs, luismc-delivery | delivery, docs, testing | live | 0.4.0 | 2026-11-29 |
+| [Project setup (luismc-project-setup)](project-setup/spec.md) | luismc-project-setup | stack, auth, delivery, models, testing, ci | live | 0.20.1 | 2026-11-29 |
 
 ### docs
 
 | Feature | Apps | Topics | Status | Version | Last verified |
 |---|---|---|---|---|---|
-| [Documentation standard plugin (luismc-docs)](docs/spec.md) | luismc-docs | docs, hooks | live | 1.19.1 | 2026-11-27 |
-| [Install, update and remove](lifecycle/spec.md) | luismc-docs, luismc-delivery | delivery, docs, testing | live | 0.4.0 | 2026-11-26 |
+| [Documentation standard plugin (luismc-docs)](docs/spec.md) | luismc-docs | docs, hooks | live | 1.19.1 | 2026-11-29 |
+| [Install, update and remove](lifecycle/spec.md) | luismc-docs, luismc-delivery | delivery, docs, testing | live | 0.4.0 | 2026-11-29 |
 
 ### hooks
 
 | Feature | Apps | Topics | Status | Version | Last verified |
 |---|---|---|---|---|---|
-| [Delivery guard rails](delivery/spec.md) | luismc-delivery, luismc-project-setup | delivery, hooks, ci | live | 0.59.1 | 2026-11-27 |
-| [Documentation standard plugin (luismc-docs)](docs/spec.md) | luismc-docs | docs, hooks | live | 1.19.1 | 2026-11-27 |
+| [Delivery guard rails](delivery/spec.md) | luismc-delivery, luismc-project-setup | delivery, hooks, ci | live | 0.59.1 | 2026-11-29 |
+| [Documentation standard plugin (luismc-docs)](docs/spec.md) | luismc-docs | docs, hooks | live | 1.19.1 | 2026-11-29 |
 
 ### models
 
 | Feature | Apps | Topics | Status | Version | Last verified |
 |---|---|---|---|---|---|
 | [Architect agent (luismc-agents)](agents/spec.md) | luismc-agents | audits, models | live | 0.1.2 | 2026-11-27 |
-| [Audit skills (luismc-audits)](audits/spec.md) | luismc-audits | audits, models | live | 0.1.2 | 2026-11-27 |
-| [Model and effort profiles](models/spec.md) | luismc-project-setup, luismc-agents | models | live | 0.5.3 | 2026-11-27 |
-| [Project setup (luismc-project-setup)](project-setup/spec.md) | luismc-project-setup | stack, auth, delivery, models, testing, ci | live | 0.20.1 | 2026-11-27 |
+| [Audit skills (luismc-audits)](audits/spec.md) | luismc-audits | audits, models | live | 0.1.2 | 2026-11-29 |
+| [Model and effort profiles](models/spec.md) | luismc-project-setup, luismc-agents | models | live | 0.5.3 | 2026-11-29 |
+| [Project setup (luismc-project-setup)](project-setup/spec.md) | luismc-project-setup | stack, auth, delivery, models, testing, ci | live | 0.20.1 | 2026-11-29 |
 
 ### specs
 
 | Feature | Apps | Topics | Status | Version | Last verified |
 |---|---|---|---|---|---|
-| [Spec authoring and checking (luismc-docs)](specs/spec.md) | luismc-docs | specs | live | 0.2.3 | 2026-11-27 |
+| [Spec authoring and checking (luismc-docs)](specs/spec.md) | luismc-docs | specs | live | 0.2.3 | 2026-11-29 |
 
 ### stack
 
 | Feature | Apps | Topics | Status | Version | Last verified |
 |---|---|---|---|---|---|
-| [Project setup (luismc-project-setup)](project-setup/spec.md) | luismc-project-setup | stack, auth, delivery, models, testing, ci | live | 0.20.1 | 2026-11-27 |
+| [Project setup (luismc-project-setup)](project-setup/spec.md) | luismc-project-setup | stack, auth, delivery, models, testing, ci | live | 0.20.1 | 2026-11-29 |
 
 ### testing
 
 | Feature | Apps | Topics | Status | Version | Last verified |
 |---|---|---|---|---|---|
-| [Install, update and remove](lifecycle/spec.md) | luismc-docs, luismc-delivery | delivery, docs, testing | live | 0.4.0 | 2026-11-26 |
-| [Project setup (luismc-project-setup)](project-setup/spec.md) | luismc-project-setup | stack, auth, delivery, models, testing, ci | live | 0.20.1 | 2026-11-27 |
-| [Test and validation cost](test-cost/spec.md) | luismc-project-setup, luismc-docs | ci, testing | live | 0.4.1 | 2026-11-27 |
+| [Install, update and remove](lifecycle/spec.md) | luismc-docs, luismc-delivery | delivery, docs, testing | live | 0.4.0 | 2026-11-29 |
+| [Project setup (luismc-project-setup)](project-setup/spec.md) | luismc-project-setup | stack, auth, delivery, models, testing, ci | live | 0.20.1 | 2026-11-29 |
+| [Test and validation cost](test-cost/spec.md) | luismc-project-setup, luismc-docs | ci, testing | live | 0.4.1 | 2026-11-29 |
 
 ### transcripts
 
@@ -146,16 +146,16 @@
 | Feature | Apps | Topics | Status | Version | Last verified |
 |---|---|---|---|---|---|
 | [Architect agent (luismc-agents)](agents/spec.md) | luismc-agents | audits, models | live | 0.1.2 | 2026-11-27 |
-| [Audit skills (luismc-audits)](audits/spec.md) | luismc-audits | audits, models | live | 0.1.2 | 2026-11-27 |
-| [Delivery guard rails](delivery/spec.md) | luismc-delivery, luismc-project-setup | delivery, hooks, ci | live | 0.59.1 | 2026-11-27 |
-| [Delivery speed](delivery-speed/spec.md) | luismc-project-setup | delivery, ci | live | 0.20.1 | 2026-11-27 |
-| [Documentation standard plugin (luismc-docs)](docs/spec.md) | luismc-docs | docs, hooks | live | 1.19.1 | 2026-11-27 |
-| [Install, update and remove](lifecycle/spec.md) | luismc-docs, luismc-delivery | delivery, docs, testing | live | 0.4.0 | 2026-11-26 |
-| [Model and effort profiles](models/spec.md) | luismc-project-setup, luismc-agents | models | live | 0.5.3 | 2026-11-27 |
-| [Project artifacts](artifacts/spec.md) | luismc-docs | artifacts | live | 0.27.1 | 2026-11-27 |
-| [Project setup (luismc-project-setup)](project-setup/spec.md) | luismc-project-setup | stack, auth, delivery, models, testing, ci | live | 0.20.1 | 2026-11-27 |
-| [Spec authoring and checking (luismc-docs)](specs/spec.md) | luismc-docs | specs | live | 0.2.3 | 2026-11-27 |
-| [Test and validation cost](test-cost/spec.md) | luismc-project-setup, luismc-docs | ci, testing | live | 0.4.1 | 2026-11-27 |
+| [Audit skills (luismc-audits)](audits/spec.md) | luismc-audits | audits, models | live | 0.1.2 | 2026-11-29 |
+| [Delivery guard rails](delivery/spec.md) | luismc-delivery, luismc-project-setup | delivery, hooks, ci | live | 0.59.1 | 2026-11-29 |
+| [Delivery speed](delivery-speed/spec.md) | luismc-project-setup | delivery, ci | live | 0.20.1 | 2026-11-29 |
+| [Documentation standard plugin (luismc-docs)](docs/spec.md) | luismc-docs | docs, hooks | live | 1.19.1 | 2026-11-29 |
+| [Install, update and remove](lifecycle/spec.md) | luismc-docs, luismc-delivery | delivery, docs, testing | live | 0.4.0 | 2026-11-29 |
+| [Model and effort profiles](models/spec.md) | luismc-project-setup, luismc-agents | models | live | 0.5.3 | 2026-11-29 |
+| [Project artifacts](artifacts/spec.md) | luismc-docs | artifacts | live | 0.27.1 | 2026-11-29 |
+| [Project setup (luismc-project-setup)](project-setup/spec.md) | luismc-project-setup | stack, auth, delivery, models, testing, ci | live | 0.20.1 | 2026-11-29 |
+| [Spec authoring and checking (luismc-docs)](specs/spec.md) | luismc-docs | specs | live | 0.2.3 | 2026-11-29 |
+| [Test and validation cost](test-cost/spec.md) | luismc-project-setup, luismc-docs | ci, testing | live | 0.4.1 | 2026-11-29 |
 | [Transcript folds](transcript-folds/spec.md) | luismc-transcript-folds, luismc-project-setup | transcripts | live | 0.4.1 | 2026-11-27 |
 
 ## Gaps

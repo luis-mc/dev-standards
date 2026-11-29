@@ -7,6 +7,7 @@ Seven checks (an eighth, `rust`, appears only on the rust track: see below), eac
   config   .delivery/config.json passes delivery_config.py validate (no errors; a missing file is fine)
   gh       `gh auth status` succeeds (the watcher and the hooks need a signed-in gh; DELIVERY_GH replaces gh in tests)
   tz       the configured `tz` loads through zoneinfo; if tzdata is missing this FAILS instead of quietly using UTC
+  tz-match (DL-66) WARNS (never fails) when `tz` and the artifacts manifest `timezone` name different zones.
   hooks    the plugin's hooks.json names the five hook scripts and they exist, and luismc-delivery is enabled in
            .claude/settings.json, .claude/settings.local.json or ~/.claude/settings.json (enabledPlugins)
   ledger   .delivery/ is writable and ledger.json, when present, is valid JSON
@@ -84,6 +85,25 @@ def check_tz(root, cfg):
     except ValueError as exc:
         return False, str(exc)
     return True, name
+
+
+def check_tz_match(root, cfg):
+    """DL-66 (DS320, RD-E9): WARN, never fail, when `tz` and the artifacts manifest `timezone` name different zones.
+    No `tz`, no manifest or no `timezone` in it: no row."""
+    name = cfg.get("tz")
+    if not name:
+        return None
+    for rel in (H.record_dir(root), os.path.join("docs", "artifacts")):
+        manifest = H.read_json(os.path.join(root, rel, "manifest.json"))
+        if isinstance(manifest, dict):
+            break
+    else:
+        return None
+    zone = manifest.get("timezone")
+    if not isinstance(zone, str) or not zone or zone == name:
+        return None
+    return True, ("WARN DL-66 `tz` is %s but the artifacts manifest `timezone` is %s. Set both to the same zone."
+                  % (name, zone)), [_item("tz.match", "warn", "%s vs %s" % (name, zone))]
 
 
 def _enabled(path):
@@ -935,7 +955,7 @@ def check_stack(root, cfg):
     return True, "%d tool(s), none unchecked" % len(items), items
 
 
-CHECKS = (("config", check_config), ("gh", check_gh), ("tz", check_tz), ("hooks", check_hooks), ("ledger", check_ledger),
+CHECKS = (("config", check_config), ("gh", check_gh), ("tz", check_tz), ("tz-match", check_tz_match), ("hooks", check_hooks), ("ledger", check_ledger),
           ("ci", check_ci), ("rust", check_rust),
           ("scripts", check_scripts), ("fail-fast", check_fail_fast), ("ci-filters", check_ci_filters), ("unmapped", check_unmapped), ("affected-targets", check_affected_targets), ("plugins", check_plugins),
           ("gate-steps", check_gate_steps), ("stack", check_stack))

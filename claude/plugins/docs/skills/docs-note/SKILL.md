@@ -1,6 +1,6 @@
 ---
 name: docs-note
-description: Record a change to a binding doc (a feature spec or an architecture spec) as a one-line change note, and fold notes at release. Use whenever a task changes the behaviour a spec describes, when the Stop hook says code changed without docs, or when a release branch must fold notes into one version row per doc.
+description: Record a change to a binding doc (a feature spec or an architecture spec) as a one-line change note, and fold notes at release. Use whenever a task changes the behaviour a spec describes, when the Stop hook says code changed without docs, or when the default branch must fold notes into one version row per doc after a release merges.
 model: haiku
 effort: medium
 ---
@@ -16,9 +16,9 @@ python3 "$F" note --doc features/import --task IW21 --change minor --section 3 \
 python3 "$F" note --doc architecture/security --task SEC4 --change patch --text "Wording."
 python3 "$F" note --doc features/import --task IW25 --change minor --breaking --text "Old route removed."
 python3 "$F" pending                                  # exit 1 while notes wait
-python3 "$F" fold --release RELEASE-131 --dry-run     # release branch only; then without --dry-run
+python3 "$F" fold --release RELEASE-131 --dry-run     # on the default branch after the merge; then without --dry-run
 ```
 
 `--change` takes `minor` when behaviour is added or changed, and `patch` for wording and doc fixes. Use `--breaking` (major) when something users or other apps relied on is gone. Write one line: what changed, the section, the reason. Then update the doc body in the same branch.
 
-Fold only on the release branch, once per release. The fold bumps each doc once and writes one row.
+Fold once per release, on the default branch after the merge (DOCSPEC R7.1). The fold bumps each doc once and writes one row.

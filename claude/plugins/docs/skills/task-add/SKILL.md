@@ -7,8 +7,8 @@ effort: medium
 
 # Task — add
 
-Records work as a task in the registry (`docs/artifacts/registry.json`,
-ARTIFACTSPEC 1.8.0) before the work starts. Only the script writes the
+Records work as a task in the registry (`registry.json` in
+the record folder (ARTIFACTSPEC R4.37)) before the work starts. Only the script writes the
 registry. Never edit `registry.json` or `manifest.json` by hand.
 
 Every activity is a task before it starts, whoever does it. This covers work
@@ -25,8 +25,9 @@ exit, read the message, fix the cause and rerun.
 
 ## Steps
 
-1. **Find the owner.** Read `docs/artifacts/manifest.json` (read only) in
-   the working tree. The record is in `docs/artifacts/` there; the plugin never
+1. **Find the owner.** Read `manifest.json` in the record folder (read only)
+   in the working tree (`project_artifacts.py path` prints it; ARTIFACTSPEC
+   R4.37); the plugin never
    commits or pushes it. The owner is a feature artifact's `key`, or
    `project`. If the manifest does not exist, stop and offer
    `feature-artifact-new` or `full-progress-artifact-new`.
@@ -69,11 +70,11 @@ exit, read the message, fix the cause and rerun.
    `--expected` may be left out on a To do or On hold task; it shows as `Not scheduled`.
    For `--owner project`, `--prefix` picks one of the project's prefixes. The
    command registers a new prefix that no feature uses. The command prints the
-   new ID, then renders the record and writes it to `docs/artifacts/` in the
+   new ID, then renders the record and writes it to the record folder in the
    working tree. It never commits or pushes; the project commits when it
    chooses.
 4. **Do not publish now.** Status changes accumulate during the turn.
-   Publish Full Progress once, at the end of the turn, per "Publishing" in
+   Publish Full Progress once, at the end of the turn (ARTIFACTSPEC R9.1), per "Publishing" in
    the `task-status-update` skill (claude.ai allows 200 publishes per account
    per day). Feature artifacts are files in the repository and are never
    published.

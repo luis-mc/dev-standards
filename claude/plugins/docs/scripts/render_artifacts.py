@@ -51,7 +51,7 @@ DARK_TOKENS = tuple(t for t in REQUIRED_TOKENS if not t.startswith('--font'))  #
 KIND_PREFIX = {'feature': 'Feature: ', 'full-progress': 'Full Progress: '}
 KIND_LABEL = {'feature': 'Feature artifact', 'full-progress': 'Full-progress artifact'}
 FULL_PROGRESS_NAME = 'full-progress'
-EARLIER_DAYS = 14  # R6.3; may only be lengthened (section 12)
+EARLIER_DAYS = 14  # R6.3; fixed (section 12)
 DEFAULT_REGISTRY_PATH = 'docs/project/registry.json'
 MONTHS = ('Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec')
 

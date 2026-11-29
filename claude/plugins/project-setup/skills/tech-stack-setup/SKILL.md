@@ -11,12 +11,12 @@ This skill does two things:
 1. **Guides the user to a coherent stack.** It is a filtered interview, not a
    menu. Every option offered is compatible with everything already chosen, and
    every consequence is stated at the moment of the choice.
-2. **Generates a repository** conforming to **`STACKSPEC` 8.1.0**, the binding
+2. **Generates a repository** conforming to **`STACKSPEC`** (the version in `references/stackspec.md`), the binding
    invariants specification at the plugin's `references/stackspec.md`.
 
 ## The two halves, and why they are separate
 
-`STACKSPEC` 8.1.0 contains **no technology names**. It specifies properties:
+`STACKSPEC` contains **no technology names**. It specifies properties:
 contract-first APIs, atomic enqueue, adapter boundaries, retention and erasure,
 consent-gated analytics, three-tier promotion. These hold whether the product is
 TypeScript on Vercel or Rust in a container.
@@ -26,7 +26,7 @@ requirements. Nothing in the catalog is graded. `STACKSPEC §0.2` defines a
 fourth requirement level, **`CHOICE`**, for this purpose. A `CHOICE` is reported
 as *recorded* or *unrecorded*, never as conforming or violating.
 
-**Read the spec before acting on it.** It has about 1,050 lines. Read the
+**Read the spec before acting on it.** Read the
 sections a step needs. Do not work from this file's summary, and do not generate
 against a clause you have not read.
 
@@ -50,7 +50,7 @@ user said "set up the whole thing" at the beginning.
 A product **MUST NOT** contain a copy of the spec (`§2.1`, `§16`). The spec lives
 here, versioned with this plugin. A product carries a **Stack Profile** instead:
 `assets/stack-profile.md`, deployed to `docs/architecture/stack-profile.md` (STACKSPEC `§18`; a repo that still has it at `docs/specs/stack-profile.md` is read there until it moves), naming the
-spec version it conforms to plus its selections, capability gaps and deviations.
+spec version it conforms to (the spec's `**Version:**` line) plus its selections, capability gaps and deviations.
 
 A vendored copy becomes a second, competing authority. No CI check can compare
 it against the original. The profile's version reference is the only thing that
@@ -61,8 +61,6 @@ can go stale in a way that can be detected.
 # Mode 1 — The wizard
 
 ## Setup pattern — how this wizard talks to you
-
-This setup follows section 13 of `docs/guides/shared-self-hosted-runners.md`.
 
 1. **Plan first.** After the consequence review (Phase 5) and before Phase 7 changes anything, show one plan: the folders, files, packages and CI files it will generate (with paths), the installs it will run (`pnpm install`, the hooks), what it changes outside the repository (new cloud projects and buckets from the provisioning ledger), what needs the owner (a yes, a sign-in, a production secret) and about how long it takes. Ask for one yes. Phase 6 questions stay.
 2. **Do the heavy lifting.** After the yes, run every install and configuration yourself: the generation steps of Phase 7, `pnpm install`, the git hooks, dev provisioning where a CLI exists, and the checks of Phase 8. Leave to the owner only what you cannot do: production secrets (run with the `!` prefix), a web-only setting, a sign-in. Give each an exact step and check it afterwards.
@@ -348,10 +346,10 @@ Do it in the first commit, so the first branch is already gated:
 | `.githooks/pre-push` | the delivery installer (`templates/shared/.githooks/pre-push`), beside `pre-commit`; an existing different hook becomes `pre-push.local` | `§13.5` |
 | `.githooks/commit-msg` | the delivery installer (`templates/shared/.githooks/commit-msg`); does nothing unless `.delivery/config.json` sets `no_attribution: true` (DL-74). `pre-commit` also refuses staged conflict markers (DL-24) | DELIVERYSPEC |
 | `.gitattributes` | `shared/.gitattributes` — LF for shell scripts, hooks and the delivery scripts, so a CRLF checkout cannot break them | `§13.5` |
-| the guard-test starter, TypeScript | `ts/guards/*.guard.test.ts` and `ts/vitest.config.ts` (its `guard` project) | `§13.5` item 4 |
-| the guard-test starter, Go | `go/guards/` (`TestGuard*`) | `§13.5` item 4 |
-| the guard-test starter, Rust | `rust/crates/guards/` — a member crate (`guard_*` tests); add `crates/guards` to the workspace `members` in the root `Cargo.toml` | `§13.5` item 4 |
-| the guard-test starter, .NET | `dotnet/tests/Guards/` (`Category=Guard`); add `Guards.csproj` to the solution and match its `TargetFramework` to `global.json` | `§13.5` item 4 |
+| the guard-test starter, TypeScript | `ts/guards/*.guard.test.ts` and `ts/vitest.config.ts` (its `guard` project) | `§13.5` item 1 |
+| the guard-test starter, Go | `go/guards/` (`TestGuard*`) | `§13.5` item 1 |
+| the guard-test starter, Rust | `rust/crates/guards/` — a member crate (`guard_*` tests); add `crates/guards` to the workspace `members` in the root `Cargo.toml` | `§13.5` item 1 |
+| the guard-test starter, .NET | `dotnet/tests/Guards/` (`Category=Guard`); add `Guards.csproj` to the solution and match its `TargetFramework` to `global.json` | `§13.5` item 1 |
 | the `.gitignore` lines `.delivery/*` and `!.delivery/config.json` | no asset: append it to the generated `.gitignore` | `§13.5` |
 
 Turn on the repository setting that deletes a merged pull request's head
@@ -392,10 +390,9 @@ end-to-end specs, add an `e2e_map` to `gate.json` (specs to source paths, plus
 `full_on` for shared configuration and the API contract), so a branch gate runs
 only the affected specs. Without a map the gate runs them all.
 
-**Change notes (`§13.6`).** Create `docs/specs/changes/` with a short README.
-Branches add a note per spec change instead of editing a spec's version line
-or change log. `scripts/delivery/change_notes.py fold` applies them on the
-release branch. The `change-notes` gate step enforces it. If the product's
+**Change notes (`§13.6`, DOCSPEC R7.1).** Branches add a note instead of
+editing a version or change log. `change_notes.py fold` runs on the default
+branch after the merge. The `change-notes` gate step checks it. If the product's
 specs number their change-log headings, set `changelog_headings` in
 `gate.json`.
 
@@ -422,8 +419,8 @@ commands. It is idempotent. Put one line in the repo's agent instructions:
 run it before the first gate.
 
 Do not write the delivery scripts yourself. Do not edit them in the
-generated repo to fit a product. They belong to the plugin and are versioned
-with `STACKSPEC`. Product differences belong in `gate.json`.
+generated repo to fit a product. They belong to `luismc-delivery` and carry its
+version. Product differences belong in `gate.json`.
 
 **Hosting.** A change that touches only `docs/` has nothing to deploy, so
 configure the host to skip it, using whatever the host offers for deciding
@@ -650,7 +647,7 @@ check, performed by reading.
    - **Integration flow (`§13.6`)** — advisory, because it is process: read the
      repo's rules and agent instructions for task-ID branches, draft pull
      requests into an integration branch, the merge script, one ready pull
-     request, and CI watched by commit with no auto-merge. Report documented or
+     request, and CI watched by commit with no queued merge (`gh pr merge --auto`, DL-05). Report documented or
      not documented; do not infer a violation from the absence of a file
 
 5. **Classify divergence correctly.** This is where Mode 2 most often produces
@@ -775,8 +772,8 @@ absent check cannot pass for a passing one:
 ### The tool names are this generator's choice, not the spec's
 
 `STACKSPEC §13.1` requires the twelve gates to run and fail the build. It names
-no tool, and it must not start to. `§20` makes a new `MUST` a major version, and
-defines naming a vendor anywhere in the spec as a defect.
+no tool, and it must not start to. `§20` makes a new `MUST` a major version only when it breaks a conforming
+product, and defines naming a vendor anywhere in the spec as a defect.
 
 So record the tools in `docs/architecture/stack-profile.md`, not here. In Mode 2 that
 distinction is the difference between a finding and a false positive.
@@ -791,7 +788,7 @@ process in its README. A product never edits its copy, because it never has one.
 
 Two governance rules worth knowing before proposing a change (`§20`):
 
-- **A new `MUST` is a major version.**
+- **A new `MUST` is a major version only when it breaks a conforming product (`§20`).**
 - **Promoting a `CHOICE` to a `SHOULD` or `MUST` is a major version, and naming a
   vendor anywhere in the spec is a defect, not an edit.** Technology belongs in
   the catalog.

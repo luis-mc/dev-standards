@@ -33,7 +33,7 @@ Each hit is a comment, a test name, a doc sentence or a config note that points 
 3. If a config file turns the rule off, for example `checks_off: ["DL-77"]`, delete that entry. The key is no longer read.
 4. Do not replace the ID with another delivery ID.
 
-Records of the past are not checked: `docs/archive/`, `docs/work/`, `docs/project/`, change notes and version table rows. Leave them as they are.
+Records of the past are not checked: `docs/work/`, `docs/project/`, change notes and version table rows. Leave them as they are.
 
 ## Check again
 

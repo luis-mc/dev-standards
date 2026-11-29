@@ -551,6 +551,54 @@
               null
             ],
             "description": "owner = idle until the owner answers a question (Q-5 allows a dialog)"
+          },
+          "done_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "the signal that closed the row: merged, deleted, report-ready, report-not-ready, or the agent-done --by value (DL-32a)"
+          },
+          "result": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "ready",
+              "not-ready",
+              "failed",
+              null
+            ],
+            "description": "agent-done --result, or ready when a shipped train closes the row (DL-32a)"
+          },
+          "needs_check": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "true after NOT READY: the session must read the report (DL-32a)"
+          },
+          "done_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "ISO-8601 UTC timestamp"
+          },
+          "trigger_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "RemoteTrigger id for list_runs (DL-32a); no plugin writer"
+          },
+          "report": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "report path on the branch; unset, the watcher finds a file under docs/work/ whose path contains the task ID (DL-32a)"
           }
         },
         "required": [

@@ -10,7 +10,7 @@ type: reference
 code:
   - claude/plugins/audits/**
   - claude/plugins/project-setup/tests/test_model_profiles.py
-last_verified: 2026-11-27
+last_verified: 2026-11-29
 ---
 # Audit skills (luismc-audits)
 

@@ -45,7 +45,7 @@ New in 0.2.0:
 | `enforcement.log_every_block` | false | append every block to `.delivery/blocks.log`: time, hook (`stop`/`pre-tool`), rule id, message (tab separated) |
 | `watcher.push_trains` | true | push the next joined train |
 | `watcher.open_prs` | true | open its ready PR; the body carries `.delivery/docs-summaries.md` (written by `join.py`) when present |
-| `watcher.merge_mode` | `auto` | `auto`: merge on green. `manual`: the owner merges; the watcher never merges and the hooks refuse an agent's `gh pr merge` (DP16) |
+| `watcher.merge_mode` | `auto` | `auto`: merge on green. `manual`: the owner merges and the watcher never merges. The hooks refuse a session's `gh pr merge` in both modes (DL-03) |
 | `watcher.merge_on_green` | true | `gh pr merge N --merge --match-head-commit SHA`, never `--auto`, only when the head is unchanged since the green run |
 | `watcher.merge_result` | `warn` | a green PR whose head is behind its base has an untested merge result (DS259). `warn`: print one line and merge as before. `update`: run `gh pr update-branch` and merge only after CI is green on the new head. GitHub's merge queue does the same, but only for organization-owned repositories |
 | `watcher.infra_retry` | false | when a run failed for an infrastructure reason (runner lost, startup failure, a failure before any project step, or a log line in `infra_retry_patterns`), re-run the failed jobs once and record a `ci.retry` event. A test failure is never retried (DS260) |
@@ -87,7 +87,7 @@ The branch gate runs the always-on guards, then typecheck + lint of the touched 
 
 For a project whose agents are gated by CI on their branch instead of a full local gate. Nothing changes for a project that does not opt in. The scripts live in this plugin (`templates/shared/scripts/delivery/`). The project's patterns live in `scripts/delivery/ci-scope.json`. This plugin carries the rules, the spec and the brief:
 
-- **Agents** run the tests of what they touch and the fast guards, push, and write a `CODE DONE` line in their report. `agent_ci.py` merges the branch onto its base (`--base`, default `origin/master`; a release branch while a train is open) into a two-parent commit on `ci/<task>` and starts one `workflow_dispatch` CI run per branch head; that run is the gate. A conflict is reported by file and starts nothing; `cleanup.py --pr N` removes the `ci/<task>` refs. The manual run plans `origin/<default>...HEAD`.
+- **Agents** run the tests of what they touch and the fast guards, push, and write a `CODE DONE` line in their report. `agent_ci.py` merges the branch onto its base (`--base`, default the target of `origin/HEAD`, else `origin/main`; a release branch while a train is open) into a two-parent commit on `ci/<task>` and starts one `workflow_dispatch` CI run per branch head; that run is the gate. A conflict is reported by file and starts nothing; `cleanup.py --pr N` removes the `ci/<task>` refs. The manual run plans `origin/<default>...HEAD`.
 - **Caps** (DL-38): defaults cloud 50, local 3, total 53; a project's `.delivery/config.json` `caps` overrides them.
 - **Orchestrator** joins urgent work at code push (`join.py --ci-gate`) and sizes ETAs from coding time plus the branch CI run. A CI plan script that a helper imports has no top-level `await`.
 - **CI scope** (`ci_scope.py`): release PR full; CI files only, the CI tests and a named smoke set; root configuration full; else affected.

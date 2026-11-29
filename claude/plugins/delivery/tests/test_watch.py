@@ -511,6 +511,14 @@ class NextTrainTests(unittest.TestCase):
         self.assertIn("DV1", body.splitlines()[0])
         self.assertTrue(body.endswith("## Docs\n- DV1: moved the guide"), body)
 
+    def test_ready_pr_body_lists_the_drafts_it_carries(self):
+        # DL-15 (DS320, RD-E3): one Carries line from cargo[].pr
+        root = make_root()
+        w = watcher(root, FakeShell({}))
+        body = w.pr_body({"id": "T-1", "cargo": [{"task": "DV1", "pr": 409}, {"task": "DV2"}, {"task": "DV3", "pr": 411}]})
+        self.assertEqual(body.splitlines()[1], "Carries: #409, #411")
+        self.assertNotIn("Carries", w.pr_body({"id": "T-2", "cargo": [{"task": "DV1"}]}))
+
     def test_ready_pr_body_without_or_with_empty_summaries_is_the_train_line(self):
         self.assertEqual(self._create_body(None).count("\n"), 0)
         self.assertEqual(self._create_body("  \n").count("\n"), 0)
@@ -720,6 +728,17 @@ class BranchSignalTests(unittest.TestCase):
     def test_report_ready_closes_the_row(self):
         a, _, _ = self.run_agent(self.agent(), report="# Report\n\nbody\nREADY\n\n")
         self.assertEqual((a["state"], a["done_by"], a["needs_check"]), ("done", "report-ready", False))
+
+    def test_report_in_a_task_folder_is_found(self):
+        # DS320 (RD-C3): the watcher matches the task ID in the path, not only the file name
+        for path in ("docs/work/DL9/delivery.md", "docs/work/reports/DL9.md", "docs/work/DL9-report.md"):
+            a, _, _ = self.run_agent(self.agent(), report="body\nREADY\n", report_path=path)
+            self.assertEqual((a["state"], a["done_by"]), ("done", "report-ready"), path)
+
+    def test_report_of_another_task_is_not_read(self):
+        for path in ("docs/work/DL90/delivery.md", "docs/work/DL91-report.md", "docs/work/xDL9.md"):
+            a, _, _ = self.run_agent(self.agent(), report="body\nREADY\n", report_path=path)
+            self.assertEqual(a["state"], "running", path)
 
     def test_report_not_ready_closes_with_needs_check(self):
         a, _, _ = self.run_agent(self.agent(), report="body\nNOT READY: tests fail\n")

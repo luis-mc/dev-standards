@@ -116,11 +116,10 @@ TYPE_NAMES = {"id", "text", "bytes", "bool", "timestamp", "int", "json", "enum"}
 NON_ATTRIBUTE_TOKENS = {
     "risk_signal",       # §17.7 evaluation port
     "challenge",         # §17.6 verification port
-    "user_id",           # R4.18 cites it as the anti-pattern to avoid
-    "tenant_id",         # tenancy is unbuilt by D9
-    "gating_bypass",     # R10.12 route annotation
+    "user_id",           # R4.15 cites it as the anti-pattern to avoid
+    "tenant_id",         # tenancy is out of scope (§1.2)
     "email_verified",    # an OIDC claim (R7.34), not a stored attribute
-    "biometric_passed",  # R20.17a — a request field that MUST be ignored
+    "biometric_passed",  # R20.17 — a request field that MUST be ignored
     "excludeCredentials",
     "userVerification",
     "max_connections",   # engine setting, not ours
@@ -586,7 +585,7 @@ def check_retention_jobs(spec: Spec) -> list[Finding]:
 
 
 def check_route_buckets(spec: Spec, route_map: Path | None) -> list[Finding]:
-    """#8 — every §19.4 route resolves to a bucket. advisory"""
+    """#8 — every §19.4 route resolves to a bucket. exact"""
     out: list[Finding] = []
     sec = spec.section("19.4")
     if not sec:
@@ -644,7 +643,7 @@ def check_route_buckets(spec: Spec, route_map: Path | None) -> list[Finding]:
 
 
 def check_index_inventory(spec: Spec) -> list[Finding]:
-    """#9 — R22.7's inventory and §4's declarations agree. advisory"""
+    """#9 — R22.7's inventory and §4's declarations agree. exact"""
     out: list[Finding] = []
     entities = set(spec.entities())
     inventory: set[str] = set()
@@ -731,7 +730,74 @@ def check_citations_in_gates(spec: Spec) -> list[Finding]:
                         out.append(Finding("gate-citations", ERROR, idx,
                                            f"§{number} cites §{ref}, "
                                            f"which does not resolve"))
+    out.extend(check_uncited_ratchet(spec))
     return out
+
+
+# RA-E1 ratchet. The number of requirement IDs that no release gate reaches:
+# §27.2 (test gate) and §27.3 (static gate) do not cite the ID, and §27.4
+# (audit map) cites neither the ID nor a section that holds it. The count may
+# fall but never rise. When a change lowers it, lower this number in the same
+# change, so the gain is kept. Counted on 2026-11-29 (DS323).
+UNCITED_CEILING = 206
+
+_RANGE_RE = re.compile(r"\bR(\d+)\.(\d+)\s*[–-]\s*R\1\.(\d+)\b")
+
+
+def uncited_ids(spec: Spec) -> list[str] | None:
+    """IDs defined in the spec that no §27.2-§27.4 gate reaches.
+
+    None when one of the three gate sections is missing.
+    """
+    secs = [spec.section(n) for n in ("27.2", "27.3", "27.4")]
+    if any(s is None for s in secs):
+        return None
+    cited: set[str] = set()
+    spans: list[tuple[int, int]] = []
+    for number, sec in zip(("27.2", "27.3", "27.4"), secs):
+        for idx in range(sec.start, sec.end + 1):
+            raw = spec.lines[idx - 1]
+            cited.update("R" + c for c in CITE_RE.findall(raw))
+            for major, lo, hi in _RANGE_RE.findall(raw):
+                cited.update(f"R{major}.{n}"
+                             for n in range(int(lo), int(hi) + 1))
+            if number == "27.4":
+                for ref in SECREF_RE.findall(raw):
+                    target = spec.section(ref)
+                    if target is not None:
+                        spans.append((target.start, target.end))
+    out = []
+    for ident, lines in spec.definitions().items():
+        if ident in cited:
+            continue
+        if any(lo <= lines[0] <= hi for lo, hi in spans):
+            continue
+        out.append(ident)
+    return sorted(out)
+
+
+def check_uncited_ratchet(spec: Spec,
+                          ceiling: int | None = None) -> list[Finding]:
+    """#10 (part 2) — the count of ungated IDs never rises. exact"""
+    limit = UNCITED_CEILING if ceiling is None else ceiling
+    sec = spec.section("27") or spec.section("27.2")
+    line = sec.start if sec else 1
+    found = uncited_ids(spec)
+    if found is None:
+        return [Finding("gate-citations", ERROR, line,
+                        "§27.2, §27.3 or §27.4 is absent, so the ungated-ID "
+                        "ratchet cannot run")]
+    if len(found) > limit:
+        return [Finding("gate-citations", ERROR, line,
+                        f"{len(found)} requirement IDs are cited by no "
+                        f"§27.2-§27.4 gate; the ratchet allows {limit}. Cite "
+                        f"each new requirement in a gate. Ungated: "
+                        f"{', '.join(found)}")]
+    note = (f"{len(found)} requirement IDs are cited by no §27.2-§27.4 gate "
+            f"(ratchet {limit})")
+    if len(found) < limit:
+        note += f"; lower UNCITED_CEILING to {len(found)}"
+    return [Finding("gate-citations", INFO, line, note)]
 
 
 def check_config_keys(spec: Spec) -> list[Finding]:
@@ -763,7 +829,7 @@ def check_config_keys(spec: Spec) -> list[Finding]:
                            "§24.2 not found; check 11 could not run"))
         return out
 
-    checked = skipped = 0
+    checked = skipped = ceilings = 0
     for idx in range(sec.start, sec.end + 1):
         raw = spec.lines[idx - 1].strip()
         if not raw.startswith("|"):
@@ -797,15 +863,32 @@ def check_config_keys(spec: Spec) -> list[Finding]:
                                f"— the reference table and the normative text "
                                f"disagree"))
 
+        # RA-N1: the ceiling column is compared too. A ceiling is the value
+        # R24.4 refuses to start past, so a clause that drifts from it (say
+        # "30 s for background jobs" against a 10 s ceiling) must fail here.
+        # A ceiling may be written in another unit than the clause uses
+        # (300 s against "5 minutes"), so equal durations match.
+        ceiling = _parse_quantity(cells[2])
+        if ceiling is None:
+            continue
+        ceilings += 1
+        if not _states_duration(body, ceiling):
+            amount, unit = ceiling
+            out.append(Finding("config", ERROR, idx,
+                               f"`{key}` has a ceiling of {cells[2]} but "
+                               f"{target} does not state {amount}"
+                               f"{' ' + unit if unit else ''} — the reference "
+                               f"table and the normative text disagree"))
+
     if not checked:
         out.append(Finding("config", ERROR, sec.start,
                            "§24.2 yielded no comparable defaults; check 11 "
                            "did not actually verify anything"))
     else:
         out.append(Finding("config", INFO, sec.start,
-                           f"{checked} default(s) compared against their "
-                           f"clause; {skipped} row(s) skipped as "
-                           f"non-quantities"))
+                           f"{checked} default(s) and {ceilings} ceiling(s) "
+                           f"compared against their clause; {skipped} row(s) "
+                           f"skipped as non-quantities"))
     return out
 
 
@@ -851,6 +934,25 @@ def _states_quantity(body: str, quantity: tuple[int, str]) -> bool:
         return re.search(rf"\b{amount}\b", body) is not None
     words = "|".join(_UNIT_WORDS[unit])
     return re.search(rf"\b{amount}[\s-]*(?:{words})\b", body, re.I) is not None
+
+
+_SECONDS = {"s": 1, "min": 60, "h": 3600, "d": 86400, "y": 31536000}
+
+
+def _states_duration(body: str, quantity: tuple[int, str]) -> bool:
+    """Like _states_quantity, but 300 s also matches "5 minutes"."""
+    if _states_quantity(body, quantity):
+        return True
+    amount, unit = quantity
+    if not unit or unit == "y":
+        return False
+    total = amount * _SECONDS[unit]
+    for other in ("s", "min", "h", "d"):
+        size = _SECONDS[other]
+        if other != unit and total % size == 0:
+            if _states_quantity(body, (total // size, other)):
+                return True
+    return False
 
 
 # Checks 1 and 3 are absent by design — see the module docstring and

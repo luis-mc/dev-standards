@@ -96,7 +96,7 @@ This specification defines one reusable **authentication and authorization frame
 |---|---|
 | Identity | One global user space; a separate, isolated admin identity plane; service accounts as first-class non-human principals |
 | Authentication | Email + password, passkeys/WebAuthn, magic link / email OTP, social OIDC, enterprise SAML, TOTP second factor |
-| Sessions | Server-side sessions are authoritative; cookies for web, opaque bearer tokens for mobile and native; cache-accelerated validation |
+| Sessions | Server-side sessions are authoritative; cookies for web, an opaque bearer session secret for mobile and native; cache-accelerated validation |
 | Authorization | Roles expand to fine-grained named permissions, enforced statelessly at every endpoint |
 | Privacy | Versioned consent, self-service data export, rectification, and deletion after a grace period, then cryptographic erasure |
 | Assurance | Hash-chained, append-only audit trail; tiered retention; security notifications; privileged-access alerts |
@@ -131,7 +131,7 @@ The implementation's technology **MUST** be resolved by this procedure, in this 
 
 ### 2.1 Resolution order
 
-1. **Declared stack document.** Look for a tech-stack specification in the project. Check these locations in order: `docs/architecture/stack-profile.md`, `docs/specs/stack-profile.md`, `docs/specs/tech-stack.md`, `specs/tech-stack.md`, `specs/tech_stack.md`, `docs/tech-stack.md`, `TECH-STACK.md`, or a `tech_stack` section in `CLAUDE.md`. If you find one, it is authoritative and overrides everything below.
+1. **Declared stack document.** Look for a tech-stack specification in the project. Check these locations in order: `docs/architecture/stack-profile.md`, then these older locations: `docs/specs/stack-profile.md`, `docs/specs/tech-stack.md`, `specs/tech-stack.md`, `specs/tech_stack.md`, `docs/tech-stack.md`, `TECH-STACK.md`, or a `tech_stack` section in `CLAUDE.md`. If you find one, it is authoritative and overrides everything below.
 2. **Inference from the repository.** If no declared document exists, infer the stack from these sources, in order of authority:
    - dependency and package manifests;
    - existing migration or schema directories;
@@ -179,7 +179,7 @@ The implementation's technology **MUST** be resolved by this procedure, in this 
 
 A **principal** is any entity that can authenticate and be authorized. There are three principal types. They are **structurally disjoint**.
 
-| Principal type | Identity store | Credential types | Session type | Purpose |
+| Principal type | Identity store | Credential types | Credential at rest | Purpose |
 |---|---|---|---|---|
 | `user` | User plane | password, passkey, email OTP/magic link, social OIDC, enterprise SAML, TOTP (as second factor) | User session | End users of the applications |
 | `admin` | Admin plane | passkey/WebAuthn **only** | Admin session | Platform staff performing privileged operations |
@@ -251,7 +251,7 @@ Every authenticated request **MUST** pass through these stages, in this order. S
 7. **Session state assertion** — not revoked, not expired (idle and absolute), principal not locked or pending deletion.
 8. **Consent gate** — required legal document versions accepted (§14.4).
 9. **Step-up assertion** — for routes declaring a step-up requirement (§8.5).
-10. **Permission check** — required permission present in the resolved permission set (§11.3).
+10. **Permission check** — required permission present in the resolved permission set (R11.2).
 11. **Ownership check** — for any route touching a specific resource (§11.4).
 12. **Handler execution.**
 13. **Audit emission** — for every auditable action (§16.2).
@@ -507,7 +507,7 @@ Tamper-evident, append-only (§16).
 
 **Indexes:** unique on (`chain_id`, `seq`); on (`target_type`, `target_id`, `occurred_at`); on (`actor_type`, `actor_id`, `occurred_at`); on `occurred_at`.
 
-- **R4.14** — The application's database principal **MUST** hold `INSERT` and `SELECT` privileges on this table and **MUST NOT** hold `UPDATE`, `DELETE` or `TRUNCATE`. A grant in the migration enforces this, not application discipline. Retention pruning (§23.3) runs under a separate, restricted maintenance principal.
+- **R4.14** — The application's database principal **MUST** hold `INSERT` and `SELECT` privileges on this table and **MUST NOT** hold `UPDATE`, `DELETE` or `TRUNCATE`. A grant in the migration enforces this, not application discipline. Retention pruning (§23.3) runs under a separate, restricted maintenance principal. This narrows STACKSPEC §5.7.
 
 ### 4.13 Remaining entities
 
@@ -595,7 +595,7 @@ KMS/HSM root key (never leaves the KMS)
 Encrypted email cannot be searched, but login needs an exact-match lookup.
 
 - **R5.18** — `email_index = HMAC-SHA-256(index_key, normalize(email))`, where `index_key` is derived from the KMS `index` KEK and is **distinct** from any DEK. `normalize` = trim, NFKC, lowercase the domain, and lowercase the local part. Lowercasing the local part **MUST** be applied consistently and documented as an intentional deviation from strict RFC 5321 local-part case sensitivity.
-- **R5.19** — The blind index is a pseudonymous identifier, so it is personal data. It **MUST** be deleted during erasure (§15.5). Keeping it would leave a durable, correlatable identifier for a user who asked to be forgotten.
+- **R5.19** — The blind index is a pseudonymous identifier, so it is personal data. It **MUST** be deleted during erasure (§15.4, phase 3 step 2). Keeping it would leave a durable, correlatable identifier for a user who asked to be forgotten.
 - **R5.20** — The blind index **MUST NOT** be used as a display value, returned in any API response or written to any log.
 
 ### 5.6 IP address and user-agent handling
@@ -614,7 +614,7 @@ Encrypted email cannot be searched, but login needs an exact-match lookup.
 
 - **R5.27** — Access assertions (§6.4) are signed with **EdDSA (Ed25519)** by default, or **ES256** in FIPS-constrained deployments. Symmetric signing (`HS*`) is forbidden for any assertion that crosses a service boundary.
 - **R5.28** — Verification **MUST** pin the expected algorithm from server configuration. The token header's `alg` **MUST NOT** select the verification algorithm. `alg: none` **MUST** be rejected unconditionally. Both are classic algorithm-confusion bypasses and are P0 defects.
-- **R5.29** — Verification **MUST** also assert `iss`, `aud`, `exp`, `nbf` (with ≤60 s clock skew) and `typ`. A signature check alone is not enough.
+- **R5.29** — Verification **MUST** also assert `iss`, `aud`, `exp`, `nbf` (with ≤60 s clock skew, `clock.max_skew` in §24.2) and `typ`. A signature check alone is not enough.
 - **R5.30** — Signing keys rotate on a schedule (default 90 days) with an overlap window of at least the maximum assertion lifetime plus the JWKS cache TTL, so in-flight assertions never fail during rotation. Remove a retired key from the published key set only after the overlap ends.
 - **R5.31** — Every key **MUST** carry a stable `kid`; assertions **MUST** include it; verifiers **MUST** select the key by `kid` and **MUST NOT** trust key material embedded in a token header (`jwk`, `jku`, `x5u` **MUST** be rejected).
 
@@ -628,6 +628,8 @@ Sessions are **authoritative server-side records** (§4.7). The credential the c
 
 ### 6.2 Session secret
 
+This document calls the bearer credential the session secret.
+
 - **R6.1** — The session secret **MUST** be ≥256 bits of CSPRNG output, encoded URL-safely.
 - **R6.2** — Only `SHA-256(secret)` is stored (`session.token_hash`). Lookup is by that digest. A database leak **MUST NOT** yield usable session credentials.
 - **R6.3** — The secret **MUST NOT** appear in any URL, query parameter, log line, error message, analytics payload or crash report.
@@ -638,7 +640,6 @@ Sessions are **authoritative server-side records** (§4.7). The credential the c
 |---|---|---|---|
 | `user` | 30 days, sliding | 90 days | Sliding renewal on activity |
 | `admin` | **15 minutes** | **8 hours** | Non-negotiable ceiling |
-| `service` | n/a | ≤15 minutes per token | Re-issued from client credentials (§13) |
 
 - **R6.4** — `absolute_expires_at` is set once at issuance and **MUST NEVER** be extended. Activity extends only `idle_expires_at`. An absolute cap that renews is not an absolute cap.
 - **R6.5** — Both timeouts **MUST** be enforced server-side on every validation. Client-side expiry handling is only a UX convenience.
@@ -651,7 +652,7 @@ For internal service-to-service verification, without a round trip to the sessio
 
 - **R6.8** — A short-lived signed assertion **MAY** be minted from a valid session, lifetime ≤5 minutes (default 120 s).
 - **R6.9** — Claims: `iss`, `sub` (principal id), `aud`, `exp`, `iat`, `jti`, `sid` (session id), `principal_type`, `amr`, `acr`, and `permissions`. Claim names follow standard OIDC semantics, so ordinary libraries can verify them.
-- **R6.10** — Publish `/.well-known/openid-configuration` and `/.well-known/jwks.json`, containing only public verification material. These are the **only** unauthenticated, publicly cacheable endpoints (§22.7).
+- **R6.10** — Publish `/.well-known/openid-configuration` and `/.well-known/jwks.json`, containing only public verification material. These are the **only** unauthenticated, publicly cacheable endpoints (R22.26).
 - **R6.11** — Assertions **MUST NOT** be accepted for operations that need step-up, for admin-plane operations or for privileged operations. Those paths **MUST** read the authoritative session record (§6.6.2).
 - **R6.12** — Assertions **MUST NOT** be issued to browsers or native clients as their primary credential. They are only an internal service-boundary mechanism.
 
@@ -685,8 +686,8 @@ Target: **P95 ≤ 100 ms** for an authenticated read, **≤3 persistence round-t
 
 1. Compute `token_hash`.
 2. Read the cache under a namespaced key derived from that digest.
-3. **On hit:** deserialize the value and **validate it against a strict schema before any value reaches the authentication context.** A cache value that fails validation **MUST** be treated as a miss, evicted and recorded as a security event. Trusting unvalidated cache content in an auth context is an explicit audit finding.
-4. **On miss:** read the authoritative record, re-validate, populate the cache with TTL = min(60 s, remaining idle window).
+3. **On hit:** deserialize the value and **validate it against a strict schema before any value reaches the authentication context.** A cache value that fails validation **MUST** be treated as a miss, evicted, recorded as an audit event and raised as an operational alert. Trusting unvalidated cache content in an auth context is an explicit audit finding.
+4. **On miss:** read the authoritative record, re-validate, populate the cache with the TTL R22.24 sets.
 5. Enforce all state assertions (§3.4 stages 6–8) against the resolved value.
 
 #### 6.6.2 Mandatory authoritative reads
@@ -736,14 +737,14 @@ If the project has no cache tier (§2.2), validation reads the authoritative sto
 | Device revoked | `admin_revoke` if an administrator revoked the device, else `logout_all` | All sessions bound to that device |
 | Break-glass activation closed or expired | `break_glass_close` | All sessions carrying that grant |
 
-`rotation` is the tenth value. It is absent from this table on purpose. §6.9 rotation supersedes a session instead of revoking it. So `rotation` is recorded on the superseded row and is not one of the revocation events above.
+`rotation` is the ninth value. It is absent from this table on purpose. §6.9 rotation supersedes a session instead of revoking it. So `rotation` is recorded on the superseded row and is not one of the revocation events above.
 
 - **R6.27** — Revocation is a state transition on the authoritative record plus cache invalidation. It **MUST NOT** rely on token expiry.
 - **R6.28** — Any outstanding access assertions (§6.4) minted from a revoked session remain valid for at most their ≤5-minute lifetime. This leftover window is the documented reason R6.11 forbids assertions on privileged paths.
 
 ### 6.9 Session fixation and rotation
 
-- **R6.29** — A new session secret **MUST** be minted (old record revoked with reason `rotation`) on:
+- **R6.29** — A new session secret **MUST** be minted (the old record is superseded, `revoked_reason = rotation`) on:
   - completion of authentication;
   - completion of step-up or MFA;
   - any change to the principal's permission set.
@@ -805,7 +806,7 @@ Same verification with `type = 'webauthn.get'`, plus signature verification agai
 
 #### 7.3.4 Signature counter
 
-- **R7.11** — If the stored counter is non-zero and the presented counter is not greater, the assertion **MUST** be rejected and a security event emitted. This is the specified cloned-authenticator signal. Authenticators that legitimately report 0 are exempt.
+- **R7.11** — If the stored counter is non-zero and the presented counter is not greater, the assertion **MUST** be rejected, with an audit event and a staff alert. This is the specified cloned-authenticator signal. Authenticators that legitimately report 0 are exempt.
 
 #### 7.3.5 Backup eligibility — synced and device-bound passkeys
 
@@ -841,7 +842,7 @@ Every short-lived, single-use credential in this specification is a `one_time_cr
 
 - **R7.13a** — A flow that needs a single-use credential **MUST** add a `purpose` value instead of reusing an unrelated one. If flows share a purpose, a credential minted for one can be redeemed by another. That is a privilege-escalation path: an `export_download` credential accepted as a `password_reset` hands over the account.
 - **R7.14** — Codes: ≥8 digits, or ≥256-bit tokens for links. Both are stored only as `token_hash`.
-- **R7.15** — TTL ≤10 minutes (default 5 minutes). Single-use, consumed atomically (R4.12). Maximum 5 verification attempts. After that the credential is destroyed.
+- **R7.15** — For `login_otp` and `magic_link`: TTL ≤10 minutes (default 5 minutes). Single-use, consumed atomically (R4.12). Maximum 5 verification attempts. After that the credential is destroyed.
 - **R7.16** — **Cross-device binding:** the credential is bound to its originating request context via `context_hash`. Redeeming it from a different context **MUST** either be refused or require the user to confirm a displayed correlation value shown on both the requesting screen and in the email. Unbound magic links are directly phishable: an attacker induces the victim to request a code and relays it.
 - **R7.17** — Requesting a code for a non-existent address **MUST** return the identical response, in comparable time, as for an existing one. It **MUST NOT** send mail.
 - **R7.18** — Send-rate caps per §17.5 apply.
@@ -862,9 +863,9 @@ Every short-lived, single-use credential in this specification is a `one_time_cr
 
 - **R7.26** — Authorization Code flow with **PKCE (S256) mandatory for every client type**, including confidential web clients.
 - **R7.27** — `state` **MUST** be cryptographically random, server-stored, single-use and expiring, and validated on callback. `nonce` **MUST** be sent and validated against the ID token claim.
-- **R7.28** — ID token validation: signature against the provider's published keys (fetched over TLS, cached with a bounded TTL); `iss` exact match; `aud` contains this client; `exp`/`iat` within ≤60 s skew; `nonce` matches; `azp` where present.
+- **R7.28** — ID token validation: signature against the provider's published keys (fetched over TLS, cached with a bounded TTL); `iss` exact match; `aud` contains this client; `exp`/`iat` within ≤60 s skew (`clock.max_skew`, §24.2); `nonce` matches; `azp` where present.
 - **R7.29** — Redirect URIs **MUST** be exact-matched against a configured allowlist. Prefix, wildcard or substring matching is an open-redirect and token-theft vector.
-- **R7.30** — Native clients **MUST** use verified platform deep links (Universal Links / App Links). Custom URL schemes **MUST NOT** be used for OAuth callbacks. Any other installed app can claim the scheme and intercept the authorization code (§20.6).
+- **R7.30** — Native clients **MUST** use verified platform deep links (Universal Links / App Links). Custom URL schemes **MUST NOT** be used for OAuth callbacks. Any other installed app can claim the scheme and intercept the authorization code (§20.6). This narrows STACKSPEC §9.8.
 
 #### 7.6.2 SAML
 
@@ -995,7 +996,7 @@ Recovery is the documented bypass of every factor above. It is specified with eq
 
 ### 9.2 User factor recovery (lost second factor)
 
-- **R9.5** — Priority order: (a) another enrolled factor; (b) a recovery code; (c) if neither exists, **there is no self-service path**. The request goes to the administrative exception path (§15.6), with identity verification, full audit and user notification.
+- **R9.5** — Priority order: (a) another enrolled factor; (b) a recovery code; (c) if neither exists, **there is no self-service path**. The request goes to the §12.4 "Reset MFA" action with the R15.18 safeguards: out-of-band identity verification, step-up, full audit and a notice to the verified address.
 - **R9.6** — Factor recovery **MUST NOT** be achievable by email possession alone.
 
 ### 9.3 Cooling-off and notification
@@ -1026,7 +1027,7 @@ The scenario is an admin who has lost every registered authenticator.
 
 | State | Entered by | Can authenticate | Sessions | Exit |
 |---|---|---|---|---|
-| `pending_verification` | Registration | No (verification flow only) | None | Verify email → `active`; 7 days → purge |
+| `pending_verification` | Registration | No (verification flow only) | None | Verify email → `active`; purge per R7.42 |
 | `active` | Verification / JIT provisioning | Yes | Valid | Lock, deletion request |
 | `locked` | Failed-attempt threshold (`failed_attempts`), admin action (`admin_action`), or security hold (`security_hold`) — recorded in `user.lock_reason` | No | **Revoked** | Lockout elapses, or admin unlock |
 | `pending_deletion` | User request or admin action | No | **Revoked** | Cancel → `active`; grace elapses → `erased` |
@@ -1128,7 +1129,7 @@ Permissions are named `resource.action` and declared in code (R4.13).
 
 ### 12.2 Session posture
 
-15-minute idle, 8-hour absolute, 5-minute step-up freshness, non-persistent cookie, `SameSite=Strict`.
+See §6.3, R6.13, R6.15 and R8.11.
 
 ### 12.3 Reading user personal data
 
@@ -1220,6 +1221,8 @@ Permissions are named `resource.action` and declared in code (R4.13).
 
 ### 14.1 Model
 
+Consent here means acceptance of a legal document version. Purpose consent (§14.5) and tracking consent (§25.4) are named as such.
+
 - **R14.1** — Legal documents are versioned records (`legal_document`) with an immutable content hash. Consent is recorded per principal, per document kind, per version (`consent_record`).
 - **R14.1a** — `legal_document.kind` is `terms_of_service`, `privacy_policy` or `dpa`. `consent_record.method` records **where** the consent was captured: `registration` (§14.2), `reconsent_gate` (§14.4) or `settings` (§14.5). A regulator who asks how consent was obtained is asking for exactly this. "The user accepted at some point" is not an answer.
 
@@ -1290,6 +1293,8 @@ Permissions are named `resource.action` and declared in code (R4.13).
 
 ### 15.4 Right to erasure — grace period then cryptographic erasure
 
+Deletion is the request and the grace window. Erasure is phase 3.
+
 **Phase 1 — Request (immediate):**
 
 1. Requires step-up.
@@ -1311,7 +1316,7 @@ Permissions are named `resource.action` and declared in code (R4.13).
 3. Apply §15.4.1 to every table: delete every row it marks **delete**, and leave every row it marks **retain** in place with its principal reference rewritten to the tombstone.
 4. Retain the `user` row as a **tombstone**: `id`, `status = 'erased'`, `erased_at`. It holds no personal data. It exists only so audit references do not dangle.
 5. Rewrite `audit_event.actor_id` and `target_id` references (see R15.13).
-6. Emit a final `user.erased` audit event with the tombstone identifier only.
+6. Emit the `account.erased` audit event (R16.13) and the `user.erased` outbound event (R18.8), with the tombstone identifier only.
 7. Record completion, so the erasure can be demonstrated.
 
 - **R15.12** — A pure soft-delete (a flag or timestamp that leaves plaintext personal data recoverable) **MUST NOT** be used as the erasure mechanism. It directly violates the right to erasure.
@@ -1377,7 +1382,7 @@ Erasure is real only if it is exhaustive. "Delete the obvious tables" is how per
 
 ### 16.2 Auditable actions
 
-Every one of these **MUST** emit an audit event, on both success and failure. `outcome` records which: `success` or `failure`. Emitting only successes is a common shortcut. It removes the evidence an investigation needs. A denied request and a failed step-up are findings, not noise.
+Every one of these **MUST** emit an audit event, on both success and failure. `outcome` is `success`, `failure` or `denied` (R11.12). Emitting only successes is a common shortcut. It removes the evidence an investigation needs. A denied request and a failed step-up are findings, not noise.
 
 `actor_type` names who acted: `user`, `admin` or `service` for a principal, and `system` for an action that no principal started. System actions are the erasure job (§15.4), the retention pruners (§23.3), automatic lockout and its self-release (§17.3), and credential expiry. `system` exists so an automated write is never blamed on the principal it happened to affect.
 
@@ -1427,7 +1432,9 @@ Every one of these **MUST** emit an audit event, on both success and failure. `o
 
 ### 17.1 Placement
 
-- **R17.1** — Rate-limit admission runs at stage 2 of §3.4, **before** any persistence access and before any KDF invocation. Limiting after the expensive work is done prevents nothing.
+Auth endpoints are every route in §19.4.
+
+- **R17.1** — Rate-limit admission runs at stage 2 of §3.4, **before** any persistence access and before any KDF invocation. Limiting after the expensive work is done prevents nothing. Every route in §19.4 maps to one §17.3 row. The route-coverage test fails otherwise (STACKSPEC §4.6).
 
 ### 17.2 State
 
@@ -1459,13 +1466,13 @@ The counters are independent. Exceeding any one triggers its own response.
 
 - **R17.5** — Progressive lockout escalates: 1 min → 5 min → 15 min → 60 min. It **MUST** self-release (R10.2).
 - **R17.6** — Both identifier-scoped and source-scoped counters are required. Identifier-only limits do not stop password spraying across many accounts. Source-only limits do not stop distributed attacks on one account.
-- **R17.7** — Rate-limited responses use the generic envelope with `Retry-After`. They **MUST NOT** reveal which limit was hit, the remaining budget or whether the account exists.
+- **R17.7** — Rate-limited responses use the generic envelope with `Retry-After`. They **MUST NOT** reveal which limit was hit, the remaining budget or whether the account exists. They send no other rate-limit header.
 
 ### 17.4 Breached-credential checking
 
 - **R17.8** — Passwords **MUST** be checked against a known-breach corpus at set and change time.
 - **R17.9** — The check **MUST** use a k-anonymity range protocol: send only a short hash prefix and match candidates locally. The full hash or the password itself **MUST NEVER** leave the system. This is also the §25.6 third-party data-flow entry.
-- **R17.10** — When the provider is unavailable, the check fails **open** (permit), with a logged security event and a metric. A password-set path that hard-fails on a third-party outage is a self-inflicted denial of service. This is the one deliberate fail-open in the specification. The asymmetry is intentional: §17.4 protects against a probabilistic quality issue, while §17.2 protects against active attack.
+- **R17.10** — When the provider is unavailable, the check fails **open** (permit), with an audit event, an operational alert and a metric. A password-set path that hard-fails on a third-party outage is a self-inflicted denial of service. This is a deliberate fail-open. The asymmetry is intentional: §17.4 protects against a probabilistic quality issue, while §17.2 protects against active attack.
 - **R17.11** — Passwords **MUST** also be rejected if they contain the account identifier or the service name.
 
 ### 17.5 Outbound send caps
@@ -1495,7 +1502,7 @@ The counters are independent. Exceeding any one triggers its own response.
 
 ### 18.2 User security notifications
 
-Every user-facing notification is derived from a `security_event` row (R18.3), so this table is also the closed set of `security_event.kind`. A kind with no row here is a value nothing sends. A row with no kind is a notification nothing can record. Both are defects, and R18.8 makes that binding.
+Every user-facing notification is derived from a `security_event` row (R18.3), so this table is also the closed set of `security_event.kind`. A kind with no row here is a value nothing sends. A row with no kind is a notification nothing can record. Both are defects, and R18.6a makes that binding.
 
 | `kind` | Sent when |
 |---|---|
@@ -1522,6 +1529,8 @@ Every user-facing notification is derived from a `security_event` row (R18.3), s
 - **R18.6a** — The table above **MUST** cover every `security_event.kind` §4 declares, in both directions. It is checked (`authspec_check.py --only enum-values`). It is the reason four kinds exist. §12.4 requires notifying the user of every administrative action (R12.10), and federated link and unlink were listed as notifications. But `password_reset_triggered`, `account_unlocked`, `federated_linked` and `federated_unlinked` had no value to record against. A mandated notification with no `kind` contradicts R18.3.
 
 ### 18.3 Staff alerts
+
+An operational alert goes to the on-call channel. A staff alert is the subset listed here.
 
 Staff alerts are immediate and go through a channel outside the application (R12.14). They fire for:
 
@@ -1714,7 +1723,7 @@ Staff alerts are immediate and go through a channel outside the application (R12
 ### 19.7 Versioning
 
 - **R19.16** — Breaking changes require a new path version. Within a version, none of these is allowed: removing a field, changing a type, changing semantics, adding a required request field, or adding a mandatory error code that a client cannot handle.
-- **R19.17** — Additive changes are permitted. That is why R19.3's strict request validation is paired with tolerant client-side response parsing (§20.7).
+- **R19.17** — Additive changes are permitted. That is why R19.3's strict request validation is paired with tolerant client-side response parsing (R20.18).
 
 ### 19.8 Transport and headers
 
@@ -1727,7 +1736,7 @@ Staff alerts are immediate and go through a channel outside the application (R12
   - `Cross-Origin-Resource-Policy: same-origin`;
   - a restrictive `Content-Security-Policy` for any served HTML;
   - `Permissions-Policy` that denies unused features.
-- **R19.21** — `Cache-Control: no-store` on **every** authenticated response and every authentication response. Only `/.well-known/*` is publicly cacheable (§22.7).
+- **R19.21** — `Cache-Control: no-store` on **every** authenticated response and every authentication response. Only `/.well-known/*` is publicly cacheable (R22.26).
 - **R19.22** — CORS: use an exact-match origin allowlist. Permit credentials only for allowlisted origins. `Access-Control-Allow-Origin: *` combined with credentials **MUST NOT** occur.
 - **R19.23** — Responses over 1 KB **MUST** be compressed. Compression **MUST NOT** be applied to any response whose body contains a secret alongside attacker-influenced content (BREACH mitigation). So the session-establishment response carries `Cache-Control: no-store` and **MUST NOT** be compressed.
 
@@ -1762,7 +1771,7 @@ onStepUpRequired(listener)        → unsubscribe
 |---|---|---|
 | Web | `HttpOnly` cookie managed by the server; the SDK never sees the secret | `localStorage`, `sessionStorage`, non-`HttpOnly` cookies, JS-accessible memory persistence |
 | iOS | Keychain, `WhenUnlockedThisDeviceOnly`, not synchronized to iCloud | `UserDefaults`, plist, plaintext files |
-| Android | Keystore-backed EncryptedSharedPreferences or equivalent | plain SharedPreferences, plaintext files, external storage |
+| Android | Keystore-backed encrypted storage | plain SharedPreferences, plaintext files, external storage |
 
 - **R20.1** — On native platforms the session secret **MUST** reside only in platform secure storage.
 - **R20.2** — The secret **MUST NOT** be written to any log, crash report, analytics payload, breadcrumb or debug output. This includes development builds, because development habits become production leaks.
@@ -1800,7 +1809,7 @@ onStepUpRequired(listener)        → unsubscribe
 ### 20.8 Compatibility
 
 - **R20.18** — Clients tolerate unknown response fields (forward compatibility, R19.17). The server rejects unknown request fields (R19.3). The asymmetry is deliberate.
-- **R20.19** — Clients **MUST** tolerate ≤60 s clock skew and **MUST NOT** rely on local time for security decisions. The server is authoritative on expiry.
+- **R20.19** — Clients **MUST** tolerate ≤60 s clock skew (`clock.max_skew`, §24.2) and **MUST NOT** rely on local time for security decisions. The server is authoritative on expiry.
 
 ---
 
@@ -1936,14 +1945,14 @@ These budgets narrow STACKSPEC §14.
 
 - **R22.15** — **Serverless/edge deployments MUST route through an external connection pooler.** Opening a direct persistence connection per invocation exhausts the engine's connection limit under load. That is a P0 cascading-failure vector.
 - **R22.16** — Long-lived processes **MUST** bound pool size below `max_connections ÷ instance_count`, and leave headroom for maintenance.
-- **R22.17** — Every pool **MUST** define an acquisition timeout (default 2 s). Without it, a saturated pool queues requests until memory runs out.
+- **R22.17** — Every pool **MUST** define an acquisition timeout (default 2 s, ceiling 5 s). Without it, a saturated pool queues requests until memory runs out.
 - **R22.18** — **Every query path MUST enforce a statement/query timeout** (default 3 s for request paths, 10 s for background jobs, the §24.2 ceiling). One slow query without a timeout pins a connection, drains the pool and stalls every unrelated request queued behind it.
 - **R22.19** — Transactions **MUST NOT** stay open across network I/O. Do no KMS call, email send or breach-list lookup inside a transaction. Encrypt before opening it. Send after committing.
 - **R22.20** — Transactions **MUST** be short and **MUST NOT** hold locks across multiple statements on high-write tables.
 
 ### 22.6 Retries and failure isolation
 
-- **R22.21** — Every outbound call (KMS, email, breach list, alerting, IdP) **MUST** have an explicit timeout, exponential backoff **with full jitter**, a hard retry cap (default 3), and a circuit breaker. Uncapped retries against a degraded dependency multiply load just when the system can least absorb it.
+- **R22.21** — Every outbound call (KMS, email, breach list, alerting, IdP) **MUST** have an explicit timeout, exponential backoff **with full jitter**, a hard retry cap (default 3, ceiling 5), and a circuit breaker. Uncapped retries against a degraded dependency multiply load just when the system can least absorb it. This narrows STACKSPEC §8.4.
 - **R22.22** — An open circuit breaker **MUST** fail fast. Queuing behind a degraded dependency exhausts memory and sockets.
 - **R22.23** — KMS unwrap results **MAY** be cached in a bounded, short-TTL, LRU-evicted structure. The cache **MUST** be bounded. An unbounded key cache is a memory leak and also widens the key exposure window.
 
@@ -1982,7 +1991,7 @@ These budgets narrow STACKSPEC §14.
 
 ### 23.1 Principle
 
-- **R23.1** — Every table with unbounded growth or a legal retention limit **MUST** have an automated job that enforces it. A documented policy with no job is not a control.
+- **R23.1** — Every table with unbounded growth or a legal retention limit **MUST** have an automated job that enforces it. A documented policy with no job is not a control. This narrows STACKSPEC §7.4.
 
 ### 23.2 Schedule
 
@@ -1995,7 +2004,7 @@ These budgets narrow STACKSPEC §14.
 | `one_time_credential` (consumed/expired) | 24 hours | No value after consumption |
 | `data_export` artifacts | 7 days | Highest-value object in the system |
 | `rate_limit_counter` | Window duration + 1 hour | Operational only |
-| Unverified registrations | 7 days | Data minimization |
+| Unverified registrations | Per R7.42 | Data minimization |
 | `user` PII | Account lifetime, then §15.4 | |
 | `device` | 90 days after last session | |
 | Backups | Per runbook; erasure applies via §15.5 | |
@@ -2016,10 +2025,10 @@ These budgets narrow STACKSPEC §14.
 | Audit pruner | Monthly | Prunes `audit_event` past 6 years under the maintenance principal |
 | Attempt/security-event pruner | Daily | Drains `auth_attempt` and `security_event` per §23.2 |
 | Role grant expirer | Every 5 min | Marks expired grants (belt-and-braces to R12.13) |
-| Key rotation | Per schedule | Signing keys 90 d, pseudonym key 90 d, DEK rotation as configured |
-| Credential expiry notifier | Daily | Service credential 30/7/1-day warnings |
-| Break-glass review monitor | Daily | Alerts on activations unreviewed >7 days |
-| Dormant service account reporter | Weekly | Flags credentials unused >90 days |
+| Key rotation | Per schedule | Signing keys (R5.30), pseudonym key (R5.22), DEK rotation as configured |
+| Credential expiry notifier | Daily | Service credential expiry warnings (R13.11) |
+| Break-glass review monitor | Daily | Alerts on activations still pending review (R12.17) |
+| Dormant service account reporter | Weekly | Flags unused credentials (R13.10) |
 
 - **R23.3** — Jobs **MUST** be idempotent, resumable and batched, with a bounded batch size. An erasure job that loads every pending account at once is a memory-exhaustion vector.
 - **R23.4** — Jobs **MUST NOT** poll hot tables on tight intervals. Use the stated cadences with indexed predicates. If the platform supports change notification, prefer it. Constant polling adds baseline query load and lock churn.
@@ -2033,7 +2042,7 @@ These budgets narrow STACKSPEC §14.
 ### 24.1 Rules
 
 - **R24.1** — Every security-relevant value is explicit configuration with a documented secure default. No security value is hardcoded at a call site.
-- **R24.2** — Configuration may **tighten** but never **loosen** past the ceilings in §6.3, §8.5 and §17.3. Code enforces the ceilings, not convention.
+- **R24.2** — Configuration may **tighten** but never **loosen** past any ceiling in §24.2. Code enforces the ceilings, not convention.
 - **R24.3** — The environment or a secrets manager supplies secrets. They are never committed. The repository **MUST** carry secret-scanning in pre-commit and CI (STACKSPEC §12).
 
 ### 24.2 Reference
@@ -2068,7 +2077,8 @@ These budgets narrow STACKSPEC §14.
 | `db.statement_timeout` | 3 s | 10 s | §22.5 |
 | `db.pool.acquire_timeout` | 2 s | 5 s | §22.5 |
 | `outbound.retry.max` | 3 | 5 | §22.6 |
-| `fips_mode` | false | — | §5.5 |
+| `clock.max_skew` | 60 s | 60 s | R5.29 |
+| `fips_mode` | false | — | R5.5 |
 
 ### 24.3 Startup validation
 
@@ -2200,16 +2210,16 @@ All of these **MUST** exist and pass.
 - An admin session is rejected by every user endpoint.
 - Every route declares a permission; a route without one fails the build (R11.5).
 - Denial responses do not distinguish absence from prohibition (R11.11).
-- Every `is_sensitive` permission enforces step-up freshness server-side.
+- Every `is_sensitive` permission enforces step-up freshness server-side (R8.11, R8.14).
 - An expired break-glass grant stops working immediately without a job run (R12.13).
 
 **Session:**
 - A revoked session is rejected on the next request, including with a warm cache (R6.22).
 - Absolute expiry is not extended by activity (R6.4).
-- Idle expiry is enforced.
+- Idle expiry is enforced (R6.5).
 - A cookie session presented as a bearer token is rejected, and vice versa (R6.17).
 - Presenting both a cookie and a bearer header is rejected outright.
-- A state-changing cookie request without a valid CSRF token is rejected.
+- A state-changing cookie request without a valid CSRF token is rejected (R6.18).
 - The pre-auth session identifier is not reused after authentication (R6.30).
 - The pending-MFA credential grants no permission at any endpoint (R6.31).
 - Locking an account invalidates live sessions (R4.8).
@@ -2237,32 +2247,42 @@ All of these **MUST** exist and pass.
 **Abuse:**
 - Per-identifier lockout engages at the threshold and self-releases (R17.5).
 - Per-source limiting engages independently (R17.6).
-- Recovery-code attempts are limited on their own counter.
+- Recovery-code attempts are limited on their own counter (R8.10).
 - Rate limiting is effective across multiple process instances (R17.2).
 - Auth endpoints fail closed when the counter store is unavailable (R17.4).
-- Outbound send caps engage.
+- Outbound send caps engage (R17.12).
 - Breached passwords are rejected; the provider never receives the full hash (R17.9).
 - Rate-limit responses do not reveal which limit or remaining budget (R17.7).
 
 **Privacy:**
-- Erasure destroys the DEK, and previously encrypted values are unrecoverable afterward.
+- Erasure destroys the DEK, and previously encrypted values are unrecoverable afterward (R15.16).
 - Erasure removes the blind index (R5.19).
 - Erasure leaves audit records intact and non-identifying (R15.13).
 - Erasure is idempotent and resumable (R15.15).
 - Export includes every category in R15.2.
 - Export streams and does not buffer (R15.5).
-- The export download credential is single-use and expires.
+- The export download credential is single-use and expires (R15.6).
 - The re-consent gate blocks ordinary access but never blocks export, deletion or logout (R14.7).
 - Registration without consent records is impossible, including via federated JIT provisioning (R14.4).
 - No audit record contains personal data (R16.4, R16.5).
 
 **Audit trail:**
 - The application principal cannot `UPDATE` or `DELETE` an audit record (R4.14).
-- Chain verification detects a modified record, a deleted record and a resequenced record.
+- Chain verification detects a modified record, a deleted record and a resequenced record (R16.7, R16.11).
 - Checkpoint signature verification detects a wholesale chain rewrite (R16.10).
 - Sequence assignment produces no duplicates or gaps under concurrent insertion (R16.8).
 - Every administrative personal-data read produces an audit record before the response is sent (R12.5).
 - An audit write failure on a PII read fails the request (R16.12).
+- Every emitted audit action is in the R16.13 catalog.
+
+**Schema:**
+- Storage rejects a `password` or `totp` credential for an admin (R4.9, §4.6).
+- The migrations declare every §4 index and constraint.
+- No auto-increment identifier appears in any response or URL (R4.5).
+
+**Cryptography:**
+- A ciphertext moved to another row fails to decrypt (R5.15).
+- The development key provider refuses to start in a deployed environment (R5.7, R24.4).
 
 **Performance:**
 - Every hot path stays within its round-trip budget (R22.2), asserted by query counting in tests.
@@ -2277,6 +2297,7 @@ All of these **MUST** exist and pass.
 **Configuration:**
 - Startup fails closed for each condition in R24.4 (one test per condition).
 - No ceiling in §24.2 can be exceeded by configuration (R24.2).
+- The data inventory (R25.1) and the outbound-flow register (R25.9) exist in the repository.
 
 ### 27.3 Static gate
 
@@ -2285,9 +2306,10 @@ All of these **MUST** exist and pass.
 - **R27.6** — The machine-readable description matches the registered routes (R19.25).
 - **R27.7** — No route lacks a permission declaration.
 - **R27.8** — No prohibited primitive from R5.4 appears anywhere in the module.
-- **R27.9** — No non-constant-time comparison is applied to a secret, digest or token.
-- **R27.10** — No log statement, at any level, emits a value from an `[ENC]`, `[HASH]` or `[BIDX]` attribute, or a session secret, password, token or raw IP address.
+- **R27.9** — No non-constant-time comparison is applied to a secret, digest or token (R5.3).
+- **R27.10** — No log statement, at any level, emits a value from an `[ENC]`, `[HASH]` or `[BIDX]` attribute, or a session secret, password, token or raw IP address (R5.20, R6.3, R16.4).
 - **R27.11** — **Retired identifier registry.** A requirement identifier that is withdrawn is recorded here and **MUST NOT** be cited or redefined anywhere in this document. Numbering is append-only: a retired number is never reused for new meaning, because a stale citation that resolves to the *wrong* requirement is worse than one that fails to resolve. Retired to date: *none*. `tools/authspec_check.py --only retired` reads this list, so an entry added here is enforced from the next run; an empty registry is the correct state for a document that has retired nothing, not a missing one.
+- **R27.12** — An import-boundary lint enforces R3.1, R3.2 and R2.5 (STACKSPEC §3).
 
 ### 27.4 Coverage map
 
@@ -2308,7 +2330,7 @@ Each audit checklist section maps to the controls that satisfy it. Use the map w
 | Production error handling | §19.5 R19.13 |
 | Dependency hardening | §27.3 R27.5 |
 | Injection prototyping | §19.3 R19.3, §7.6.2 R7.33, §7.6.1 R7.29 |
-| Tenant scoping on mutations | §11.4 R11.7–R11.8, §11.5 R11.10 |
+| Account scoping on mutations | §11.4 R11.7–R11.8, §11.5 R11.10 |
 | Cache/session-store validation | §6.6.1 step 3, §22.7 R22.28 |
 | Erasure execution | §15.4, §15.5 |
 
@@ -2393,4 +2415,3 @@ The decisions most likely to be questioned later, and why they were made.
 | Cursor pagination only | Offset pagination slows down linearly and gives inconsistent pages under concurrent writes. That is both a performance problem and a correctness problem, on the admin list endpoints that are most likely to be enumerated. |
 | Strict request validation, tolerant response parsing | Rejecting unknown request fields stops a client from believing a security parameter was honored when it was dropped. Tolerating unknown response fields lets the server add fields without breaking deployed clients. |
 | Ownership predicate indirection | It puts the account isolation boundary in one reviewable place. Future tenancy then becomes a change in one place, not an audit of every query. |
-```

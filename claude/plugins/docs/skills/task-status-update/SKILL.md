@@ -8,7 +8,8 @@ effort: medium
 # Task — status update
 
 Changes a task's status through the script. Full Progress shows the status.
-Publish Full Progress once, at the end of the turn, never after each change:
+Publish Full Progress once, at the end of the turn, never after each change
+(ARTIFACTSPEC R9.1):
 claude.ai allows 200 publishes per account per day and every republish counts.
 Feature artifacts are files in the repository and are never published.
 
@@ -89,7 +90,7 @@ exit, read the message, fix the cause and rerun.
    - renders every artifact that shows the task, and any other page whose look
      is older than the installed plugin's (R7.5)
    - removes the task's queued events
-   - writes the record to `docs/artifacts/` in the working tree
+   - writes the record to the record folder (ARTIFACTSPEC R4.37) in the working tree
 
    The plugin never commits or pushes the record; the project commits when it
    chooses.
