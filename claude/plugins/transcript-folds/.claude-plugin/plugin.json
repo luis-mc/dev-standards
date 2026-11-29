@@ -5,6 +5,7 @@
   "author": {
     "name": "Luis Carvalho"
   },
+  "license": "MIT",
   "types": "./types/state.d.ts",
   "userConfig": {
     "foldAbove": {
