@@ -363,7 +363,7 @@ These are the owner's choices of 31 October 2026, from the documentation standar
   - the branch also changes the mapped doc
   - the branch adds a change note for the doc
   - a commit message on the branch has a line `Docs: none, <reason>`
-- **R8.7** — The docs Stop hook (`hook_stop.py`) MUST run the map check at the end of a turn and, when it fails, print a warning (`systemMessage`) that names the docs. It MUST NOT block. The plugin's other Stop hook is ARTIFACTSPEC's (its sections 8.2 and 8.7). The docs SessionStart hook (`hook_session_start.py`) MUST add the documentation rule to the agent's context. Both hooks do nothing in a repository without `docs/docs.json`, and both fail open on any error.
+- **R8.7** — The docs Stop hook (`hook_stop_docs.py`) MUST run the map check at the end of a turn and, when it fails, print a warning (`systemMessage`) that names the docs. It MUST NOT block. The plugin's other Stop hook is ARTIFACTSPEC's (its sections 8.2 and 8.7). The docs SessionStart hook (`hook_session_start_docs.py`) MUST add the documentation rule to the agent's context. Both hooks do nothing in a repository without `docs/docs.json`, and both fail open on any error.
 - **R8.8** — The owner reviews decisions and design-system versions, not every doc.
 
 ---

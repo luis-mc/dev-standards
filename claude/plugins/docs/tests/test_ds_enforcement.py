@@ -586,7 +586,7 @@ def the_known_list_globs_are_configurable():
 
 def stop_module():
     sys.path.insert(0, os.path.join(PLUGINS, 'docs', 'scripts'))
-    return load(os.path.join(PLUGINS, 'docs', 'scripts', 'hook_end_of_turn.py'), 'hook_end_of_turn')
+    return load(os.path.join(PLUGINS, 'docs', 'scripts', 'hook_stop_artifacts.py'), 'hook_stop_artifacts')
 
 
 def plan_project(tasks, name='plan.md', folder='P1'):
@@ -686,11 +686,11 @@ def without_a_turn_stamp_the_two_hour_window_still_applies():
 def the_turn_start_hook_stamps_the_session_and_is_wired_on_user_prompt_submit():
     hooks = json.load(open(os.path.join(PLUGINS, 'docs', 'hooks', 'hooks.json'), encoding='utf-8'))
     cmds = [h['command'] for g in hooks['hooks']['UserPromptSubmit'] for h in g['hooks']]
-    assert any('hook_turn_start.py' in c for c in cmds), cmds
+    assert any('hook_user_prompt_submit.py' in c for c in cmds), cmds
     d = plan_project([])
     try:
         git(d, 'init', '-q', '-b', 'main')
-        script = os.path.join(PLUGINS, 'docs', 'scripts', 'hook_turn_start.py')
+        script = os.path.join(PLUGINS, 'docs', 'scripts', 'hook_user_prompt_submit.py')
         before = time.time()
         r = subprocess.run([sys.executable, '-I', script], input=json.dumps({'session_id': 's9', 'cwd': d}),
                            capture_output=True, text=True, cwd=d)

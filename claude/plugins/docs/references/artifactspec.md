@@ -457,7 +457,7 @@ The record format string stays `ARTIFACTSPEC 1.0.0`; a record without the new fi
 | `scripts/artifact_queue.py` | Reads and writes the queue (§8.1). Imported by the hooks and the script. |
 | `scripts/artifact_hourly.py`, `scripts/publish_hourly.py` | The hourly, release-change and overdue checks (R8.18, R8.19, R9.8 to R9.10): pure helpers imported by the end-of-turn hook and the script, and the command a session's hourly cron runs. |
 | `scripts/artifact_retire.py` | Retired and deleted pages, the history recovery, the migration check and the shipped rule hashes (R4.19 to R4.23, R10.6). Pure and read-only except where the script applies it. Imported by the hooks and the script. |
-| `scripts/hook_after_command.py`, `hook_end_of_turn.py`, `hook_session_start_artifacts.py`, `hook_turn_start.py` | The four artifacts hooks (§8). The docs hooks `hook_stop.py` and `hook_session_start.py` are DOCSPEC's (R8.7). |
+| `scripts/hook_post_tool_use.py`, `hook_stop_artifacts.py`, `hook_session_start_artifacts.py`, `hook_user_prompt_submit.py` | The four artifacts hooks (§8). The docs hooks `hook_stop_docs.py` and `hook_session_start_docs.py` are DOCSPEC's (R8.7). |
 | `templates/feature-artifact.html`, `templates/full-progress-artifact.html` | Skeletons with placeholders: the first is a complete HTML document, the second a fragment (§5.1). |
 | `templates/project-artifact.css` | The fixed structure stylesheet. |
 | `design/default-design.css`, `design/DESIGN.md` | Default tokens and the token contract (§5.3). |
@@ -1965,7 +1965,7 @@ delivery watcher, merges are caught up at session start (R8.5).
 
 ### 8.7 Turn-start hook (UserPromptSubmit) and plan rows
 
-- **R8.20** — The turn-start hook (`hook_turn_start.py`, UserPromptSubmit)
+- **R8.20** — The turn-start hook (`hook_user_prompt_submit.py`, UserPromptSubmit)
   stamps the turn's start per session in `.claude/artifacts-stop-state.json`.
   It runs no git and no `gh` command, and it never blocks. Verified by
   `the_turn_start_hook_stamps_the_session_and_is_wired_on_user_prompt_submit`.

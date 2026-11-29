@@ -19,13 +19,13 @@ sys.path.insert(0, SCRIPTS)
 
 import artifact_hourly as H  # noqa: E402
 import artifact_queue as Q  # noqa: E402
-import hook_after_command as A  # noqa: E402
+import hook_post_tool_use as A  # noqa: E402
 import project_artifacts as P  # noqa: E402
 import publish_hourly as PH  # noqa: E402
 import render_artifacts as R  # noqa: E402
 import importlib.util  # noqa: E402
 
-# the artifacts session hook is scripts/hook_session_start_artifacts.py (the docs plugin has its own hook_session_start.py)
+# the artifacts session hook is scripts/hook_session_start_artifacts.py (the docs plugin has its own hook_session_start_docs.py)
 _spec = importlib.util.spec_from_file_location('artifacts_hook_session_start',
                                                os.path.join(SCRIPTS, 'hook_session_start_artifacts.py'))
 S = importlib.util.module_from_spec(_spec)

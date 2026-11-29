@@ -4,8 +4,42 @@ Status: in progress.
 
 ## Applied
 
+### D355 one hook naming pattern
+
+Files: `claude/plugins/docs/scripts/hook_*.py` (git mv), `hooks/hooks.json`, `README.md`, `rules/project-artifacts.md`, `references/artifactspec.md` (3.1 table, R8.20), `references/docspec.md` (R8.7), script docstrings and imports, 12 test files. Notes: `docs/architecture/changes/DS330-hook-names-{plugin,artifactspec,docspec}.md`, `docs/features/{artifacts,docs}/changes/DS330.md`.
+
+| Event | Old | New |
+|---|---|---|
+| Stop (docs map warning) | hook_stop.py | hook_stop_docs.py |
+| Stop (Full Progress, background, plan rows) | hook_end_of_turn.py | hook_stop_artifacts.py |
+| SessionStart (docs rule) | hook_session_start.py | hook_session_start_docs.py |
+| SessionStart (artifacts rule) | hook_session_start_artifacts.py | unchanged |
+| PostToolUse and PostToolUseFailure | hook_after_command.py | hook_post_tool_use.py |
+| UserPromptSubmit | hook_turn_start.py | hook_user_prompt_submit.py |
+
+The delivery plugin's own `hook_stop.py` and `hook_session_start.py` are a different plugin and were not touched. Change-log entries that name old files were left as history.
+
 ## Not applied
 
 ## Not mine
+
+The join must apply these. Without the `Source:` fixes `docs_check.py` reports missing paths.
+
+- `docs/features/artifacts/spec.md`
+  - line 20: `  - claude/plugins/docs/scripts/hook_after_command.py` -> `  - claude/plugins/docs/scripts/hook_post_tool_use.py`
+  - line 21: `  - claude/plugins/docs/scripts/hook_end_of_turn.py` -> `  - claude/plugins/docs/scripts/hook_stop_artifacts.py`
+  - line 349: `Source: claude/plugins/docs/scripts/hook_after_command.py` -> `Source: claude/plugins/docs/scripts/hook_post_tool_use.py`
+  - line 350: `Source: claude/plugins/docs/scripts/hook_end_of_turn.py` -> `Source: claude/plugins/docs/scripts/hook_stop_artifacts.py`
+  - line 414 is a change-log row: leave it.
+- `docs/features/docs/spec.md`
+  - line 55: `` `hook_stop.py`, `hook_session_start.py`. `` -> `` `hook_stop_docs.py`, `hook_session_start_docs.py`. ``
+  - line 137: `  lib --> hs[hook_stop.py]` -> `  lib --> hs[hook_stop_docs.py]`
+  - line 138: `  lib --> hss[hook_session_start.py]` -> `  lib --> hss[hook_session_start_docs.py]`
+  - line 199: `Source: claude/plugins/docs/scripts/hook_stop.py` -> `Source: claude/plugins/docs/scripts/hook_stop_docs.py`
+  - line 200: `Source: claude/plugins/docs/scripts/hook_session_start.py` -> `Source: claude/plugins/docs/scripts/hook_session_start_docs.py`
+- `tools/ci_areas.py` line 174: `r"|hook_after_command|hook_end_of_turn)\.py"` -> `r"|hook_post_tool_use|hook_stop_artifacts|hook_user_prompt_submit)\.py"`. Today `hook_turn_start.py` was not in the artifacts area either; adding `hook_user_prompt_submit` is optional.
+- `claude/plugins/delivery/references/deliveryspec.md` line 188 (DL-60): `` artifacts `hook_end_of_turn.py` (R8.3) `` -> `` artifacts `hook_stop_artifacts.py` (R8.3) ``. Needs a deliveryspec change note.
+- `docs/docs-map.json` is generated: the join rebuilds it.
+- `docs/project/registry.json` task details name old files as history: leave them.
 
 ## Tests run

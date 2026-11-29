@@ -50,7 +50,7 @@ WATCH_ONLY_SCRIPTS = ('delivery_watch.py', 'ci_watch.py')   # monitors, not work
 WATCH_LAUNCHERS = ('python', 'python3', 'py')
 
 
-# --- shared helpers (also imported by hook_end_of_turn and hook_session_start) --------
+# --- shared helpers (also imported by hook_stop_artifacts and hook_session_start_docs) --------
 
 def hooks_off():
     return os.environ.get('CLAUDE_ARTIFACTS_HOOKS', 'on').strip().lower() in DISABLE_VALUES
@@ -153,7 +153,7 @@ def merged_status_of(manifest):
 
 
 def read_state(path):
-    """The per-session stop state (see hook_end_of_turn); {} when missing or unreadable."""
+    """The per-session stop state (see hook_stop_artifacts); {} when missing or unreadable."""
     try:
         with open(path, encoding='utf-8') as f:
             data = json.load(f)
