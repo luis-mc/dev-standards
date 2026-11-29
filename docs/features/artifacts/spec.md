@@ -131,7 +131,7 @@ flowchart LR
 
 **R5.3** — `set-task-status` updates the registry, renders each page that shows the task, and writes the files in one run.
 
-**R5.4** — `set-task-status` rejects a status outside the nine of ARTIFACTSPEC section 6.1 and names the nearest allowed one (ARTIFACTSPEC R7.3).
+**R5.4** — Implements ARTIFACTSPEC R7.3 (`set-task-status` and the nine statuses of ARTIFACTSPEC section 6.1).
 
 **R5.5** — Rendering is deterministic: the same record and stamp give identical HTML.
 
@@ -161,7 +161,7 @@ flowchart LR
 
 **R5.13** — `promote-to-spec` writes a feature artifact's content to a feature spec in the luismc-docs template.
 
-**R5.14** — Full Progress shows a foldable `CI runs` section when `.delivery/ci-runs.json` exists, and nothing when it does not (ARTIFACTSPEC R5.51, owner decision D48).
+**R5.14** — Implements ARTIFACTSPEC R5.51 (the `CI runs` section; owner decision D48).
 
 **R5.15** — `pending --refresh` renders first, so the publish copy matches a fresh render and `mark-published` accepts it. The refusal text names `render` or `pending --json --refresh`. (AR67)
 
@@ -173,17 +173,17 @@ flowchart LR
 
 **R5.37a** — `check` warns (never an error) when the Full Progress lede names `RELEASE-n` and a higher-numbered release is Live. The text is `content/full-progress/meta.json: the lede names RELEASE-14 but RELEASE-35 is live; update it with edit-content`. `render` prints the same line as a note. Only the release-number test exists; the record keeps no content change times. (DL251, ARTIFACTSPEC R5.37)
 
-**R5.18** — Every command that writes the record (`set-task-status`, `task-add`, `edit-content`, `render` and the rest) also rewrites the Full Progress publish copy when it no longer matches the record, so the copy on disk is never older than the record. Whether `pending` lists the page still follows the fingerprint rule (R5.8). `render` says `record already rendered; publish copy is current` (or `publish copy refreshed`), never a bare `nothing to do`. The stop-hook text and the rule line give the order: `pending --json --refresh`, publish the path it prints, then `mark-published`. (AR70, ARTIFACTSPEC R9.12)
+**R5.18** — Implements ARTIFACTSPEC R9.12 (AR70).
 
-**R5.19** — `task-add` of a To do, Running or Built task with no `--rides`, no `--release` and no open release row prints a warning that names the fix (`task-add --release`, then `--rides`) and exits 0. (AR70, ARTIFACTSPEC R6.15)
+**R5.19** — Implements ARTIFACTSPEC R6.15 (AR70).
 
 **R5.20** — Full Progress is published once after a burst of record changes. While the previous publish, or the last record change, is less than `full_progress.settle_sec` seconds old (default 60, in `.delivery/config.json`), `pending` does not list it and the end-of-turn hook says `Full Progress changes are settling; publish once after the last change` instead of blocking. Once the window has passed and the page still differs, it is asked for as before. `mark-published` warns when the previous publish was inside the window. The hourly fail-safe is not delayed. At the end of a turn only the previous publish holds it back: changes made seconds before the turn ends are asked for once, at that turn end. (AR72, ARTIFACTSPEC R9.13)
 
-**R5.21** — A copy identical to the last published one is not asked for, even with `pending --refresh`, unless the hourly fail-safe or a release change asks. (AR72, ARTIFACTSPEC R9.14)
+**R5.21** — Implements ARTIFACTSPEC R9.14 (AR72).
 
-**R5.22** — A phase list with no dates (`--phase NAME=HH:MM-HH:MM`) takes the day of its first HH:MM phase from the occurrence nearest now (yesterday, today or tomorrow); later phases chain from it, and `DD Mon HH:MM` phases keep their date. A phase more than 12 h ahead while the one before it is past warns, naming the `DD Mon HH:MM` form. `--phase ""` mixed with phases, and a Waiting release with `--expected` over old phases, are refused with the fix named. (AR74, ARTIFACTSPEC R5.52)
+**R5.22** — Implements ARTIFACTSPEC R5.52 (AR74).
 
-**R5.23** — In Full Progress section 1 the `Where it stands` cell is built from the record on every render: `Live: RELEASE-n (DD Mon)` and the version when named, then one clause per open status with the task IDs (ranges when consecutive), what they wait on and the Expected date, as `Waiting: DL346-DL348 on the new pool (~23 Nov)`. It stays near 220 characters, dropping the oldest detail first. A feature with no tasks keeps its lede's first sentence. The cell is in the publish fingerprint. `check` also warns on a lede that names a train label or `#NN` (R5.37a). (AR77, ARTIFACTSPEC R5.53, R5.54)
+**R5.23** — Implements ARTIFACTSPEC R5.53 and R5.54 (AR77).
 
 **R5.24** — A task with no `--expected` gets a default Expected by task type. `task-add` and `set-task-status` take `--type agent|ci|join|test|docs|study|release|other`; the default is `other`. The minutes are 15, 5, 10, 10, 15, 20, 30 and 30. The time is now plus those minutes, rounded up to 5 minutes, in the project's zone, and the basis reads `default ETA, <type>: <n> min`. An explicit `--expected` wins; a To do or On hold row stays `Not scheduled`. (DP7, owner decision D2)
 
