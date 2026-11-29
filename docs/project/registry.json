@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-11-29T21:33+00:00",
+  "updated": "2026-11-29T21:37+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -13950,14 +13950,13 @@
       "id": "DS344",
       "owner": "project",
       "app": "",
-      "status": "Waiting",
+      "status": "Needs you",
       "item": "Turn on the watcher release fold in this repository",
       "detail": "D383. Set watcher.release_fold with this repository's fold commands; watch the first fold.",
       "expected": "29 Nov ~18:05",
-      "changed": "2026-11-29T17:33+00:00",
+      "changed": "2026-11-29T21:37+00:00",
       "no_release": "a config change in this repository only",
-      "expected_basis": "config set; needs delivery 1.78.0+ installed and the watcher restarted",
-      "waits_on": "owner"
+      "expected_basis": "config set; needs delivery 1.78.0+ installed and the watcher restarted"
     },
     {
       "id": "DS345",
