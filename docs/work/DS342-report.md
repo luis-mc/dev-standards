@@ -1,6 +1,6 @@
 # DS342 report: one home per rule, artifacts feature spec
 
-Status: work done; tests below. ARTIFACTSPEC is the home of each rule (D359, D382).
+Status: done. ARTIFACTSPEC is the home of each rule (D359, D382).
 
 ## Applied
 
@@ -84,4 +84,15 @@ None.
 
 ## Tests run
 
-See below; filled in when the runs finish.
+- `spec_check.py` on ARTIFACTSPEC: 0 errors, 1 warning (the warning was there before).
+- `docs_check.py`: 0 errors, 0 warnings.
+- `change_notes.py check --config tools/change-notes.json`: ok.
+- `tools/plugin_smoke.py`: 6 plugins, 0 failed.
+- `ci_areas.py --branch-advice`: light.
+- The spec-lint suites for the docs and artifacts areas, run as spec-lint runs them (`python3 -I`, `--no-mutants` where a suite takes it): `test_render_artifacts`, `test_project_artifacts`, `test_project_artifacts_hooks`, `test_artifacts_ar59/60/63/66/67`, `dp7`, `ds219`, `ds256`, `dl429`, `ds258`, `ds272`, `ds278`, `dl173`, `dl251`, `dl259`, `dl260`, `dl264`, `dl269`, `test_spec_check`: all exit 0. Also passed: three project-setup suites that were in the same block of the workflow.
+- `test_ds295_live_ci.py` (not in spec-lint): exit 1 under `-I` (it imports a sibling test module), 9 tests OK without `-I`.
+- Not run: mutation passes, Docker, branch CI (the advice says light).
+
+Time box: the remaining rows (R5.1, R5.13, R5.15, R5.17, R6.2, R6.3, R6.4, R6.6) are listed under Not applied.
+
+READY
