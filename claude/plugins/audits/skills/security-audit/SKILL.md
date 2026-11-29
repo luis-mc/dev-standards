@@ -1,5 +1,5 @@
 ---
-description: Comprehensive regulatory and architectural security review of the current repo matching Elite Security Architect standards (NIST SP 800-53 Rev 5, FedRAMP High, SOC 2, ISO 27001/27040, NIS2). Produces severity-ranked, compliance-mapped findings. Does not auto-fix. Use when the user asks for a security audit, security review, or invokes /luismc-audits:security-audit.
+description: Security review of the current repo against NIST SP 800-53, FedRAMP High, SOC 2, ISO 27001 and NIS2, with ranked findings and no auto-fix. Use when the user asks for a security audit or security review, or on /luismc-audits:security-audit.
 model: opus
 effort: medium
 ---
