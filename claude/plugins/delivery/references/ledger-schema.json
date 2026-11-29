@@ -370,6 +370,27 @@
               "null"
             ],
             "description": "ISO-8601 UTC timestamp"
+          },
+          "fold": {
+            "type": "object",
+            "description": "DL-133: the release fold after the merge, written by the watcher only.",
+            "properties": {
+              "state": {
+                "type": "string",
+                "enum": [
+                  "pushed",
+                  "none",
+                  "pending"
+                ]
+              },
+              "at": {
+                "type": "string"
+              },
+              "detail": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
           }
         },
         "required": [
