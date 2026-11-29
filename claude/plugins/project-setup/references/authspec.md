@@ -523,7 +523,7 @@ Tamper-evident, append-only (§16).
 
 **`data_export`** — `id`, `principal_type`, `principal_id`, `status` (`enum(pending, running, ready, expired, failed)`), `requested_at`, `completed_at?`, `expires_at`, `artifact_ref?` (`text` — storage pointer, not content), `artifact_size_bytes?`, `download_count` (`int`), `error_code?`.
 
-**`service_account`** — `id`, `name` (`text`, **UNIQUE**), `description`, `status` (`enum(active, suspended, retired)`), `owner_admin_id`, `created_at`, `last_used_at?`.
+**`service_account`** — `id`, `name` (`text`, **UNIQUE**), `description`, `status` (`enum(active, suspended, retired)`), `owner_principal_type` (`enum(user, admin)`), `owner_principal_id`, `created_at`, `last_used_at?`. The owner pair has the R4.15 form. Today the owner is always an admin; `user` is the R13.12 seam. Index on (`owner_principal_type`, `owner_principal_id`).
 
 **`service_credential`** — `id`, `service_account_id`, `client_id` (`text`, **UNIQUE**), `secret_hash` **[HASH]** or `public_key` (`bytes`), `algorithm`, `created_at`, `expires_at`, `rotated_from_id?`, `revoked_at?`, `last_used_at?`. Index on `expires_at` (rotation warning job).
 
@@ -1350,12 +1350,12 @@ Erasure is real only if it is exhaustive. "Delete the obvious tables" is how per
 | `role` | — | **not affected** | Authorization catalog, declared in code (R4.13) |
 | `permission` | — | **not affected** | Authorization catalog (R4.13) |
 | `role_permission` | — | **not affected** | Authorization catalog (R4.13) |
-| `service_account` | service | **not affected** | No natural person. `owner_admin_id` is repointed by R15.15b, not erased |
+| `service_account` | service | **not affected** | No natural person. The owner (`owner_principal_type`, `owner_principal_id`) is repointed by R15.15b, not erased |
 | `service_credential` | service | **not affected** | No natural person |
 | `admin` | admin | **retain** — tombstone | Same shape as `user`; reached through R15.15b, not the user-plane path |
 
 - **R15.15a** — This table **MUST** name every entity declared in §4. An entity that appears in §4 and not here is an unanswered erasure question, and CI fails on it (`authspec_check.py --only erasure`). When §4 gains an entity, this table gains a row in the same change. That is the point of the check.
-- **R15.15b** — Admins are data subjects. An admin erasure **MUST** run the same phase 3 against the admin-plane rows of this table, with two additions. First, `service_account.owner_admin_id` **MUST** be repointed to a surviving admin **before** erasure, because an ownerless service account cannot be rotated. Second, any open `break_glass_activation` **MUST** be closed and reviewed first. There is no self-service admin erasure path. It is an operator procedure.
+- **R15.15b** — Admins are data subjects. An admin erasure **MUST** run the same phase 3 against the admin-plane rows of this table, with two additions. First, a `service_account` that the admin owns (`owner_principal_type` = `admin`, `owner_principal_id` = that admin) **MUST** be repointed to a surviving admin **before** erasure, because an ownerless service account cannot be rotated. Second, any open `break_glass_activation` **MUST** be closed and reviewed first. There is no self-service admin erasure path. It is an operator procedure.
 
 ### 15.5 Backups
 
