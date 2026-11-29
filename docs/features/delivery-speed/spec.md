@@ -4,7 +4,7 @@ title: Delivery speed
 apps: [luismc-delivery, luismc-project-setup]
 topics: [delivery, ci]
 status: live
-version: 0.20.2
+version: 0.21.0
 owner: agents
 type: explanation
 code:
@@ -213,6 +213,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.21.0 | 2026-11-29 | RELEASE-216 | change_notes.py is a thin caller of docs_fold.py with the same command line and exit codes; alone it runs its own code (D357).<br>Front matter apps lists luismc-delivery and luismc-project-setup (D371). | DS333, DS335 |
 | 0.20.2 | 2026-11-29 | RELEASE-213 | The plan table points to the R5 rules instead of restating them; DL1 names record_dir; R5.7 cites R5.32 for the log switch. | DS324 |
 | 0.20.1 | 2026-11-27 | RELEASE-211 | Test paths only: the tests that lived in tools/ now sit in their plugin's tests/ folder (DS307). No requirement changes. | DS307 |
 | 0.20.0 | 2026-11-27 | RELEASE-210 | Speed point DL3 is superseded by DELIVERYSPEC DL-12. The plan table names its rows speed points, so DL1 to DL7 are not read as DELIVERYSPEC rows or tasks. R5.7 says the delivery log is off by default. R6.1 adds exit 5 for ci_watch.py and join.py. | DS306 |
@@ -232,21 +233,5 @@ Written by the release fold. Do not edit by hand.
 | 0.13.0 | 2026-11-21 | RELEASE-160 | Stale trains close instead of nagging: no train without a branch head, no merge advice for a PR-less train, auto-close of merged-elsewhere and branch-gone trains, close and close-stale commands, one grouped Stop line per rule.<br>R5.25, R5.26: the updater test interface contract and the lifecycle conformance runner, with Rust and Go cores that pass it (DL-LC1 to DL-LC3).<br>Lifecycle OS step scripts, release check and opt-out report (R5.25 to R5.27). | DL382, DS235c, DS235d |
 | 0.12.0 | 2026-11-20 | RELEASE-158 | R5.24: delivery_watch cancels an older run only when the newer head has its own run, is not a bot push and the older run has no failed job; each skip is a ci.cancel_skipped ledger event. | DL381 |
 | 0.11.0 | 2026-11-20 | RELEASE-156 | R5.22: ci_watch never cancels a red run by default (D105, DL-97); it waits for every job, then lists every failed job. cancel_on_red cancels only a blocking failure (setup, install, lockfile, build, checkout).<br>R5.23: template jobs time out in 30 minutes or less; artifact prune runs daily, not after every workflow; no mutation pass on pull requests. | DL378, DL379 |
-| 0.10.0 | 2026-11-20 | RELEASE-155 | R5.18, R5.19: a red release CI run is never cancelled while jobs run (DL-97); no fail-fast on release PR CI (DL-98).<br>R5.20: after a red run a test job reruns the failed tests plus the tests of changed code (rerun_tests.py); ci.jobs.<job-id>.rerun whole opts out.<br>R5.21: test_guardrails.py scans for the seven test guardrails (DL-99); fast_guards.py runs it in warn mode by default, block mode fails on a break. | DL374, DL375, DL376 |
-| 0.9.0 | 2026-11-19 | RELEASE-151 | R5.17: release assets carry the version in the file name by default; release_assets.versioned_names: false opts out (DL-96). | DL371 |
-| 0.8.1 | 2026-11-14 | RELEASE-133 | Rust target cache: `<repo>/target` links to the cache folder; spec text is delivery R5.61. | DL329 |
-| 0.8.0 | 2026-11-13 | RELEASE-127 | Gate steps accept an optional when_changed list of path patterns; a step is skipped with a reason when no changed file matches.<br>ci_watch cancels the other runs of a train head when one job fails, which lifts the push freeze; --no-cancel-on-red keeps the old wait.<br>fast_guards.py runs the gate.json always_on_guards whose input globs match a changed file, so the boundary check and guard tests run before a push. | DL304, DL306, DL307 |
-| 0.7.0 | 2026-11-13 | RELEASE-123 | ci_scope.py gets the rust-release scope (see delivery R5.60).<br>Rust CI speed: crate scoping (rust_scope.py, RUST_CRATES) and a persistent per-runner target cache. Spec text is in the delivery feature, R5.50. | DL294, DL295 |
-| 0.6.2 | 2026-11-11 | RELEASE-98 | Secret scans skip the delivery installer's state files; shipped scripts avoid secret-shaped variable names; the branch gate ignores untracked docs/work/ files. | DL204 |
-| 0.6.1 | 2026-11-10 | RELEASE-84 | The pre-push hook source moved to delivery templates/shared/.githooks. | DL172 |
-| 0.6.0 | 2026-11-09 | RELEASE-71 | DS199's ci_tool.py tool command and tools.json pins (rustup-init, llvm, cargo-deny, cargo-xwin) are used by the Rust workflows in DS201. The tool cache is kept on pool runners; hosted runners use Swatinem/rust-cache.<br>Adds R5.14 to R5.16: the generic tool fetcher, the Rust tool pins and the gate scope map.<br>Zig is pinned from the ziglang wheel on PyPI; ci_tool.py gets a wheel kind, and tool zig prints the zig path. | DS201, DS203, DS205 |
-| 0.5.2 | 2026-11-07 | RELEASE-60 | ci_watch reports exit code 137 or Killed as killed for memory with the pool cap, and a slow Set up runner failure as a runner start-up failure, never as a stale lockfile. | DL92 |
-| 0.5.1 | 2026-11-05 | RELEASE-47 | The join rebuilds the next-version design-system gallery and commits it when a joined branch changed that folder. | DU4 |
-| 0.5.0 | 2026-11-05 | RELEASE-45 | change_notes.py check fails a diff that adds an entry to, or raises a count in, a design-system known-breach list that already exists at the base (known_lists, default scripts/design/*.known.json). | DSY99 |
-| 0.4.1 | 2026-11-04 | RELEASE-37 | The CI workflow templates set DELIVERY_SHARD on every job, and a job held for a machine slot counts as waiting for the Option 4 fallback (delivery spec R13.64). | DL32 |
-| 0.4.0 | 2026-11-03 | RELEASE-36 | The ts CI template writes the run times as the last step of its last job instead of a job of its own.<br>CI templates run cheap checks first, keep one job per suite family and make report-only work a step of the last job; guard tests cover it (R5.10).<br>Speed probe and scaled(ms) for timing budgets (refuse above scale 3), ci.limits in the config, and a database-per-worker template (R5.10 to R5.12).<br>artifact_prune.py gains --hold and smoke_packaged.py gains an installer rollback check (Windows learnings); no change to the speed rules. | DL16, DL18, DL21, DL25 |
-| 0.3.1 | 2026-11-02 | RELEASE-34 | The delivery scripts moved from tech-stack-setup assets/tooling/shared to luismc-delivery templates/shared. The rules are unchanged. | DL15 |
-| 0.3.0 | 2026-11-02 | RELEASE-32 | D20: finished agent rows close from branch signals (DL-32a), with a session check as the fallback. | DL14 |
-| 0.2.1 | 2026-11-01 | RELEASE-28 | agent_ci.py prints one line per skipped branch with its reason, reports a push the pre-push guards refuse as a failing branch with the guard's own lines (and goes on with the next branch), and reads `agent_ci` from `.delivery/config.json` over `ci-scope.json`. | DS36 |
-| 0.2.0 | 2026-11-01 | RELEASE-27 | Agents run the e2e specs of the screens they change: the gate records and verifies them, a pre-push check refuses an unrun e2e spec fix, and briefs say so (DELIVERYSPEC DL-86 to DL-89). | DS35 |
-| 0.1.1 | 2026-11-01 | RELEASE-22 | Wording pass; requirements and IDs unchanged. | DS142 |
+
+Older rows are in [history.md](history.md).

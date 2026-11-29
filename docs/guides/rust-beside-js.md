@@ -2,6 +2,7 @@
 title: Rust beside a JS stack
 type: how-to
 last_verified: 2026-11-29
+version: 0.0.1
 ---
 # Rust beside a JS stack
 
@@ -93,3 +94,11 @@ A vitest suite that spawns a crate's binary fails in CI with `<crate> is not bui
 - **The workflows have not run on a real Rust project.** Check the first run.
 - **Rust apps under `apps/`** are ignored by the push filter of the Rust workflow.
 - **The LLVM Linux archive is large** (several GB unpacked).
+
+## Versions
+
+Written by the release fold. Do not edit by hand.
+
+| Version | Date | Release | What changed | Tasks |
+|---|---|---|---|---|
+| 0.0.1 | 2026-11-29 | RELEASE-216 | The Linux linker line no longer names the runner pool image (D367). | DS335 |

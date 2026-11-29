@@ -12,9 +12,9 @@
     "title": "Full Progress: dev-standards",
     "url": "https://claude.ai/artifact/Niw1dVxGJczpzPrnyg2arv",
     "file": "full-progress-dev-standards.html",
-    "published_sha256": "47dfa5f316536d4ce120b26228dba93dbcec91e6d5e04c6a7eec82edd9e8fe55",
-    "published_at": "2026-11-29T10:25+00:00",
-    "published_fingerprint": "7de797fa61d13b706b25ad04bdbfee74bc7cded3bce2c1941474b8c400366c3e"
+    "published_sha256": "47cc189d39663b58bd047488322875d17950fe5ade8069d1b5a56d27548f57f8",
+    "published_at": "2026-11-29T10:59+00:00",
+    "published_fingerprint": "71ad6804c90036aa6052bbe56f0af71b0f3b268883a783bfe09ca956164f3c6a"
   },
   "feature_artifacts": [
     {
@@ -25,7 +25,7 @@
       "apps": [
         "luismc-project-setup"
       ],
-      "updated": "2026-11-29T10:20+00:00"
+      "updated": "2026-11-29T10:57+00:00"
     },
     {
       "key": "delivery-speed",
@@ -37,7 +37,7 @@
         "STACKSPEC",
         "tech-stack-setup"
       ],
-      "updated": "2026-11-29T10:20+00:00"
+      "updated": "2026-11-29T10:57+00:00"
     },
     {
       "key": "transcript-folds",
@@ -48,13 +48,13 @@
         "luismc-transcript-folds",
         "luismc-project-setup"
       ],
-      "updated": "2026-11-29T10:20+00:00"
+      "updated": "2026-11-29T10:57+00:00"
     }
   ],
   "project_prefixes": [
     "DS"
   ],
-  "updated": "2026-11-29T10:28+00:00",
+  "updated": "2026-11-29T11:03+00:00",
   "retired": [],
   "deleted": [
     {

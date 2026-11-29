@@ -4,7 +4,7 @@ title: Project setup (luismc-project-setup)
 apps: [luismc-project-setup]
 topics: [stack, auth, delivery, models, testing, ci]
 status: live
-version: 0.21.0
+version: 0.22.0
 owner: agents
 type: reference
 code:
@@ -219,6 +219,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.22.0 | 2026-11-29 | RELEASE-216 | R5.27: the user-level questions_stop.py hook skips a project with a .delivery/ folder (D371). R5.13 says it enforces Q-1 and Q-5; Q-2 is the delivery hook's. | DS335 |
 | 0.21.0 | 2026-11-29 | RELEASE-215 | claude-setup and tech-stack-setup keep their flow in SKILL.md and read tables and long procedures from references/*.md (D351). Shorter skill descriptions (D350). claude-setup reads the marketplace source at run time (D353) and copies the delivery plugin's clarifying-questions.md instead of its own copy (D368). The SessionStart hook declares shell bash (D352). STACKSPEC drops docs/archive/ (D364) and gives the reason a CHOICE promotion is major (D369). AUTHSPEC R2.1-R2.5 move to auth-setup as guidance (D371). | DS331 |
 | 0.20.2 | 2026-11-29 | RELEASE-213 | R5.24 takes the DL-73 wording: who opens a ready PR is DL-08, who merges is DL-03. | DS324 |
 | 0.20.1 | 2026-11-27 | RELEASE-211 | Test paths only: the tests that lived in tools/ now sit in their plugin's tests/ folder (DS307). No requirement changes. | DS307 |
@@ -238,18 +239,5 @@ Written by the release fold. Do not edit by hand.
 | 0.13.1 | 2026-11-14 | RELEASE-143 | The pre-commit hook matches secret-shaped names the way gitleaks does, so typed names and Rust paths no longer block a commit (R5.25). | DL358 |
 | 0.13.0 | 2026-11-14 | RELEASE-134 | The shipped CI workflow takes its Node version from the project (node-version-file), with Node 24 as the fallback (R5.23).<br>claude-setup writes the project allow rules for gh pr create, ready and edit, never merge; the rules asset carries the PR exception of DL-73 (R5.24). | DL332, DL334 |
 | 0.12.0 | 2026-11-11 | RELEASE-113 | claude-setup status flags a CI workflow pin older than the installed luismc-docs; ci_pin.py --bump rewrites the ref and --check exits 1 when stale. | DL263 |
-| 0.11.2 | 2026-11-11 | RELEASE-99 | The pre-commit secret pattern no longer matches a CSS selector such as a pseudo-class on a class ending in key.<br>questions_stop.py reads only the current turn from the end of the transcript (bounded memory). | DL207, DL208 |
-| 0.11.1 | 2026-11-11 | RELEASE-98 | Secret scans skip the delivery installer's state files; shipped scripts avoid secret-shaped variable names; the branch gate ignores untracked docs/work/ files. | DL204 |
-| 0.11.0 | 2026-11-11 | RELEASE-93 | The delivery installer writes .gitleaks.toml when the project has none (one source, in luismc-delivery), and the shared secret rules skip type annotations, struct fields and empty values. | DL186 |
-| 0.10.0 | 2026-11-10 | RELEASE-86 | claude-setup enables six plugins and removes the keys of the two merged ones; its CI template names the luismc-docs spec-check script. | DS219 |
-| 0.9.0 | 2026-11-10 | RELEASE-84 | The delivery installer writes the pre-push and commit-msg hooks, .delivery/config.json and the session_guard settings entry; project-setup only calls it. | DL172 |
-| 0.8.0 | 2026-11-09 | RELEASE-71 | Stop hook counts agents with an ETA and no agent-done; says questions wait when one is due within 60 minutes. Clarifying-questions rule: a routine held for an owner answer is paused, never postponed by minutes.<br>DS196: Rust as a component role beside any API language; parts cli, host-service, library-napi, library-wasm; check_stack.py warnings. Spec text follows in DS203.<br>tech-stack-setup wizard text: machine-side question, native_components binding with written reason, napi build matrix, cross-compile licence and Windows build option, Rust workspace layout, Rust audit wording.<br>Adds R5.14 to R5.22: stop hook ETA parking, pre-push fixes, Rust as a component in the catalog, the wizard and the tooling assets. | DL124, DS196, DS197, DS203 |
-| 0.7.1 | 2026-11-04 | RELEASE-42 | Questions Stop hook blocks a list only when the line above offers a choice, passes 'no open questions', and hook commands keep exit 2 (python3 if present, else python). | DS185 |
-| 0.7.0 | 2026-11-04 | RELEASE-38 | claude-setup installs a user-level Stop hook (questions_stop.py) that blocks plain-text questions and parked questions, enforcing Q-1 and Q-2 (R5.13). | SO6 |
-| 0.6.0 | 2026-11-04 | RELEASE-37 | claude-setup, tech-stack-setup and auth-setup follow the setup pattern: plan first, one line per step, and a Done, Left for you, What you can do now summary. | DL33 |
-| 0.5.1 | 2026-11-02 | RELEASE-34 | R5.2 and the delivery tooling note: the CI and delivery templates moved to luismc-delivery. tech-stack-setup calls the delivery installer at the end of its setup. No requirement ID changed. | DL15 |
-| 0.5.0 | 2026-11-02 | RELEASE-31 | claude-setup runs the picked setups and three separate audits, applies branch protection after reading current protection, and ends its report with a numbered Left for you list. | SO5 |
-| 0.4.0 | 2026-11-01 | RELEASE-28 | claude-setup defaults to project level: config files go to the project's .claude/, plugins install with --scope project, and extraKnownMarketplaces is added when missing. | SO4 |
-| 0.3.0 | 2026-11-01 | RELEASE-27 | Agents run the e2e specs of the screens they change: the gate records and verifies them, a pre-push check refuses an unrun e2e spec fix, and briefs say so (DELIVERYSPEC DL-86 to DL-89). | DS35 |
-| 0.2.0 | 2026-11-01 | RELEASE-25 | claude-setup's model profiles list the design-system-setup skill under the mechanical profile (Sonnet, medium).<br>Workflow templates pin every action to a full commit SHA with the tag in a comment (rust-toolchain gets toolchain: stable). agent_setup.sh and the ci.yml secret scan no longer fall back to the release checksums file: with no pin they refuse and print the tools_pin.py command.<br>The artifact-prune REST fallback refuses a next-page URL on a foreign host, and the interim-record converter no longer uses eval.<br>claude-setup now offers to enforce docs, design system, delivery, project record and CI checks, and reports what each plugin enforces; claude-setup status reports only. | DOC17-model-profile, DS162, DS163, SO2 |
-| 0.1.1 | 2026-11-01 | RELEASE-22 | Wording pass; requirements and IDs unchanged. | DS143 |
+
+Older rows are in [history.md](history.md).

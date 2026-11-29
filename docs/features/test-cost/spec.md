@@ -4,7 +4,7 @@ title: Test and validation cost
 apps: []
 topics: [ci, testing]
 status: live
-version: 0.4.3
+version: 0.4.4
 owner: agents
 type: explanation
 code:
@@ -230,6 +230,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.4.4 | 2026-11-29 | RELEASE-216 | Front matter apps is empty: the spec covers the CI of this repository, not a plugin (D371). | DS335 |
 | 0.4.3 | 2026-11-29 | RELEASE-215 | D346: spec-lint runs test_kit_suite_sim.py in the delivery-plugin job. It was in .claude/suites.json but no CI job ran it. | DS329 |
 | 0.4.2 | 2026-11-29 | RELEASE-213 | Drop the artifact field of a retired page. | DS324 |
 | 0.4.1 | 2026-11-27 | RELEASE-211 | Test paths only: the tests that lived in tools/ now sit in their plugin's tests/ folder (DS307). No requirement changes. | DS307 |

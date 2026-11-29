@@ -4,7 +4,7 @@ title: Install, update and remove
 apps: [luismc-docs, luismc-delivery]
 topics: [delivery, docs, testing]
 status: live
-version: 0.4.1
+version: 0.5.0
 owner: agents
 type: explanation
 code:
@@ -121,6 +121,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.5.0 | 2026-11-29 | RELEASE-216 | O-1 is decided (D370): R1.7 says the uninstaller writes one line to the OS log after a remove, with product, version, result and time. No test yet. | DS335 |
 | 0.4.1 | 2026-11-29 | RELEASE-213 | R1.3, R1.4 and R1.6 cite delivery-speed R5.27, R5.29 and R5.30 instead of restating them. | DS324 |
 | 0.4.0 | 2026-11-26 | RELEASE-199 | R1.4: only the targets a pull request affects run their lane; the others are proven by a pass record from the default branch (DL-125). | DS269 |
 | 0.3.3 | 2026-11-26 | RELEASE-195 | The release check accepts a lane result written from a default-branch pass record with the same inputs key (DL-112, DL-118). | DS263 |

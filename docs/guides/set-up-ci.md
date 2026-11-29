@@ -1,7 +1,7 @@
 ---
 title: Set up CI for a project
 type: how-to
-version: 0.1.0
+version: 0.1.1
 last_verified: 2026-11-29
 ---
 # Set up CI for a project
@@ -77,4 +77,5 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.1.1 | 2026-11-29 | RELEASE-216 | Step 9 no longer offers the runner pool (D367). | DS335 |
 | 0.1.0 | 2026-11-25 | RELEASE-175 | The guided shared-CI section is removed with the pool. | DS245 |

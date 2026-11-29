@@ -4,7 +4,7 @@ title: Documentation standard plugin (luismc-docs)
 apps: [luismc-docs]
 topics: [docs, hooks]
 status: live
-version: 1.20.0
+version: 1.21.0
 owner: agents
 type: reference
 code:
@@ -207,6 +207,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 1.21.0 | 2026-11-29 | RELEASE-216 | docs_fold.py is the one change-note tool: it gains check, and fold and pending take --shipped or --config for shipped spec and plugin notes (D357). The fold keeps the newest 20 change-log or Versions rows and moves the oldest to a history file beside the doc (D360, DOCSPEC R7.7). | DS333 |
 | 1.20.0 | 2026-11-29 | RELEASE-215 | The docs hook scripts are renamed to hook_stop_docs.py and hook_session_start_docs.py (D355). A replaced doc is deleted, not archived (D364): setup no longer creates or fills docs/archive/, and a design-system version deleted with `retired` in approvals.json is not a gap. An existing docs/archive/ still passes the check. | DS330 |
 | 1.19.2 | 2026-11-29 | RELEASE-213 | R5.27 cites DL-128 and names record_dir; the summary drops the old plugin names. | DS324 |
 | 1.19.1 | 2026-11-27 | RELEASE-211 | Test paths only: the tests that lived in tools/ now sit in their plugin's tests/ folder (DS307). No requirement changes. | DS307 |
@@ -226,34 +227,5 @@ Written by the release fold. Do not edit by hand.
 | 1.12.1 | 2026-11-26 | RELEASE-183 | DS256: ARTIFACTSPEC adds R5.55 to R5.58 for the release tree (a PR carries its releases). | DS256 |
 | 1.12.0 | 2026-11-25 | RELEASE-182 | The wizard behaviour guard adds step-bar-more-for-one: a step bar never says "+ 1 more" for one hidden step (R5.25). | DS244 |
 | 1.11.0 | 2026-11-25 | RELEASE-180 | A real release fold prints the Full Progress publish steps when the page changed since its last publish. | DS252 |
-| 1.10.0 | 2026-11-25 | RELEASE-175 | set-task-status and task-add refuse a --no-release reason that names shipping or a release (R5.47a); work that ships must ride a release. Plugin: claude/plugins/docs/.claude-plugin/plugin.json<br>Docs plugin scripts gain the default Expected and overdue-sweep (see features/artifacts R5.24, R5.25); claude/plugins/docs/.claude-plugin/plugin.json.<br>Full Progress adds a Warn mode section with one line when a project runs the delivery rules in warn mode (reads .delivery/warn-report.json).<br>docs_check reports R1 when a delivery project cites a removed delivery rule ID. The fix guide is docs/guides/removed-delivery-ids.md. Plugin file claude/plugins/docs/.claude-plugin/plugin.json. | DP13, DP7, DP8, DS246 |
-| 1.9.1 | 2026-11-24 | RELEASE-171 | Mechanical skills move to the haiku model profile; claude-setup asks overwrite, merge or keep for a differing rules file and copies the delivery guide. Plugin: claude/plugins/docs/.claude-plugin/plugin.json. | MP10 |
-| 1.9.0 | 2026-11-24 | RELEASE-168 | Design-system rule UX-69 and lifecycle check LC-34: a notification has no action buttons and a click opens an app page that holds the actions; the tray-modal guard flags action buttons. | DU15 |
-| 1.8.0 | 2026-11-22 | RELEASE-165 | design_system.py verify and the guard templates fail a missing approval record, a missing implementation approval and a stale gallery; approve-implementation --as-live records a live version (DOCSPEC R15.14). | DS241 |
-| 1.7.0 | 2026-11-21 | RELEASE-160 | Lifecycle contract schema, starter, words table and words lint guards for a project with a local app (R5.21, R5.22).<br>Added R5.21: lifecycle parts (React and Rust models), DS234 design-system guards A to E and lifecycle guards LC-22, LC-23, LC-24, LC-30. (section 5) | DS235a, DS235b |
-| 1.6.0 | 2026-11-18 | RELEASE-150 | The design-system starter holds the default install and update windows: rules UX-62 to UX-65, two components and Windows templates (R5.20). | DU13 |
-| 1.5.0 | 2026-11-16 | RELEASE-149 | The design-system starter opens with the binding Core UX Principles (CORE-1 to CORE-7), UX-57 to UX-61 are added, and docs_check warns (DS6) when next-version/ux-rules.md lacks the principles (DOCSPEC R15.12). | ST6 |
-| 1.4.1 | 2026-11-14 | RELEASE-134 | The picker templates compile under strict TypeScript flags and pass typescript-eslint (R5.19). | DL331 |
-| 1.4.0 | 2026-11-13 | RELEASE-127 | A release phase may be named fix (a fix round between a red CI and the next CI); ci and fix may repeat. | DL305 |
-| 1.3.1 | 2026-11-11 | RELEASE-109 | check warns and render notes a stale Full Progress lede (see features/artifacts R5.37a). | DL251 |
-| 1.3.0 | 2026-11-11 | RELEASE-107 | Every generated page shows the luismc-docs version and a latest or update flag; generated Markdown and llms.txt get a header line; all pages use the default page colours (a project design.css changes accents only); fonts are 0.9x (R5.16 to R5.18).<br>Fold bumps a spec's own **Version:** line in place and refuses a doc with both forms. | DL239, DL243 |
-| 1.2.0 | 2026-11-11 | RELEASE-106 | mark-deferred writes and opens a local Full Progress page; the end-of-turn hook prints its path while deferred. | DL238 |
-| 1.1.1 | 2026-11-11 | RELEASE-102 | T2 compares UTC dates of non-merge commits, so CI and local runs agree; T2 is skipped with an info line on a shallow clone. | DL219 |
-| 1.1.0 | 2026-11-11 | RELEASE-96 | Full Progress page is lighter: a windowed embedded registry, one line for older Live rows, no per-cell data-label (ARTIFACTSPEC R5.9, R6.3). | AR69 |
-| 1.0.0 | 2026-11-10 | RELEASE-86 | luismc-docs now holds the project record, artifacts and the spec skills; luismc-artifacts and luismc-specs leave the marketplace (D182, D185, D186). | DS219 |
-| 0.10.1 | 2026-11-09 | RELEASE-71 | docs_work.py strip --apply commits the docs/work/ removal, or exits 1 and says what is left staged. | DS193 |
-| 0.10.0 | 2026-11-07 | RELEASE-64 | design_system.py components installs the opt-in DatePicker, TimePicker and NumberKeypad templates (React and TypeScript) with their spec sections (R5.14).<br>The design-system starter has rule UX-56 and the enforcement kit a raw-inputs guard (no native date, time or number input); design_system.py components adds the component words to content.md; the gallery draws the date picker, the time picker and the number keypad (R5.14, R5.15). | UXC24, UXC27 |
-| 0.9.0 | 2026-11-05 | RELEASE-47 | The design-system starter has rules UX-49 to UX-55, extended rules, and a wizard state word table.<br>The design-system starter adds a Looks line per component, a change review component, a filter bar, text-on-fill token pairs, more motion tokens, tokens per width, closed border widths and a weight ceiling per type role.<br>The docs scripts accept a lone --; DS4 is information only on a task branch; design_system.py relink accepts link-only edits of an approved version; new drafts show where CHANGES.md entries go; the version README has a section for what the apps do not follow yet.<br>The design-system enforcement kit adds a raw-controls guard (no raw button, input, select or textarea in app code) and a contrast guard (WCAG 2.2 AA for text-on-fill token pairs in every theme), each with a known list that only shrinks.<br>The offline design-system gallery draws the change review component and the list-toolbar filter bar, and shows text-on-fill pairs with contrast, motion, per-width tokens, border widths and type weights. | DU2, DU3, DU4, DU5, DU6 |
-| 0.8.0 | 2026-11-05 | RELEASE-46 | The design-system template has a full Dialog and sheet component and rules UX-43 to UX-48. | DS189 |
-| 0.7.0 | 2026-11-05 | RELEASE-45 | Design-system enforcement kit templates (TypeScript and Vitest only; no app CSS scan, DOM layout checker, wizard harness with ten required states), a UI brief checklist written by design_system.py brief, and R15.9. | DSY99 |
-| 0.6.2 | 2026-11-05 | RELEASE-43 | Design system versions moved to docs/archive/ are not a numbering gap. | DS187 |
-| 0.6.1 | 2026-11-04 | RELEASE-42 | Review fixes: new files listed one by one, UTF-8 git output, BOM ignored, own-doc notes only clear M1, real default branch recorded, no-base warning, real approval dates. | DS184 |
-| 0.6.0 | 2026-11-04 | RELEASE-37 | docs-setup and design-system-setup follow the setup pattern: plan first, one line per step, and a Done, Left for you, What you can do now summary. | DL33 |
-| 0.5.0 | 2026-11-02 | RELEASE-33 | The docs plugin rebuilds a stale next-version design-system gallery at session start and at Stop. | ST5 |
-| 0.4.0 | 2026-11-02 | RELEASE-32 | The design-system gallery draws swatches with contrast, type, spacing, radius and every starter component, light and dark; an older gallery script makes next-version stale (DS4). | ST4 |
-| 0.3.0 | 2026-11-01 | RELEASE-29 | The starter design system adds the wizard end (Review, the work, Done), generic components, rules UX-30 to UX-42 and more token kinds; Check is retired. | ST3 |
-| 0.2.2 | 2026-11-01 | RELEASE-28 | The README install line now uses --scope project. | SO4 |
-| 0.2.1 | 2026-11-01 | RELEASE-27 | The Stop hook runs fewer git calls and skips the check when nothing changed since the last turn end; it warns in the same cases. | DS169 |
-| 0.2.0 | 2026-11-01 | RELEASE-25 | The docs plugin gains the design-system-setup skill and design_system.py: it lays out docs/design-system (version folders, approvals.json, review visuals), promotes an approved next-version and adds the DS1-DS5 checks (DOCSPEC section 15).<br>The docs gate prints each generated_reference command before running it.<br>fetch-mermaid checks the downloaded mermaid.min.js against a pinned SHA-256 and refuses on a mismatch.<br>feature-spec-new is stated as the one skill that writes every feature spec.<br>The design system starter is now a full, project-neutral set: about 29 UX rules, 20 components, light and dark tokens and an action vocabulary. A read-only design_system.py styles command lists the project's style files. | DOC17-design-system-skill, DS154, DS161, SO3, ST2 |
-| 0.1.2 | 2026-11-01 | RELEASE-24 | The front-matter parser reads block lists, so the docs map is no longer empty for specs that list code paths. | DS150 |
-| 0.1.1 | 2026-11-01 | RELEASE-22 | Wording pass; requirements and IDs unchanged. | DS142 |
+
+Older rows are in [history.md](history.md).

@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-11-29T10:28+00:00",
+  "updated": "2026-11-29T11:03+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -13630,52 +13630,85 @@
       "id": "DS332",
       "owner": "project",
       "app": "",
-      "status": "Waiting",
+      "status": "Live",
       "item": "RELEASE: one fold tool, watcher fold, small spec items",
       "detail": "Join DS333 fold tool, DS334 watcher fold, DS335 spec items (D357, D358, D360, D362, D367, D370, D371); ready PR, CI, watcher merges on green, fold, record Live",
-      "expected": "29 Nov ~11:29",
-      "changed": "2026-11-29T10:28+00:00",
+      "expected": "29 Nov",
+      "changed": "2026-11-29T11:03+00:00",
       "release": 216,
       "phases": [
         {
           "name": "agents",
-          "start": "2026-11-29T10:32+00:00",
-          "end": "2026-11-29T11:07+00:00"
+          "start": "2026-11-29T10:28+00:00",
+          "end": "2026-11-29T10:48+00:00"
         },
         {
           "name": "join",
-          "start": "2026-11-29T11:07+00:00",
-          "end": "2026-11-29T11:17+00:00"
+          "start": "2026-11-29T10:48+00:00",
+          "end": "2026-11-29T10:51+00:00"
         },
         {
           "name": "ci",
-          "start": "2026-11-29T11:17+00:00",
-          "end": "2026-11-29T11:27+00:00"
+          "start": "2026-11-29T10:51+00:00",
+          "end": "2026-11-29T11:02+00:00"
+        },
+        {
+          "name": "fix",
+          "start": "2026-11-29T11:02+00:00",
+          "end": "2026-11-29T11:10+00:00"
+        },
+        {
+          "name": "ci2",
+          "start": "2026-11-29T11:10+00:00",
+          "end": "2026-11-29T11:20+00:00"
         },
         {
           "name": "merge",
-          "start": "2026-11-29T11:27+00:00",
-          "end": "2026-11-29T11:29+00:00"
+          "start": "2026-11-29T11:20+00:00",
+          "end": "2026-11-29T11:22+00:00"
         }
       ],
       "risk": {
         "label": "fix round",
-        "minutes": 20
+        "minutes": 10
       },
       "started": "2026-11-29T10:26+00:00",
-      "expected_basis": "agents DS333-DS335 from 10:28, ~38 min; then join, CI, merge",
-      "waits_on": "work"
+      "ci_runs": {
+        "fetched_at": "2026-11-29T10:57+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "running",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/46254727241",
+            "created": "2026-11-29T10:56:11Z",
+            "updated": "2026-11-29T10:56:26Z",
+            "branch": "DS332-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/46254727198",
+            "created": "2026-11-29T10:56:11Z",
+            "updated": "2026-11-29T10:56:25Z",
+            "branch": "DS332-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          }
+        ]
+      },
+      "pr": 316
     },
     {
       "id": "DS333",
       "owner": "project",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "One change-note tool; fold keeps 20 rows; project decisions",
       "detail": "D357, D358, D360",
-      "expected": "29 Nov ~11:00",
-      "changed": "2026-11-29T10:26+00:00",
-      "expected_basis": "default ETA, other: 30 min",
+      "expected": "29 Nov",
+      "changed": "2026-11-29T11:03+00:00",
       "rides": "DS332",
       "started": "2026-11-29T10:26+00:00"
     },
@@ -13683,12 +13716,11 @@
       "id": "DS334",
       "owner": "project",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "Watcher runs the release fold after it merges",
       "detail": "D362; D371 item 4 (record check in spec-lint)",
-      "expected": "29 Nov ~11:00",
-      "changed": "2026-11-29T10:26+00:00",
-      "expected_basis": "default ETA, other: 30 min",
+      "expected": "29 Nov",
+      "changed": "2026-11-29T11:03+00:00",
       "rides": "DS332",
       "started": "2026-11-29T10:26+00:00"
     },
@@ -13696,12 +13728,11 @@
       "id": "DS335",
       "owner": "project",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "Pool text retired; lifecycle O-1; small spec items",
       "detail": "D367, D370, D371 items 1, 2, 6",
-      "expected": "29 Nov ~11:00",
-      "changed": "2026-11-29T10:26+00:00",
-      "expected_basis": "default ETA, other: 30 min",
+      "expected": "29 Nov",
+      "changed": "2026-11-29T11:03+00:00",
       "rides": "DS332",
       "started": "2026-11-29T10:26+00:00"
     },
