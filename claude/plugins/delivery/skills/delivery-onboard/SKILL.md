@@ -1,6 +1,8 @@
 ---
 name: delivery-onboard
 description: Turn on the delivery rules in warn mode for a project that has none. Asks the merge mode, then writes .delivery with safe defaults.
+model: sonnet
+effort: medium
 ---
 # /delivery-onboard
 

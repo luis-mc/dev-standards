@@ -1,6 +1,8 @@
 ---
 name: delivery-ci-setup
 description: Guided CI setup for Options 1 to 4. Asks every question (no defaults), writes .delivery/config.json, installs the CI files, runs the doctor and prints the by-hand list.
+model: sonnet
+effort: medium
 ---
 # /delivery-ci-setup
 

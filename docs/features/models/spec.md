@@ -87,7 +87,7 @@ The docs do not say that `modelSettings` reaches subagents. So the effort is als
 | Kind of skill | Skills | Model | Effort |
 |---|---|---|---|
 | judgment | spec-new, security-audit, performance-audit, compliance-audit, tech-stack-setup, auth-setup, feature-artifact-new, feature-spec-new | Opus | medium |
-| mechanical | full-progress-artifact-new, docs-setup, design-system-setup | Sonnet | medium |
+| mechanical | full-progress-artifact-new, docs-setup, design-system-setup, delivery-ci-setup, delivery-onboard | Sonnet | medium |
 | haiku | spec-check, project-artifact-check, task-add, task-status-update, docs-index, docs-note, docs-check | Haiku | medium |
 | setup | claude-setup | Sonnet | medium |
 
