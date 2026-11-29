@@ -3116,7 +3116,7 @@ def ci_runs_in_progress_table(fx):
     rows = R.find_all(R.find(root, 'table', 'ci-table'), 'tr')[1:]
     assert len(rows) == 2
     first, second = R.text_of(rows[0]), R.text_of(rows[1])
-    assert '#50 CI' in first and 'push to main' in first and 'Linux pool \u00b7 host1' in first and 'Unit tests \u00b7 2m 40s' in first, first
+    assert '#50 CI' in first and 'push to main' in first and 'Runner pool \u00b7 host1' in first and 'Unit tests \u00b7 2m 40s' in first, first
     assert 'host1-pool-app1' not in first
     assert 'ci-chip-run' in R.find(rows[0], 'span', 'ci-chip').attrs['class']
     assert 'Windows service \u00b7 host1' in second and 'waiting for a slot \u00b7 4m \u00b7 fallback in 5m' in second, second
@@ -3143,7 +3143,7 @@ def ci_runs_finished_rows_and_waterfall(fx):
     assert job_bar.split()[1] == 'ci-bar-fail', 'a job with a failed step is drawn in the failure colour'
     assert 'Slot wait, then fallback to cloud' in R.text_of(runs[2])
     assert R.text_of(R.find(runs[2], 'span', 'ci-tag-cloud')) == 'Claude cloud \u00b7 fallback'
-    assert R.text_of(R.find(runs[0], 'span', 'ci-tag-pool')) == 'Linux pool \u00b7 host1'
+    assert R.text_of(R.find(runs[0], 'span', 'ci-tag-pool')) == 'Runner pool \u00b7 host1'
     assert R.text_of(R.find(runs[0], 'span', 'ci-line')) == '#40 CI \u00b7 ready PR #140'
     assert R.find(runs[0], 'b', 'ci-run-name') is not None
     assert R.text_of(R.find(runs[0], 'span', 'ci-done')) == '15:10', 'today: HH:MM only'

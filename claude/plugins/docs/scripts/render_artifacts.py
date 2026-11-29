@@ -2303,7 +2303,7 @@ def warn_report_line(data):
 
 # ------------------------------------------------------------------ CI runs section (R5.51, owner decision D48)
 CI_RUNS_TITLE = 'CI runs'
-CI_KINDS = {'pool': 'Linux pool', 'windows': 'Windows service', 'hosted': 'GitHub-hosted', 'cloud': 'Claude cloud'}
+CI_KINDS = {'pool': 'Runner pool', 'windows': 'Windows service', 'hosted': 'GitHub-hosted', 'cloud': 'Claude cloud'}
 CI_RESULT = {'success': ('&#10003;', 'Passed', 'ci-pass'), 'failure': ('&#10007;', 'Failed', 'ci-fail'),
              'cancelled': ('&#8211;', 'Cancelled', 'ci-cancel')}
 
