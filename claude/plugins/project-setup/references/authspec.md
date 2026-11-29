@@ -1463,10 +1463,12 @@ The counters are independent. Exceeding any one triggers its own response.
 | Data export request | 1 / 24 h | — | Reject |
 | Service token issuance | 60 / min per client | — | Reject |
 | Session validation (authenticated) | 1000 / min | — | Reject |
+| Public metadata, `/.well-known/*` (R17.7a) | — | 300 / min | Reject |
 
 - **R17.5** — Progressive lockout escalates: 1 min → 5 min → 15 min → 60 min. It **MUST** self-release (R10.2).
 - **R17.6** — Both identifier-scoped and source-scoped counters are required. Identifier-only limits do not stop password spraying across many accounts. Source-only limits do not stop distributed attacks on one account.
 - **R17.7** — Rate-limited responses use the generic envelope with `Retry-After`. They **MUST NOT** reveal which limit was hit, the remaining budget or whether the account exists. They send no other rate-limit header.
+- **R17.7a** — The public-metadata row covers every `/.well-known/*` route in §19.4. These routes need no identity and change only at key rotation (R5.30), so clients cache them. Their limit is per source only. It is high enough for a relying party that refetches on a cache miss, and it still bounds scraping.
 
 ### 17.4 Breached-credential checking
 
@@ -2254,6 +2256,7 @@ All of these **MUST** exist and pass.
 - Breached passwords are rejected; the provider never receives the full hash (R17.9).
 - A password that contains the account identifier or the service name is rejected (R5.12).
 - Rate-limit responses do not reveal which limit or remaining budget (R17.7).
+- `/.well-known/*` routes use the public-metadata bucket, not the registration bucket (R17.7a).
 
 **Privacy:**
 - Erasure destroys the DEK, and previously encrypted values are unrecoverable afterward (R15.16).
