@@ -57,7 +57,7 @@ Files it writes, all in the project unless noted:
 Network calls:
 
 - The hooks run `gh` read-only calls to api.github.com.
-- The watcher runs `git push` and `gh` calls to github.com and api.github.com. It pushes train branches, opens pull requests, merges a green pull request when `watcher.merge_mode` is `auto`, and cancels or re-runs CI runs per `runner_plan`.
+- The watcher runs `git push` and `gh` calls to github.com and api.github.com. It pushes train branches, opens pull requests, merges a green pull request when `watcher.merge_mode` is `auto`, pushes the release fold commit to the default branch when `watcher.release_fold` is true, and cancels or re-runs CI runs per `runner_plan`.
 - Nothing else is sent.
 
 ## Turn it off or remove it
@@ -115,6 +115,9 @@ An example:
 | `watcher.push_trains` | true | push the next joined train |
 | `watcher.open_prs` | true | open its ready PR; the body carries `.delivery/docs-summaries.md` (written by `join.py`) when present |
 | `watcher.merge_mode` | `auto` | `auto`: merge on green. `manual`: the owner merges and the watcher never merges. The hooks refuse a session's `gh pr merge` in both modes (DL-03) |
+| `watcher.release_fold` | false | after a merge, fold the change notes on the default branch in a temporary clone and push the fold commit `Release RELEASE-n: fold change notes`, never forced. A failure pushes nothing and is said once by the Stop hook (DL-133) |
+| `watcher.release_fold_commands` | `python3 scripts/delivery/change_notes.py fold` when that file exists | the fold commands; `{release}` = RELEASE-n, `{pr}` = PR number. A project may add a feature-spec fold and a docs index rebuild |
+| `watcher.release_fold_config` | unset | the `--config` path of the default fold command |
 | `watcher.merge_on_green` | true | `gh pr merge N --merge --match-head-commit SHA`, never `--auto`, only when the head is unchanged since the green run |
 | `watcher.merge_result` | `warn` | a green PR whose head is behind its base has an untested merge result (DS259). `warn`: print one line and merge as before. `update`: run `gh pr update-branch` and merge only after CI is green on the new head. GitHub's merge queue does the same, but only for organization-owned repositories |
 | `watcher.infra_retry` | false | when a run failed for an infrastructure reason (runner lost, startup failure, a failure before any project step, or a log line in `infra_retry_patterns`), re-run the failed jobs once and record a `ci.retry` event. A test failure is never retried (DS260) |

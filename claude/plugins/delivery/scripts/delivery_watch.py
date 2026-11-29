@@ -33,8 +33,10 @@ import json
 import os
 import re
 import shlex
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from datetime import datetime
 from pathlib import Path
@@ -888,6 +890,7 @@ class Watcher:
                                              "delivery_watch"))
             return False
         self._set_train(train, "merged")
+        self.release_fold(train)         # DL-133: a fold failure is recorded and never blocks what follows
         if self.after_merge(train):      # DP6: cleanup and smoke first; a failure stops the next push
             self.push_next(exclude=train["id"])
         return True
@@ -1045,6 +1048,123 @@ class Watcher:
                 return False
             self.mut(lambda led: L.add_event(led, "post_merge.ok", "%s %s" % (train["id"], key), "delivery_watch"))
         return True
+
+    # -- DL-133 (D362): the release fold on the default branch after a merge --
+    FOLD_MESSAGE = "Release %s: fold change notes"
+    FOLD_TIMEOUT = 600
+
+    def _git_here(self, cwd, args, timeout=120):
+        return self.sh.run(["git", *args], cwd=str(cwd), timeout=timeout)
+
+    def _fold_record(self, train: dict, state: str, detail: str = "") -> str:
+        """The release row's `fold` field: pushed, none (nothing to fold) or pending (it failed; the Stop hook says so once)."""
+        def fn(led):
+            for t in led.get("trains", []):
+                if t.get("id") == train["id"]:
+                    t["fold"] = {"state": state, "at": L.iso(self.now()), "detail": detail[:200]}
+            L.add_event(led, "fold.%s" % state, ("%s %s" % (train["id"], detail)).strip()[:160], "delivery_watch")
+        self.mut(fn)
+        train["fold"] = {"state": state, "detail": detail[:200]}
+        return state
+
+    def _fold_commands(self, fold: dict, checkout: Path, train: dict, name: str):
+        """The fold commands as argv lists, or a string that says why they cannot be read."""
+        cmds = fold["commands"]
+        if cmds is None:
+            if not (checkout / "scripts" / "delivery" / "change_notes.py").is_file():
+                return []
+            cmds = ["python3 scripts/delivery/change_notes.py fold"
+                    + (" --config %s" % shlex.quote(fold["config"]) if fold["config"] else "")]
+        out = []
+        for cmd in cmds:
+            try:
+                out.append(shlex.split(cmd.replace("{release}", name).replace("{pr}", str(train.get("pr"))),
+                                       posix=os.name != "nt"))
+            except ValueError as exc:
+                return "bad fold command %r: %s" % (cmd, exc)
+        return out
+
+    def release_fold(self, train: dict):
+        """DL-133 (D362): with `watcher.release_fold` on, fold the change notes on the default branch after a merge.
+
+        A temporary clone of this repository (never a session's working tree) checks out the default branch at the
+        merge commit, under the default branch's own name, so the version-edit guard of the commit hook sees the
+        fold commit on the default branch. The fold commands run there. No change: nothing is committed. Else one
+        commit, `Release RELEASE-n: fold change notes`, is pushed to the default branch, never forced. A refused
+        push fetches, folds again once on the new head and pushes again. A failed command, commit or second push
+        pushes nothing and records `fold.state` pending. Returns the recorded state, or None when the key is off."""
+        fold = C.release_fold(self.cfg)
+        if not fold["on"]:
+            return None
+        if self.dry:
+            self.out("dry-run: release fold after %s" % train["id"])
+            return None
+        base = self._default_branch()
+        name = H.release_name(train)
+        if name == "the train":
+            name = str(train.get("id"))
+        rc, url, _ = self.read(["git", "remote", "get-url", "origin"])
+        if rc != 0 or not url.strip():
+            return self._fold_record(train, "pending", "no origin remote")
+        info = self.gh_json(["pr", "view", str(train.get("pr")), "--json", "mergeCommit", *self.repo_args]) or {}
+        merge_sha = ((info.get("mergeCommit") if isinstance(info, dict) else None) or {}).get("oid")
+        ident = []
+        for key in ("user.name", "user.email"):
+            rc, val, _ = self.read(["git", "config", "--get", key])
+            if rc == 0 and val.strip():
+                ident += ["-c", "%s=%s" % (key, val.strip())]
+        rc, hooks, _ = self.read(["git", "config", "--get", "core.hooksPath"])
+        work = self.cfg.get("work_root")
+        tmp = Path(tempfile.mkdtemp(prefix="delivery-fold-", dir=work if work and os.path.isdir(work) else None))
+        try:
+            steps = [["clone", "--quiet", "--shared", "--no-checkout", str(self.root), str(tmp)],
+                     ["remote", "set-url", "origin", url.strip()]]
+            if rc == 0 and hooks.strip():
+                steps.append(["config", "core.hooksPath", hooks.strip()])
+            for args in steps:
+                code, out, err = self._git_here(tmp if args[0] != "clone" else self.root, args)
+                if code != 0:
+                    return self._fold_record(train, "pending", "git %s: %s" % (args[0], (err or out).strip()))
+            for attempt in (1, 2):
+                code, out, err = self._git_here(tmp, ["fetch", "--quiet", "origin", base])
+                if code != 0:
+                    return self._fold_record(train, "pending", "fetch: %s" % (err or out).strip())
+                at = merge_sha if attempt == 1 and merge_sha else "FETCH_HEAD"
+                code, out, err = self._git_here(tmp, ["checkout", "--quiet", "--force", "-B", base, at])
+                if code != 0:
+                    return self._fold_record(train, "pending", "checkout %s: %s" % (at[:12], (err or out).strip()))
+                cmds = self._fold_commands(fold, tmp, train, name)
+                if isinstance(cmds, str):
+                    return self._fold_record(train, "pending", cmds)
+                if not cmds:
+                    return self._fold_record(train, "none", "no fold command")
+                for argv in cmds:
+                    self.actions.append(argv)
+                    code, out, err = self.sh.run(argv, cwd=str(tmp), timeout=self.FOLD_TIMEOUT)
+                    if code != 0:
+                        return self._fold_record(train, "pending", "%s rc=%s %s" % (
+                            " ".join(argv)[:80], code, (err or out).strip()[:100]))
+                code, out, _ = self._git_here(tmp, ["status", "--porcelain"])
+                if code == 0 and not out.strip():
+                    return self._fold_record(train, "none", "nothing to fold")
+                for args in (["add", "--all"], [*ident, "commit", "--quiet", "-m", self.FOLD_MESSAGE % name]):
+                    self.actions.append(["git", *args])
+                    code, out, err = self._git_here(tmp, args)
+                    if code != 0:
+                        return self._fold_record(train, "pending", "git %s: %s" % (
+                            "commit" if "commit" in args else args[0], (err or out).strip()))
+                push = ["push", "--quiet", "origin", "HEAD:refs/heads/%s" % base]     # never --force
+                self.actions.append(["git", *push])
+                code, out, err = self._git_here(tmp, push)
+                if code == 0:
+                    return self._fold_record(train, "pushed", name)
+                if attempt == 2:
+                    return self._fold_record(train, "pending", "push refused twice: %s" % (err or out).strip())
+                self.mut(lambda led: L.add_event(led, "fold.retry", "%s push refused, folding again on the new head"
+                                                 % train["id"], "delivery_watch"))
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+        return None
 
     def pr_body(self, train) -> str:
         """The ready PR body: the train line, a `Carries: #x, #y` line from `cargo[].pr` (DL-15), then .delivery/docs-summaries.md when join.py wrote it (DOCSPEC R10.3,

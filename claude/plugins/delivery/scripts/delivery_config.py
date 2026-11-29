@@ -90,6 +90,19 @@ def ignore_workflows(cfg) -> list:
     return [x.strip() for x in v if isinstance(x, str) and x.strip()] if isinstance(v, list) else []
 
 
+def release_fold(cfg) -> dict:
+    """DL-133 (D362): `watcher.release_fold` (default false) turns on the release fold after a merge.
+    `watcher.release_fold_commands` (list of strings) are the fold commands; unset, the default is
+    `python3 scripts/delivery/change_notes.py fold` (with `--config` from `watcher.release_fold_config`) when
+    that script exists in the checkout. `{release}` and `{pr}` are filled in. A bad value reads as unset."""
+    w = _section(cfg, "watcher")
+    cmds = w.get("release_fold_commands")
+    cmds = [c.strip() for c in cmds if isinstance(c, str) and c.strip()] if isinstance(cmds, list) else None
+    conf = w.get("release_fold_config")
+    return {"on": w.get("release_fold") is True, "commands": cmds or None,
+            "config": conf.strip() if isinstance(conf, str) and conf.strip() else None}
+
+
 MERGE_RESULT_MODES = ("warn", "update")
 INFRA_RETRY_PATTERNS = ("Hash Sum mismatch", "Could not resolve host", "TLS handshake timeout", "502 Bad Gateway",
                         "The operation was canceled")
