@@ -699,6 +699,19 @@ def pc_bound_warning(text):
             'hardware step). If nothing needs this PC, launch it in the cloud with RemoteTrigger.' % m.group(1).strip()[:80])
 
 
+TASK_BRANCH_RE = re.compile(r'^[A-Z]{2,5}\d+-')
+
+
+def branch_name_warning(cfg, block):
+    """DL-132 (DS320): a note when the delivery block's `branch:` is not `<task-id>-<slug>`; None when it is,
+    when there is no `branch:` line, or when it is a release or integration branch (a join brief)."""
+    branch = str(block.get('branch') or '').strip()
+    if not branch or TASK_BRANCH_RE.match(branch) or H.is_release_branch(cfg, branch):
+        return None
+    return ('DL-132 the brief\'s branch "%s" is not <task-id>-<slug> (2 to 5 capitals, digits, a hyphen, a slug). '
+            'The hooks read the task from the name; rename the branch in the delivery block.' % branch[:80])
+
+
 def dl40_siblings(root, text, block):
     """DL-126: (task, area, [other open To do/Waiting task ids of that area]); None when no task or no area is known."""
     if not root:
@@ -766,6 +779,10 @@ def check_launch(cfg, ledger, data, where, root=None, notes=None):
     caps = cfg['caps']
     cap_cloud, cap_local = int(caps.get('cloud', 50)), int(caps.get('local', 3))
     cap_total = int(caps.get('total', cap_cloud + cap_local))
+    if notes is not None and H.check_on(cfg, 'DL-132'):
+        note = branch_name_warning(cfg, block)
+        if note:
+            notes.append(note)
     if where == 'local' and notes is not None and H.check_on(cfg, 'DL-127') and PC_BOUND_RE.search(text):
         note = pc_bound_warning(text)
         if note:
@@ -923,10 +940,13 @@ def main():
             if notes:
                 print(json.dumps({'systemMessage': 'luismc-delivery (warning, call allowed): ' + ' '.join(notes)}))
         elif tool == 'RemoteTrigger':
-            check_launch(cfg, ledger, data, 'cloud', root)
+            notes = []
+            check_launch(cfg, ledger, data, 'cloud', root, notes)
             note = check_postpone(ledger, data, at)
             if note:
-                print(json.dumps({'systemMessage': 'luismc-delivery (warning, call allowed): ' + note}))
+                notes.append(note)
+            if notes:
+                print(json.dumps({'systemMessage': 'luismc-delivery (warning, call allowed): ' + ' '.join(notes)}))
         elif tool == 'AskUserQuestion':
             check_question(cfg, ledger, data, at)
             if H.check_on(cfg, 'Q-5'):
