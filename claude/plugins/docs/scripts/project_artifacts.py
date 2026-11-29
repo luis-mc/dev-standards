@@ -3391,6 +3391,9 @@ def design_warnings(rec):
     return [('design.css', 'sets %s; page, surface and ink tokens are ignored (accents only)' % ', '.join(ign))] if ign else []
 
 
+NO_RENDER_NOTE = ('render comparison skipped (--no-render): committed HTML was not compared with a fresh render (INV-3)')
+
+
 def cmd_check(args):
     if R is None:
         raise Fail(2, 'render_artifacts.py cannot be imported: %s' % _RENDER_ERROR)
@@ -3402,14 +3405,18 @@ def cmd_check(args):
         rec = Record.load(d)
     else:
         _ctx, rec = load_for_read(args)
+    no_render = getattr(args, 'no_render', False)
     findings = validate_structure(rec) + replacement_char_findings(rec)
     for key, _kind, e in rec.artifacts():
         if not isinstance(key, str) or not KEY_RE.match(key) or not isinstance(e.get('file'), str):
             continue
         findings += check_html_findings(rec, key)
-        findings += fresh_render_findings(rec, key)
+        if not no_render:
+            findings += fresh_render_findings(rec, key)
     findings = sorted(set(findings))
     notes = setting_ignored_notes(session_root() or '.') + rule_copy_notes() + done_notes(rec) + release_notes(rec) + feature_url_notes(rec) + retired_notes(rec)
+    if no_render:
+        notes.append(NO_RENDER_NOTE)
     warnings = decision_warnings(rec) + lede_warnings(rec) + stale_lede_warnings(rec) + overdue_warnings(rec) + design_warnings(rec) + phases_warnings(rec)
     warnings += [('.delivery', m) for m in schema_warnings(session_root(str(rec.dir)))]
     if getattr(args, 'json_out', False):
@@ -4200,6 +4207,9 @@ def build_parser():
 
     s = sub.add_parser('check', parents=[j], help='the conformance checks of section 14')
     s.add_argument('--record', help='the record folder (docs/artifacts by default; or the repository containing it)')
+    s.add_argument('--no-render', action='store_true',
+                   help='skip the comparison of committed HTML with a fresh render (INV-3); for CI on a record '
+                        'rendered by another plugin version')
     s.set_defaults(func=cmd_check)
 
     s = sub.add_parser('pending', parents=[j], help='Full Progress to publish (with its publish copy) and queued events; exit 1 when any')
