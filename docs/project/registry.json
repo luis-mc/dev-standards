@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-11-29T09:34+00:00",
+  "updated": "2026-11-29T09:38+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -13432,11 +13432,11 @@
       "id": "DS325",
       "owner": "project",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "RELEASE: public files and AUTHSPEC decisions",
       "detail": "Join DS316 part 1 (licence, READMEs, manifests, marketplace, SECURITY, CONTRIBUTING, validate in CI) and DS319 (D372-D379); ready PR, CI, watcher merges on green, fold, record Live",
-      "expected": "29 Nov ~09:44",
-      "changed": "2026-11-29T09:28+00:00",
+      "expected": "29 Nov",
+      "changed": "2026-11-29T09:34+00:00",
       "release": 214,
       "phases": [
         {
@@ -13447,17 +13447,17 @@
         {
           "name": "join",
           "start": "2026-11-29T09:27+00:00",
-          "end": "2026-11-29T09:33+00:00"
+          "end": "2026-11-29T09:29+00:00"
         },
         {
           "name": "ci",
-          "start": "2026-11-29T09:33+00:00",
-          "end": "2026-11-29T09:42+00:00"
+          "start": "2026-11-29T09:29+00:00",
+          "end": "2026-11-29T09:33+00:00"
         },
         {
           "name": "merge",
-          "start": "2026-11-29T09:42+00:00",
-          "end": "2026-11-29T09:44+00:00"
+          "start": "2026-11-29T09:33+00:00",
+          "end": "2026-11-29T09:34+00:00"
         }
       ],
       "risk": {
@@ -13465,7 +13465,6 @@
         "minutes": 15
       },
       "started": "2026-11-29T09:15+00:00",
-      "expected_basis": "agents DS326 and DS327 from 09:18, ~27 min; then join, CI, merge",
       "pr": 314,
       "ci_runs": {
         "fetched_at": "2026-11-29T09:32+00:00",
@@ -13516,6 +13515,85 @@
       "changed": "2026-11-29T09:34+00:00",
       "rides": "DS325",
       "started": "2026-11-29T09:17+00:00"
+    },
+    {
+      "id": "DS328",
+      "owner": "project",
+      "app": "",
+      "status": "Waiting",
+      "item": "RELEASE: plugin portability and structure fixes",
+      "detail": "Join DS329 delivery, DS330 docs, DS331 project-setup (D346, D349-D353, D355, D356, D363, D364, D366, D368, D369); ready PR, CI, watcher merges on green, fold, record Live",
+      "expected": "29 Nov ~10:32",
+      "changed": "2026-11-29T09:38+00:00",
+      "release": 215,
+      "phases": [
+        {
+          "name": "agents",
+          "start": "2026-11-29T09:42+00:00",
+          "end": "2026-11-29T10:12+00:00"
+        },
+        {
+          "name": "join",
+          "start": "2026-11-29T10:12+00:00",
+          "end": "2026-11-29T10:20+00:00"
+        },
+        {
+          "name": "ci",
+          "start": "2026-11-29T10:20+00:00",
+          "end": "2026-11-29T10:30+00:00"
+        },
+        {
+          "name": "merge",
+          "start": "2026-11-29T10:30+00:00",
+          "end": "2026-11-29T10:32+00:00"
+        }
+      ],
+      "risk": {
+        "label": "fix round",
+        "minutes": 20
+      },
+      "started": "2026-11-29T09:35+00:00",
+      "expected_basis": "agents DS329-DS331 from 09:37, ~32 min; then join, CI, merge",
+      "waits_on": "work"
+    },
+    {
+      "id": "DS329",
+      "owner": "project",
+      "app": "",
+      "status": "Running",
+      "item": "Delivery plugin: skills, bash hooks, shared helpers, runner rules",
+      "detail": "D346, D349, D352, D353, D356, D366",
+      "expected": "29 Nov ~10:05",
+      "changed": "2026-11-29T09:35+00:00",
+      "expected_basis": "default ETA, other: 30 min",
+      "rides": "DS328",
+      "started": "2026-11-29T09:35+00:00"
+    },
+    {
+      "id": "DS330",
+      "owner": "project",
+      "app": "",
+      "status": "Running",
+      "item": "Docs plugin: hook names, bash hooks, short descriptions",
+      "detail": "D350, D352, D355, D363, D364",
+      "expected": "29 Nov ~10:05",
+      "changed": "2026-11-29T09:35+00:00",
+      "expected_basis": "default ETA, other: 30 min",
+      "rides": "DS328",
+      "started": "2026-11-29T09:35+00:00"
+    },
+    {
+      "id": "DS331",
+      "owner": "project",
+      "app": "",
+      "status": "Running",
+      "item": "Setup skills: split, short descriptions, owner values",
+      "detail": "D350, D351, D353, D364, D368, D369, D371 item 5",
+      "expected": "29 Nov ~10:05",
+      "changed": "2026-11-29T09:35+00:00",
+      "expected_basis": "default ETA, other: 30 min",
+      "rides": "DS328",
+      "started": "2026-11-29T09:35+00:00"
     },
     {
       "id": "DU1",
