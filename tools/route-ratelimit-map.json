@@ -1,12 +1,12 @@
 {
   "_comment": [
-    "Route -> §17.3 rate-limit bucket, required by R17.7g. This mapping cannot",
+    "Route -> §17.3 rate-limit bucket, required by R17.1. This mapping cannot",
     "be derived from the specification's prose: §19.4 lists paths and §17.3",
     "lists named actions, and nothing joins them mechanically. Declaring it here",
-    "is what makes R17.7g's CI assertion possible.",
+    "is what makes R17.1's CI assertion possible.",
     "",
     "Bucket names correspond to rows in §17.3. 'default' means the endpoint",
-    "inherits the registration bucket (5/hour/source) per R17.7g. A list means",
+    "inherits the registration bucket (5/hour/source). A list means",
     "the endpoint dispatches to a per-factor counter and every listed bucket",
     "applies to its own branch."
   ],
