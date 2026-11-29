@@ -89,7 +89,7 @@ exit, read the message, fix the cause and rerun.
    - renders every artifact that shows the task, and any other page whose look
      is older than the installed plugin's (R7.5)
    - removes the task's queued events
-   - writes the record to `docs/artifacts/` in the working tree
+   - writes the record to the record folder (ARTIFACTSPEC R4.37) in the working tree
 
    The plugin never commits or pushes the record; the project commits when it
    chooses.

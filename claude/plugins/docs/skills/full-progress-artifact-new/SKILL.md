@@ -8,7 +8,7 @@ effort: medium
 # Full-progress artifact — new
 
 Creates the project's one full-progress artifact from the record
-(`docs/artifacts/`, ARTIFACTSPEC 1.8.0). The script is the only writer of
+(the record folder (ARTIFACTSPEC R4.37)). The script is the only writer of
 `manifest.json` and `registry.json`. Never edit either by hand.
 
 Every command below is
@@ -23,16 +23,16 @@ allows 200 publishes per account per day and every republish counts. Feature
 artifacts are standalone HTML files in the repository. Full Progress links to
 them as local files.
 
-The record lives in `docs/artifacts/` of the session's working tree
-(`python "${CLAUDE_PLUGIN_ROOT}/scripts/project_artifacts.py" worktree` prints
+The record lives in the record folder (ARTIFACTSPEC R4.37) of the session's working tree
+(`python "${CLAUDE_PLUGIN_ROOT}/scripts/project_artifacts.py" path` prints
 the directory). The plugin writes the files there and stops. It never commits,
-pushes or otherwise writes git state. The project commits `docs/artifacts/`
+pushes or otherwise writes git state. The project commits the record folder
 when it chooses. Edit content in a scratch directory outside the repository
 and pass it to the script. Never edit the record files by hand.
 
 ## Steps
 
-1. **Look first.** If `docs/artifacts/manifest.json` exists (in the repo or on
+1. **Look first.** If `manifest.json` in the record folder exists (in the repo or on
    the default branch) and has a `full_progress_artifact`, the project already
    has one. Do not run `init` (it refuses). Say so, and go to step 5 to extend
    its content or to publish it.

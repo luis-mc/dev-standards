@@ -52,7 +52,7 @@ structure stylesheet by hand.
      renderer includes `${CLAUDE_PLUGIN_ROOT}/templates/project-artifact.css`
      unchanged.
    - A token block that is incomplete (R5.11): complete a copy of
-     `docs/artifacts/design.css` in a scratch directory to the contract in
+     `design.css` of the record folder (ARTIFACTSPEC R4.37) in a scratch directory to the contract in
      `${CLAUDE_PLUGIN_ROOT}/design/DESIGN.md`, then run `design set <file>`.
    - Missing full-progress artifact with feature artifacts present (INV-2): run
      `full-progress-artifact-new`.
@@ -76,7 +76,7 @@ older format migrates with `render`.
 ## Finished features
 
 A feature whose tasks are all Live or Dropped, with no open decision, can be
-retired to free `docs/artifacts` (ARTIFACTSPEC §4.10). Offer this to the owner.
+retired to free the record folder (ARTIFACTSPEC §4.10, R4.37). Offer this to the owner.
 `retire KEY` is a dry run that lists what would go. `retire KEY --yes`
 retires the feature (see `feature-artifact-new`, "Retire a finished feature").
 Damage to a retired record (a missing archive, an unknown owner) is reported as
