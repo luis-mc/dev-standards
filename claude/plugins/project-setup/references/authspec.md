@@ -1459,7 +1459,7 @@ The counters are independent. Exceeding any one triggers its own response.
 | Password reset request | 3 / hour | 10 / hour | Silent throttle |
 | Registration | — | 5 / hour | Challenge seam (§17.6) |
 | Email verification resend | 3 / hour | 20 / hour | Silent throttle |
-| **Admin login** | **3 failures / 15 min** | 10 / 15 min | Lock + **staff alert** |
+| **Admin login** | **3 failures / 15 min** | 10 / 15 min | Temporary block that self-releases after 15 min + **staff alert**. The block is the failure counter only: `admin` has no `locked` state and gains no field |
 | Data export request | 1 / 24 h | — | Reject |
 | Service token issuance | 60 / min per client | — | Reject |
 | Session validation (authenticated) | 1000 / min | — | Reject |
