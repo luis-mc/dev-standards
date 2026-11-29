@@ -14,6 +14,11 @@ FILES = [
     'tech-stack-setup/assets/stack-profile.md',
     'claude-setup/SKILL.md',
 ]
+# D351: the text SKILL.md moved to references/*.md is checked the same way.
+FILES += sorted(os.path.relpath(os.path.join(d, n), SKILLS)
+               for d in (os.path.join(SKILLS, 'tech-stack-setup/references'),
+                         os.path.join(SKILLS, 'claude-setup/references'))
+               if os.path.isdir(d) for n in os.listdir(d) if n.endswith('.md'))
 # "STACKSPEC 8.1.0", "**`STACKSPEC` 8.1.0**", "`STACKSPEC <8.1.0>`"
 CURRENT = re.compile(r"STACKSPEC`?\*{0,2}\s+`?<?\d+\.\d+\.\d+")
 
