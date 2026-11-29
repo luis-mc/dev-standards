@@ -2,6 +2,10 @@
 
 The oldest change-log entries of [artifactspec.md](artifactspec.md), newest first. The release fold moves them here when the doc holds more than 20 (DOCSPEC R7.7). Do not edit by hand.
 
+**1.20.2 — 2026-11-07.**
+
+- R5.46: a release with no Expected and no timed phases is headed `RELEASE-<n> · not scheduled`.
+
 **1.20.1 — 2026-11-07.**
 
 - R8.8: the stop state's temp file is removed when a write fails, stale ones are swept, and a write that cannot finish is skipped with a warning (AR60).

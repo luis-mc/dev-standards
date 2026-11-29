@@ -1,7 +1,7 @@
 # ARTIFACTSPEC — Project Artifacts Specification
 
 **Status:** Normative
-**Version:** 1.35.1
+**Version:** 1.36.0
 **Applies to:** every project that keeps feature artifacts and a full-progress artifact with the `luismc-docs` plugin
 **Audience:** Claude Code sessions in those projects, and the implementers of `luismc-docs`
 **Owner:** Luis Carvalho
@@ -105,6 +105,10 @@ sections are never renumbered to close a gap. Invariants are numbered
 
 ### 0.4 What changed in 1.1.0
 
+**1.36.0 — 2026-11-29.**
+
+- ARTIFACTSPEC takes the rules the artifacts feature spec alone stated (D359, D382): read-only `gh` calls (R4.13), a missing accent token is refused (R5.11), UTF-8 in the first 1024 bytes of every page (R5.29), the RELEASE-n lede warning (R5.37), the `--local` folder forms and `CLAUDE_ARTIFACTS_NO_OPEN` (R9.7), the `--pr` clear and tie order (R5.55, R5.56), live CI runs (new R5.68 to R5.70) and the default Expected by task type (new R6.16). R13.3 now says CI runs `check --no-render` on this repository's record (D381).
+
 **1.35.1 — 2026-11-29.**
 
 - The CI runs Where chip names the pool kind `Runner pool`, not `Linux pool`, because the Linux pool was removed (D367). R5.51 shows the new example.
@@ -181,10 +185,6 @@ sections are never renumbered to close a gap. Invariants are numbered
 **1.21.0 — 2026-11-13.**
 
 - R6.12, R6.13: in Full Progress every checklist group and every At a glance group starts closed, so the page opens as a list of headings with counts; feature artifacts keep their open rule (DL313).
-
-**1.20.2 — 2026-11-07.**
-
-- R5.46: a release with no Expected and no timed phases is headed `RELEASE-<n> · not scheduled`.
 
 Older entries are in [artifactspec.history.md](artifactspec.history.md).
 
