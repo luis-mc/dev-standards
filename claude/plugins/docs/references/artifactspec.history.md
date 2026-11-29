@@ -2,6 +2,12 @@
 
 The oldest change-log entries of [artifactspec.md](artifactspec.md), newest first. The release fold moves them here when the doc holds more than 20 (DOCSPEC R7.7). Do not edit by hand.
 
+**1.20.1 — 2026-11-07.**
+
+- R8.8: the stop state's temp file is removed when a write fails, stale ones are swept, and a write that cannot finish is skipped with a warning (AR60).
+- R8.18, R9.8, R9.10: the hourly fail-safe applies only while work is open (a task is Running, Waiting or Needs you); a release change is still published at once (AR61, decision D20).
+- R6.6 accepts `DD Mon HH:MM` and an empty Expected on To do and On hold rows. R9.11 names the refresh, publish and mark-published steps.
+
 **1.20.0 — 2026-11-04.**
 
 - `--release` takes the next number past the delivery ledger (read only), `--release N` sets or corrects a number and refuses one in use, `--phase` accepts a phase that crosses midnight, and the R5.45 check gives the exact `--release` command when the ledger shows the Item's number is the real one (R5.40, R5.42a, R5.45).

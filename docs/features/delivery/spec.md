@@ -4,7 +4,7 @@ title: Delivery guard rails
 apps: [luismc-delivery, luismc-project-setup]
 topics: [delivery, hooks, ci]
 status: live
-version: 0.60.0
+version: 0.60.1
 owner: agents
 type: reference
 code:
@@ -598,6 +598,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.60.1 | 2026-11-29 | RELEASE-217 | R5.36c to R5.36e, R5.74 to R5.83 and R5.85 to R5.89 cite their DL rows and keep only this repository's detail (D359). Option 4 is stated once in R13.30 to R13.36 and R13.41, R13.43, R13.44; R13.40, R13.42, R13.45 and R13.51 to R13.56 point there. | DS337 |
 | 0.60.0 | 2026-11-29 | RELEASE-216 | The watcher can run the release fold on the default branch after a merge (DL-133, watcher.release_fold, default off).<br>R5.53 and R13.76 are removed: the Linux runner pool is gone (D367). R13.89 drops the pool-refresh ETA kind. | DS334, DS335 |
 | 0.59.3 | 2026-11-29 | RELEASE-215 | D349: /delivery-ci-setup and /delivery-onboard are skills of luismc-delivery (skills/<name>/SKILL.md), not commands. The slash names stay the same. | DS329 |
 | 0.59.2 | 2026-11-29 | RELEASE-213 | R5.82 and R5.84 cite DL-125 and DL-128; R5.8 cites delivery-speed R5.24; the Option 4 starter is called the fallback starter; drop a dead work-file link and a project short name. | DS324 |
@@ -617,6 +618,5 @@ Written by the release fold. Do not edit by hand.
 | 0.48.0 | 2026-11-25 | RELEASE-179 | R5.73: /delivery-onboard writes warn-mode config and ledger for a project with none; asks the merge mode, no default. | DP10 |
 | 0.47.0 | 2026-11-25 | RELEASE-178 | R5.72: long_pole_globs and update_state_files leave the config schema and the shipped config; old files warn and are ignored. | DP3 |
 | 0.46.0 | 2026-11-25 | RELEASE-177 | R5.70: the warn report counts a rule once per session; blocks.log lines carry the session as a fifth column. | DP17 |
-| 0.45.0 | 2026-11-25 | RELEASE-176 | Merge mode: watcher.merge_mode auto (default, merge on green) or manual (the owner merges); the hook refuses an agent merge in manual; /delivery-ci-setup asks it (R5.71). | DP16 |
 
 Older rows are in [history.md](history.md).

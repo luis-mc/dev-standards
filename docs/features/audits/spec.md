@@ -4,7 +4,7 @@ title: Audit skills (luismc-audits)
 apps: [luismc-audits]
 topics: [audits, models]
 status: live
-version: 0.1.4
+version: 0.1.5
 owner: agents
 type: reference
 code:
@@ -102,6 +102,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.1.5 | 2026-11-29 | RELEASE-217 | R5.4 cites models R5.1 for the front-matter match instead of restating it. No rule changes. | DS339 |
 | 0.1.4 | 2026-11-29 | RELEASE-215 | Shorter skill descriptions, use case first (D350). | DS331 |
 | 0.1.3 | 2026-11-29 | RELEASE-213 | The two audit skills name AUTHSPEC without a version number and cite sections that exist. | DS314 |
 | 0.1.2 | 2026-11-27 | RELEASE-211 | Test paths only: the tests that lived in tools/ now sit in their plugin's tests/ folder (DS307). No requirement changes. | DS307 |

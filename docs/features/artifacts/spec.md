@@ -4,7 +4,7 @@ title: Project artifacts
 apps: [luismc-docs]
 topics: [artifacts]
 status: live
-version: 0.28.0
+version: 0.28.1
 owner: agents
 type: reference
 code:
@@ -371,6 +371,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.28.1 | 2026-11-29 | RELEASE-217 | The CI runs example chip reads Runner pool (D367); rows that restate ARTIFACTSPEC cite it and hold no rule text (D359). | DS338 |
 | 0.28.0 | 2026-11-29 | RELEASE-216 | ARTIFACTSPEC R5.67: repository-wide decisions live in content/project/decisions.json, written by export-content and edit-content project; decision IDs are one series across the record (D358). | DS333 |
 | 0.27.3 | 2026-11-29 | RELEASE-215 | The artifacts hook scripts are renamed to hook_<event>[_<purpose>].py (D355): hook_post_tool_use.py, hook_stop_artifacts.py, hook_user_prompt_submit.py. | DS330 |
 | 0.27.2 | 2026-11-29 | RELEASE-213 | Name the record folder as record_dir (default docs/project); drop the retired artifact page and the old plugin history line. | DS324 |
@@ -390,6 +391,5 @@ Written by the release fold. Do not edit by hand.
 | 0.20.0 | 2026-11-26 | RELEASE-187 | A release takes its PR and waits-on from the delivery ledger and git when unset (R5.29). | DL420 |
 | 0.19.0 | 2026-11-26 | RELEASE-183 | The Full Progress timeline draws a release tree: a PR carries its releases, dashed arrows show a release waiting on a release, and a table lists them. New release fields --pr, --release-start, --release-waits-on (R5.26 to R5.28). | DS256 |
 | 0.18.0 | 2026-11-25 | RELEASE-175 | A --no-release reason that names shipping or a release is refused (R5.47a); work that ships rides a release. Plugin: claude/plugins/docs/.claude-plugin/plugin.json<br>Default Expected by task type (R5.24); an open row past its Expected warns once, then overdue-sweep moves it to Needs you after 60 minutes (R5.25). Plugin files changed: claude/plugins/docs/.claude-plugin/plugin.json.<br>Full Progress adds a Warn mode section with one line when a project runs the delivery rules in warn mode (reads .delivery/warn-report.json). | DP13, DP7, DP8 |
-| 0.17.1 | 2026-11-24 | RELEASE-171 | Two checking skills move to the haiku model profile. Plugin: claude/plugins/docs/.claude-plugin/plugin.json. | MP10 |
 
 Older rows are in [history.md](history.md).

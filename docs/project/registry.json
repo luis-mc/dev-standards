@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-11-29T11:08+00:00",
+  "updated": "2026-11-29T17:30+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -13740,32 +13740,32 @@
       "id": "DS336",
       "owner": "project",
       "app": "",
-      "status": "Waiting",
+      "status": "Live",
       "item": "RELEASE-217: one home per rule; pool leftovers; record check",
       "detail": "D359: the shipped spec is the home of a rule; feature specs cite IDs. Pool leftovers of D367 in the delivery plugin. The record check step in spec-lint (D371 item 4).",
-      "expected": "29 Nov ~12:29",
-      "changed": "2026-11-29T11:08+00:00",
+      "expected": "29 Nov",
+      "changed": "2026-11-29T17:30+00:00",
       "release": 217,
       "phases": [
         {
           "name": "agents",
-          "start": "2026-11-29T11:20+00:00",
-          "end": "2026-11-29T12:05+00:00"
+          "start": "2026-11-29T11:08+00:00",
+          "end": "2026-11-29T11:26+00:00"
         },
         {
           "name": "join",
-          "start": "2026-11-29T12:05+00:00",
-          "end": "2026-11-29T12:15+00:00"
+          "start": "2026-11-29T11:26+00:00",
+          "end": "2026-11-29T11:31+00:00"
         },
         {
           "name": "ci",
-          "start": "2026-11-29T12:15+00:00",
-          "end": "2026-11-29T12:27+00:00"
+          "start": "2026-11-29T11:31+00:00",
+          "end": "2026-11-29T11:42+00:00"
         },
         {
           "name": "merge",
-          "start": "2026-11-29T12:27+00:00",
-          "end": "2026-11-29T12:29+00:00"
+          "start": "2026-11-29T11:42+00:00",
+          "end": "2026-11-29T11:44+00:00"
         }
       ],
       "risk": {
@@ -13773,19 +13773,52 @@
         "minutes": 15
       },
       "started": "2026-11-29T11:05+00:00",
-      "expected_basis": "agents DS337-DS340 from 11:08, about 55 min; then join, CI, merge",
-      "waits_on": "work"
+      "pr": 317,
+      "ci_runs": {
+        "fetched_at": "2026-11-29T11:28+00:00",
+        "runs": [
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/46257346446",
+            "created": "2026-11-29T11:27:42Z",
+            "updated": "2026-11-29T11:28:00Z",
+            "branch": "DS336-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "template-build",
+            "state": "running",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/46257346403",
+            "created": "2026-11-29T11:27:42Z",
+            "updated": "2026-11-29T11:27:49Z",
+            "branch": "DS336-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "spec-lint",
+            "state": "running",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/46257346479",
+            "created": "2026-11-29T11:27:42Z",
+            "updated": "2026-11-29T11:27:57Z",
+            "branch": "DS336-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          }
+        ]
+      }
     },
     {
       "id": "DS337",
       "owner": "project",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "One home per rule: DELIVERYSPEC and its feature specs",
       "detail": "D359 for delivery, delivery-speed, lifecycle and test-cost.",
-      "expected": "29 Nov ~11:35",
-      "changed": "2026-11-29T11:05+00:00",
-      "expected_basis": "default ETA, other: 30 min",
+      "expected": "29 Nov",
+      "changed": "2026-11-29T17:30+00:00",
       "rides": "DS336",
       "started": "2026-11-29T11:05+00:00"
     },
@@ -13793,12 +13826,11 @@
       "id": "DS338",
       "owner": "project",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "One home per rule: DOCSPEC, ARTIFACTSPEC and their feature specs",
       "detail": "D359 for docs, artifacts and specs.",
-      "expected": "29 Nov ~11:35",
-      "changed": "2026-11-29T11:05+00:00",
-      "expected_basis": "default ETA, other: 30 min",
+      "expected": "29 Nov",
+      "changed": "2026-11-29T17:30+00:00",
       "rides": "DS336",
       "started": "2026-11-29T11:05+00:00"
     },
@@ -13806,12 +13838,11 @@
       "id": "DS339",
       "owner": "project",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "One home per rule: STACKSPEC, AUTHSPEC and their feature specs",
       "detail": "D359 for project-setup, models, agents, audits and transcript-folds.",
-      "expected": "29 Nov ~11:35",
-      "changed": "2026-11-29T11:05+00:00",
-      "expected_basis": "default ETA, other: 30 min",
+      "expected": "29 Nov",
+      "changed": "2026-11-29T17:30+00:00",
       "rides": "DS336",
       "started": "2026-11-29T11:05+00:00"
     },
@@ -13819,12 +13850,11 @@
       "id": "DS340",
       "owner": "project",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "Pool leftovers in the delivery plugin; record check in spec-lint",
       "detail": "D367 leftovers: delivery-ci-setup steps, the integration-pool twin job and its test. D371 item 4: spec-lint checks this record. README record folder wording.",
-      "expected": "29 Nov ~11:35",
-      "changed": "2026-11-29T11:05+00:00",
-      "expected_basis": "default ETA, other: 30 min",
+      "expected": "29 Nov",
+      "changed": "2026-11-29T17:30+00:00",
       "rides": "DS336",
       "started": "2026-11-29T11:05+00:00"
     },

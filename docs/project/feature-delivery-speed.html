@@ -969,10 +969,10 @@ details.status-fold.release-group > summary { color: var(--ink); }
 </head>
 <body>
 <div class="layout"><nav aria-label="Contents" class="contents"><button class="contents-toggle" id="contents-toggle" type="button" aria-expanded="true" aria-controls="contents-links"><span class="contents-toggle-icon" aria-hidden="true">&lsaquo;</span><span class="contents-toggle-label">Hide contents</span></button><div class="contents-title">Contents</div><div class="contents-links" id="contents-links"><a href="#s0"><b>0</b>Status and checklist</a><a href="#s1"><b>1</b>What and why</a><a href="#s2"><b>2</b>The plan (rewritten prompt)</a><a href="#s3"><b>3</b>Decisions</a><a href="#s4"><b>4</b>History</a></div><button class="theme-toggle" id="theme-toggle" type="button">Light / dark</button></nav><main>
-<header class="artifact-header"><span class="gen-badge" data-gen-state="latest">luismc-docs 2.32.1 <span class="gen-flag gen-latest">latest</span></span><div class="artifact-kind">Feature artifact &middot; dev-standards</div><h1>Feature: Delivery speed</h1><p>Each delivery layer does only its share, so a finished change goes live sooner</p><div class="artifact-meta">dev-standards &middot; feature artifact</div></header>
+<header class="artifact-header"><span class="gen-badge" data-gen-state="update">luismc-docs 2.32.1 <span class="gen-flag gen-update">update: 2.35.0</span></span><div class="artifact-kind">Feature artifact &middot; dev-standards</div><h1>Feature: Delivery speed</h1><p>Each delivery layer does only its share, so a finished change goes live sooner</p><div class="artifact-meta">dev-standards &middot; feature artifact</div></header>
 <section id="s0"><h2><span class="section-number">&sect; 0</span>Status and checklist</h2>
-<p class="last-update">Last update: <time datetime="2026-11-29T10:57+00:00">29 Nov 10:57</time> (Lisbon)</p>
-<p class="full-progress-published">Full Progress published: <a href="https://claude.ai/artifact/Niw1dVxGJczpzPrnyg2arv">29 Nov 10:59</a> (Lisbon)</p>
+<p class="last-update">Last update: <time datetime="2026-11-29T17:29+00:00">29 Nov 17:29</time> (Lisbon)</p>
+<p class="full-progress-published">Full Progress published: <a href="https://claude.ai/artifact/Niw1dVxGJczpzPrnyg2arv">29 Nov 11:29</a> (Lisbon)</p>
 <p class="lede">Live: RELEASE-156 (luismc-delivery 1.51.0, 20 Nov): red release runs finish, rerun narrowing for every test job, test guardrails G1-G7. Waiting: DL346-DL348 on the new pool (about 23 Nov); then DL349.</p>
 <div class="at-a-glance">
 <details class="glance-group glance-you" data-glance="you" open><summary><span class="glance-label">Needs you</span><span class="fold-count">0 tasks</span></summary>
@@ -1449,6 +1449,123 @@ details.status-fold.release-group > summary { color: var(--ink); }
 </section>
 <section id="s3"><h2><span class="section-number">&sect; 3</span>Decisions</h2>
 <div class="decision-list">
+<article class="decision decision-decided" data-decision="D387">
+<h3 class="decision-head"><span class="decision-id">D387</span> <span class="decision-question">What happens to the delivery helper copies that differ (D356)?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS328</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Leave them</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">No behaviour risk; the duplication remains</p>
+<blockquote class="decision-words">&ldquo;Leave them (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Unify with tests</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Pick one behaviour per helper and change the callers</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D386">
+<h3 class="decision-head"><span class="decision-id">D386</span> <span class="decision-question">Which model profile do the delivery-ci-setup and delivery-onboard skills use?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS328</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Mechanical: Sonnet, medium</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">Both ask questions and write config from fixed rules</p>
+<blockquote class="decision-words">&ldquo;Mechanical: Sonnet, medium (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Judgment: Opus, medium</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">The stronger model; costs more</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D385">
+<h3 class="decision-head"><span class="decision-id">D385</span> <span class="decision-question">Which label does the renderer print for the runner kind pool?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS336</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Runner pool</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">Matches the runner kind name run reports use</p>
+<blockquote class="decision-words">&ldquo;Runner pool (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Shared runner</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Matches the guide name</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Self-hosted</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">The GitHub term</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D384">
+<h3 class="decision-head"><span class="decision-id">D384</span> <span class="decision-question">How is a secret scan false positive on a constant name handled?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS332</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Keep as done</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">Rename the constant and list the one old commit in the scan ignore file; briefs tell agents to avoid such names</p>
+<blockquote class="decision-words">&ldquo;Keep as done (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Narrow the rule</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Also stop flagging short plain-word values</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Never add ignore lines unattended</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Stop and ask before adding an ignore line</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D383">
+<h3 class="decision-head"><span class="decision-id">D383</span> <span class="decision-question">Turn on the watcher release fold (DL-133) in this repository?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS336</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Turn on after RELEASE-217</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">Set watcher.release_fold with the fold commands of this repository and watch the first fold</p>
+<blockquote class="decision-words">&ldquo;Turn on after RELEASE-217 (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Keep off</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">The session keeps folding by hand</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D382">
+<h3 class="decision-head"><span class="decision-id">D382</span> <span class="decision-question">Finish the one-home rule (D359) for the artifacts feature spec?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS336</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Finish in next release</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">One more small release on ARTIFACTSPEC and the artifacts feature spec</p>
+<blockquote class="decision-words">&ldquo;Finish in next release (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Stop here</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">The remaining duplicates stay</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D381">
+<h3 class="decision-head"><span class="decision-id">D381</span> <span class="decision-question">How does CI check the record of this repository (ARTIFACTSPEC R13.3), given a render compare always differs there?</span></h3>
+<p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS336</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Check without render compare</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 29 Nov</span></div>
+<p class="decision-summary">A check mode for CI runs every record invariant except the HTML render comparison; spec-lint runs it</p>
+<blockquote class="decision-words">&ldquo;Check without render compare (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Drop R13.3</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Retire the rule; hooks check the record in a session</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Leave open</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Keep the text with no CI step</p>
+</div>
+</div>
+</article>
 <article class="decision decision-decided" data-decision="D380">
 <h3 class="decision-head"><span class="decision-id">D380</span> <span class="decision-question">How do the fixes ship?</span></h3>
 <p class="decision-meta">Asked 29 Nov · Decided 29 Nov · Task DS313</p>

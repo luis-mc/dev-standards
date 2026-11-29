@@ -1,7 +1,7 @@
 # ARTIFACTSPEC — Project Artifacts Specification
 
 **Status:** Normative
-**Version:** 1.35.0
+**Version:** 1.35.1
 **Applies to:** every project that keeps feature artifacts and a full-progress artifact with the `luismc-docs` plugin
 **Audience:** Claude Code sessions in those projects, and the implementers of `luismc-docs`
 **Owner:** Luis Carvalho
@@ -105,6 +105,10 @@ sections are never renumbered to close a gap. Invariants are numbered
 
 ### 0.4 What changed in 1.1.0
 
+**1.35.1 — 2026-11-29.**
+
+- The CI runs Where chip names the pool kind `Runner pool`, not `Linux pool`, because the Linux pool was removed (D367). R5.51 shows the new example.
+
 **1.35.0 — 2026-11-29.**
 
 - New R5.67 (D358): repository-wide decisions live in `content/project/decisions.json`, written by `export-content project` and `edit-content project`. Decision IDs are one series across the record; Full Progress and `decisions.md` list project decisions.
@@ -181,12 +185,6 @@ sections are never renumbered to close a gap. Invariants are numbered
 **1.20.2 — 2026-11-07.**
 
 - R5.46: a release with no Expected and no timed phases is headed `RELEASE-<n> · not scheduled`.
-
-**1.20.1 — 2026-11-07.**
-
-- R8.8: the stop state's temp file is removed when a write fails, stale ones are swept, and a write that cannot finish is skipped with a warning (AR60).
-- R8.18, R9.8, R9.10: the hourly fail-safe applies only while work is open (a task is Running, Waiting or Needs you); a release change is still published at once (AR61, decision D20).
-- R6.6 accepts `DD Mon HH:MM` and an empty Expected on To do and On hold rows. R9.11 names the refresh, publish and mark-published steps.
 
 Older entries are in [artifactspec.history.md](artifactspec.history.md).
 
