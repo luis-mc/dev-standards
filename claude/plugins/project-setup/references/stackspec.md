@@ -1,7 +1,7 @@
 # Product Invariants Specification
 
 **Spec ID:** `STACKSPEC`
-**Version:** 8.10.0
+**Version:** 8.11.0
 **Status:** Binding
 **Applies to:** every new product built by this organization
 
@@ -60,6 +60,11 @@ records the choice in its Stack Profile (§18). This document does not name or
 rank vendors.
 
 ### 0.1 What changed
+
+**8.11.0 — 2026-11-29.**
+
+- Section 20 gives the reason a promotion from `CHOICE` is always major: it always grades products that were conforming (D369).
+- Section 16: a replaced doc is deleted, not archived; git keeps its history. A product needs no `docs/archive/` folder (D364).
 
 **8.10.0 — 2026-11-29.**
 

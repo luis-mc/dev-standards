@@ -4,7 +4,7 @@ title: Project setup (luismc-project-setup)
 apps: [luismc-project-setup]
 topics: [stack, auth, delivery, models, testing, ci]
 status: live
-version: 0.20.2
+version: 0.21.0
 owner: agents
 type: reference
 code:
@@ -217,6 +217,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.21.0 | 2026-11-29 | RELEASE-215 | claude-setup and tech-stack-setup keep their flow in SKILL.md and read tables and long procedures from references/*.md (D351). Shorter skill descriptions (D350). claude-setup reads the marketplace source at run time (D353) and copies the delivery plugin's clarifying-questions.md instead of its own copy (D368). The SessionStart hook declares shell bash (D352). STACKSPEC drops docs/archive/ (D364) and gives the reason a CHOICE promotion is major (D369). AUTHSPEC R2.1-R2.5 move to auth-setup as guidance (D371). | DS331 |
 | 0.20.2 | 2026-11-29 | RELEASE-213 | R5.24 takes the DL-73 wording: who opens a ready PR is DL-08, who merges is DL-03. | DS324 |
 | 0.20.1 | 2026-11-27 | RELEASE-211 | Test paths only: the tests that lived in tools/ now sit in their plugin's tests/ folder (DS307). No requirement changes. | DS307 |
 | 0.20.0 | 2026-11-27 | RELEASE-210 | STACKSPEC and AUTHSPEC paths move to the plugin's references/ and three scripts to its scripts/; R5.15: claude-setup writes clarifying-questions.md only for a user-level setup and removes an unchanged project copy. | DS305 |
