@@ -934,7 +934,7 @@ written as a content section.
   the one it replaces (R5.18).
 - **R5.16** — A decision has 2 to 6 options with unique labels (compared
   without case); a yes/no question lists Yes and No as its options. At most one
-  option is `recommended`. `status` is `decided` or `open`. A `decided`
+  option is `recommended`. `status` (the decision status) is `decided` or `open`. A `decided`
   decision has `chosen` equal to one option's label and `decided` a date not
   before `asked`. An `open` decision has `chosen` and `decided` null and no
   `owner_words`.
@@ -1534,6 +1534,8 @@ double-click.
 ## 6. Statuses and the checklist
 
 ### 6.1 Statuses
+
+These are the task statuses. A decision has its own decision status (R5.16), and a feature spec has a spec status (DOCSPEC R4.2).
 
 | Status | Meaning |
 |---|---|

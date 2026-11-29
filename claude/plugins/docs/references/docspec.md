@@ -224,7 +224,7 @@ These are the owner's choices of 31 October 2026, from the documentation standar
   - `title`
   - `apps`
   - `topics`
-  - `status` (`proposed`, `building`, `live` or `retired`)
+  - `status`, the spec status (`proposed`, `building`, `live` or `retired`). It is not a task status of ARTIFACTSPEC.
   - `version` (x.y.z)
   - `owner` (`owner` or `agents`)
   - `type` (a Diataxis type)
