@@ -40,6 +40,9 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import delivery_common as dc  # noqa: E402
+
 HEAVY_SECONDS = 180
 MEASURE_DAYS = 30
 TIMES_PATH = ".delivery/suite-times.json"
@@ -127,8 +130,7 @@ def write_times(root: Path, data: dict) -> None:
     os.replace(tmp, path)
 
 
-def now_iso() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+now_iso = dc.utc_now  # D356: the one definition is delivery_common.utc_now
 
 
 def age_days(record: dict) -> float | None:

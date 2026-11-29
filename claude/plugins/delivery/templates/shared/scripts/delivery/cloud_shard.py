@@ -56,13 +56,13 @@ except ImportError:  # Windows: no peak memory
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import shard_table  # noqa: E402
+import delivery_common as dc  # noqa: E402
 
 TAIL_LINES = 40
 OS_NAMES = {"linux": "linux", "win32": "windows", "darwin": "macos"}
 
 
-def now_iso() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+now_iso = dc.utc_now  # D356: the one definition is delivery_common.utc_now
 
 
 def this_os() -> str:
