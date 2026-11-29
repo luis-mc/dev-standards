@@ -1630,7 +1630,7 @@ Staff alerts are immediate and go through a channel outside the application (R12
 | DELETE | `/v1/me/credentials/federated/{id}` | `credential.write` | **yes** |
 | POST | `/v1/me/recovery-codes` | `credential.write` | **yes** |
 | GET | `/v1/me/sessions` | `session.read` | no |
-| DELETE | `/v1/me/sessions/{id}` | `session.revoke` | **yes** |
+| DELETE | `/v1/me/sessions/{id}` | `session.revoke` | no |
 | GET | `/v1/me/devices` | `device.read` | no |
 | DELETE | `/v1/me/devices/{id}` | `device.revoke` | **yes** |
 | GET | `/v1/me/security-events` | `profile.read` | no |
