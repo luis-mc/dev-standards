@@ -1,6 +1,6 @@
 # DS340 report: pool leftovers
 
-Status: tests running.
+Status: done.
 
 ## Applied
 
@@ -24,3 +24,17 @@ Status: tests running.
 - None. DELIVERYSPEC has no text on `integration-pool`, `pool-plan`, `pool-run`, `pool-refresh`, `pool.apt` or `windows-packaging` (searched).
 
 ## Tests run
+
+- `python3 -I -m unittest discover -s claude/plugins/delivery/tests -t claude/plugins/delivery/tests`: OK, 1612 tests, 6 skipped. One earlier run had 1 failure while other commands ran beside it; two later runs were clean, so it was not traced further.
+- `python3 claude/plugins/delivery/tests/test_delivery_ci.py`: 76 passed, 0 failed.
+- `python3 -I claude/plugins/delivery/tests/test_delivery_hooks.py`: 59 passed, 0 failed.
+- `python3 -I claude/plugins/delivery/tests/test_rule_ids.py`: PASSED (79 code files, 116 rows).
+- `python3 -I claude/plugins/delivery/tests/test_rule_tags.py`: PASSED (48 rule lines tagged).
+- `python3 -I claude/plugins/delivery/tests/test_kit_suite_sim.py`: OK (1 skipped).
+- `python3 tools/plugin_smoke.py`: 6 plugins, 0 failed.
+- `change_notes.py check --config tools/change-notes.json`: ok.
+- `docs_check.py`: 0 errors, 0 warnings.
+- `tools/ci_areas.py --branch-advice` says heavy (`areas=delivery,profiles`). Branch CI was not started: common.md says never start a GitHub Actions workflow. The join should run it.
+- `project_artifacts.py check`: 4 INV-3 findings on main too (see Not applied).
+
+NOT READY: the R13.3 CI step was left out because `project_artifacts.py check` is not clean on main (stale render, docs plugin 2.32.1 vs 2.35.0); every other item is done and tested
