@@ -17,7 +17,11 @@ structure stylesheet by hand.
 1. **Run the check:**
    `python "${CLAUDE_PLUGIN_ROOT}/scripts/project_artifacts.py" check --json`
    from anywhere inside the project's repository. Add `--record PATH` to check
-   a record somewhere else (a scratch clone, for example). Exit 0 is clean.
+   a record somewhere else (a scratch clone, for example). Add `--no-render`
+   to skip only the comparison of committed HTML with a fresh render (INV-3).
+   Use it in CI when the pages were rendered by another plugin version. The
+   output then says in one line that the render comparison was skipped.
+   Exit 0 is clean.
    Exit 1 means findings. Exit 2 means the record is unreadable.
    The JSON also lists `notes`. A note is not a finding.
    - A project's own `.claude/rules/project-artifacts.md` that differs from the
