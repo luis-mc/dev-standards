@@ -36,7 +36,7 @@ Start with the [overview](overview/README.md).
 
 ## Change notes
 
-A branch never edits a spec's `**Version:**` line or a plugin's `version`. It adds a change note instead. A feature spec's note goes in `features/<feature>/changes/` (`docs_fold.py note`). A shipped spec's or a plugin's note goes in `architecture/changes/`; see that folder's `README.md`. The release fold runs on `main` after the merge. It turns the notes into versions and change-log entries, then deletes them. Do not fold by hand.
+A branch never edits a spec's `**Version:**` line or a plugin's `version`. It adds a change note instead (DOCSPEC R7.1). A feature spec's note goes in `features/<feature>/changes/` (`docs_fold.py note`). A shipped spec's or a plugin's note goes in `architecture/changes/`; see that folder's `README.md`. The release fold runs on `main` after the merge. It turns the notes into versions and change-log entries, then deletes them. Do not fold by hand.
 
 A change that needs no doc puts `Docs: none, <reason>` in a commit message.
 
@@ -46,7 +46,7 @@ A replaced doc is deleted, not archived. This repository has no `archive/` folde
 
 ## Generated files
 
-`index.html`, `llms.txt`, `features/index.md`, `architecture/decisions.md`, `docs-map.json` and `reference/` are written by the scripts. Do not edit them by hand. A task branch does not commit them; the release regenerates them.
+The generated files are the list in DOCSPEC R2.5: `index.html`, `llms.txt`, `features/index.md`, `architecture/decisions.md`, `docs-map.json`, `reference/` and `_site/`. Do not edit them by hand. Run `docs_index.py build` and commit the generated files with your change. `_site/` is git-ignored and is never committed.
 
 ## Agent work files
 
