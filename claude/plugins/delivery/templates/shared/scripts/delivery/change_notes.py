@@ -59,6 +59,16 @@ Known lists (owner decision D235): a JSON file with "entries" (objects, each opt
 exists at the base. A file new at the base is the kit's install change and is accepted as it is; removing
 entries and lowering counts is always fine.
 
+One tool (owner decision D357): the luismc-docs docs_fold.py does this work.
+This file is a thin caller with the same command line and exit codes. It runs
+docs_fold.py <command> --shipped <arguments> when it finds a docs_fold.py that
+carries the CHANGE_NOTES_API marker, in this order: $LUISMC_DOCS_FOLD (a path;
+an empty value means "use the code below"), the docs plugin beside this file in
+a dev-standards checkout, <repository>/.dev-standards-tools/claude/plugins/docs/scripts,
+$DEV_STANDARDS_SCRIPTS, the newest luismc-docs copy in the plugin cache, then the
+marketplace checkout. When it finds none (a project copy run alone), it runs its
+own code below, which does the same.
+
 Python 3.11+, standard library only. Exit: 0 ok, 1 offences found, 2 usage or
 configuration error.
 """
@@ -66,8 +76,11 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import glob
 import json
+import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -622,7 +635,49 @@ def cmd_pending(args: argparse.Namespace) -> int:
     return dc.EXIT_OK
 
 
+def _has_api(path: Path) -> bool:
+    try:
+        return path.is_file() and "CHANGE_NOTES_API = 1" in path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return False
+
+
+def find_docs_fold(home: str | None = None) -> Path | None:
+    """The docs_fold.py to delegate to (D357), or None to run the code in this file."""
+    env = os.environ.get("LUISMC_DOCS_FOLD")
+    if env is not None:
+        return Path(env) if env.strip() and _has_api(Path(env)) else None
+    here = Path(__file__).resolve()
+    places = []
+    if len(here.parents) > 5:  # claude/plugins/delivery/templates/shared/scripts/delivery/ -> claude/plugins/docs/scripts/
+        places.append(here.parents[5] / "docs" / "scripts" / "docs_fold.py")
+    for d in [Path.cwd(), *Path.cwd().parents]:
+        if (d / ".git").exists():
+            places.append(d / ".dev-standards-tools" / "claude" / "plugins" / "docs" / "scripts" / "docs_fold.py")
+            break
+    if os.environ.get("DEV_STANDARDS_SCRIPTS"):
+        places.append(Path(os.environ["DEV_STANDARDS_SCRIPTS"]) / "docs_fold.py")
+    home = home or os.path.expanduser("~")
+    cached = glob.glob(os.path.join(home, ".claude", "plugins", "cache", "*", "luismc-docs", "*", "scripts", "docs_fold.py"))
+    cached.sort(key=lambda f: [int(x) if x.isdigit() else 0 for x in f.split(os.sep)[-3].split(".")])
+    places += [Path(f) for f in reversed(cached)]
+    places += [Path(f) for f in glob.glob(os.path.join(home, ".claude", "plugins", "marketplaces", "*", "claude", "plugins", "docs", "scripts", "docs_fold.py"))]
+    return next((p for p in places if _has_api(p)), None)
+
+
+def delegate(argv: list[str]) -> int | None:
+    """Run docs_fold.py with the same arguments; None when it is not found."""
+    tool = find_docs_fold()
+    if tool is None or not argv or argv[0] not in ("check", "fold", "pending"):
+        return None
+    print("change_notes.py: the tool is docs_fold.py (%s)" % tool.as_posix(), flush=True)
+    return subprocess.run([sys.executable, "-B", str(tool), argv[0], "--shipped", *argv[1:]], check=False).returncode
+
+
 def main() -> int:
+    code = delegate(sys.argv[1:])
+    if code is not None:
+        return code
     ap = argparse.ArgumentParser(description="Check and fold spec change notes.")
     sub = ap.add_subparsers(dest="cmd", required=True)
     conf = argparse.ArgumentParser(add_help=False)

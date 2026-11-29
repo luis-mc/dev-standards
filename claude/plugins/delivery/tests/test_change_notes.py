@@ -10,6 +10,11 @@ sides of each rule (an edit that is refused on every branch and accepted only in
 the fold commit on the default branch), and a mutation pass breaks one rule in a copy of the script and
 requires the scenario guarding it to fail. An undetected mutant fails this run.
 
+D357: change_notes.py is a thin caller of the luismc-docs docs_fold.py. Every
+scenario runs twice: once with LUISMC_DOCS_FOLD empty (the caller runs its own
+code, as a project copy does alone) and once with LUISMC_DOCS_FOLD naming the
+plugin's docs_fold.py (the caller delegates). Mutants run on the own code only.
+
 Run:  python3 claude/plugins/delivery/tests/test_change_notes.py [--no-mutants] [-k SUBSTRING]
 Exit: 0 all passed, 1 otherwise.
 """
@@ -33,6 +38,8 @@ TEMPLATES = REPO / "claude/plugins/delivery/templates"
 SHARED = REPO / "claude/plugins/project-setup/skills/tech-stack-setup/assets/tooling/shared"
 SRC = TEMPLATES / "shared/scripts/delivery"
 PY = Path(sys.executable).as_posix()
+DOCS_FOLD = REPO / "claude/plugins/docs/scripts/docs_fold.py"
+MODE = {"fold_tool": ""}  # "" = the caller's own code; a path = delegate to that docs_fold.py
 FILES = ["delivery_common.py", "change_notes.py"]
 
 _TMP = Path(tempfile.mkdtemp(prefix="change-notes-test-"))
@@ -48,7 +55,8 @@ def env() -> dict:
     e = os.environ.copy()
     for v in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_PREFIX"):
         e.pop(v, None)
-    e.update(GIT_CONFIG_GLOBAL=str(_GITCONFIG), GIT_CONFIG_NOSYSTEM="1", PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
+    e.update(GIT_CONFIG_GLOBAL=str(_GITCONFIG), GIT_CONFIG_NOSYSTEM="1", PYTHONIOENCODING="utf-8", PYTHONUTF8="1",
+             LUISMC_DOCS_FOLD=MODE["fold_tool"])
     return e
 
 
@@ -766,6 +774,27 @@ def sc_notes_dir(t: T, s: Path) -> None:
         t.check("notes_dir %r is refused" % bad, r.code not in (0, 1) and "notes_dir" in r.out + r.text, r.text)
 
 
+def sc_delegate(t: T, s: Path) -> None:
+    """D357: with a docs_fold.py found the caller says so and runs it; without one it runs its own code."""
+    b = box(s)
+    b.branch("DS333-x")
+    r = b.check()
+    says = "the tool is docs_fold.py" in r.out
+    if MODE["fold_tool"]:
+        t.check("delegates and says the tool is docs_fold.py", r.code == 0 and says, r.text)
+        bad = b.root / "fake_fold.py"
+        bad.write_text("print('old docs_fold without the marker')\n", encoding="utf-8")
+        saved = MODE["fold_tool"]
+        MODE["fold_tool"] = str(bad)
+        try:
+            r = b.check()
+        finally:
+            MODE["fold_tool"] = saved
+        t.check("a docs_fold.py without the CHANGE_NOTES_API marker is not used", r.code == 0 and "the tool is" not in r.out and "old docs_fold" not in r.out, r.text)
+    else:
+        t.check("alone, runs its own code", r.code == 0 and not says and "change-notes: ok" in r.out, r.text)
+
+
 SCENARIOS = [
     ("check-pass", sc_check_pass, "check passes with only a note"),
     ("staged", sc_staged, "check --staged"),
@@ -790,6 +819,7 @@ SCENARIOS = [
     ("pending", sc_pending, "notes waiting to be folded"),
     ("notes-dir", sc_notes_dir, "a configured notes folder"),
     ("track-gates", sc_track_gates, "track gate.json steps"),
+    ("delegate", sc_delegate, "thin caller of docs_fold.py"),
 ]
 
 # (script, old text, new text, scenarios that must notice). Each breaks one rule.
@@ -855,11 +885,14 @@ def main() -> int:
             out.append(t)
         return out
 
-    for t in run_scenarios(SRC, None, False):
-        total += t.total
-        status = "ok  " if not t.failures else "FAIL"
-        print("%s %s (%d checks)" % (status, t.name, t.total))
-        bad += bool(t.failures)
+    for label, tool in (("own code", ""), ("via docs_fold.py", DOCS_FOLD.as_posix())):
+        MODE["fold_tool"] = tool
+        for t in run_scenarios(SRC, None, False):
+            total += t.total
+            status = "ok  " if not t.failures else "FAIL"
+            print("%s %s, %s (%d checks)" % (status, t.name, label, t.total))
+            bad += bool(t.failures)
+    MODE["fold_tool"] = ""
 
     if not args.no_mutants and not args.k:
         for i, (fname, old, new, guards) in enumerate(MUTANTS, 1):

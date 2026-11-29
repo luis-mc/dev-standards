@@ -640,6 +640,11 @@ def main() -> int:
 
     reports = []
     for path in specs:
+        if path.name.endswith(".history.md"):
+            # DOCSPEC R7.7: the fold moved old change-log entries here unchanged. Their references point
+            # into the spec beside it, so this file is not checked on its own.
+            print(f"spec_check: {path} is a history file (DOCSPEC R7.7); skipped", file=sys.stderr)
+            continue
         if not path.exists():
             print(f"spec_check: {path} does not exist", file=sys.stderr)
             return 2

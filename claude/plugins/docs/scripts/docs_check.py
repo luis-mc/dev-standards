@@ -354,8 +354,8 @@ R1_SKIP_PREFIXES = (".claude/worktrees/", "docs/archive/", "docs/work/", "docs/p
 
 
 def check_removed_ids(root: Path) -> list[Finding]:
-    """R1: a delivery project must not cite a removed delivery rule ID. Version table rows, the change notes
-    and the spec that lists the removed IDs are history and are skipped."""
+    """R1: a delivery project must not cite a removed delivery rule ID. Version table rows, the change notes,
+    history files (R7.7) and the spec that lists the removed IDs are history and are skipped."""
     if not (root / ".delivery").is_dir():
         return []
     out = []
@@ -365,7 +365,8 @@ def check_removed_ids(root: Path) -> list[Finding]:
             if Path(fn).suffix not in R1_SUFFIXES:
                 continue
             path = Path(dp) / fn
-            if D.posix(path.relative_to(root)).startswith(R1_SKIP_PREFIXES) or Path(dp).name == "changes":
+            if D.posix(path.relative_to(root)).startswith(R1_SKIP_PREFIXES) or Path(dp).name == "changes" \
+                    or D.is_history(D.posix(path.relative_to(root))):  # DOCSPEC R7.7: moved change-log rows are history
                 continue
             try:
                 lines = path.read_text(encoding="utf-8", errors="replace").splitlines()

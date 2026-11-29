@@ -936,7 +936,8 @@ written as a content section.
   of the artifact's content: `export-content` and `edit-content` carry it, and
   the script validates it.
 - **R5.15** — Decision IDs are `D1`, `D2`, ... in file order, oldest first,
-  with no gap; an ID is never reused and a decision is never removed.
+  with no gap; an ID is never reused and a decision is never removed. The series steps over the IDs
+  that the project decisions file holds (R5.67).
   `edit-content` refuses an edit that removes a decision or changes the status,
   choice or date of a decided one. A changed mind is a new decision that names
   the one it replaces (R5.18).
@@ -1536,6 +1537,16 @@ double-click.
   written to the manifest by `project_artifacts.py`, the one script that writes it. When it cannot
   be derived nothing is written and the labels are plain text. `pr-links --provider P --repo R
   [--host H] [--template T]` sets it by hand. Verified by `test_artifacts_ds272`.
+- **R5.67** — Decisions that cover the whole repository live in `<record_dir>/content/project/decisions.json`
+  (owner decision D358). The file has the row format of R5.14 to R5.18. The folder holds only that file (and
+  `assets/` for option images); it has no manifest entry. `export-content project` and `edit-content project`
+  read and write it, with the R5.15 edit rules. Decision IDs are one series across the record: the project
+  file's IDs rise in file order and may leave gaps, a feature's series (R5.15) steps over the IDs the project
+  file holds, and `check` and `edit-content` refuse an ID that is in the project file and in a feature's file.
+  The next decision, in any file, takes the next free number. Decisions recorded before stay where they are.
+  Full Progress draws the project decisions in a section titled `Project decisions`, as R5.20 to R5.23 draw a
+  feature's. `docs_index.py` lists them in `docs/architecture/decisions.md` with the scope `project`. Verified
+  by `test_ds333_project_decisions`.
 
 ---
 

@@ -934,6 +934,13 @@ One or two sentences for the change log.
   branch except in the fold commit, and `fold` bumps that `"version"` by the highest kind of the notes
   naming it (no change-log entry).
 - Template `gate.json`s get the step; the README documents notes and fold.
+- One tool (D357): the luismc-docs `docs_fold.py` does this work (`docs_fold.py check|fold|pending --shipped`,
+  or `--config PATH`). `change_notes.py` is a thin caller with the same command line and exit codes. It
+  prints `change_notes.py: the tool is docs_fold.py (<path>)` and runs it. It looks in this order:
+  `$LUISMC_DOCS_FOLD` (empty means its own code), the docs plugin beside it in a dev-standards checkout,
+  `.dev-standards-tools/claude/plugins/docs/scripts/`, `$DEV_STANDARDS_SCRIPTS`, the newest luismc-docs
+  plugin cache copy, the marketplace checkout. It uses only a copy that carries `CHANGE_NOTES_API = 1`.
+  When it finds none, it runs its own code, which does the same.
 
 ### DS39 — skip a merge that differs only in ignored paths
 
