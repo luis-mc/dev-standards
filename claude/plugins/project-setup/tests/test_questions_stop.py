@@ -133,8 +133,13 @@ def main():
                  "For a project target, write no copy"):
         if need not in skill:
             errors.append(f"SKILL.md lacks {need!r}")
-    for rule in (SKILL / "assets/.claude/rules/clarifying-questions.md",
-                 ROOT / "claude/plugins/delivery/rules/clarifying-questions.md"):
+    # D368: the delivery plugin's file is the one copy; claude-setup copies it at install time.
+    if (SKILL / "assets/.claude/rules/clarifying-questions.md").exists():
+        errors.append("claude-setup still ships its own clarifying-questions.md")
+    for need in ("<luismc-delivery>/rules/clarifying-questions.md", "skip the file"):
+        if need not in skill:
+            errors.append(f"SKILL.md lacks {need!r}")
+    for rule in (ROOT / "claude/plugins/delivery/rules/clarifying-questions.md",):
         # SO7: a rule tag names a rule ID, never the hook path; DELIVERYSPEC Q-1/Q-2 name the hook.
         text = rule.read_text()
         for tag in ("<!-- check: Q-1 -->", "<!-- check: Q-2 -->"):

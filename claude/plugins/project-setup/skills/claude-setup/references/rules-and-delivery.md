@@ -50,15 +50,22 @@ project target has no `scripts/delivery/` directory.
 ### `rules/clarifying-questions.md` — user level only
 
 `~/.claude/rules/clarifying-questions.md`, only when the target is not a project.
-The delivery plugin's `rules/clarifying-questions.md` is the source; this asset
-is a byte copy of it. A user-level target has no delivery hook, so it needs the
-file. On that target, write it on every install and every re-run, with no
-question asked.
+The delivery plugin's `rules/clarifying-questions.md` is the one copy; this
+skill carries none (D368). A user-level target has no delivery hook, so it needs
+the file. On that target, copy it from the installed delivery plugin on every
+install and every re-run, with no question asked.
+
+Find the installed `luismc-delivery` plugin root: the `installPath` of its
+entry in `~/.claude/plugins/installed_plugins.json`, or the path that
+`claude plugin list` shows for it. Copy `<luismc-delivery>/rules/clarifying-questions.md`
+from there. When that plugin is not installed, skip the file and tell the owner
+in the step 5 report: the rule arrives once `luismc-delivery` is installed and
+this skill runs again.
 
 For a project target, write no copy: the delivery plugin injects the rule every
 session. If the project already has `.claude/rules/clarifying-questions.md` and
 its text, with line endings normalised and surrounding whitespace stripped,
-equals this asset, delete it from the working tree and leave the deletion
+equals the delivery plugin's file, delete it from the working tree and leave the deletion
 uncommitted (the same way docs R10.6 removes an old `project-artifacts.md`). An
 edited copy stays; the step 5 report names it as drift for the owner.
 

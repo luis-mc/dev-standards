@@ -380,7 +380,8 @@ Apply what was confirmed. Then check the result. Do not assume it worked:
   `{{SUBAGENT_EFFORT}}` placeholder and names the chosen Sonnet effort.
 - No `rules/model-delegation.md` remains in a target that was applied.
 - An applied user-level target that is not a project has
-  `rules/clarifying-questions.md`, identical to the template. An applied project
+  `rules/clarifying-questions.md`, identical to the delivery plugin's file (or
+  the skip is reported when that plugin is not installed). An applied project
   target has no `.claude/rules/clarifying-questions.md`, unless an edited copy
   was kept and reported.
 - Every target that got the split has `hooks/effort_drift.py`, and its
