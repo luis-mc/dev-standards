@@ -11,13 +11,13 @@ code:
   - claude/plugins/docs/skills/spec-new/**
   - claude/plugins/docs/skills/spec-check/**
   - claude/plugins/docs/tests/test_spec_check.py
-last_verified: 2026-11-27
+last_verified: 2026-11-29
 ---
 # Spec authoring and checking (luismc-docs)
 
 ## 1. In one paragraph
 
-The `luismc-docs` plugin carries two spec skills (the old `luismc-specs` plugin was merged into it in DS219; the skill names are `luismc-docs:spec-new` and `luismc-docs:spec-check`). `spec-new` interviews the user and writes a numbered spec with testable requirements before any code. `spec-check` reads a spec and reports numbering errors and references that point nowhere. One skill writes to a discipline. The other proves that the discipline held.
+The `luismc-docs` plugin carries two spec skills, `luismc-docs:spec-new` and `luismc-docs:spec-check`. `spec-new` interviews the user and writes a numbered spec with testable requirements before any code. `spec-check` reads a spec and reports numbering errors and references that point nowhere. One skill writes to a discipline. The other proves that the discipline held.
 
 ## 2. Why
 

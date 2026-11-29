@@ -10,7 +10,7 @@ type: reference
 code:
   - claude/plugins/docs/**
   - claude/plugins/docs/tests/test_ds_enforcement.py
-last_verified: 2026-11-27
+last_verified: 2026-11-29
 ---
 # Documentation standard plugin (luismc-docs)
 
@@ -18,7 +18,7 @@ The normative rules are in [DOCSPEC](../../../claude/plugins/docs/references/doc
 
 ## 1. In one paragraph
 
-`luismc-docs` puts a project's documents where each reader expects them and keeps them true to the code. It lays out `docs/`. It builds an offline site with search. It folds one-line change notes into one version per release. It checks links, `Source:` lines and freshness. It warns the coding agent when code changed without its docs. Since DS219 it also holds what `luismc-artifacts` and `luismc-specs` did: the project record and artifacts (see [Project artifacts](../artifacts/spec.md)) and the `spec-new` and `spec-check` skills (see [Spec authoring and checking](../specs/spec.md)). Those two plugins left the marketplace. Their skills are `luismc-docs:<skill>` now.
+`luismc-docs` puts a project's documents where each reader expects them and keeps them true to the code. It lays out `docs/`. It builds an offline site with search. It folds one-line change notes into one version per release. It checks links, `Source:` lines and freshness. It warns the coding agent when code changed without its docs. It also holds the project record and artifacts (see [Project artifacts](../artifacts/spec.md)) and the `spec-new` and `spec-check` skills (see [Spec authoring and checking](../specs/spec.md)).
 
 ## 2. Why
 
@@ -118,7 +118,7 @@ Skills: `docs-setup`, `feature-spec-new`, `docs-index`, `docs-check`, `docs-note
 
 **R5.26** — `design_system.py visuals` prints, for each UX or CORE rule a feature spec cites with no existing test on its line or on a `Proof:` line, the line to add: `Proof: UX-n <test path>`. It is the same check as the citation guard, so the author fixes it before CI does. Proof: `claude/plugins/docs/tests/test_dl421_dl422.py`.
 
-**R5.27** — `docs_fold.py fold --release RELEASE-n` folds only the notes whose task belongs to release n in the project record (`docs/project/registry.json`: the task has `release` n or rides a task that has it). A note whose task the record does not know, or no readable record, folds as before; `--all` folds every note. `pending` is unchanged (DS274, DL-128). Tests: `claude/plugins/docs/tests/test_ds274_fold_release.py`.
+**R5.27** — Implements DL-128 for `docs_fold.py` (DS274). The record is `<record_dir>/registry.json` (default `docs/project`, ARTIFACTSPEC R4.37). `pending` is unchanged. Tests: `claude/plugins/docs/tests/test_ds274_fold_release.py`.
 
 **R6.1** — The scripts use only the Python standard library and run on Python 3.9 or later (DOCSPEC R12.4).
 

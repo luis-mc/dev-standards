@@ -38,8 +38,7 @@ code:
   - claude/plugins/docs/tests/test_render_artifacts.py
   - claude/plugins/delivery/tests/test_artifact_prune.py
   - claude/plugins/docs/tests/test_artifacts_ar*.py
-last_verified: 2026-11-27
-artifact: feature-project-artifacts-standard.html
+last_verified: 2026-11-29
 ---
 # Project artifacts
 
@@ -47,7 +46,7 @@ This page describes the `luismc-docs` plugin as it is built. The normative rules
 
 ## 1. In one paragraph
 
-`luismc-docs` keeps one record of a project's work in `docs/artifacts/` and draws it as pages. Each feature has a feature artifact (a standalone HTML file). The whole project has one full-progress artifact. It is published to claude.ai once per turn. An owner can see what is live, what is running and what needs them without reading code or chat. Every status is written once, in a task registry. Every page is generated from it.
+`luismc-docs` keeps one record of a project's work in the folder `record_dir` (default `docs/project`, ARTIFACTSPEC R4.37) and draws it as pages. Each feature has a feature artifact (a standalone HTML file). The whole project has one full-progress artifact. It is published to claude.ai once per turn. An owner can see what is live, what is running and what needs them without reading code or chat. Every status is written once, in a task registry. Every page is generated from it.
 
 ## 2. Why
 
@@ -75,7 +74,7 @@ flowchart LR
   hook[End-of-turn hook] -. blocks until published .-> pub
 ```
 
-- The project keeps its record in `docs/artifacts/`. It holds a manifest, a task registry, the content of each feature and the rendered pages.
+- The project keeps its record in `<record_dir>`. It holds a manifest, a task registry, the content of each feature and the rendered pages.
 - A task is a unit of work with an ID (a registered prefix plus a number). Every activity is a task before it starts. This includes the session's own work.
 - One command, `set-task-status`, changes a task's status. It renders every page that shows the task and writes the files. It never commits or pushes (see [decision 0010](../../architecture/decisions/0010-artifacts-never-commit-or-push.md)).
 - A feature artifact is a file opened in a browser. It is never published. Full Progress lists every task and links the feature files. It is the only page published to claude.ai (see [decision 0011](../../architecture/decisions/0011-only-full-progress-is-published.md)).
@@ -128,7 +127,7 @@ flowchart LR
 
 **R5.1** — A project has feature artifacts and exactly one full-progress artifact. Creating the first feature artifact creates Full Progress when none exists.
 
-**R5.2** — A task's status is stored once, in `docs/artifacts/registry.json`. Every checklist and tile is generated from it.
+**R5.2** — A task's status is stored once, in `<record_dir>/registry.json`. Every checklist and tile is generated from it.
 
 **R5.3** — `set-task-status` updates the registry, renders each page that shows the task, and writes the files in one run.
 
@@ -245,7 +244,7 @@ flowchart TB
   skills[Skills] --> script[project_artifacts.py]
   hooks[Hooks] --> script
   script --> render[render_artifacts.py]
-  script --> rec[(docs/artifacts)]
+  script --> rec[(record_dir)]
   render --> rec
   hooks --> queue[artifact_queue.py]
 ```
@@ -333,7 +332,7 @@ The full list is the ARTIFACTSPEC decision record (D1 to D25). These are the las
 
 Where the record lives: ARTIFACTSPEC R4.37 gives the lookup order (D182, DS219). With no setting at all it is `docs/project`. The tests are in `claude/plugins/docs/tests/test_artifacts_ds219.py`.
 
-The plugin is part of `luismc-docs` since DS219. The five skills are `luismc-docs:feature-artifact-new`, `full-progress-artifact-new`, `project-artifact-check`, `task-add` and `task-status-update`. The artifacts hooks run beside the docs hooks in one `hooks/hooks.json`. The artifacts session hook is `scripts/hook_session_start_artifacts.py`, because the docs plugin has a `scripts/hook_session_start.py` of its own (moved from `scripts/artifacts/` in DS304).
+The skills live in `claude/plugins/docs/skills/`; the script is `scripts/project_artifacts.py`. The five skills are `luismc-docs:feature-artifact-new`, `full-progress-artifact-new`, `project-artifact-check`, `task-add` and `task-status-update`. The artifacts hooks run beside the docs hooks in one `hooks/hooks.json`. The artifacts session hook is `scripts/hook_session_start_artifacts.py`, because the docs plugin has a `scripts/hook_session_start.py` of its own.
 
 ## 11. Not built yet
 

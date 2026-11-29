@@ -33,7 +33,7 @@ The documentation standard (DOCSPEC) as a plugin. It lays out `docs/` by reader 
 
 Features: [docs](../features/docs/spec.md).
 
-Since DS219 it also holds what `luismc-artifacts` and `luismc-specs` did. The project record and artifacts: one feature artifact per feature and one Full Progress artifact per project, kept current by hooks (features: [artifacts](../features/artifacts/spec.md)). The `spec-new` and `spec-check` skills for numbered specs (features: [specs](../features/specs/spec.md)).
+luismc-docs also holds the project record and artifacts and the spec skills. The project record and artifacts: one feature artifact per feature and one Full Progress artifact per project, kept current by hooks (features: [artifacts](../features/artifacts/spec.md)). The `spec-new` and `spec-check` skills for numbered specs (features: [specs](../features/specs/spec.md)).
 
 ## luismc-project-setup
 
