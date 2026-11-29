@@ -54,7 +54,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      # DL191: a pool runner has no sudo but its image already has wine and xvfb-run (windows-packaging layer);
+      # DL191: a self-hosted runner may have no sudo but already have wine and xvfb-run;
       # install them only when they are missing (hosted runners).
       - name: Install Wine and a virtual display
         run: |

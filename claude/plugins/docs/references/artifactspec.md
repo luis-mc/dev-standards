@@ -1271,7 +1271,7 @@ double-click.
   rows, each with a result mark that is a glyph (passed, failed, cancelled),
   the bold `#run` and workflow, a middle dot and the why on the same line, one
   Where chip, total time and finish time. The chip reads kind, middle dot, host
-  or OS: `Linux pool · host1`, `Windows service · host1`, `GitHub-hosted ·
+  or OS: `Runner pool · host1`, `Windows service · host1`, `GitHub-hosted ·
   ubuntu` (OS from the runner labels, never the raw runner name), `Claude cloud
   · fallback`; colours by kind from tokens (pool teal, Windows blue-violet,
   hosted grey, cloud purple). Finish time is `HH:MM` for the day of the file's

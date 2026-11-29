@@ -57,7 +57,7 @@ class Install(Base):
     def test_ci_yml_has_both_job_sets_with_unique_ids(self):
         ids = job_ids(self.read(CI))
         self.assertEqual(len(ids), len(set(ids)), ids)
-        for want in ("decide", "tracks", "verify", "plan", "e2e", "verify-rust", "integration-rust", "integration-pool-rust"):
+        for want in ("decide", "tracks", "verify", "plan", "e2e", "verify-rust", "integration-rust"):
             self.assertIn(want, ids)
         self.assertEqual(ids.count("decide"), 1)
 
@@ -66,7 +66,7 @@ class Install(Base):
         agg = text[text.index("\n  e2e:\n"):]
         agg = agg[:agg.index("\n  verify-rust:")]
         needs = re.search(r"^    needs: \[(.*)\]", agg, re.M).group(1)
-        for want in ("verify", "verify-rust", "integration-rust", "integration-pool-rust", "tracks"):
+        for want in ("verify", "verify-rust", "integration-rust", "tracks"):
             self.assertIn(want, needs)
         self.assertIn("needs.verify-rust.result != 'cancelled'", agg)
 

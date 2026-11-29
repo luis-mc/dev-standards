@@ -160,12 +160,12 @@ Keeps a project's status in front of you. It makes one **feature artifact** per
 feature and one **full-progress artifact** for the whole project. Each has a
 status checklist, written content and a stamp of the last update. A feature
 artifact is a standalone HTML file in the repository
-(`<record_dir>/feature-<slug>.html`, with `<record_dir>` (default `docs/artifacts`)). It opens by double-click and is never
+(`<record_dir>/feature-<slug>.html`; `<record_dir>` is `docs/project` by default, or `docs/artifacts` where an older record lives). It opens by double-click and is never
 published. The full-progress artifact is the project's one claude.ai artifact.
 It is published once at the end of each turn (claude.ai allows 200 publishes per
 account per day), and it links to the feature files as local files.
 The plugin generates them from a record in the project's repository
-(`<record_dir>` (default `docs/artifacts`) in the working tree: a manifest, a task registry, content),
+(`<record_dir>` in the working tree: a manifest, a task registry, content),
 to the binding `ARTIFACTSPEC`. The plugin writes these files and never commits
 or pushes them. The project commits when it chooses. Status is typed in one
 place, so every view agrees. A deleted full-progress artifact is recreated from
