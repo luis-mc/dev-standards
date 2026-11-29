@@ -174,8 +174,55 @@ def cli(name, files, args, want_code, want_text):
 GOOD = "## 1. Intro\n\nSee STACKSPEC §1.\n".encode()
 
 
+# DS321 (RX-E1): every name a shipped spec cites after "Verified by" exists in
+# the plugin's tests/, as a function or class, or as a test file. A name with
+# `*` matches as a glob.
+import fnmatch, re
+VERIFIED_RE = re.compile(r"Verified\s+by\s+((?:[^.`]|`[^`]*`|\.(?=\S))*)")
+
+
+def verified_by_names(text):
+    """[(line, name)] for every backticked name after "Verified by", up to the end of the sentence."""
+    out = []
+    for m in VERIFIED_RE.finditer(text):
+        line = text.count("\n", 0, m.start()) + 1
+        out += [(line, n) for n in re.findall(r"`([^`]+)`", m.group(1))]
+    return out
+
+
+def test_names(tests_dir):
+    names, files = set(), set()
+    for f in tests_dir.rglob("*.py"):
+        files.update({f.name, f.stem, f.relative_to(tests_dir.parents[2]).as_posix()})
+        names.update(re.findall(r"^\s*(?:async\s+)?(?:def|class)\s+(\w+)", f.read_text(encoding="utf-8"), re.M))
+    return names, files
+
+
+def verified_by_resolves():
+    global fails
+    names, files = test_names(PLUGIN / "tests")
+    for spec in ("artifactspec.md", "docspec.md"):
+        missing = []
+        for line, n in verified_by_names((PLUGIN / "references" / spec).read_text(encoding="utf-8")):
+            base = n.split("(")[0].split("::")[-1].strip()
+            path = PLUGIN.parents[1] / base
+            globbed = "*" in base and any(fnmatch.fnmatchcase(x, base) for x in names)
+            if not (globbed or base in names or base in files or base.rsplit("/", 1)[-1] in files or path.exists()):
+                missing.append(f"{spec}:{line} `{n}`")
+        ok = not missing
+        print(f"{'PASS' if ok else 'FAIL'}  {'Verified by names resolve: ' + spec:36} "
+              + ("all found" if ok else "missing: " + ", ".join(missing)))
+        fails += not ok
+    # the check itself fires on a name that does not exist
+    planted = verified_by_names("- **R1.1** — x. Verified by `no_such_test_anywhere` and `b`.\n")
+    ok = [n for _, n in planted] == ["no_such_test_anywhere", "b"] and "no_such_test_anywhere" not in names
+    print(f"{'PASS' if ok else 'FAIL'}  {'Verified by parser finds names':36}")
+    fails += not ok
+
+
 def main():
     run_cases()
+    verified_by_resolves()
     cli("F31 runs outside the repo root", {"t.md": GOOD}, ["t.md"], 0, "0 error(s)")
     cli("F32 non-UTF-8 spec exits 2", {"l.md": b"## 1. Intro caf\xe9\n"},
         ["l.md"], 2, "could not read")

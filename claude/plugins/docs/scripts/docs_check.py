@@ -73,7 +73,46 @@ def check_layout(root: Path, cfg: dict) -> list[Finding]:
     for n in ("README.md", "apps.md", "system.md", "glossary.md", "quality.md"):
         if not (root / "docs/overview" / n).is_file():
             out.append(f(ERR, "L1", f"docs/overview/{n}", "missing overview page (D3)"))
+    out += check_apps_page(root, cfg)
+    out += check_docspec_version(root, cfg)
     return out
+
+
+def check_apps_page(root: Path, cfg: dict) -> list[Finding]:
+    """R3.2: each value of `apps` in docs/docs.json is a heading in docs/overview/apps.md (a warning)."""
+    page = root / "docs/overview/apps.md"
+    apps = cfg.get("apps") if isinstance(cfg, dict) else None
+    if not page.is_file() or not isinstance(apps, list):
+        return []
+    heads = {ln.lstrip("#").strip().strip("`") for ln in D.read(page).splitlines() if ln.startswith("#")}
+    return [f(WARN, "L1", "docs/overview/apps.md", f"app `{a}` of docs/docs.json has no heading here (R3.2)")
+            for a in apps if isinstance(a, str) and a not in heads]
+
+
+def _major_minor(v):
+    m = re.match(r"\s*(\d+)\.(\d+)", str(v or ""))
+    return (int(m.group(1)), int(m.group(2))) if m else None
+
+
+def check_docspec_version(root: Path, cfg: dict, shipped: Path | None = None) -> list[Finding]:
+    """R14.2: warn when `docspec` in docs/docs.json is missing, or older in major.minor than the shipped DOCSPEC."""
+    if not D.has_config(root):
+        return []
+    version = D.shipped_docspec_version(shipped or D.SHIPPED_DOCSPEC)
+    have = _major_minor(version)
+    if not have:
+        return []
+    try:
+        raw = json.loads(D.read(root / D.CONFIG_REL))
+    except ValueError:
+        return []
+    want = raw.get("docspec") if isinstance(raw, dict) else None
+    if not want:
+        return [f(WARN, "L1", D.CONFIG_REL, f"no `docspec` key: record the DOCSPEC version this project follows (R14.2, {version})")]
+    got = _major_minor(want)
+    if got is None or got < have:
+        return [f(WARN, "L1", D.CONFIG_REL, f"`docspec` is {want}, older than the shipped DOCSPEC {version} (R14.2)")]
+    return []
 
 
 def check_design_system(root: Path, base: str | None) -> list[Finding]:

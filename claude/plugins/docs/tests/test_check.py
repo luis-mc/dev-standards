@@ -38,6 +38,40 @@ class CheckTests(unittest.TestCase):
         self.assertEqual(len([x for x in res if x["code"] == "L1"]), 8)
         self.assertEqual(C.main(["--root", str(d)]), 1)
 
+    def test_apps_page_names_every_app(self):
+        """R3.2 (RX-E2): an app of docs/docs.json with no heading in apps.md is a warning."""
+        d = project(apps=("web", "api"))
+        w(d, "docs/overview/apps.md", "# The apps\n\n## web\n")
+        res = [x for x in C.check_apps_page(d, D.load_config(d))]
+        self.assertEqual([(x["severity"], x["code"]) for x in res], [("warning", "L1")])
+        self.assertIn("`api`", res[0]["message"])
+        w(d, "docs/overview/apps.md", "# The apps\n\n## web\n\n## `api`\n")
+        self.assertEqual(C.check_apps_page(d, D.load_config(d)), [])
+
+    def test_docspec_version_is_recorded_and_current(self):
+        """R14.2 (RX-E3, RX-A5): warn when `docspec` is missing or older in major.minor than the shipped spec."""
+        d = project()
+        shipped = d / "shipped.md"
+        shipped.write_text("# DOCSPEC\n\n**Version:** 1.10.1\n", encoding="utf-8")
+
+        def with_docspec(value):
+            cfg = json.loads((d / "docs/docs.json").read_text(encoding="utf-8"))
+            cfg.pop("docspec", None)
+            if value is not None:
+                cfg["docspec"] = value
+            w(d, "docs/docs.json", json.dumps(cfg))
+            return C.check_docspec_version(d, D.load_config(d), shipped)
+
+        res = with_docspec(None)
+        self.assertEqual([(x["severity"], x["code"]) for x in res], [("warning", "L1")])
+        self.assertIn("no `docspec` key", res[0]["message"])
+        self.assertIn("older than", with_docspec("1.0.0")[0]["message"])
+        self.assertEqual(with_docspec("1.10.0"), [])
+        self.assertEqual(with_docspec("2.0.0"), [])
+        # docs_setup writes the shipped version, so a new project starts current
+        self.assertEqual(D.DEFAULTS["docspec"], D.shipped_docspec_version())
+        self.assertRegex(D.DEFAULTS["docspec"], r"^\d+\.\d+\.\d+$")
+
     def test_no_docs_folder_is_usage_error(self):
         self.assertEqual(C.main(["--root", str(make_repo({"a": "b"}))]), 2)
 

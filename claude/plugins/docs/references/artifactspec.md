@@ -1915,7 +1915,7 @@ delivery watcher, merges are caught up at session start (R8.5).
   `systemMessage`. The hooks never write the record (INV-4). Verified by
   `stop_blocks_while_the_record_needs_migrating`,
   `stop_migration_gives_up_after_three_blocks` and
-  `test_hooks_never_write_record`.
+  `hooks_never_write_record`.
 - **R8.15** — Until the migration commit removes it (R10.6), the context of both
   hooks adds: `If .claude/rules/project-artifacts.md exists in this repo, it is
   an older copy; this rule replaces it.` Verified by
