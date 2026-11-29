@@ -392,7 +392,7 @@ The authoritative session record for `user` and `admin` principals.
 | `token_hash` | `bytes` **[HASH]** | SHA-256 of the presented session secret. **UNIQUE**. The plaintext secret is never stored |
 | `principal_type` | `enum(user, admin)` | Immutable after creation (INV-2) |
 | `principal_id` | `id` | |
-| `device_id` | `id?` | FK → `device`. Required for native clients (§6.7) |
+| `device_id` | `id` | FK → `device`. Required for every session, web and native (§6.7) |
 | `transport` | `enum(cookie, bearer)` | Fixed at issuance; a session **MUST NOT** be presentable over the other transport |
 | `amr` | `json` | Authentication methods actually used, e.g. `["pwd","otp"]`, or `["hwk","user"]` for a device-bound passkey (R7.12b). Ordered, deduplicated |
 | `acr` | `enum(aal1, aal2, aal3)` | Assurance level reached (§8.6) |
@@ -411,7 +411,7 @@ The authoritative session record for `user` and `admin` principals.
 
 ### 4.8 Entity: `device`
 
-Per-principal device registry, enabling "sign out this phone" (§6.7).
+Per-principal device registry for native apps and web browsers, enabling "sign out this phone" (§6.7).
 
 | Attribute | Type | Notes |
 |---|---|---|
@@ -717,7 +717,15 @@ If the project has no cache tier (§2.2), validation reads the authoritative sto
 
 - **R6.23** — Native clients **MUST** be issued a **server-generated** device identifier on first authentication, stored in platform secure storage and presented on subsequent authentications. A client-asserted device identifier is advisory only and **MUST NOT** be trusted for authorization.
 - **R6.23a** — `device.platform` is one of `web`, `ios`, `android`, `other`. It is set from the authenticated client's own registration, never from a request header. `other` exists so an unrecognised client is recorded as such, not mislabelled as `web`.
-- **R6.24** — Every native session **MUST** reference a `device` row. Users **MUST** be able to list their devices and revoke any one, which revokes all of that device's sessions.
+- **R6.23b** — A web browser is recognised by a device cookie. No mechanism in this document already did this, so this rule adds the smallest one.
+  - At the first sign-in on a browser with no valid device cookie, the server creates a `device` row with `platform = web` and sets the cookie.
+  - The cookie holds only the server-generated `device.id`. It has its own `__Host-` name and the R6.13 attributes.
+  - The cookie is persistent, for no longer than the `device` retention in §23.2. Logout does not clear it.
+  - A cookie that names an unknown or revoked device, or another principal's device, is ignored. The server then creates a new row and replaces the cookie.
+  - The cookie is not a credential. It authenticates nothing and is not a credential source under §6.5.3.
+  - It is a strictly necessary security cookie, not tracking (§25.4).
+  - No other signal recognises a browser: not the user agent, not the address, not any fingerprint (R4.11).
+- **R6.24** — Every session, web and native, **MUST** reference a `device` row. Users **MUST** be able to list their devices and revoke any one, which revokes all of that device's sessions.
 - **R6.25** — A first authentication from a previously unseen device **MUST** emit a `new_device_login` security event and notify the user (§18.2).
 
 ### 6.8 Revocation
@@ -1336,7 +1344,7 @@ Erasure is real only if it is exhaustive. "Delete the obvious tables" is how per
 | `consent_record` | both | **retain** — rewritten | The record that consent was given and withdrawn is the accountability evidence for having processed the data at all. `ip_hash` and `user_agent_hash` are nulled by step 2; what remains is a document version, timestamps, and the tombstone reference |
 | `credential` | both | **delete** | |
 | `session` | both | **delete** | Already revoked in phase 1; the rows go here |
-| `device` | user | **delete** | |
+| `device` | both | **delete** | |
 | `one_time_credential` | both | **delete** | |
 | `recovery_code` | user | **delete** | |
 | `principal_role` | both | **delete** | |
@@ -2225,6 +2233,7 @@ All of these **MUST** exist and pass.
 - The pre-auth session identifier is not reused after authentication (R6.30).
 - The pending-MFA credential grants no permission at any endpoint (R6.31).
 - Locking an account invalidates live sessions (R4.8).
+- A web sign-in without a valid device cookie creates a `device` row and emits `new_device_login`. A sign-in with a valid device cookie does neither (R6.23b, R6.25).
 
 **Authentication:**
 - Timing and response body are indistinguishable for an unknown account and a wrong password (R7.3, R19.10).
