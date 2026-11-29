@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-11-29T17:30+00:00",
+  "updated": "2026-11-29T17:33+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -13857,6 +13857,84 @@
       "changed": "2026-11-29T17:30+00:00",
       "rides": "DS336",
       "started": "2026-11-29T11:05+00:00"
+    },
+    {
+      "id": "DS341",
+      "owner": "project",
+      "app": "",
+      "status": "Waiting",
+      "item": "RELEASE-218: artifacts one home; record check for CI",
+      "detail": "D382: finish the one-home rule for the artifacts feature spec. D381: a record check mode for CI without the render compare, run in spec-lint.",
+      "expected": "29 Nov ~18:48",
+      "changed": "2026-11-29T17:32+00:00",
+      "release": 218,
+      "phases": [
+        {
+          "name": "agents",
+          "start": "2026-11-29T17:33+00:00",
+          "end": "2026-11-29T18:27+00:00"
+        },
+        {
+          "name": "join",
+          "start": "2026-11-29T18:27+00:00",
+          "end": "2026-11-29T18:34+00:00"
+        },
+        {
+          "name": "ci",
+          "start": "2026-11-29T18:34+00:00",
+          "end": "2026-11-29T18:46+00:00"
+        },
+        {
+          "name": "merge",
+          "start": "2026-11-29T18:46+00:00",
+          "end": "2026-11-29T18:48+00:00"
+        }
+      ],
+      "risk": {
+        "label": "fix round",
+        "minutes": 15
+      },
+      "expected_basis": "agents DS342, DS343 from 17:33, about 54 min; then join, CI, merge",
+      "waits_on": "work"
+    },
+    {
+      "id": "DS342",
+      "owner": "project",
+      "app": "",
+      "status": "Running",
+      "item": "One home per rule: the artifacts feature spec (rest)",
+      "detail": "D382. Rows not worked in DS338 and the six rows that need a move into ARTIFACTSPEC.",
+      "expected": "29 Nov ~18:05",
+      "changed": "2026-11-29T17:31+00:00",
+      "expected_basis": "default ETA, other: 30 min",
+      "rides": "DS341",
+      "started": "2026-11-29T17:31+00:00"
+    },
+    {
+      "id": "DS343",
+      "owner": "project",
+      "app": "",
+      "status": "Running",
+      "item": "Record check mode for CI; spec-lint runs it",
+      "detail": "D381. check without the HTML render comparison; R13.3 reworded.",
+      "expected": "29 Nov ~18:05",
+      "changed": "2026-11-29T17:31+00:00",
+      "expected_basis": "default ETA, other: 30 min",
+      "rides": "DS341",
+      "started": "2026-11-29T17:31+00:00"
+    },
+    {
+      "id": "DS344",
+      "owner": "project",
+      "app": "",
+      "status": "Waiting",
+      "item": "Turn on the watcher release fold in this repository",
+      "detail": "D383. Set watcher.release_fold with this repository's fold commands; watch the first fold.",
+      "expected": "29 Nov ~18:05",
+      "changed": "2026-11-29T17:33+00:00",
+      "no_release": "a config change in this repository only",
+      "expected_basis": "config set; needs delivery 1.78.0+ installed and the watcher restarted",
+      "waits_on": "owner"
     },
     {
       "id": "DU1",
