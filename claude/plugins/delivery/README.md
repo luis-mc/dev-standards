@@ -26,8 +26,8 @@ Then, in a project that has no `.delivery/` yet, run `/luismc-delivery:delivery-
 
 ## What it adds
 
-- Command `/luismc-delivery:delivery-onboard`: turns the rules on in warn mode for a project that has none. It asks the merge mode, then writes `.delivery/`.
-- Command `/luismc-delivery:delivery-ci-setup`: guided CI setup for Options 1 to 4. It asks every question, writes `.delivery/config.json`, installs the CI files and runs the doctor.
+- Skill `/luismc-delivery:delivery-onboard`: turns the rules on in warn mode for a project that has none. It asks the merge mode, then writes `.delivery/`.
+- Skill `/luismc-delivery:delivery-ci-setup`: guided CI setup for Options 1 to 4. It asks every question, writes `.delivery/config.json`, installs the CI files and runs the doctor.
 - Hooks: PreToolUse, PostToolUse, PostToolUseFailure, UserPromptSubmit, Stop and SessionStart (listed below).
 - Scripts: the ledger (`delivery_ledger.py`), the watcher (`delivery_watch.py`), the config check (`delivery_config.py`), the doctor (`delivery_doctor.py`) and the CI tools.
 - Templates: the delivery scripts and CI files that `delivery_ci_install.py` and tech-stack-setup write into a project.
