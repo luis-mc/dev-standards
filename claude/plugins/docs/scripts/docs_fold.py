@@ -159,6 +159,116 @@ def add_row_if_table(text: str, row: str) -> str:
     return text
 
 
+KEEP_ROWS = 20  # D360, DOCSPEC R7.7: a change log or Versions table keeps its newest 20 rows
+LINK_LINE_RE = re.compile(r"^Older (?:rows|entries) are in \[[^\]]+\]\([^)]+\)\.\s*$")
+ENTRY_RE = re.compile(r"^\*\*\d+\.\d+\.\d+\b")
+
+
+def history_rel(doc_rel: str) -> str:
+    """The history file beside a doc: history.md in a feature folder, else <name>.history.md."""
+    parts = doc_rel.split("/")
+    if parts[:2] == ["docs", "features"] and len(parts) == 4 and parts[3] == "spec.md":
+        return "/".join(parts[:3] + ["history.md"])
+    return doc_rel[:-3] + ".history.md" if doc_rel.endswith(".md") else doc_rel + ".history.md"
+
+
+def link_line(kind: str, doc_rel: str) -> str:
+    name = history_rel(doc_rel).rsplit("/", 1)[-1]
+    return "Older %s are in [%s](%s)." % (kind, name, name)
+
+
+def _history_head(doc_rel: str, what: str) -> list[str]:
+    name = doc_rel.rsplit("/", 1)[-1]
+    title = "/".join(doc_rel.split("/")[-2:]) if name == "spec.md" else name
+    return ["# History of %s" % title, "",
+            "The oldest %s of [%s](%s), newest first. The release fold moves them here when the doc holds more "
+            "than %d (DOCSPEC R7.7). Do not edit by hand." % (what, name, name, KEEP_ROWS), ""]
+
+
+def trim_table(text: str, doc_rel: str, old_history: str | None) -> tuple[str, str | None]:
+    """Keep the newest KEEP_ROWS rows of the Versions (or Change log) table; move the rest to the history file.
+    Returns (new doc text, new history text or None when nothing moves)."""
+    lines = text.rstrip("\n").split("\n")
+    idx = next((i for i, l in enumerate(lines) if HIST.match(l)), None)
+    if idx is None:
+        return text, None
+    sep = None
+    for j in range(idx + 1, len(lines)):
+        if lines[j].startswith("## "):
+            break
+        if re.match(r"^\|?\s*:?-{2,}", lines[j]) and j > 0 and lines[j - 1].lstrip().startswith("|"):
+            sep = j
+            break
+    if sep is None:
+        return text, None
+    end = sep + 1
+    while end < len(lines) and lines[end].lstrip().startswith("|"):
+        end += 1
+    rows = lines[sep + 1:end]
+    if len(rows) <= KEEP_ROWS:
+        return text, None
+    moved = rows[KEEP_ROWS:]
+    after = lines[end:]
+    k = 0
+    while k < len(after) and not after[k].strip():
+        k += 1
+    if k < len(after) and LINK_LINE_RE.match(after[k]):
+        after = after[k + 1:]
+    new = lines[:sep + 1] + rows[:KEEP_ROWS] + ["", link_line("rows", doc_rel)] + (after if after and not after[0].strip() else [""] + after if after else [])
+    header = [lines[sep - 1], lines[sep]]
+    if old_history:
+        h = old_history.rstrip("\n").split("\n")
+        at = next((i + 1 for i, l in enumerate(h) if re.match(r"^\|?\s*:?-{2,}", l) and i > 0 and h[i - 1].lstrip().startswith("|")), None)
+        if at is None:
+            h += [""] + header + moved
+        else:
+            h[at:at] = moved
+    else:
+        h = _history_head(doc_rel, "rows of the Versions table") + header + moved
+    return "\n".join(new).rstrip("\n") + "\n", "\n".join(h) + "\n"
+
+
+def trim_entries(lines: list[str], rng: tuple[int, int], doc_rel: str, old_history: str | None) -> tuple[list[str], str | None]:
+    """Keep the newest KEEP_ROWS entries (`**X.Y.Z ...` blocks) of a shipped spec's change log. The older entries,
+    with any text below them in the section, move to the history file unchanged. `rng` is changelog_range()."""
+    start, stop = rng[0], rng[1]  # the section body is lines[start:stop]
+    body = lines[start:stop]
+    tail = len(body)
+    while tail > 0 and (not body[tail - 1].strip() or body[tail - 1].strip() == "---" or LINK_LINE_RE.match(body[tail - 1])):
+        tail -= 1
+    starts = [i for i in range(tail) if ENTRY_RE.match(body[i])]
+    if len(starts) <= KEEP_ROWS:
+        return lines, None
+    cut = starts[KEEP_ROWS]
+    moved = body[cut:tail]
+    keep = body[:cut]
+    while keep and not keep[-1].strip():
+        keep.pop()
+    rest = [l for l in body[tail:] if not LINK_LINE_RE.match(l)]
+    while rest and not rest[0].strip():
+        rest.pop(0)
+    new_body = keep + ["", link_line("entries", doc_rel), ""] + rest
+    if rest and rest[-1].strip():
+        new_body.append("")
+    if old_history:
+        h = old_history.rstrip("\n").split("\n")
+        at = next((i for i, l in enumerate(h) if ENTRY_RE.match(l)), None)
+        if at is None:
+            h += [""] + moved
+        else:
+            h[at:at] = moved + [""]
+    else:
+        h = _history_head(doc_rel, "change-log entries") + moved
+    return lines[:start] + new_body + lines[stop:], "\n".join(h) + "\n"
+
+
+def _read_or_none(path: Path) -> str | None:
+    try:
+        return path.read_text(encoding="utf-8")
+    except OSError:
+        return None
+
+
 def release_number(release: str):
     m = re.search(r"(\d+)\s*$", str(release or ""))
     return int(m.group(1)) if m else None
@@ -221,7 +331,12 @@ def fold(root: Path, release: str, date: str, dry: bool, all_notes: bool = False
         else:
             text = D.set_front_matter(text, {"version": p["new"]})
             text = add_row(text, p["row"])
+        hist = root / history_rel(p["doc"])
+        text, htext = trim_table(text, p["doc"], _read_or_none(hist))
         f.write_text(text, encoding="utf-8")
+        if htext is not None:
+            hist.write_text(htext, encoding="utf-8")
+            p["history"] = history_rel(p["doc"])
         for n in p["files"]:
             rel = D.posix(n.relative_to(root))
             if D.is_git(root) and D.tracked(root, rel):
@@ -723,8 +838,9 @@ def bump_tuple(version: tuple[int, int, int], kind: str) -> tuple[int, int, int]
     return major, minor, patch + 1
 
 
-def plan_spec(root: Path, cfg: dict, spec: str, notes: list[Note], date: str) -> tuple[str, str, str, str]:
-    """(new text, old version, new version, highest kind) for one spec."""
+def plan_spec(root: Path, cfg: dict, spec: str, notes: list[Note], date: str, extra: list | None = None) -> tuple[str, str, str, str]:
+    """(new text, old version, new version, highest kind) for one spec. History files to write (D360) go in `extra`."""
+    extra = [] if extra is None else extra
     path = root / spec
     if not path.is_file():
         raise NoteError("%s: note spec '%s' does not exist" % (notes[0].path, spec))
@@ -751,6 +867,14 @@ def plan_spec(root: Path, cfg: dict, spec: str, notes: list[Note], date: str) ->
         if at < len(lines) and lines[at].strip():
             entry.append("")
         lines[at:at] = entry
+        hrel = history_rel(spec)
+        old_h = None
+        if (root / hrel).is_file():
+            with open(root / hrel, encoding="utf-8", newline="") as hf:
+                old_h = hf.read().replace("\r\n", "\n")
+        lines, htext = trim_entries(lines, changelog_range(lines, heading), spec, old_h)
+        if htext is not None:
+            extra.append((hrel, htext.replace("\n", eol)))
     return eol.join(lines), "%d.%d.%d" % old, new_s, kind
 
 
@@ -811,7 +935,8 @@ def cmd_fold(args: argparse.Namespace) -> int:
             by_spec.setdefault(n.spec, []).append(n)
         if n.plugin:
             by_plugin.setdefault(n.plugin, []).append(n)
-    plans = {spec: plan_spec(root, cfg, spec, group, date) for spec, group in sorted(by_spec.items())}
+    extra: list[tuple[str, str]] = []
+    plans = {spec: plan_spec(root, cfg, spec, group, date, extra) for spec, group in sorted(by_spec.items())}
     plans.update({plugin: plan_plugin(root, plugin, group) for plugin, group in sorted(by_plugin.items())})
     verb = "would fold" if args.dry_run else "folded"
     for spec, (text, old, new, kind) in plans.items():
@@ -823,6 +948,11 @@ def cmd_fold(args: argparse.Namespace) -> int:
         if not args.dry_run:
             with open(root / spec, "w", encoding="utf-8", newline="") as f:
                 f.write(text)
+    for hrel, htext in extra:
+        print("%s the oldest change-log entries to %s (DOCSPEC R7.7)" % ("would move" if args.dry_run else "moved", hrel))
+        if not args.dry_run:
+            with open(root / hrel, "w", encoding="utf-8", newline="") as f:
+                f.write(htext)
     if not args.dry_run:
         for n in notes:
             (root / n.path).unlink()
@@ -966,6 +1096,8 @@ def main(argv=None) -> int:
             print(f"ERROR {p['doc']}: {p['error']}")
             continue
         print(f"{'would fold' if a.dry_run else 'folded'} {p['doc']}: {p['old']} -> {p['new']} ({p['kind']}, {len(p['files'])} note(s))")
+        if p.get("history"):
+            print(f"moved the oldest Versions rows to {p['history']} (DOCSPEC R7.7)")
     if not bad and not a.dry_run and full_progress_stale(root):
         print(STALE_NOTICE)
     return 2 if bad else 0

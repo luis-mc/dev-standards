@@ -13,6 +13,15 @@ Status: in progress.
 - Tests: `test_change_notes.py` runs every scenario twice (own code, and via `docs_fold.py`) and has a new `delegate` scenario. New `claude/plugins/docs/tests/test_ds333_shipped_notes.py`.
 - Notes: `docs/architecture/changes/DS333-fold-tool-docs.md`, `DS333-fold-tool-delivery.md`; feature notes for `docs` and `delivery-speed`.
 
+### D360 the fold keeps the last 20 rows
+
+- `docs_fold.py`: `trim_table` (doc notes, the `## Versions` or `Change log` table) and `trim_entries` (shipped notes, `**X.Y.Z ...**` entries under the change-log heading). Over 20 rows, the oldest move unchanged to `history.md` (feature folder) or `<name>.history.md` (beside the doc), newest first. A later fold inserts its rows on top. One link line stays under the table: `Older rows are in [history.md](history.md).` / `Older entries are in [...]`. In a shipped change log, any text below the oldest entry in the section moves with it; a trailing `---` stays. `--dry-run` of a shipped fold names the history file it would write.
+- `docs_lib.is_binding` excludes history files (new `docs_lib.is_history`); `docs_check.py` R1 skips them. `spec_check.py` skips a `*.history.md` file with a note on stderr (its references point into the spec beside it).
+- DOCSPEC new R7.7 (next free ID in section 7). Not run on the real specs.
+- The `change_notes.py` fallback (own code) does not trim; R7.7 says so.
+- Tests: `claude/plugins/docs/tests/test_ds333_history.py` (20 stay; 25 -> 20 + 5; second fold appends; docs_check, R1 and spec_check accept the file and link). The R1 case fails with the R1 skip removed (checked).
+- Notes: `docs/architecture/changes/DS333-history.md`; the `docs` feature note covers it.
+
 ## Not applied
 
 ## Not mine
