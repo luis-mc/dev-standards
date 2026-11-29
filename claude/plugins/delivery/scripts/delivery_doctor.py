@@ -430,7 +430,7 @@ def workflow_items(root, cfg):
         elif has_win and variables is not None and not variables.get("CRSP_RUNS_ON_WINDOWS") and "pool-" not in str(variables.get("CI_RUNS_ON_WINDOWS") or "").lower():
             # DL341: the old 3 label value still works; it does not route by pool or repository
             items.append(_item("workflows.windows_pool_labels:" + tag, "warn", "CI_RUNS_ON_WINDOWS of %s has no pool labels. It still "
-                               "matches, but the pool cannot route the job. Run the pool setup with --windows-repos: it sets "
+                               "matches, but the pool cannot route the job. Set CRSP_RUNS_ON_WINDOWS to the runner's labels, for example "
                                "[\"self-hosted\",\"Windows\",\"pool-<pool>\",\"repo-<route>\"]." % tag))
     return items
 

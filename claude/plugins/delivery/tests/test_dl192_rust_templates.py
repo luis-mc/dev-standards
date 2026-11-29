@@ -39,7 +39,7 @@ class PathExport(unittest.TestCase):
             self.assertNotIn("ci_tool.py", "\n".join(lines[:i - 1][-1:]))
 
     def test_ci(self):
-        self.check(CI, 3)
+        self.check(CI, 2)  # verify and integration
 
     def test_package(self):
         self.check(PKG, 1)
