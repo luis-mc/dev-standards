@@ -10,9 +10,11 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import hooklib as H  # noqa: E402
+from ds_scripts import CHECKOUT  # noqa: E402
 
 TIMEOUT = int(os.environ.get('DELIVERY_CLOUD_SETUP_TIMEOUT', '150'))
-DEFAULT = '.dev-standards-tools/claude/plugins/docs/scripts'
+# D353: derived from ds_scripts.CHECKOUT, the one place that names the checkout folder.
+DEFAULT = CHECKOUT.replace(os.sep, '/')
 
 
 def main():

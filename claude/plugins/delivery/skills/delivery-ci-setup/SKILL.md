@@ -44,6 +44,8 @@ For each OS the product tests on (linux, windows, macos), ask: "Which option for
 
 ## 3a. Option 1: offer the guided path (D26, D44)
 
+**Optional (D353).** This section is only for a project that uses self-hosted runners. The runner pool, the WSL machine config (`.wslconfig`) and the shared Windows runner are optional steps. Skip the whole section when no OS is answered Option 1, or when the owner says no.
+
 When an OS is answered Option 1 (and the repositories are private), offer: "I can set up shared CI on this machine for you: one pool for Linux jobs, one service per repository for Windows jobs, and one common limit of CI slots. Do you want that, or the by-hand list?" This follows contract section 13: plan first, do every install and configuration you can, one line per step, finish with Done / Left for you / What you can do now.
 
 1. **Detect** (read only): `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/delivery_ci_setup.py pool-detect --root <project>`. It lists every repository the owner administers, runner services, runner folders, containers and `.wslconfig`.
