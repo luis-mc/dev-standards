@@ -28,11 +28,21 @@ section).
 3. If neither can be read, ask the owner for the marketplace name.
 
 **Marketplace entry.** When the project's `.claude/settings.json` has no
-`extraKnownMarketplaces.<marketplace>` key, add it with the source found for the
-marketplace. For dev-standards that is
-`{"source": {"source": "github", "repo": "luis-mc/dev-standards"}}`. Never
-overwrite an existing entry. Leave the user-level entry as it is. The machine
-still needs `claude plugin marketplace add luis-mc/dev-standards` once.
+`extraKnownMarketplaces.<marketplace>` key, add it as
+`{"source": <source>}`. Read `<source>` at run time, in this order (D353):
+
+1. The `source` object of the `<marketplace>` entry in
+   `~/.claude/plugins/known_marketplaces.json`, the installed marketplace
+   entry on this machine.
+2. Only when that file has no such entry, the source that
+   `claude plugin marketplace list` prints for `<marketplace>`.
+3. Only when neither can be read, the documented fallback:
+   `{"source": "github", "repo": "luis-mc/dev-standards"}`. Say in the step 5
+   report that the fallback was used.
+
+Never overwrite an existing entry. Leave the user-level entry as it is. A machine
+that does not know the marketplace yet still needs
+`claude plugin marketplace add <repo>` once, with the `repo` of that source.
 
 **Install.** For each plugin that is not installed on the machine (check with
 `claude plugin list`), the change plan lists the command
