@@ -31,7 +31,7 @@ flowchart LR
 
 ## Containers
 
-Inside dev-standards, the marketplace lists eight plugins. Hooks and scripts act on the consuming project's files, its `docs/` and its `.delivery/` ledger.
+Inside dev-standards, the marketplace lists six plugins. Hooks and scripts act on the consuming project's files, its `docs/` and its `.delivery/` ledger.
 
 ```mermaid
 flowchart TB
@@ -41,10 +41,8 @@ flowchart TB
     tools[tools/ and tests<br/>spec lint, change notes, CI areas]
     subgraph plugins[Plugins]
       ps[project-setup]
-      art[artifacts]
       dlv[delivery]
-      docs[docs]
-      spc[specs]
+      docs[docs<br/>with the artifacts and specs parts]
       aud[audits]
       agt[agents]
       tf[transcript-folds]
@@ -61,14 +59,13 @@ flowchart TB
 
   mk --> plugins
   specs --> ps
-  specs --> art
   specs --> dlv
   specs --> docs
   ps -->|generates| code
   ps -->|writes Stack Profile| pdocs
   docs -->|checks, folds| pdocs
-  art -->|renders| rec
-  art -->|publishes| cai
+  docs -->|renders| rec
+  docs -->|publishes| cai
   dlv -->|records and enforces| led
   code --> gh
   gh -->|run results| dlv
@@ -81,7 +78,7 @@ flowchart TB
 
 **Set up a project.** `claude-setup` writes Claude Code settings and rule files. `tech-stack-setup` generates the repository, its CI and its delivery scripts. Then it records the spec versions in a Stack Profile. `auth-setup` builds on that.
 
-**Deliver work.** An agent works on a short-lived task branch and runs its gate. The orchestrator joins branches into a release, opens one ready pull request and merges at green CI. The delivery hooks read and write the ledger at each step. After the merge, they require cleanup.
+**Deliver work.** An agent works on a short-lived task branch and runs its gate. The orchestrator joins branches into a release and opens one ready pull request. The watcher merges it at green CI (or the owner, in `manual` mode). The delivery hooks read and write the ledger at each step. After the merge, they require cleanup.
 
 **Show status.** Each task change goes into the artifacts record through a script. Hooks queue changes from pull request, CI and deploy events. At the end of a turn, Full Progress is rendered and published to claude.ai. Feature artifacts stay as local HTML files.
 
