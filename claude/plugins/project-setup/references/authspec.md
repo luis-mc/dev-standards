@@ -1883,13 +1883,13 @@ Normative for **every** visual interface built against this API. The compliance 
 
 ### 22.1 Latency budgets (P95, server-side)
 
-These budgets narrow STACKSPEC §14.
+These budgets narrow STACKSPEC §14, with one deviation. STACKSPEC §14 gives session validation 10 ms. Here a cache hit keeps 10 ms and a cache miss gets 30 ms. The reason: a miss needs one session-store read (§6.6.1).
 
 | Operation | Budget | Notes |
 |---|---|---|
-| Session validation (cache hit) | ≤5 ms | Hot path on every request |
+| Session validation (cache hit) | ≤10 ms | Hot path on every request; equals STACKSPEC §14 |
 | Authenticated read (`GET /v1/me`) | ≤100 ms | Core read SLA |
-| Session validation (cache miss) | ≤30 ms | Single indexed lookup |
+| Session validation (cache miss) | ≤30 ms | Single indexed lookup. Deviation from STACKSPEC §14 (10 ms): a miss needs one store read |
 | Password authentication | ≤500 ms | KDF-dominated (100–250 ms by design) |
 | Passkey authentication | ≤150 ms | Signature verification |
 | Token/assertion issuance | ≤50 ms | |
