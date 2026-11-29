@@ -102,7 +102,7 @@ stateDiagram-v2
 
 **R1.6** — See delivery-speed R5.30 (LC-27).
 
-**R1.7** — The result of a remove is kept in the OS log (D370, O-1). After a remove, the uninstaller writes one line to the Windows Event Log on Windows, to journald on Linux and to the unified log on macOS. The line holds the product name, the version removed, the result (success or failure, and whether data was kept or deleted) and the time in UTC. The product writes nothing else after a remove, and the leftover scan (LC-15, LC-33) does not count the log line.
+**R1.7** — The result of a remove is kept in the OS log (D370, O-1). After a remove, the uninstaller writes one line to the Windows Event Log on Windows, to journald on Linux and to the unified log on macOS. The line holds the product name, the version removed, the result (success or failure, and whether data was kept or deleted) and the time. The product writes nothing else after a remove, and the leftover scan (LC-15, LC-33) does not count the log line.
 
 ## 5. Tests
 
