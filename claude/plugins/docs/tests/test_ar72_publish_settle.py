@@ -10,7 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_dl228_record_messages import ENV, RecordCase, SCRIPT  # noqa: E402
 
-HOOK = SCRIPT.parent / "hook_end_of_turn.py"
+HOOK = SCRIPT.parent / "hook_stop_artifacts.py"
 sys.path.insert(0, str(SCRIPT.parent))
 import artifact_hourly as H  # noqa: E402
 

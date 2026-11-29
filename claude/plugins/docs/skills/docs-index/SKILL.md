@@ -1,6 +1,6 @@
 ---
 name: docs-index
-description: Build the browsable docs: docs/index.html (opens by double-click, offline, with search and the feature index by app and topic), the per-page site in docs/_site, features/index.md, decisions.md, docs-map.json and llms.txt. Use when docs changed and the generated files must be rebuilt, when a docs check says a generated file is stale, or to vendor Mermaid for offline diagrams.
+description: Build the browsable docs: docs/index.html with search, the site in docs/_site, features/index.md, decisions.md, docs-map.json and llms.txt. Use when docs changed, when a docs check says a generated file is stale, or to vendor Mermaid for offline diagrams.
 model: haiku
 effort: medium
 ---

@@ -79,10 +79,10 @@ def plan_moves(root: Path, cfg: dict, overrides: dict[str, str]) -> tuple[list[d
             add(rel, record_dir + "/" + rel[len("docs/artifacts/"):], "artifacts record to record_dir (D14)")
             continue
         if rel.startswith("docs/design/specs/"):
-            add(rel, "docs/archive/design-specs/" + "/".join(parts[3:]), "app design specs retire; their screens move into feature specs (D10)")
+            findings.append(f"left in place: {rel} (app design specs retire; move their screens into feature specs (D10), then delete it; git keeps the history, DOCSPEC R2.7)")
             continue
         if rel.startswith("docs/guides/research/"):
-            add(rel, "docs/archive/research/" + "/".join(parts[3:]), "research is archive, never binding")
+            findings.append(f"left in place: {rel} (research is never binding; delete it when it is replaced; git keeps the history, DOCSPEC R2.7)")
             continue
         if rel.startswith("docs/guides/notes/") or rel.startswith("docs/notes/"):
             base = "docs/guides/notes/" if rel.startswith("docs/guides/notes/") else "docs/notes/"
@@ -279,7 +279,7 @@ def init_layout(root: Path, cfg_in: dict | None = None, apply: bool = True) -> t
         write_if_absent(root, "docs/README.md", (PLUGIN / "templates" / "docs-readme.md").read_text(encoding="utf-8"), created, skipped)
         for n in ("README.md", "apps.md", "system.md", "glossary.md", "quality.md"):
             write_if_absent(root, "docs/overview/" + n, overview_stub(n), created, skipped)
-        for d in ("features", "design-system", "architecture/decisions", "guides/runbooks", "reference", "archive"):
+        for d in ("features", "design-system", "architecture/decisions", "guides/runbooks", "reference"):
             keep = root / "docs" / d / ".gitkeep"
             if not (root / "docs" / d).exists():
                 keep.parent.mkdir(parents=True, exist_ok=True)

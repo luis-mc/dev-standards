@@ -110,10 +110,20 @@ def numbers(root: Path) -> list:
     return sorted(int(m.group(1)) for p in d.iterdir() if p.is_dir() and (m := NUMBERED.match(p.name)))
 
 
+def retired(root: Path, n: int) -> bool:
+    """True when approvals.json marks version vN `retired` (a non-empty date) and its folder is gone (R2.7, R15.1)."""
+    if (ds_dir(root) / f"v{n}").is_dir():
+        return False
+    rec = read_approvals(root).get("versions", {}).get(f"v{n}")
+    mark = rec.get("retired") if isinstance(rec, dict) else None
+    return isinstance(mark, str) and bool(mark.strip())
+
+
 def archived(root: Path, n: int) -> bool:
-    """True when version vN was moved to docs/archive/design-system-vN/ or docs/archive/design-system/vN/ (R2.7, R15.1)."""
+    """True when old version vN is gone on purpose: deleted and marked retired in approvals.json, or moved to
+    docs/archive/design-system-vN/ or docs/archive/design-system/vN/ before R2.7 dropped archive/ (R15.1)."""
     a = Path(root) / "docs" / "archive"
-    return (a / f"design-system-v{n}").is_dir() or (a / "design-system" / f"v{n}").is_dir()
+    return retired(root, n) or (a / f"design-system-v{n}").is_dir() or (a / "design-system" / f"v{n}").is_dir()
 
 
 def enforced(root: Path) -> str | None:
@@ -635,7 +645,7 @@ def check(root: Path, base: str | None = None) -> list:
             out.append(finding(WARN, "DS3", rel(p.name), "a version folder is v1, v2 ... or next-version; nothing else sits here (R15.1)"))
     for k in range(1, (nums[-1] if nums else 0) + 1):
         if k not in nums and not archived(root, k):
-            out.append(finding(WARN, "DS3", rel(f"v{k}"), "versions are numbered v1, v2 ... without a gap; an old version may sit in docs/archive/ (R15.1)"))
+            out.append(finding(WARN, "DS3", rel(f"v{k}"), "versions are numbered v1, v2 ... without a gap; delete an old version only with `retired` in approvals.json (R15.1)"))
     if nums and not (d / DRAFT).is_dir():
         out.append(finding(WARN, "DS3", rel(DRAFT), "missing: every change goes into next-version (R15.3)"))
     appr = read_approvals(root).get("versions", {})
@@ -677,7 +687,7 @@ def check(root: Path, base: str | None = None) -> list:
                 if len(parts) > 3 and parts[3] in ONE_TIME and st[:1] == "A":
                     continue
                 if st[:1] == "D" and len(parts) > 2 and (m := NUMBERED.match(parts[2])) and archived(root, int(m.group(1))):
-                    continue  # moved to docs/archive/: an archive, not an edit (R2.7)
+                    continue  # a retired or archived version: a delete, not an edit (R2.7)
                 if st[:1] == "M" and _link_only_on_base(root, base, path):
                     continue  # a link-only edit after files moved is allowed (R15.5)
                 if st[:1] != "A":

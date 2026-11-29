@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import stat
 import unittest
 
@@ -263,6 +264,37 @@ class DesignSystemTests(unittest.TestCase):
         git(d, "add", "-A")
         git(d, "commit", "-qm", "archive v1")
         self.assertEqual([x for x in S.check(d, "main") if x["code"] == "DS2"], [])
+
+    def _retired_repo(self, mark="2026-11-29"):
+        d = self._archived_repo()
+        shutil.rmtree(d / "docs/archive")
+        ap = d / "docs/design-system/approvals.json"
+        unlock(ap)
+        data = json.loads(ap.read_text(encoding="utf-8"))
+        if mark is not None:
+            data["versions"]["v1"]["retired"] = mark
+        ap.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        return d
+
+    def test_deleted_version_marked_retired_is_not_a_gap(self):  # R15.1 R2.7
+        d = self._retired_repo()
+        self.assertTrue(S.retired(d, 1))
+        self.assertEqual([x for x in S.check(d) if "gap" in x["message"]], [])
+        self.assertEqual(S.enforced(d), "v2")
+        git(d, "add", "-A")
+        git(d, "commit", "-qm", "delete v1")
+        self.assertEqual([x for x in S.check(d, "main") if x["code"] == "DS2"], [])
+
+    def test_deleted_version_without_mark_is_a_gap(self):  # R15.1
+        for mark in (None, "", "  "):
+            d = self._retired_repo(mark)
+            self.assertFalse(S.retired(d, 1), mark)
+            self.assertTrue(any("gap" in x["message"] for x in S.check(d)), mark)
+
+    def test_retired_mark_on_a_present_version_changes_nothing(self):  # R15.1
+        d = ds_repo()
+        S.cmd_promote(d, args())
+        self.assertFalse(S.retired(d, 1))
 
     def test_check_readme_order_of_work_and_layout(self):  # R15.2 R15.7
         d = ds_repo()

@@ -19,7 +19,7 @@ SCRIPTS = os.path.join(PLUGIN, 'scripts')
 sys.path.insert(0, SCRIPTS)
 
 import artifact_hourly as H  # noqa: E402
-import hook_after_command as A  # noqa: E402
+import hook_post_tool_use as A  # noqa: E402
 import publish_hourly as PH  # noqa: E402
 
 TESTS = []

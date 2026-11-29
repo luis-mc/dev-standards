@@ -2,7 +2,7 @@
 """Turn-start hook (UserPromptSubmit).
 
 Stamps the start time of the turn for this session in <repo>/.claude/artifacts-stop-state.json, under the key
-`turn:<session_id>` as {"start": <epoch seconds>}. The Stop hook (hook_end_of_turn.py) uses it to find the
+`turn:<session_id>` as {"start": <epoch seconds>}. The Stop hook (hook_stop_artifacts.py) uses it to find the
 reports written in this turn (owner decision D246). It writes nothing else, runs no git or gh command and never
 blocks. Disable: CLAUDE_ARTIFACTS_HOOKS=off. Standard library only.
 """
@@ -12,7 +12,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from hook_after_command import (STATE_NAME, hook_root, hooks_off, read_input,  # noqa: E402
+from hook_post_tool_use import (STATE_NAME, hook_root, hooks_off, read_input,  # noqa: E402
                                 read_state, warn, write_state)
 
 

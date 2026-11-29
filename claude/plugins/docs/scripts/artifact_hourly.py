@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Hourly and on-change publishing of Full Progress (ARTIFACTSPEC R9.8 to R9.11, R8.19).
 
-Pure helpers shared by hook_end_of_turn.py, project_artifacts.py (`check`, `pending`) and
+Pure helpers shared by hook_stop_artifacts.py, project_artifacts.py (`check`, `pending`) and
 publish_hourly.py. They only read: the manifest's `full_progress_artifact.published_at` and the
 registry's tasks. Standard library only.
 

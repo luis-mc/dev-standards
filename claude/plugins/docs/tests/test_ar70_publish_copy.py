@@ -81,7 +81,7 @@ class PublishCopy(RecordCase):
         self.assertTrue(self.copy().is_file())
 
     def test_order_in_hook_and_rule(self):
-        hook = (PLUGIN / "scripts/hook_end_of_turn.py").read_text(encoding="utf-8")
+        hook = (PLUGIN / "scripts/hook_stop_artifacts.py").read_text(encoding="utf-8")
         self.assertIn("1) %s pending '\n                   '--json --refresh; 2) publish the path it prints; 3) mark-published", hook)
         rule = (PLUGIN / "rules/project-artifacts.md").read_text(encoding="utf-8")
         self.assertIn("`pending --json --refresh`, publish the path it prints, then `mark-published`", rule)

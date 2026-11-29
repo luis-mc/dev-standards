@@ -1,6 +1,6 @@
 ---
 name: docs-note
-description: Record a change to a binding doc (a feature spec or an architecture spec) as a one-line change note, and fold notes at release. Use whenever a task changes the behaviour a spec describes, when the Stop hook says code changed without docs, or when the default branch must fold notes into one version row per doc after a release merges.
+description: Record a change to a feature spec or an architecture spec as a one-line change note, and fold notes at release. Use when a task changes behaviour a spec describes, when the Stop hook says code changed without docs, or after a release merges on the default branch.
 model: haiku
 effort: medium
 ---

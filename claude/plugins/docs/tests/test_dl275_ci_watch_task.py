@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
-HOOK = SCRIPTS / "hook_after_command.py"
+HOOK = SCRIPTS / "hook_post_tool_use.py"
 
 GH_STUB = """import json, os, sys
 d = os.path.dirname(os.path.abspath(__file__))

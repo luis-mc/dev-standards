@@ -27,8 +27,26 @@ export const versionNumbers = (root: string = repoRoot): number[] => {
     .sort((a, b) => a - b);
 };
 
-/** True when vN was moved to docs/archive/design-system-vN/ or docs/archive/design-system/vN/ (DOCSPEC R2.7, R15.1). */
+/** True when approvals.json marks vN `retired` (a non-empty date) and its folder is gone (DOCSPEC R2.7, R15.1). */
+export const isRetired = (n: number, root: string = repoRoot): boolean => {
+  if (existsSync(join(root, DESIGN_SYSTEM, `v${n}`))) return false;
+  try {
+    const all = JSON.parse(readFileSync(join(root, DESIGN_SYSTEM, 'approvals.json'), 'utf8')) as {
+      versions?: Record<string, { retired?: unknown }>;
+    };
+    const mark = all.versions?.[`v${n}`]?.retired;
+    return typeof mark === 'string' && mark.trim() !== '';
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * True when old version vN is gone on purpose: deleted and marked `retired` in approvals.json, or moved to
+ * docs/archive/design-system-vN/ or docs/archive/design-system/vN/ before DOCSPEC R2.7 dropped archive/ (R15.1).
+ */
 export const isArchived = (n: number, root: string = repoRoot): boolean =>
+  isRetired(n, root) ||
   existsSync(join(root, 'docs', 'archive', `design-system-v${n}`)) ||
   existsSync(join(root, 'docs', 'archive', 'design-system', `v${n}`));
 
