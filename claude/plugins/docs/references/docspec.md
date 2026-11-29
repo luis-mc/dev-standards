@@ -300,10 +300,10 @@ These are the owner's choices of 31 October 2026, from the documentation standar
 
 ## 7. Versions and change notes
 
-- **R7.1** — A branch MUST NOT edit a version or a change log: a binding doc's `version` or `## Versions` table, a shipped spec's `**Version:**` line or change log, or a plugin's `"version"`. It adds one change note instead, and only the fold writes versions. There are two kinds of note, one tool each:
+- **R7.1** — A branch MUST NOT edit a version or a change log: a binding doc's `version` or `## Versions` table, a shipped spec's `**Version:**` line or change log, or a plugin's `"version"`. It adds one change note instead, and only the fold writes versions. There are two kinds of note. One tool, `docs_fold.py`, checks and folds both (D357):
 
   - a doc note, for a feature spec or another binding doc under `docs/`: `docs/features/<feature>/changes/<task>.md`, or `docs/<area>/changes/<doc>/<task>.md` for another binding doc. `docs_fold.py note` writes it and `docs_fold.py fold` folds it (R7.4).
-  - a spec or plugin note, for a shipped spec or a plugin's `plugin.json`: one file in the notes folder of the project's `change-notes.json` (this repository: `docs/architecture/changes/`), with front matter `spec:` or `plugin:` (the path), `change:` and `task:`. `change_notes.py fold` folds it. A change to a plugin's files needs a note that names its `plugin.json`.
+  - a spec or plugin note, for a shipped spec or a plugin's `plugin.json`: one file in the notes folder of the project's `change-notes.json` (this repository: `docs/architecture/changes/`), with front matter `spec:` or `plugin:` (the path), `change:` and `task:`. `docs_fold.py fold --config <change-notes.json>` folds it, and `docs_fold.py check --config <change-notes.json>` refuses a version or change-log edit (D357). `change_notes.py` is a thin caller of `docs_fold.py` with the same command line; a project copy that finds no `docs_fold.py` runs its own code. A change to a plugin's files needs a note that names its `plugin.json`.
 
   Both folds run on the default branch after the merge, never on a task branch (owner decision C9). The version rule of R7.3 applies to both kinds.
 - **R7.2** — A note has front matter `change` (`patch`, `minor` or `major`), optional `breaking: true` (which means major), optional `section`, and `task`. Its body is one line: what changed, in which section, and the decision or reason. There is one note per task per doc.
@@ -320,7 +320,7 @@ These are the owner's choices of 31 October 2026, from the documentation standar
 
   `--dry-run` prints the plan and changes nothing. A note that names a doc that does not exist is an error. The script keeps that note. The fold runs on the default branch after the release merges (R7.1).
 - **R7.5** — Only binding docs carry a version. Guides, runbooks and the overview do not. Git is their history.
-- **R7.6** — `docs_check.py` fails a binding doc whose front matter version differs from the top row of its table (V1). `docs_fold.py pending` and `change_notes.py pending` both exit 1 while notes wait. The default branch runs both after the fold.
+- **R7.6** — `docs_check.py` fails a binding doc whose front matter version differs from the top row of its table (V1). `docs_fold.py pending` and `docs_fold.py pending --config <change-notes.json>` (or `change_notes.py pending`) both exit 1 while notes wait. The default branch runs both after the fold.
 
 ---
 
