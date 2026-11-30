@@ -23,7 +23,7 @@ on:
 
 jobs:
   areas:
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.RUNNER_JOB_AREAS || vars.CRSP_AREAS || vars.RUNNER_LINUX || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
     outputs:
       all: ${{ steps.areas.outputs.all }}
       code: ${{ steps.areas.outputs.code }}
@@ -68,14 +68,14 @@ jobs:
   unit:
     needs: areas
     if: ${{ !cancelled() && needs.areas.outputs.code == 'true' && fromJSON(needs.areas.outputs.carry_plan || '{}').run_unit != 'false' }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.RUNNER_JOB_UNIT || vars.CRSP_UNIT || vars.RUNNER_LINUX || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
     steps:
       - run: echo "the project's unit tests"
 
   installer:
     needs: areas
     if: ${{ !cancelled() && needs.areas.outputs.installer == 'true' && fromJSON(needs.areas.outputs.carry_plan || '{}').run_installer != 'false' }}
-    runs-on: windows-latest
+    runs-on: ${{ fromJSON(vars.RUNNER_JOB_INSTALLER || vars.CRSP_INSTALLER || vars.RUNNER_WINDOWS || vars.CRSP_RUNS_ON_WINDOWS || vars.CI_RUNS_ON_WINDOWS || '"windows-latest"') }}
     steps:
       - run: echo "the project's installer lane"
 
@@ -83,7 +83,7 @@ jobs:
   ci-ok:
     if: always()
     needs: [areas, unit, installer]
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.RUNNER_JOB_CI_OK || vars.CRSP_CI_OK || vars.RUNNER_LINUX || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
     steps:
       - uses: actions/checkout@v4
       - name: Every needed job passed, or was skipped and carried

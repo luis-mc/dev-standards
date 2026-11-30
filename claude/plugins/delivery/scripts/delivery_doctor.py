@@ -243,11 +243,24 @@ def _item(id_, status, detail):
 
 # --- workflow labels (DL317, DL318) -----------------------------------------------------------------
 
-GENERIC_VARS = ("CI_RUNS_ON", "CI_RUNS_ON_WINDOWS")
-# DL394: per OS, the variables a workflow reads, first match wins (new runner service variable, then the old one).
-CRSP_RUNS_ON_ORDER = (("linux", ("CRSP_RUNS_ON_LINUX", "CI_RUNS_ON")),
-                 ("windows", ("CRSP_RUNS_ON_WINDOWS", "CI_RUNS_ON_WINDOWS")),
-                 ("macos", ("CRSP_RUNS_ON_MACOS",)))
+# D394: the neutral runner variables a workflow reads first, per OS. A sized Windows job reads RUNNER_WINDOWS_<SIZE> first.
+RUNNER_VARS = (("linux", "RUNNER_LINUX"), ("windows", "RUNNER_WINDOWS"), ("macos", "RUNNER_MACOS"))
+JOB_VAR_PREFIX = "RUNNER_JOB_"
+# D394: the older names the workflows still read after the new ones, as the way back. This is the one list of them.
+OLD_RUNNER_VARS = {"linux": ("CRSP_RUNS_ON_LINUX", "CI_RUNS_ON"), "windows": ("CRSP_RUNS_ON_WINDOWS", "CI_RUNS_ON_WINDOWS"),
+                   "macos": ("CRSP_RUNS_ON_MACOS",), "job_prefix": "CRSP_", "os_prefix": "CRSP_RUNS_ON_"}
+# Per OS, the variables a workflow reads, first match wins: the new variable, then the old ones.
+RUNS_ON_ORDER = tuple((o, (n,) + OLD_RUNNER_VARS[o]) for o, n in RUNNER_VARS)
+
+
+def os_var(os_name):
+    """The new runner variable of one OS (linux, windows, macos)."""
+    return dict(RUNNER_VARS)[os_name]
+
+
+def os_vars(os_name):
+    """Every runner variable of one OS, in the order a workflow reads them (new first)."""
+    return dict(RUNS_ON_ORDER)[os_name]
 
 
 def _same_labels(a, b):
@@ -261,40 +274,62 @@ def _same_labels(a, b):
     return norm(a) == norm(b)
 
 
+def _first_and_clash(variables, names):
+    """(name, value, other) for the first set variable of `names`; `other` is a later one set to different labels."""
+    set_ = [(n, str((variables or {}).get(n) or "").strip()) for n in names]
+    set_ = [(n, v) for n, v in set_ if v]
+    if not set_:
+        return None, None, None
+    other = next((n for n, v in set_[1:] if not _same_labels(set_[0][1], v)), None)
+    return set_[0][0], set_[0][1], other
+
+
 def resolve_runs_on(variables):
-    """DL394: [(os, variable name or None, value or None, other)] for each OS. `variable` is the first one set; `other` is the
-    old variable when it is set to a different value than the winning new one (the new variable wins), else None."""
-    out = []
-    for o, names in CRSP_RUNS_ON_ORDER:
-        set_ = [(n, str(variables.get(n) or "").strip()) for n in names]
-        set_ = [(n, v) for n, v in set_ if v]
-        if not set_:
-            out.append((o, None, None, None))
-            continue
-        other = None
-        if len(set_) > 1 and not _same_labels(set_[0][1], set_[1][1]):
-            other = set_[1][0]
-        out.append((o, set_[0][0], set_[0][1], other))
-    return out
+    """D394: [(os, variable name or None, value or None, other)] for each OS. `variable` is the first one set (new names
+    first); `other` is a later variable set to different labels (the first one wins), else None."""
+    return [(o,) + _first_and_clash(variables, names) for o, names in RUNS_ON_ORDER]
 
 
 def job_var_name(job):
-    """DL399: the per-job runner variable of a workflow job key: CRSP_ + the key uppercased, every non-alphanumeric as `_`."""
-    return "CRSP_" + re.sub(r"[^A-Za-z0-9]", "_", str(job)).upper()
+    """D394: the per-job runner variable of a workflow job key: RUNNER_JOB_ + the key uppercased, every non-alphanumeric as `_`."""
+    return JOB_VAR_PREFIX + re.sub(r"[^A-Za-z0-9]", "_", str(job)).upper()
+
+
+def old_job_var_name(job):
+    """DL399: the older per-job name a workflow reads after the new one (the way back)."""
+    return OLD_RUNNER_VARS["job_prefix"] + re.sub(r"[^A-Za-z0-9]", "_", str(job)).upper()
 
 
 def per_job_overrides(variables):
-    """DL399: sorted [(name, value)] of the set CRSP_<JOB> variables (every CRSP_ variable except CRSP_RUNS_ON_*)."""
+    """D394, DL399: sorted [(name, value)] of the set per-job variables: RUNNER_JOB_<JOB>, and the older per-job names."""
     out = []
+    old_job, old_os = OLD_RUNNER_VARS["job_prefix"], OLD_RUNNER_VARS["os_prefix"]
     for n, v in (variables or {}).items():
-        if str(n).startswith("CRSP_") and not str(n).startswith("CRSP_RUNS_ON_") and str(v or "").strip():
-            out.append((str(n), str(v).strip()))
+        n = str(n)
+        if not str(v or "").strip():
+            continue
+        if n.startswith(JOB_VAR_PREFIX) or (n.startswith(old_job) and not n.startswith(old_os)):
+            out.append((n, str(v).strip()))
     return sorted(out)
 
 
+def _job_clashes(variables):
+    """D394: ["RUNNER_JOB_X wins over <old>"] where the new and the old per-job variable of a job hold different labels."""
+    out = []
+    old_job = OLD_RUNNER_VARS["job_prefix"]
+    for n, v in per_job_overrides(variables):
+        if not n.startswith(JOB_VAR_PREFIX):
+            continue
+        old = old_job + n[len(JOB_VAR_PREFIX):]
+        ov = str((variables or {}).get(old) or "").strip()
+        if ov and not _same_labels(v, ov):
+            out.append("%s wins over %s" % (n, old))
+    return out
+
+
 def runs_on_items(variables, tag):
-    """DL394: one item that says which variable each OS resolves to, and a warn when the old and the new variable are both
-    set with different values (the new one wins; delete CRSP_RUNS_ON_* or set it to the old labels to go back)."""
+    """D394: one item that says which variable each OS resolves to (new names first), and a warn when a new and an old
+    variable are both set with different values (the new one wins; delete it or set it to the old labels to go back)."""
     if variables is None:
         return []
     res = resolve_runs_on(variables)
@@ -302,15 +337,17 @@ def runs_on_items(variables, tag):
     detail = "runs-on of %s resolves: %s" % (tag, "; ".join(parts))
     jobs = per_job_overrides(variables)
     if jobs:
-        detail += ". Per-job overrides (win over the OS variable): %s. To go back, delete CRSP_<JOB> and CRSP_RUNS_ON_*" % (
-            "; ".join("%s (%s)" % nv for nv in jobs))
+        detail += ". Per-job overrides (win over the OS variable): %s. To go back, delete %s<JOB>" % (
+            "; ".join("%s (%s)" % nv for nv in jobs), JOB_VAR_PREFIX)
     items = [_item("workflows.runs_on:" + tag, "ok", detail)]
-    clash = ["%s: %s wins over %s" % (o, n, other) for o, n, _, other in res if other]
+    clash = ["%s: %s wins over %s" % (o, n, other) for o, n, _, other in res if other] + _job_clashes(variables)
     if clash:
         items.append(_item("workflows.runs_on_both:" + tag, "warn",
-                           "%s sets the old and the new runner variable to different values (%s). The new variable wins. To go "
-                           "back to the old one, delete CRSP_RUNS_ON_* or set it to the old labels." % (tag, "; ".join(clash))))
+                           "%s sets a new and an old runner variable to different values (%s). The new variable wins. To go "
+                           "back to the old one, delete the new variable or set it to the old labels." % (tag, "; ".join(clash))))
     return items
+
+
 HOSTED_PREFIXES = ("ubuntu-", "windows-", "macos-")
 
 
@@ -384,8 +421,9 @@ def _repo_variables(root, repo):
 
 def workflow_items(root, cfg):
     """DL317 (doctor part) and DL318: for each repository, each literal runs-on label is carried by an online runner of it
-    (fail, with file and line), a self-hosted job names fromJSON(vars.CI_RUNS_ON[_WINDOWS]) rather than a literal label (warn),
-    and CI_RUNS_ON_WINDOWS is set when the repository has a Windows self-hosted runner (warn). GitHub-hosted labels are skipped."""
+    (fail, with file and line), a self-hosted job names fromJSON(vars.RUNNER_LINUX) or fromJSON(vars.RUNNER_WINDOWS) rather
+    than a literal label (warn), and a Windows runner variable is set when the repository has a Windows self-hosted runner
+    (warn). GitHub-hosted labels are skipped."""
     items = []
     for repo, folder in _config_repos(root, cfg):
         tag = repo or "this repository"
@@ -420,18 +458,21 @@ def workflow_items(root, cfg):
                                "every literal runs-on label of %d job(s) in %s is carried by an online runner" % (len(jobs), tag)))
         if loose:
             items.append(_item("workflows.generic:" + tag, "warn", "self-hosted job(s) use a literal label: %s. Use "
-                               "${{ fromJSON(vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON) }} (Linux) or ${{ fromJSON(vars.CRSP_RUNS_ON_WINDOWS || vars.CI_RUNS_ON_WINDOWS) }} (Windows)." % "; ".join(loose)))
+                               "${{ fromJSON(vars.RUNNER_LINUX) }} (Linux) or ${{ fromJSON(vars.RUNNER_WINDOWS) }} (Windows), "
+                               "followed by the older names as the fallback." % "; ".join(loose)))
         items += runs_on_items(variables, tag)
         has_win = any(r["os"] == "windows" or "windows" in r["labels"] for r in runners or [])
-        if has_win and variables is not None and not (variables.get("CRSP_RUNS_ON_WINDOWS") or variables.get("CI_RUNS_ON_WINDOWS")):
-            items.append(_item("workflows.windows_var:" + tag, "warn", "%s has a Windows self-hosted runner but CRSP_RUNS_ON_WINDOWS is "
-                               "unset: Windows jobs cannot target the pool. Set it, for example `gh variable set CRSP_RUNS_ON_WINDOWS "
+        win_new, win_old = os_var("windows"), OLD_RUNNER_VARS["windows"]
+        if has_win and variables is not None and not any(variables.get(n) for n in os_vars("windows")):
+            items.append(_item("workflows.windows_var:" + tag, "warn", "%s has a Windows self-hosted runner but RUNNER_WINDOWS is "
+                               "unset: Windows jobs cannot target the pool. Set it, for example `gh variable set RUNNER_WINDOWS "
                                "--body '[\"self-hosted\", \"windows\"]'`." % tag))
-        elif has_win and variables is not None and not variables.get("CRSP_RUNS_ON_WINDOWS") and "pool-" not in str(variables.get("CI_RUNS_ON_WINDOWS") or "").lower():
+        elif (has_win and variables is not None and not any(variables.get(n) for n in (win_new,) + win_old[:-1])
+              and "pool-" not in str(variables.get(win_old[-1]) or "").lower()):
             # DL341: the old 3 label value still works; it does not route by pool or repository
-            items.append(_item("workflows.windows_pool_labels:" + tag, "warn", "CI_RUNS_ON_WINDOWS of %s has no pool labels. It still "
-                               "matches, but the pool cannot route the job. Set CRSP_RUNS_ON_WINDOWS to the runner's labels, for example "
-                               "[\"self-hosted\",\"Windows\",\"pool-<pool>\",\"repo-<route>\"]." % tag))
+            items.append(_item("workflows.windows_pool_labels:" + tag, "warn", "%s of %s has no pool labels. It still "
+                               "matches, but the pool cannot route the job. Set RUNNER_WINDOWS to the runner's labels, for example "
+                               "[\"self-hosted\",\"Windows\",\"pool-<pool>\",\"repo-<route>\"]." % (win_old[-1], tag)))
     return items
 
 

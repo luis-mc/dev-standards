@@ -17,7 +17,7 @@ on:
 
 jobs:
   image-key:
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.RUNNER_JOB_IMAGE_KEY || vars.CRSP_IMAGE_KEY || vars.RUNNER_LINUX || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
     permissions:
       contents: read
       packages: read
@@ -50,7 +50,7 @@ jobs:
   image-build-main:
     needs: image-key
     if: needs.image-key.outputs.hit != 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.RUNNER_JOB_IMAGE_BUILD_MAIN || vars.CRSP_IMAGE_BUILD_MAIN || vars.RUNNER_LINUX || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
     permissions:
       contents: read
       packages: write      # main only
@@ -77,7 +77,7 @@ jobs:
   image-build-pr:
     needs: image-key
     if: needs.image-key.outputs.hit != 'true' && github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.RUNNER_JOB_IMAGE_BUILD_PR || vars.CRSP_IMAGE_BUILD_PR || vars.RUNNER_LINUX || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
     permissions:
       contents: read
       packages: read       # a pull request never writes the registry

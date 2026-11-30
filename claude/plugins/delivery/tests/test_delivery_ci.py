@@ -1329,7 +1329,7 @@ REQUIRED_NAMES = {
 }
 
 
-RUNS_ON = "runs-on: ${{ fromJSON(vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '\"ubuntu-latest\"') }}"
+RUNS_ON = "runs-on: ${{ fromJSON(vars.RUNNER_LINUX || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '\"ubuntu-latest\"') }}"
 
 CONCURRENCY = (
     "concurrency:\n"
@@ -1509,8 +1509,8 @@ def runs_on_problems(text: str) -> list[str]:
     lines = re.findall(r"^\s*runs-on:.*$", text, re.M)
     if not lines:
         return ["no runs-on found"]
-    # DL399: an optional per-job `vars.CRSP_<JOB> ||` comes first, then the shared chain.
-    per_job = re.compile(r"^runs-on: \$\{\{ fromJSON\(vars\.CRSP_[A-Z0-9_]+ \|\| vars\.CRSP_RUNS_ON_LINUX \|\| vars\.CI_RUNS_ON \|\| '\"ubuntu-latest\"'\) \}\}$")
+    # D394, DL399: an optional per-job `vars.RUNNER_JOB_<JOB> || vars.<old per-job name> ||` comes first, then the OS chain.
+    per_job = re.compile(r"^runs-on: \$\{\{ fromJSON\(vars\.RUNNER_JOB_([A-Z0-9_]+) \|\| vars\.CRSP_\1 \|\| vars\.RUNNER_LINUX \|\| vars\.CRSP_RUNS_ON_LINUX \|\| vars\.CI_RUNS_ON \|\| '\"ubuntu-latest\"'\) \}\}$")
     return [f"runs-on is not the CI_RUNS_ON expression: {ln.strip()}"
             for ln in lines if ln.strip() != RUNS_ON and not per_job.match(ln.strip())]
 
@@ -1583,7 +1583,7 @@ REPORT_JOB = """
     name: run times (report only)
     needs: [decide, verify, integration, e2e]
     if: ${{ !cancelled() && needs.decide.outputs.skip != 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
-    runs-on: ${{ fromJSON(vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    runs-on: ${{ fromJSON(vars.RUNNER_LINUX || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
     steps:
       - run: echo report
 """
@@ -1604,7 +1604,7 @@ def swap_steps(text: str, first: str, second: str) -> str:
     return text.replace(v, "".join(parts))
 
 
-RUNS_ON_ANY = re.compile(r"runs-on: \$\{\{ fromJSON\((?:vars\.CRSP_[A-Z0-9_]+ \|\| )?vars\.CRSP_RUNS_ON_LINUX \|\| vars\.CI_RUNS_ON \|\| '\"ubuntu-latest\"'\) \}\}")
+RUNS_ON_ANY = re.compile(r"runs-on: \$\{\{ fromJSON\((?:vars\.RUNNER_JOB_([A-Z0-9_]+) \|\| vars\.CRSP_\1 \|\| )?vars\.RUNNER_LINUX \|\| vars\.CRSP_RUNS_ON_LINUX \|\| vars\.CI_RUNS_ON \|\| '\"ubuntu-latest\"'\) \}\}")
 
 
 def mutate(text: str, old: str, new: str, count: int = 1) -> str:
