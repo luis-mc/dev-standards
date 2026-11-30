@@ -16,19 +16,19 @@ ACTION = TPL.parent / "adapters" / "github-actions" / "shared" / "actions" / "ca
 
 # workflow file -> jobs that must be gated by the plan
 WORKFLOWS = {
-    "ts/.github/workflows/ci.yml": ["verify", "integration", "e2e-shard"],
-    "go/.github/workflows/ci.yml": ["verify", "integration"],
-    "rust/.github/workflows/ci.yml": ["verify", "integration"],
-    "dotnet/.github/workflows/ci.yml": ["verify", "integration"],
-    "ts/.github/workflows/package.yml": ["package"],
-    "go/.github/workflows/package.yml": ["package"],
-    "rust/.github/workflows/package.yml": ["package"],
-    "dotnet/.github/workflows/package.yml": ["package"],
-    "shared/.github/workflows/package-windows.yml": ["build"],
-    "shared/.github/workflows/windows-msi-check.yml": ["msi"],
+    "ts/workflows/ci.yml": ["verify", "integration", "e2e-shard"],
+    "go/workflows/ci.yml": ["verify", "integration"],
+    "rust/workflows/ci.yml": ["verify", "integration"],
+    "dotnet/workflows/ci.yml": ["verify", "integration"],
+    "ts/workflows/package.yml": ["package"],
+    "go/workflows/package.yml": ["package"],
+    "rust/workflows/package.yml": ["package"],
+    "dotnet/workflows/package.yml": ["package"],
+    "shared/workflows/package-windows.yml": ["build"],
+    "shared/workflows/windows-msi-check.yml": ["msi"],
 }
 # the job that calls carry_verify.py (workflow -> job)
-VERIFY_JOB = {k: ("e2e" if k == "ts/.github/workflows/ci.yml" else "carry-ok") for k in WORKFLOWS}
+VERIFY_JOB = {k: ("e2e" if k == "ts/workflows/ci.yml" else "carry-ok") for k in WORKFLOWS}
 
 
 def run_verify(needs, carried, summary=None):
@@ -79,12 +79,12 @@ class CarryVerify(unittest.TestCase):
 
 class Templates(unittest.TestCase):
     def doc(self, rel):
-        return yaml.safe_load((TPL / rel).read_text(encoding="utf-8"))
+        return yaml.safe_load((PLUGIN / "adapters" / "github-actions" / rel).read_text(encoding="utf-8"))
 
     def test_each_template_parses(self):
         for rel in WORKFLOWS:
             self.assertIsInstance(self.doc(rel).get("jobs"), dict, rel)
-        self.assertIn("runs", self.doc("shared/.github/actions/carry-plan/action.yml"))
+        self.assertIn("runs", self.doc("shared/actions/carry-plan/action.yml"))
 
     def test_gated_jobs_name_the_plan(self):
         for rel, jobs in WORKFLOWS.items():
