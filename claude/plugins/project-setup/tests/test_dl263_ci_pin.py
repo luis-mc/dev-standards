@@ -13,7 +13,7 @@ spec = importlib.util.spec_from_file_location(
 ci_pin = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ci_pin)
 
-TEMPLATE = (CS / "assets/ci/dev-standards.yml").read_text("utf-8")
+TEMPLATE = (CS / "assets/ci/github-actions/dev-standards.yml").read_text("utf-8")
 
 
 class Stub:
