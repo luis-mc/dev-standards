@@ -22,7 +22,8 @@ permissions:
   contents: read
 jobs:
   checks:
-    runs-on: ubuntu-latest
+    # The runner comes from repository variables; with none set it is ubuntu-latest.
+    runs-on: ${{ fromJSON(vars.RUNNER_LINUX || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
     env:
       TOOLS: .dev-standards-tools
     steps:

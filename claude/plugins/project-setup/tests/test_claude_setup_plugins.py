@@ -42,7 +42,7 @@ def main():
                   "CI checks workflow", "repo gates", "auth"):
         if f"**{offer}**" not in skill:
             errors.append(f"SKILL.md status scan does not name the {offer} offer")
-    for q in ("**Enforce**", "**Delivery mode**", "**CI**", "**Branch protection**",
+    for q in ("**Enforce**", "**Delivery mode**", "**CI service**", "**Branch protection**",
               "**Other setups**", "**Audits**"):
         if q not in skill:
             errors.append(f"SKILL.md lacks the grouped question {q}")
@@ -67,9 +67,9 @@ def main():
         errors.append("SKILL.md still hands setups over or only prints the command")
     if "claude-setup status" not in skill:
         errors.append("SKILL.md lacks the status mode")
-    tpl = SKILL / "assets/ci/dev-standards.yml"
+    tpl = SKILL / "assets/ci/github-actions/dev-standards.yml"
     if not tpl.exists():
-        errors.append("workflow template assets/ci/dev-standards.yml is missing")
+        errors.append("workflow template assets/ci/github-actions/dev-standards.yml is missing")
     elif "docs_check.py\" --strict" not in tpl.read_text():
         errors.append("workflow template does not run docs_check.py --strict")
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))

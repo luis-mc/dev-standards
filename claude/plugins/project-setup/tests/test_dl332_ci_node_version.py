@@ -5,7 +5,7 @@ from pathlib import Path
 
 import yaml
 
-ASSET = Path(__file__).resolve().parent.parent / "skills/claude-setup/assets/ci/dev-standards.yml"
+ASSET = Path(__file__).resolve().parent.parent / "skills/claude-setup/assets/ci/github-actions/dev-standards.yml"
 
 
 class NodeVersion(unittest.TestCase):

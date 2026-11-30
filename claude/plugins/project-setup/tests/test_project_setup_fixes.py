@@ -193,7 +193,7 @@ def f23():
 
 
 def f24():
-    t = (CS / "assets/ci/dev-standards.yml").read_text()
+    t = (CS / "assets/ci/github-actions/dev-standards.yml").read_text()
     s = skill_text(CS)
     e = []
     if "branches: [main]" in t or "|| 'main'" in t:
@@ -204,7 +204,7 @@ def f24():
 
 
 def f25():
-    t = (CS / "assets/ci/dev-standards.yml").read_text()
+    t = (CS / "assets/ci/github-actions/dev-standards.yml").read_text()
     return [] if "pnpm-lock.yaml" in t else ["F25 workflow always uses npm ci"]
 
 
