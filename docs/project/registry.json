@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-11-30T14:03+00:00",
+  "updated": "2026-11-30T22:42+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -13990,6 +13990,19 @@
       "expected_basis": "sender's build is not promoted yet; recheck then",
       "no_release": "study; plugin change only after owner approval",
       "waits_on": "work"
+    },
+    {
+      "id": "DS347",
+      "owner": "project",
+      "app": "",
+      "status": "Running",
+      "item": "CI-tool neutral core with a GitHub Actions adapter (D391)",
+      "detail": "Study the GitHub coupling in specs, delivery templates, scripts and claude-setup; propose a tool-free core and one adapter; then do the work in small file-disjoint pieces.",
+      "expected": "30 Nov ~23:05",
+      "changed": "2026-11-30T22:42+00:00",
+      "expected_basis": "default ETA, study: 20 min",
+      "no_release": "a study of the code",
+      "started": "2026-11-30T22:42+00:00"
     },
     {
       "id": "DU1",

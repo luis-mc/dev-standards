@@ -8789,6 +8789,30 @@
    "chosen": "Wait for their build",
    "decided": "2026-11-30",
    "owner_words": "option 2, then option 1 (wait for their build, then study first)"
+  },
+  {
+   "id": "D391",
+   "question": "dev-standards must not depend on one CI tool. How do the specs, delivery templates and claude-setup treat CI?",
+   "asked": "2026-11-30",
+   "status": "decided",
+   "task": "DS347",
+   "options": [
+    {
+     "label": "Neutral core, one adapter",
+     "summary": "Specs state checks and gates in tool-free words; all GitHub Actions files, gh calls and runner variables move into one named adapter that claude-setup offers as a choice"
+    },
+    {
+     "label": "Core stays GitHub-only",
+     "summary": "Say plainly that dev-standards is built for GitHub Actions"
+    },
+    {
+     "label": "Template files only",
+     "summary": "Keep the specs; make only the claude-setup workflow runner-neutral"
+    }
+   ],
+   "chosen": "Neutral core, one adapter",
+   "decided": "2026-11-30",
+   "owner_words": "do option 1 \" Neutral core, one adapter\""
   }
  ]
 }

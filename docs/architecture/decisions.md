@@ -355,6 +355,7 @@ Feature decisions come from each feature's `decisions.json` (and the Decisions t
 | delivery-speed | D389 | Apply the plugin project config in this repo, the source of the plugins? | Decline | decided | 2026-11-29 |
 | delivery-speed | D39 | Runner pool: persistent or ephemeral runners? | Persistent only | decided | 2026-11-04 |
 | delivery-speed | D390 | How far does dev-standards go now with the design-system package sent by a project (12 new parts, 12 changes, next-version tokens, rules, content)? | Wait for their build | decided | 2026-11-30 |
+| delivery-speed | D391 | dev-standards must not depend on one CI tool. How do the specs, delivery templates and claude-setup treat CI? | Neutral core, one adapter | decided | 2026-11-30 |
 | delivery-speed | D4 | Point 4: what does the pre-push hook do when it cannot reach GitHub? | Allow and warn | decided | 2026-10-11 |
 | delivery-speed | D40 | Runner pool: how are test databases offered? | One shared DB sidecar | decided | 2026-11-04 |
 | delivery-speed | D41 | Runner pool: Docker inside jobs? | Refuse it | decided | 2026-11-04 |

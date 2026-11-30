@@ -971,7 +971,7 @@ details.status-fold.release-group > summary { color: var(--ink); }
 <div class="layout"><nav aria-label="Contents" class="contents"><button class="contents-toggle" id="contents-toggle" type="button" aria-expanded="true" aria-controls="contents-links"><span class="contents-toggle-icon" aria-hidden="true">&lsaquo;</span><span class="contents-toggle-label">Hide contents</span></button><div class="contents-title">Contents</div><div class="contents-links" id="contents-links"><a href="#s0"><b>0</b>Status and checklist</a><a href="#s1"><b>1</b>What and why</a><a href="#s2"><b>2</b>The plan (rewritten prompt)</a><a href="#s3"><b>3</b>Decisions</a><a href="#s4"><b>4</b>History</a></div><button class="theme-toggle" id="theme-toggle" type="button">Light / dark</button></nav><main>
 <header class="artifact-header"><span class="gen-badge" data-gen-state="latest">luismc-docs 2.37.0 <span class="gen-flag gen-latest">latest</span></span><div class="artifact-kind">Feature artifact &middot; dev-standards</div><h1>Feature: Delivery speed</h1><p>Each delivery layer does only its share, so a finished change goes live sooner</p><div class="artifact-meta">dev-standards &middot; feature artifact</div></header>
 <section id="s0"><h2><span class="section-number">&sect; 0</span>Status and checklist</h2>
-<p class="last-update">Last update: <time datetime="2026-11-30T14:03+00:00">30 Nov 14:03</time> (Lisbon)</p>
+<p class="last-update">Last update: <time datetime="2026-11-30T22:42+00:00">30 Nov 22:42</time> (Lisbon)</p>
 <p class="full-progress-published">Full Progress published: <a href="https://claude.ai/artifact/Niw1dVxGJczpzPrnyg2arv">30 Nov 21:45</a> (Lisbon)</p>
 <p class="lede">Live: RELEASE-156 (luismc-delivery 1.51.0, 20 Nov): red release runs finish, rerun narrowing for every test job, test guardrails G1-G7. Waiting: DL346-DL348 on the new pool (about 23 Nov); then DL349.</p>
 <div class="at-a-glance">
@@ -1449,6 +1449,25 @@ details.status-fold.release-group > summary { color: var(--ink); }
 </section>
 <section id="s3"><h2><span class="section-number">&sect; 3</span>Decisions</h2>
 <div class="decision-list">
+<article class="decision decision-decided" data-decision="D391">
+<h3 class="decision-head"><span class="decision-id">D391</span> <span class="decision-question">dev-standards must not depend on one CI tool. How do the specs, delivery templates and claude-setup treat CI?</span></h3>
+<p class="decision-meta">Asked 30 Nov · Decided 30 Nov · Task DS347</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Neutral core, one adapter</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 30 Nov</span></div>
+<p class="decision-summary">Specs state checks and gates in tool-free words; all GitHub Actions files, gh calls and runner variables move into one named adapter that claude-setup offers as a choice</p>
+<blockquote class="decision-words">&ldquo;do option 1 &quot; Neutral core, one adapter&quot;&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Core stays GitHub-only</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Say plainly that dev-standards is built for GitHub Actions</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Template files only</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Keep the specs; make only the claude-setup workflow runner-neutral</p>
+</div>
+</div>
+</article>
 <article class="decision decision-decided" data-decision="D390">
 <h3 class="decision-head"><span class="decision-id">D390</span> <span class="decision-question">How far does dev-standards go now with the design-system package sent by a project (12 new parts, 12 changes, next-version tokens, rules, content)?</span></h3>
 <p class="decision-meta">Asked 30 Nov · Decided 30 Nov · Task DS346</p>
