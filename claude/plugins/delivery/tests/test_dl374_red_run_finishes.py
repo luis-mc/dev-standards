@@ -118,7 +118,7 @@ class Doctor(unittest.TestCase):
         self.assertIsNone(D.check_fail_fast(self.root(WF.replace("pull_request", "push")), {}))
 
     def test_shipped_ts_template_is_clean(self):
-        t = (HERE.parent / "templates" / "ts" / ".github" / "workflows" / "ci.yml").read_text()
+        t = (HERE.parent / "adapters" / "github-actions" / "ts" / "workflows" / "ci.yml").read_text()
         self.assertEqual(D.fail_fast_findings(t, "ci.yml", {}), [])
 
 

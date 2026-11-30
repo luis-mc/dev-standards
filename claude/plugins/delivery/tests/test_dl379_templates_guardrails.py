@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
 TEMPLATES = ROOT / "claude" / "plugins" / "delivery" / "templates"
-FILES = sorted(TEMPLATES.glob("*/.github/workflows/*.yml")) + sorted((ROOT / ".github" / "workflows").glob("*.yml"))
+FILES = sorted(TEMPLATES.parent.joinpath("adapters/github-actions").glob("*/workflows/*.yml")) + sorted((ROOT / ".github" / "workflows").glob("*.yml"))
 
 
 def jobs(text):
@@ -50,7 +50,7 @@ class Guardrails(unittest.TestCase):
         self.assertEqual(bad, [])
 
     def test_prune_has_no_workflow_run(self):
-        text = (TEMPLATES / "shared/.github/workflows/artifact-prune.yml").read_text(encoding="utf-8")
+        text = (TEMPLATES.parent / "adapters/github-actions/shared/workflows/artifact-prune.yml").read_text(encoding="utf-8")
         on = text.split("\non:", 1)[1].split("\njobs:", 1)[0]
         self.assertNotIn("workflow_run", on)
         self.assertIn("schedule:", on)

@@ -3,7 +3,7 @@ import pathlib
 import re
 import unittest
 
-WF = pathlib.Path(__file__).resolve().parents[1] / "templates" / "shared" / ".github" / "workflows" / "windows-msi-check.yml"
+WF = pathlib.Path(__file__).resolve().parents[1] / "adapters" / "github-actions" / "shared" / "workflows" / "windows-msi-check.yml"
 
 
 class MsiWineInstalled(unittest.TestCase):

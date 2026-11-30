@@ -98,13 +98,13 @@ def check_text(text, label="workflow"):
 
 
 def template_files():
-    return sorted(TEMPLATES.glob("*/.github/workflows/*.yml"))
+    return sorted(TEMPLATES.parent.joinpath("adapters/github-actions").glob("*/workflows/*.yml"))
 
 
 def check_all():
     out = []
     for path in template_files():
-        out += check_text(path.read_text(encoding="utf-8"), str(path.relative_to(TEMPLATES)).replace("\\", "/"))
+        out += check_text(path.read_text(encoding="utf-8"), str(path.relative_to(TEMPLATES.parent / "adapters" / "github-actions")).replace("\\", "/"))
     return out
 
 

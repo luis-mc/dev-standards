@@ -45,7 +45,7 @@ jobs:
   decide:
     name: 'decide: skip a tree already tested'
     if: ${{ github.event_name == 'push' }}
-    runs-on: ${{ fromJSON(vars.CRSP_DECIDE || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    runs-on: ${{ fromJSON(vars.RUNNER_JOB_DECIDE || vars.CRSP_DECIDE || vars.RUNNER_LINUX || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
     timeout-minutes: 5
     env:
       DELIVERY_SHARD: decide
@@ -72,7 +72,7 @@ jobs:
     name: carry-forward plan
     needs: decide
     if: ${{ !cancelled() && needs.decide.result != 'failure' && needs.decide.outputs.skip != 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
-    runs-on: ${{ fromJSON(vars.CRSP_CARRY || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    runs-on: ${{ fromJSON(vars.RUNNER_JOB_CARRY || vars.CRSP_CARRY || vars.RUNNER_LINUX || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
     timeout-minutes: 10
     permissions:
       contents: read
@@ -96,7 +96,7 @@ jobs:
     needs: [decide, carry]
     # DL147: a skipped need is fine, a failed one is not; never rely on the implicit success().
     if: ${{ !cancelled() && needs.decide.result != 'failure' && needs.decide.outputs.skip != 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.carry.result != 'cancelled' && fromJSON(needs.carry.outputs.carry_plan || '{}').run_verify != 'false' }}
-    runs-on: ${{ fromJSON(vars.CRSP_VERIFY || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    runs-on: ${{ fromJSON(vars.RUNNER_JOB_VERIFY || vars.CRSP_VERIFY || vars.RUNNER_LINUX || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
     timeout-minutes: 15
     env:
       DELIVERY_SHARD: verify
@@ -208,7 +208,7 @@ jobs:
     needs: [decide, carry]
     # DL147: a skipped need is fine, a failed one is not; never rely on the implicit success().
     if: ${{ !cancelled() && needs.decide.result != 'failure' && needs.decide.outputs.skip != 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.carry.result != 'cancelled' && fromJSON(needs.carry.outputs.carry_plan || '{}').run_integration != 'false' }}
-    runs-on: ${{ fromJSON(vars.CRSP_INTEGRATION || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    runs-on: ${{ fromJSON(vars.RUNNER_JOB_INTEGRATION || vars.CRSP_INTEGRATION || vars.RUNNER_LINUX || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
     timeout-minutes: 30
     services:
       postgres:
@@ -260,7 +260,7 @@ jobs:
     name: every job passed or was carried
     needs: [carry, verify, integration]
     if: ${{ !cancelled() && needs.carry.result != 'cancelled' && needs.verify.result != 'cancelled' && needs.integration.result != 'cancelled' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
-    runs-on: ${{ fromJSON(vars.CRSP_CARRY_OK || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    runs-on: ${{ fromJSON(vars.RUNNER_JOB_CARRY_OK || vars.CRSP_CARRY_OK || vars.RUNNER_LINUX || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
     timeout-minutes: 5
     permissions:
       contents: read

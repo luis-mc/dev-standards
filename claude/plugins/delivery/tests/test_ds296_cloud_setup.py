@@ -130,7 +130,7 @@ class CloudSetupTests(unittest.TestCase):
         self.assertNotIn(pin["version"], text)
         for sha in pin["sha256"].values():
             self.assertNotIn(sha, text)
-        for ci in (PLUGIN / "templates").glob("*/.github/workflows/ci.yml"):
+        for ci in (PLUGIN / "adapters/github-actions").glob("*/workflows/ci.yml"):
             self.assertNotIn(pin["sha256"]["linux_x64"], ci.read_text(), ci)
 
     def test_missing_workflow_pin_fails(self):

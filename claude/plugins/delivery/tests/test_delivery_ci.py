@@ -1114,7 +1114,7 @@ def skip_ignored_paths_still_need_a_passed_run():
 def every_track_ci_skips_docs_and_markdown_on_push():
     mod = import_skip_module()
     for track in TRACKS:
-        text = read(TEMPLATES / track / ".github/workflows/ci.yml")
+        text = read(TEMPLATES.parent / "adapters/github-actions" / track / "workflows/ci.yml")
         listed = mod.push_paths_ignore(text)
         check(listed and "docs/**" in listed and "**/*.md" in listed,
               f"{track}: push paths-ignore must list docs/** and **/*.md, got {listed}")
@@ -1331,7 +1331,7 @@ REQUIRED_NAMES = {
 }
 
 
-RUNS_ON = "runs-on: ${{ fromJSON(vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '\"ubuntu-latest\"') }}"
+RUNS_ON = "runs-on: ${{ fromJSON(vars.RUNNER_LINUX || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '\"ubuntu-latest\"') }}"
 
 CONCURRENCY = (
     "concurrency:\n"
@@ -1511,8 +1511,8 @@ def runs_on_problems(text: str) -> list[str]:
     lines = re.findall(r"^\s*runs-on:.*$", text, re.M)
     if not lines:
         return ["no runs-on found"]
-    # DL399: an optional per-job `vars.CRSP_<JOB> ||` comes first, then the shared chain.
-    per_job = re.compile(r"^runs-on: \$\{\{ fromJSON\(vars\.CRSP_[A-Z0-9_]+ \|\| vars\.CRSP_RUNS_ON_LINUX \|\| vars\.CI_RUNS_ON \|\| '\"ubuntu-latest\"'\) \}\}$")
+    # D394, DL399: an optional per-job `vars.RUNNER_JOB_<JOB> || vars.<old per-job name> ||` comes first, then the OS chain.
+    per_job = re.compile(r"^runs-on: \$\{\{ fromJSON\(vars\.RUNNER_JOB_([A-Z0-9_]+) \|\| vars\.CRSP_\1 \|\| vars\.RUNNER_LINUX \|\| vars\.CRSP_RUNS_ON_LINUX \|\| vars\.CI_RUNS_ON \|\| '\"ubuntu-latest\"'\) \}\}$")
     return [f"runs-on is not the CI_RUNS_ON expression: {ln.strip()}"
             for ln in lines if ln.strip() != RUNS_ON and not per_job.match(ln.strip())]
 
@@ -1585,7 +1585,7 @@ REPORT_JOB = """
     name: run times (report only)
     needs: [decide, verify, integration, e2e]
     if: ${{ !cancelled() && needs.decide.outputs.skip != 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
-    runs-on: ${{ fromJSON(vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    runs-on: ${{ fromJSON(vars.RUNNER_LINUX || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
     steps:
       - run: echo report
 """
@@ -1606,7 +1606,7 @@ def swap_steps(text: str, first: str, second: str) -> str:
     return text.replace(v, "".join(parts))
 
 
-RUNS_ON_ANY = re.compile(r"runs-on: \$\{\{ fromJSON\((?:vars\.CRSP_[A-Z0-9_]+ \|\| )?vars\.CRSP_RUNS_ON_LINUX \|\| vars\.CI_RUNS_ON \|\| '\"ubuntu-latest\"'\) \}\}")
+RUNS_ON_ANY = re.compile(r"runs-on: \$\{\{ fromJSON\((?:vars\.RUNNER_JOB_([A-Z0-9_]+) \|\| vars\.CRSP_\1 \|\| )?vars\.RUNNER_LINUX \|\| vars\.CRSP_RUNS_ON_LINUX \|\| vars\.CI_RUNS_ON \|\| '\"ubuntu-latest\"'\) \}\}")
 
 
 def mutate(text: str, old: str, new: str, count: int = 1) -> str:
@@ -1620,7 +1620,7 @@ def mutate(text: str, old: str, new: str, count: int = 1) -> str:
 @test
 def workflows_conform():
     for track in TRACKS:
-        path = TEMPLATES / track / ".github/workflows/ci.yml"
+        path = TEMPLATES.parent / "adapters/github-actions" / track / "workflows/ci.yml"
         problems = check_workflow(track, read(path))
         check(not problems, f"{track}/ci.yml:\n  " + "\n  ".join(problems))
 
@@ -1658,7 +1658,7 @@ def gate_steps_run_cheapest_first():
 @test
 def shared_workflows_take_their_runner_from_the_variable():
     for name in SHARED_WORKFLOWS:
-        text = read(TEMPLATES / "shared/.github/workflows" / name)
+        text = read(TEMPLATES.parent / "adapters/github-actions/shared/workflows" / name)
         check(not runs_on_problems(text), f"{name}: {runs_on_problems(text)}")
         check(runs_on_problems(mutate(text, RUNS_ON, "runs-on: ubuntu-latest", 0)),
               f"{name}: a hard-coded runner was not detected")
@@ -1666,8 +1666,8 @@ def shared_workflows_take_their_runner_from_the_variable():
 
 @test
 def workflow_checker_detects_each_defect():
-    ts = read(TEMPLATES / "ts/.github/workflows/ci.yml")
-    go = read(TEMPLATES / "go/.github/workflows/ci.yml")
+    ts = read(TEMPLATES.parent / "adapters/github-actions/ts/workflows/ci.yml")
+    go = read(TEMPLATES.parent / "adapters/github-actions/go/workflows/ci.yml")
     cond_line = f"    if: {IF_COND}\n"
     cases = [
         ("ts", ts, "missing 'needs: decide'", lambda t: mutate(t, "    needs: decide\n", "", 3)),
@@ -1687,9 +1687,9 @@ def workflow_checker_detects_each_defect():
         ("go", go, "decide checkout must use fetch-depth",
          lambda t: mutate(t, "          # The pull-request head commit must be present to compare trees.\n"
                              "          fetch-depth: 0\n", "")),
-        ("rust", read(TEMPLATES / "rust/.github/workflows/ci.yml"), "decide permissions lack actions: read",
+        ("rust", read(TEMPLATES.parent / "adapters/github-actions/rust/workflows/ci.yml"), "decide permissions lack actions: read",
          lambda t: mutate(t, "      actions: read\n", "")),
-        ("dotnet", read(TEMPLATES / "dotnet/.github/workflows/ci.yml"), "GH_TOKEN",
+        ("dotnet", read(TEMPLATES.parent / "adapters/github-actions/dotnet/workflows/ci.yml"), "GH_TOKEN",
          lambda t: mutate(t, "GH_TOKEN: ${{ github.token }}", "GH_TOKEN: x")),
         ("ts", ts, "verify checkout must use fetch-depth: 0",
          lambda t: mutate(t, "          fetch-depth: 0\n\n      # §12: secret scanning",
@@ -1704,18 +1704,18 @@ def workflow_checker_detects_each_defect():
                           "cancel-in-progress: true")),
         ("go", go, "concurrency block differs",
          lambda t: mutate(t, "'ci-ready-serial'", "'ci-serial'")),
-        ("rust", read(TEMPLATES / "rust/.github/workflows/ci.yml"), "concurrency block differs",
+        ("rust", read(TEMPLATES.parent / "adapters/github-actions/rust/workflows/ci.yml"), "concurrency block differs",
          lambda t: mutate(t, "format('ci-{0}', github.ref)", "format('ci-{0}', github.workflow)")),
-        ("dotnet", read(TEMPLATES / "dotnet/.github/workflows/ci.yml"), "concurrency must cancel only",
+        ("dotnet", read(TEMPLATES.parent / "adapters/github-actions/dotnet/workflows/ci.yml"), "concurrency must cancel only",
          lambda t: t.replace(CONCURRENCY, "concurrency:\n  group: ci-${{ github.ref }}\n"
                              "  cancel-in-progress: ${{ github.event_name == 'pull_request' }}\n")),
         ("ts", ts, "runs-on is not the CI_RUNS_ON expression",
          lambda t: mutate(t, RUNS_ON, "runs-on: ubuntu-latest", 1)),
         ("go", go, "runs-on is not the CI_RUNS_ON expression",
          lambda t: mutate(t, RUNS_ON, "runs-on: ${{ vars.CI_RUNS_ON }}", 2)),
-        ("rust", read(TEMPLATES / "rust/.github/workflows/ci.yml"), "runs-on is not the CI_RUNS_ON expression",
+        ("rust", read(TEMPLATES.parent / "adapters/github-actions/rust/workflows/ci.yml"), "runs-on is not the CI_RUNS_ON expression",
          lambda t: mutate(t, RUNS_ON, "runs-on: windows-latest", 3)),
-        ("dotnet", read(TEMPLATES / "dotnet/.github/workflows/ci.yml"), "runs-on is not the CI_RUNS_ON expression",
+        ("dotnet", read(TEMPLATES.parent / "adapters/github-actions/dotnet/workflows/ci.yml"), "runs-on is not the CI_RUNS_ON expression",
          lambda t: mutate(t, RUNS_ON, "runs-on: ubuntu-24.04", 1)),
         ("ts", ts, "not checked against the SHA-256 pinned",
          lambda t: mutate(t, "'linux_x64'", "'none'")),
@@ -1724,9 +1724,9 @@ def workflow_checker_detects_each_defect():
         ("ts", ts, "must not be downloaded into RUNNER_TEMP",
          lambda t: mutate(t, '          gitleaks="$(python3',
                           '          cd "$RUNNER_TEMP" && curl -sSfL -O "${base}/gitleaks.tar.gz"\n          gitleaks="$(python3')),
-        ("rust", read(TEMPLATES / "rust/.github/workflows/ci.yml"), "missing pin must fail",
+        ("rust", read(TEMPLATES.parent / "adapters/github-actions/rust/workflows/ci.yml"), "missing pin must fail",
          lambda t: mutate(t, "tools_pin.py gitleaks", "the pin script for gitleaks")),
-        ("dotnet", read(TEMPLATES / "dotnet/.github/workflows/ci.yml"), "must not be a fallback",
+        ("dotnet", read(TEMPLATES.parent / "adapters/github-actions/dotnet/workflows/ci.yml"), "must not be a fallback",
          lambda t: mutate(t, '          gitleaks="$(python3',
                           '          echo gitleaks_checksums.txt\n          gitleaks="$(python3')),
         ("ts", ts, "job name",
@@ -1763,14 +1763,14 @@ def workflow_checker_detects_each_defect():
          lambda t: mutate(t, "needs: [decide, plan, verify, integration, e2e-shard]", "needs: decide")),
         ("ts", ts, "report-only job", lambda t: t + REPORT_JOB),
         ("go", go, "report-only job", lambda t: t + REPORT_JOB.replace(", e2e]", "]")),
-        ("rust", read(TEMPLATES / "rust/.github/workflows/ci.yml"), "report-only job", lambda t: t + REPORT_JOB.replace(", e2e]", "]")),
-        ("dotnet", read(TEMPLATES / "dotnet/.github/workflows/ci.yml"), "report-only job", lambda t: t + REPORT_JOB.replace(", e2e]", "]")),
+        ("rust", read(TEMPLATES.parent / "adapters/github-actions/rust/workflows/ci.yml"), "report-only job", lambda t: t + REPORT_JOB.replace(", e2e]", "]")),
+        ("dotnet", read(TEMPLATES.parent / "adapters/github-actions/dotnet/workflows/ci.yml"), "report-only job", lambda t: t + REPORT_JOB.replace(", e2e]", "]")),
         ("ts", ts, "not a suite family", lambda t: t + REPORT_JOB.replace("run-times", "lint-only")),
         ("ts", ts, "must come before 'Unit tests'", lambda t: swap_steps(t, "Lint", "Unit tests")),
         ("go", go, "must come before 'Unit tests'", lambda t: swap_steps(t, "Format check", "Unit tests")),
-        ("rust", read(TEMPLATES / "rust/.github/workflows/ci.yml"), "must come before 'Unit tests'",
+        ("rust", read(TEMPLATES.parent / "adapters/github-actions/rust/workflows/ci.yml"), "must come before 'Unit tests'",
          lambda t: swap_steps(t, "Boundary check (§3.2, §3.3)", "Unit tests")),
-        ("dotnet", read(TEMPLATES / "dotnet/.github/workflows/ci.yml"), "must come before 'Unit tests'",
+        ("dotnet", read(TEMPLATES.parent / "adapters/github-actions/dotnet/workflows/ci.yml"), "must come before 'Unit tests'",
          lambda t: swap_steps(t, "Build (typecheck + analyzers)", "Unit tests")),
         ("ts", ts, "secret scan must be the first",
          lambda t: swap_steps(t, "Secret scan (gitleaks, full history)", "Lint")),

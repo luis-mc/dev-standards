@@ -1,6 +1,6 @@
 name: Package
 
-# Implements STACKSPEC §13.1 "Build artifacts" and §13.7 for the dotnet track: build
+# Implements STACKSPEC §13.1 "Build artifacts" and §13.7 for the rust track: build
 # the packaged form of the product, start it and check that every child process
 # or worker it starts comes up, then keep the build under one stable artifact name.
 #
@@ -14,13 +14,11 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
-      - '**/*.cs'
-      - '**/*.csproj'
-      - '**/*.props'
-      - '**/*.targets'
-      - '**/packages.lock.json'
-      - 'global.json'
-      - '*.sln'
+      - 'crates/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'scripts/delivery/tools.json'
+      - 'rust-toolchain.toml'
       - 'Dockerfile'
       - '.github/workflows/package.yml'
       - 'scripts/delivery/smoke.json'
@@ -29,13 +27,11 @@ on:
   push:
     branches: [main]
     paths:
-      - '**/*.cs'
-      - '**/*.csproj'
-      - '**/*.props'
-      - '**/*.targets'
-      - '**/packages.lock.json'
-      - 'global.json'
-      - '*.sln'
+      - 'crates/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'scripts/delivery/tools.json'
+      - 'rust-toolchain.toml'
       - 'Dockerfile'
       - '.github/workflows/package.yml'
       - 'scripts/delivery/smoke.json'
@@ -55,7 +51,7 @@ jobs:
   carry:
     name: carry-forward plan
     if: ${{ (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
-    runs-on: ${{ fromJSON(vars.CRSP_CARRY || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    runs-on: ${{ fromJSON(vars.RUNNER_JOB_CARRY || vars.CRSP_CARRY || vars.RUNNER_LINUX || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
     timeout-minutes: 10
     permissions:
       contents: read
@@ -78,7 +74,7 @@ jobs:
     name: build, start and smoke-test the packaged program
     needs: carry
     if: ${{ !cancelled() && (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.carry.result != 'cancelled' && fromJSON(needs.carry.outputs.carry_plan || '{}').run_package != 'false' }}
-    runs-on: ${{ fromJSON(vars.CRSP_PACKAGE || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    runs-on: ${{ fromJSON(vars.RUNNER_JOB_PACKAGE || vars.CRSP_PACKAGE || vars.RUNNER_LINUX || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
     env:
       DELIVERY_SHARD: package
     timeout-minutes: 30
@@ -89,15 +85,38 @@ jobs:
         with:
           python-version: '3.13'
 
-      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
-        with:
-          global-json-file: global.json
-          cache: true
-          cache-dependency-path: '**/packages.lock.json'
+      # D141 and D140: the exact channel and the pinned linker, as in ci.yml.
+      - name: Install the pinned Rust toolchain
+        env:
+          CI_WINDOWS: ${{ vars.CI_WINDOWS }}
+        run: |
+          python3 scripts/delivery/rust_ci.py toolchain
+          export PATH="$HOME/.cargo/bin:$PATH"   # DL192: GITHUB_PATH only reaches later steps
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          # DL192: cargo-xwin only when Windows is on (repository variable CI_WINDOWS = on).
+          if [ "${CI_WINDOWS}" = "on" ]; then
+            python3 scripts/delivery/ci_tool.py tool cargo-xwin --dir >> "$GITHUB_PATH"
+          fi
+          python3 scripts/delivery/rust_ci.py env --format json | python3 -c "import json,os,sys; e=json.load(sys.stdin); open(os.environ['GITHUB_ENV'],'a').writelines('%s=%s\\n' % kv for kv in e.items())"
 
-      # PRODUCT: the packaged form of the product: a self-contained executable.
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        if: ${{ runner.environment == 'github-hosted' }}
+
+      # PRODUCT: the packaged form of the product: the release executable.
       - name: Build the packaged program
-        run: dotnet publish src/App -c Release --self-contained -r linux-x64 --locked-mode -o dist
+        run: |
+          cargo build --locked --release
+          mkdir -p dist
+          # DL192: copy the binaries scripts/delivery/smoke.json names (smoke.binaries), not a fixed name.
+          python3 - <<'PY'
+          import json, shutil
+          names = json.load(open("scripts/delivery/smoke.json"))["smoke"].get("binaries") or []
+          if not names:
+              print("smoke.json lists no binaries yet: nothing to copy into dist/")
+          for n in names:
+              shutil.copy("target/release/" + n, "dist/" + n)
+              print("copied", n)
+          PY
 
       # §13.7: start the packaged form, not the development server, and wait for
       # a readiness line from the program and from every worker it starts
@@ -114,6 +133,40 @@ jobs:
         with:
           name: packaged-program
           path: dist/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      # D144: the Windows executable, cross built on this Linux runner with
+      # cargo-xwin. It needs the Microsoft CRT/SDK licence accepted once and
+      # recorded. A project that does not accept it deletes this step and the
+      # next one and adds a second job with `runs-on: windows-latest` that builds
+      # with `cargo build --locked --release` and uploads the same name.
+      # The build comes from this run; nothing is downloaded from another workflow's run.
+      # DL192: these two steps run only when the repository variable CI_WINDOWS is `on`.
+      - name: Build the Windows executable (cargo-xwin)
+        if: ${{ vars.CI_WINDOWS == 'on' }}
+        env:
+          XWIN_ACCEPT_LICENSE: ${{ vars.XWIN_ACCEPT_LICENSE }}
+        run: |
+          rustup target add x86_64-pc-windows-msvc
+          cargo xwin build --locked --release --target x86_64-pc-windows-msvc
+          mkdir -p dist-windows
+          python3 - <<'PY'
+          import json, shutil
+          names = json.load(open("scripts/delivery/smoke.json"))["smoke"].get("binaries") or []
+          for n in names:
+              shutil.copy("target/x86_64-pc-windows-msvc/release/%s.exe" % n, "dist-windows/%s.exe" % n)
+              print("copied", n + ".exe")
+          PY
+
+      # DL-22: one stable name per kind. The Windows build is its own kind.
+      - name: Keep the Windows executable
+        if: ${{ vars.CI_WINDOWS == 'on' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: packaged-program-windows
+          path: dist-windows/
+          if-no-files-found: ignore
           retention-days: 7
 
   # DS287 (R5.91): the required check. A job carried from an earlier head counts as passed.
@@ -121,7 +174,7 @@ jobs:
     name: every job passed or was carried
     needs: [carry, package]
     if: ${{ !cancelled() && needs.carry.result != 'cancelled' && needs.package.result != 'cancelled' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
-    runs-on: ${{ fromJSON(vars.CRSP_CARRY_OK || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    runs-on: ${{ fromJSON(vars.RUNNER_JOB_CARRY_OK || vars.CRSP_CARRY_OK || vars.RUNNER_LINUX || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
     timeout-minutes: 5
     permissions:
       contents: read

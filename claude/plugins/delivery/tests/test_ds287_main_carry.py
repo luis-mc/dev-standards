@@ -61,7 +61,7 @@ class PushPlan(unittest.TestCase):
 
 class Wiring(unittest.TestCase):
     def test_action_plans_default_branch_push(self):
-        a = (TEMPLATES / "shared/.github/actions/carry-plan/action.yml").read_text(encoding="utf-8")
+        a = (TEMPLATES.parent / "adapters/github-actions/shared/actions/carry-plan/action.yml").read_text(encoding="utf-8")
         self.assertIn('[ "$EVENT" = push ] && [ "$REF_NAME" = "$DEFAULT_BRANCH" ]', a)
         self.assertIn("--push --sha \"$PUSH_SHA\"", a)
 

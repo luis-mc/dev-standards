@@ -281,7 +281,7 @@ def _first_runner(cfg):
 
 
 def expected_runs_on(cfg):
-    """(list or str, None) the CRSP_RUNS_ON_LINUX value (old name CI_RUNS_ON) `cfg` expects. The one function apply, the by-hand list
+    """(list or str, None) the RUNNER_LINUX value (or an older name, see delivery_doctor.OLD_RUNNER_VARS) `cfg` expects. The one function apply, the by-hand list
     and the doctor use. The second item stays None (it was the pool name)."""
     return _first_labels(cfg), None
 
@@ -353,11 +353,11 @@ def by_hand_items(cfg) -> list:
     first, _ = expected_runs_on(cfg)
     if first and ({"self-hosted", "github-hosted"} & set(opts.values())):
         value = json.dumps(first)
-        # DL394: new setups write CRSP_RUNS_ON_LINUX. The workflows read it first, then the old CI_RUNS_ON (the way back).
-        out.append({"id": "var:CRSP_RUNS_ON_LINUX", "option": 1 if "self-hosted" in opts.values() else 2, "check": "var",
-                    "name": "CRSP_RUNS_ON_LINUX", "value": value,
-                    "title": "Set the repository variable CRSP_RUNS_ON_LINUX to %s" % value,
-                    "steps": ["gh variable set CRSP_RUNS_ON_LINUX --body '%s'" % value]})
+        # D394: new setups write RUNNER_LINUX. The workflows read it first, then the older names (the way back).
+        out.append({"id": "var:RUNNER_LINUX", "option": 1 if "self-hosted" in opts.values() else 2, "check": "var",
+                    "name": "RUNNER_LINUX", "value": value,
+                    "title": "Set the repository variable RUNNER_LINUX to %s" % value,
+                    "steps": ["gh variable set RUNNER_LINUX --body '%s'" % value]})
     if "cloud" in opts.values():
         cl = C.ci_cloud(cfg)
         env = cl["status_token_env"] or "TOKEN_VARIABLE"
@@ -419,8 +419,13 @@ def check_item(root, cfg, item) -> tuple:
                 state, detail = "ok", "runner %s is online with its labels" % name
     elif kind == "var":
         r = H.gh(root, ["variable", "get", item["name"]])
-        if r is not None and r[0] != 0 and item["name"] == "CRSP_RUNS_ON_LINUX":
-            r = H.gh(root, ["variable", "get", "CI_RUNS_ON"]) or r  # DL394: the old variable, when it already holds the value
+        if r is not None and r[0] != 0 and item["name"] == "RUNNER_LINUX":
+            import delivery_doctor as DOC  # late: the doctor imports this module
+            for old in DOC.OLD_RUNNER_VARS["linux"]:  # D394: an older name, when it already holds the value
+                o = H.gh(root, ["variable", "get", old])
+                if o is not None and o[0] == 0:
+                    r = o
+                    break
         if r is None:
             state, detail = "unknown", "gh cannot run"
         elif r[0] != 0:

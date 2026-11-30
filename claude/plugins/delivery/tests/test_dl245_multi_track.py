@@ -208,7 +208,7 @@ class SingleTrack(Base):
             self.assertEqual(code, 0, out)
             self.assertNotIn("note:", out)
             for rel in (CI, GATE, ".github/workflows/package.yml"):
-                src = os.path.join(INS.TEMPLATES, track, rel.replace("/", os.sep))
+                src = INS.template_path(track, rel)
                 if not os.path.exists(os.path.join(tmp, rel.replace("/", os.sep))):
                     continue
                 self.assertTrue(filecmp.cmp(src, os.path.join(tmp, rel.replace("/", os.sep)), shallow=False), (track, rel))

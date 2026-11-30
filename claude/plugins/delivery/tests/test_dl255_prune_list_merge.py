@@ -30,7 +30,10 @@ class PruneListMerge(unittest.TestCase):
         old = INS.TEMPLATES
         INS.TEMPLATES = os.path.join(self.tpl, "templates")
         self.addCleanup(setattr, INS, "TEMPLATES", old)
-        self.twf = os.path.join(INS.TEMPLATES, "shared", WF.replace("/", os.sep))
+        shutil.copytree(INS.ADAPTER, os.path.join(self.tpl, "adapter"))
+        self.addCleanup(setattr, INS, "ADAPTER", INS.ADAPTER)
+        INS.ADAPTER = os.path.join(self.tpl, "adapter")
+        self.twf = INS.template_path("shared", WF)
         self.assertEqual(run("install", "--track", "ts", "--root", self.tmp)[0], 0)
 
     def read(self, path):

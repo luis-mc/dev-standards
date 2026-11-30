@@ -27,6 +27,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
 SHARED = ROOT / "claude/plugins/delivery/templates/shared"
+SHARED_WF = ROOT / "claude/plugins/delivery/adapters/github-actions/shared/workflows"
 D = SHARED / "scripts/delivery"
 sys.path.insert(0, str(D))
 
@@ -285,15 +286,15 @@ def test_recipe() -> None:
 # ---------------------------------------------------------------- workflows
 
 def test_workflows() -> None:
-    pw = (SHARED / ".github/workflows/package-windows.yml").read_text()
+    pw = (SHARED_WF / "package-windows.yml").read_text()
     check("package-windows: clean-up runs only when nothing failed or was cancelled",
           "contains(needs.*.result, 'failure')" in pw and "contains(needs.*.result, 'cancelled')" in pw
           and "needs: [build, publish]" in pw)
     check("package-windows: the token comes from the retrying script", "publish_token.py" in pw)
     check("package-windows: the installer is built on Windows", ("runs-on: windows-latest" in pw or "'\"windows-latest\"'" in pw))
-    chk = (SHARED / ".github/workflows/windows-msi-check.yml").read_text()
+    chk = (SHARED_WF / "windows-msi-check.yml").read_text()
     check("msi check: says check only and uses the recipe", "CHECK ONLY" in chk and "windows-msi-linux.sh" in chk)
-    ap = (SHARED / ".github/workflows/artifact-prune.yml").read_text()
+    ap = (SHARED_WF / "artifact-prune.yml").read_text()
     check("artifact-prune: documents the hold", "--hold windows-installer --hold-workflow" in ap)
 
 

@@ -71,7 +71,7 @@ class NoPackagePlaceholder(unittest.TestCase):
         self.assertIn("never deletes it", out)
 
     def test_template_has_guard(self):
-        with open(os.path.join(INS.TEMPLATES, "ts", PKG.replace("/", os.sep)), encoding="utf-8") as f:
+        with open(INS.template_path("ts", PKG), encoding="utf-8") as f:
             text = f.read()
         self.assertIn("id: guard", text)
         self.assertIn("[ ! -f Dockerfile ]", text)

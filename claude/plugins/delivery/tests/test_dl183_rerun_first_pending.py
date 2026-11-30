@@ -10,7 +10,7 @@ from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 SHARED = HERE.parent / "templates" / "shared" / "scripts" / "delivery"
-CI = HERE.parent / "templates" / "ts" / ".github" / "workflows" / "ci.yml"
+CI = HERE.parent / "adapters" / "github-actions" / "ts" / "workflows" / "ci.yml"
 sys.path.insert(0, str(SHARED))
 import ci_watch as cw  # noqa: E402
 

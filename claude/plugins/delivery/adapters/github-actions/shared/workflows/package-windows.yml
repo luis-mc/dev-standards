@@ -23,7 +23,7 @@ jobs:
   # DS287 (R5.88): which jobs an earlier head of this pull request already proved. Any doubt: every job runs.
   carry:
     name: carry-forward plan
-    runs-on: ${{ fromJSON(vars.CRSP_CARRY || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    runs-on: ${{ fromJSON(vars.RUNNER_JOB_CARRY || vars.CRSP_CARRY || vars.RUNNER_LINUX || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
     timeout-minutes: 10
     permissions:
       contents: read
@@ -45,7 +45,7 @@ jobs:
   build:
     needs: carry
     if: ${{ !cancelled() && needs.carry.result != 'cancelled' && fromJSON(needs.carry.outputs.carry_plan || '{}').run_build != 'false' }}
-    runs-on: ${{ fromJSON(vars.CRSP_BUILD || vars.CRSP_RUNS_ON_WINDOWS || vars.CI_RUNS_ON_WINDOWS || '"windows-latest"') }}
+    runs-on: ${{ fromJSON(vars.RUNNER_JOB_BUILD || vars.CRSP_BUILD || vars.RUNNER_WINDOWS || vars.CRSP_RUNS_ON_WINDOWS || vars.CI_RUNS_ON_WINDOWS || '"windows-latest"') }}
     env:
       DELIVERY_SHARD: build
     timeout-minutes: 30
@@ -67,7 +67,7 @@ jobs:
       contents: read
       actions: read
       pull-requests: read  # R5.95: the merged pull request of a push
-    runs-on: ${{ fromJSON(vars.CRSP_PUBLISH || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    runs-on: ${{ fromJSON(vars.RUNNER_JOB_PUBLISH || vars.CRSP_PUBLISH || vars.RUNNER_LINUX || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
     env:
       DELIVERY_SHARD: publish
     timeout-minutes: 15
@@ -103,7 +103,7 @@ jobs:
     needs: [build, publish]
     # Only when nothing failed or was cancelled: a failed publish keeps its installer.
     if: ${{ !cancelled() && needs.build.result != 'cancelled' && needs.publish.result != 'cancelled' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
-    runs-on: ${{ fromJSON(vars.CRSP_CLEAN_ARTIFACTS || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    runs-on: ${{ fromJSON(vars.RUNNER_JOB_CLEAN_ARTIFACTS || vars.CRSP_CLEAN_ARTIFACTS || vars.RUNNER_LINUX || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
     timeout-minutes: 10
     env:
       DELIVERY_SHARD: clean-artifacts
@@ -123,7 +123,7 @@ jobs:
     name: every job passed or was carried
     needs: [carry, build]
     if: ${{ !cancelled() && needs.carry.result != 'cancelled' && needs.build.result != 'cancelled' }}
-    runs-on: ${{ fromJSON(vars.CRSP_CARRY_OK || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    runs-on: ${{ fromJSON(vars.RUNNER_JOB_CARRY_OK || vars.CRSP_CARRY_OK || vars.RUNNER_LINUX || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
     timeout-minutes: 5
     permissions:
       contents: read
