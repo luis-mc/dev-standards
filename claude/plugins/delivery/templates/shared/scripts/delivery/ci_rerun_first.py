@@ -34,9 +34,11 @@ import argparse
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -I leaves the script dir off sys.path
+import forge  # noqa: E402  the one place that starts the forge program (DS349)
 
 HOLDABLE = ("integration", "e2e-shard")
 # Display-name prefix (lower case) -> job key. The names are the `name:` lines of ts/.github/workflows/ci.yml.
@@ -56,10 +58,11 @@ class Undecided(Exception):
     """Something prevented a decision; the answer is rerun=false."""
 
 
-def run(cmd):
-    cmd = [shutil.which(cmd[0]) or cmd[0], *cmd[1:]]
+def run(args):
+    """stdout of the forge program with `args` (its resolved path). Raises Undecided."""
+    cmd = forge.command(args, resolve=True)
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+        proc = forge.run(args, resolve=True, text=True, encoding="utf-8", errors="replace", timeout=120)
     except (OSError, subprocess.SubprocessError) as exc:
         raise Undecided(f"could not run {cmd[0]}: {exc}") from exc
     if proc.returncode != 0:
@@ -68,9 +71,7 @@ def run(cmd):
 
 
 def gh_api(path, **query):
-    cmd = ["gh", "api", "--method", "GET", "-H", "Accept: application/vnd.github+json", path]
-    for key, value in query.items():
-        cmd += ["-f", f"{key}={value}"]
+    cmd = forge.api_get_args(path, **query)
     try:
         return json.loads(run(cmd) or "null")
     except json.JSONDecodeError as exc:
@@ -83,7 +84,7 @@ def post_status(repo, sha, state, description, target_url=""):
         raise Undecided(f"bad status state {state!r}")
     if not (repo and sha):
         raise Undecided("missing --repo or --sha for the status")
-    cmd = ["gh", "api", "--method", "POST", "-H", "Accept: application/vnd.github+json",
+    cmd = ["api", "--method", "POST", "-H", "Accept: application/vnd.github+json",
            f"repos/{repo}/statuses/{sha}", "-f", f"state={state}", "-f", f"context={STATUS_CONTEXT}",
            "-f", f"description={' '.join(description.split())[:140]}"]
     if target_url:

@@ -19,7 +19,7 @@ Area map (first matching rule wins; see RULES):
              session-guard tests in delivery/tests/.
   delivery   the project-setup preflight and everything under
              assets/tooling/ (git hooks, linters, guards) and claude/plugins/delivery/
-             (hooks, scripts, templates/ with the delivery scripts and ci.yml files,
+             (hooks, scripts, templates/ with the delivery scripts, adapters/ with the ci.yml files,
              tests/ with the gate, cleanup, prune and change-notes suites), and
              project-setup/tests/test_preflight.py.
   artifacts  the artifacts files in claude/plugins/docs/ (renderer, commands, hooks,
@@ -83,6 +83,7 @@ PS = PSP + "/skills"
 TS = PS + "/tech-stack-setup"
 TOOLING = TS + "/assets/tooling"
 TEMPLATES = "claude/plugins/delivery/templates"
+ADAPTER = "claude/plugins/delivery/adapters/github-actions"
 DELIVERY_SCRIPTS = TEMPLATES + "/shared/scripts/delivery/"
 HOOKS = TEMPLATES + "/shared/.githooks/"
 DS = DELIVERY_SCRIPTS
@@ -107,8 +108,8 @@ SUITE_MUTANTS: dict[str, frozenset[str]] = {
         DELIVERY_TESTS + "/test_delivery_cleanup.py", DELIVERY_TESTS + "/test_delivery_gate.py",
         DS + "delivery_common.py", DS + "fast_guards.py", DS + "delivery_log.py",
         DS + "cleanup.py", DS + "join.py",
-        TEMPLATES + "/shared/.github/workflows/train-cleanup.yml",
-        TEMPLATES + "/ts/.github/workflows/ci.yml",
+        ADAPTER + "/shared/workflows/train-cleanup.yml",
+        ADAPTER + "/ts/workflows/ci.yml",
     }),
     # test_change_notes.py: copies delivery_common.py and change_notes.py.
     "notes": frozenset({

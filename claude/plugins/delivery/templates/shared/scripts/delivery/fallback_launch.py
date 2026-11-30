@@ -48,6 +48,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I leaves the script
 
 try:
     import ci_fallback  # noqa: E402
+    import forge  # noqa: E402  the one place that starts the forge program (DS349)
 except ModuleNotFoundError as _exc:
     _name = _exc.name or "a module"
     print("%s: %s.py is missing from %s. Run `delivery_ci_install.py update --track <track>` from the plugin, "
@@ -247,7 +248,7 @@ def launch_cloud(st: dict, sha: str, shard: dict, post=http_post, env=os.environ
 
 
 def run_gh(args: list[str]):
-    return subprocess.run([__import__("shutil").which("gh") or "gh", *args], capture_output=True, text=True, check=False)
+    return forge.run(args, resolve=True, text=True, check=False)
 
 
 def launch_hosted(st: dict, sha: str, shard: dict, repo: str | None, run=run_gh) -> None:

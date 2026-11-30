@@ -1,0 +1,478 @@
+name: CI
+
+# Implements STACKSPEC §13.1's twelve required gates for the Rust track.
+#
+# The gates are the requirement; clippy, cargo-deny and cargo-nextest are this
+# generator's choices (§13.1 names no tool). Record them in the Stack Profile. The secret scan
+# (§12) is a step in `verify`, not a separate job.
+# Path filter (DS206). A pull request runs this workflow only when it touches a Rust path:
+# crates/**, **/Cargo.toml, Cargo.lock, rust-toolchain.toml, rustfmt.toml, deny.toml, **/*.rs,
+# scripts/delivery/rust_ci.py, tools.json (and this file). Rust code under apps/ counts, so a
+# JS-only change does not run the Rust suite. The JS workflow ignores the same Rust paths in turn.
+on:
+  pull_request:
+    # CI runs when the PR is marked ready: drafts are skipped (see the job-level
+    # `if`) and `ready_for_review` is what triggers the run on that transition.
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'crates/**'
+      - '**/Cargo.toml'
+      - 'Cargo.lock'
+      - 'rust-toolchain.toml'
+      - 'rustfmt.toml'
+      - 'deny.toml'
+      - '**/*.rs'
+      - 'scripts/delivery/rust_ci.py'
+      - 'scripts/delivery/rust_scope.py'
+      - 'tools.json'
+      - '.github/workflows/ci.yml'
+  push:
+    branches: [main]
+    # `paths-ignore`, not `paths`: the shared CI checks and ci_skip_check.py read push
+    # `paths-ignore` and need docs/** and **/*.md in it. The folders that are only JS or
+    # mobile are ignored too. apps/** is not: Rust code can live there, so a push to main
+    # that changes apps/ runs this workflow.
+    paths-ignore: ['apps/ios/**', 'apps/android/**', 'packages/**', 'pnpm-lock.yaml', '**/*.md', 'docs/**']
+
+  # DL210: agent_ci.py and `gh workflow run ci.yml` start a run by hand; without this trigger they get HTTP 422.
+  workflow_dispatch:
+
+concurrency:
+  # Outdated PR runs are cancelled. Runs on main never are: every commit on main
+  # must finish its run, because cancelling one can leave a merged commit
+  # unverified. With the repository variable CI_SERIAL=true (self-hosted or
+  # shared runners) ready-PR runs queue one at a time and are never cancelled.
+  group: ${{ vars.CI_SERIAL == 'true' && github.event_name == 'pull_request' && 'ci-ready-serial' || format('ci-{0}', github.ref) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && vars.CI_SERIAL != 'true' }}
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  # Fail on warnings everywhere, not only under clippy. A warning that only
+  # appears in one job is a warning nobody reads.
+  RUSTFLAGS: "-D warnings"
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # §13.1: a push to the default branch must not repeat a suite that already
+  # passed. When this commit's tree equals the tree of a pull-request head whose
+  # run of this workflow passed, `skip` is true and every job below is skipped.
+  # Any doubt, or any error, leaves `skip` false and the suite runs. Pull
+  # requests never run this job; `!cancelled()` on the jobs below lets them run
+  # when `decide` is skipped. Not a required check: it never gates anything.
+  # ---------------------------------------------------------------------------
+  decide:
+    name: 'decide: skip a tree already tested'
+    if: ${{ github.event_name == 'push' }}
+    runs-on: ${{ fromJSON(vars.RUNNER_JOB_DECIDE || vars.CRSP_DECIDE || vars.RUNNER_LINUX || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    timeout-minutes: 5
+    env:
+      DELIVERY_SHARD: decide
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+    outputs:
+      skip: ${{ steps.check.outputs.skip }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          # The pull-request head commit must be present to compare trees.
+          fetch-depth: 0
+
+      - name: Has this tree already passed?
+        id: check
+        run: python3 scripts/delivery/ci_skip_check.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  # DS287 (R5.88): which jobs an earlier head of this pull request already proved. Any doubt: every job runs.
+  carry:
+    name: carry-forward plan
+    needs: decide
+    if: ${{ !cancelled() && needs.decide.result != 'failure' && needs.decide.outputs.skip != 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
+    runs-on: ${{ fromJSON(vars.RUNNER_JOB_CARRY || vars.CRSP_CARRY || vars.RUNNER_LINUX || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read  # R5.95: the merged pull request of a push
+    outputs:
+      carry_plan: ${{ steps.carry.outputs.plan }}
+      carried: ${{ steps.carry.outputs.carried }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      # DS287 (R5.94): every tracked file belongs to an area, a `docs` glob or a `run_everything` entry. A new file
+      # must be mapped before it merges; the list below names each file that is not.
+      - name: Every tracked file is mapped (R5.94)
+        if: ${{ github.event_name == 'pull_request' && hashFiles('scripts/delivery/ci-areas.json') != '' }}
+        run: python3 scripts/delivery/area_select.py --unmapped --check
+
+      - id: carry
+        continue-on-error: true
+        uses: ./.github/actions/carry-plan
+        with:
+          workflow: ci.yml
+
+  verify:
+    name: clippy, fmt, build, unit + contract tests
+    needs: [decide, carry]
+    # DL147: a skipped need is fine, a failed one is not; never rely on the implicit success().
+    if: ${{ !cancelled() && needs.decide.result != 'failure' && needs.decide.outputs.skip != 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.carry.result != 'cancelled' && fromJSON(needs.carry.outputs.carry_plan || '{}').run_verify != 'false' }}
+    runs-on: ${{ fromJSON(vars.RUNNER_JOB_VERIFY || vars.CRSP_VERIFY || vars.RUNNER_LINUX || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    timeout-minutes: 15
+    env:
+      DELIVERY_SHARD: verify
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          # gitleaks scans history. At the default clone depth it examines one
+          # commit and reports clean — an absent check that looks like a pass.
+          fetch-depth: 0
+
+      # DL295: how much of the workspace this run must build. rust_scope.py reads the diff and the
+      # member manifests. run=false: a pull request that touches no Rust path, so every later step is
+      # skipped. full=true: a push, a release pull request or a workspace-wide input. Otherwise
+      # crates= lists the touched crates and the crates that depend on them.
+      - name: Scope the Rust steps
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          # The diff base is HEAD^1; make sure it is present on a shallow clone.
+          if ! git fetch --no-tags --depth=2 --quiet origin "$GITHUB_SHA"; then echo "fetch of the diff base failed; the scope falls back to a full run if the diff is unreadable"; fi
+          python3 scripts/delivery/rust_scope.py --event "$EVENT" --head-ref "$HEAD_REF" --github-output
+
+      # §12: secret scanning as a CI gate. The pre-commit hook is the other half
+      # of that requirement and lives in .githooks/pre-commit.
+      #
+      # A step in this job, not a job of its own: a scan that takes a few seconds
+      # would still bill a full minute as a separate job. It runs first so a
+      # leaked secret fails fast, before the slow gates below.
+      # Installed from the release archive at the version pinned in
+      # scripts/delivery/tools.json, checksum verified, so CI runs the scanner
+      # the agent setup script installed locally (§13.5). `gitleaks git` with
+      # `--log-opts="HEAD"` scans the history of the commit under test only, not every remote branch
+      # that `fetch-depth: 0` also fetches (DL211).
+      - name: Secret scan (gitleaks, full history)
+        if: ${{ steps.scope.outputs.run != 'false' }}
+        run: |
+          if ! python3 -c "import json,sys; g = json.load(open('scripts/delivery/tools.json'))['gitleaks']; sys.exit(0 if not isinstance(g, str) and g.get('sha256', {}).get('linux_x64') else 1)"; then
+            echo "::error::scripts/delivery/tools.json has no pinned SHA-256 for gitleaks. Run: python3 scripts/delivery/tools_pin.py gitleaks <version>"
+            exit 1
+          fi
+          # ci_tool.py keeps the archive in a cache that outlives the job and retries the download.
+          gitleaks="$(python3 scripts/delivery/ci_tool.py gitleaks --platform linux_x64)"
+          "$gitleaks" git --config .gitleaks.toml --redact --no-banner --log-opts="HEAD"
+
+      # D141: the exact channel from rust-toolchain.toml, installed with the
+      # sha256-pinned rustup-init (scripts/delivery/tools.json). Never `stable`.
+      - name: Install the pinned Rust toolchain
+        if: ${{ steps.scope.outputs.run != 'false' }}
+        run: |
+          python3 scripts/delivery/rust_ci.py toolchain
+          export PATH="$HOME/.cargo/bin:$PATH"   # DL192: GITHUB_PATH only reaches later steps
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          python3 scripts/delivery/ci_tool.py tool cargo-deny --dir >> "$GITHUB_PATH"
+          rustup component add clippy rustfmt
+
+      # D140: pinned linker environment for every later step.
+      - name: Apply the linker environment
+        if: ${{ steps.scope.outputs.run != 'false' }}
+        run: |
+          python3 scripts/delivery/rust_ci.py env --format json | python3 -c "import json,os,sys; e=json.load(sys.stdin); open(os.environ['GITHUB_ENV'],'a').writelines('%s=%s\\n' % kv for kv in e.items())"
+
+      # Hosted runners start empty, so Swatinem/rust-cache pays off there. Self-hosted
+      # runners keep the tool cache (CI_TOOLS_DIR) and the cargo target between runs.
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        if: ${{ steps.scope.outputs.run != 'false' && (runner.environment == 'github-hosted') }}
+
+      # §2.2: install from the committed lockfile in frozen mode. --locked fails
+      # rather than silently updating Cargo.lock, which is the whole point — a CI
+      # install that can resolve a different graph than the developer's is not a
+      # build.
+      - name: Install (locked)
+        if: ${{ steps.scope.outputs.run != 'false' }}
+        run: cargo fetch --locked
+
+      - name: Format check
+        if: ${{ steps.scope.outputs.run != 'false' }}
+        env:
+          RUST_CRATES: ${{ steps.scope.outputs.crates }}
+        run: python3 scripts/delivery/rust_ci.py fmt
+
+      # Rust has no separate typecheck step; `cargo check` is it, and it is much
+      # faster than a full build for gate purposes.
+      - name: Check (typecheck)
+        if: ${{ steps.scope.outputs.run != 'false' }}
+        env:
+          RUST_CRATES: ${{ steps.scope.outputs.crates }}
+        run: python3 scripts/delivery/rust_ci.py check
+
+      - name: Lint
+        if: ${{ steps.scope.outputs.run != 'false' }}
+        env:
+          RUST_CRATES: ${{ steps.scope.outputs.crates }}
+        run: python3 scripts/delivery/rust_ci.py clippy
+
+      # §3.2 + §3.3: the layer rules and the adapter rule are enforced by crate
+      # boundaries plus cargo-deny's `bans` section — see deny.toml. Cargo will
+      # not compile an import a crate does not depend on, so the workspace graph
+      # IS the enforcement; deny.toml catches the case where someone adds the
+      # dependency to make the import compile.
+      - name: Boundary check (§3.2, §3.3)
+        if: ${{ steps.scope.outputs.run != 'false' && steps.scope.outputs.full == 'true' }}
+        run: python3 scripts/delivery/rust_ci.py deny
+
+      # §4.1: generated clients regenerated and committed. Asserting a clean tree
+      # is the only check a stale committed artifact cannot satisfy.
+      - name: Find the codegen and contract targets
+        if: ${{ steps.scope.outputs.run != 'false' }}
+        id: targets
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, subprocess
+          meta = json.loads(subprocess.check_output(["cargo", "metadata", "--no-deps", "--format-version", "1", "--locked"]))
+          tg = [t for p in meta["packages"] for t in p["targets"]]
+          bins = {t["name"] for t in tg if "bin" in t["kind"]}
+          tests = {t["name"] for t in tg if "test" in t["kind"]}
+          print("codegen=%s" % ("true" if "codegen" in bins else "false"))
+          print("contract=%s" % ("true" if "contract" in tests else "false"))
+          PY
+
+      - name: Codegen target missing
+        if: ${{ steps.scope.outputs.run != 'false' && (steps.targets.outputs.codegen != 'true') }}
+        run: echo "Skipped the codegen drift check - this workspace has no codegen bin yet."
+
+      - name: Codegen drift check
+        if: ${{ steps.targets.outputs.codegen == 'true' }}
+        run: |
+          cargo run --locked --bin codegen
+          if ! git diff --exit-code; then
+            echo "::error::Generated output differs from what is committed."
+            echo "Run 'cargo run --bin codegen' and commit the result (STACKSPEC §4.1)."
+            exit 1
+          fi
+
+      # §11.1: unit tests over core and service logic. Pure, fast, no I/O.
+      # DS287 (R5.92): on a pull request, ask rerun_tests.py what the previous head's run of this job leaves to run.
+      # Any error: `current`, and the normal command below runs.
+      - name: Narrow the rerun (Unit tests)
+        id: rerun
+        if: ${{ steps.scope.outputs.run != 'false' && github.event_name == 'pull_request' }}
+        continue-on-error: true
+        uses: ./.github/actions/rerun-narrow
+        with:
+          runner: cargo
+          job: verify
+          job-name: clippy, fmt, build, unit + contract tests
+          report-name: test-report-verify
+
+      - name: Unit tests (failed tests first, then affected packages)
+        if: ${{ steps.scope.outputs.run != 'false' && github.event_name == 'pull_request' && steps.rerun.outputs.mode == 'narrow' }}
+        run: >-
+          python3 scripts/delivery/rerun_step.py exec --decision .rerun/decision.json
+          --prefix 'cargo test --locked' --tee test-report/cargo-unit.log
+
+      - name: Unit tests
+        if: ${{ steps.scope.outputs.run != 'false' && steps.rerun.outputs.mode != 'narrow' }}
+        env:
+          RUST_CRATES: ${{ steps.scope.outputs.crates }}
+        run: |
+          set -o pipefail
+          mkdir -p test-report
+          python3 scripts/delivery/rust_ci.py test --lib 2>&1 | tee test-report/cargo-unit.log
+
+      - name: Upload the test report (Unit tests)
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: test-report-verify
+          path: test-report/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      # §11.1: contract tests — every client and the server against the same
+      # fixtures. The highest-value control in the repository.
+      - name: Contract target missing
+        if: ${{ steps.scope.outputs.run != 'false' && (steps.targets.outputs.contract != 'true') }}
+        run: echo "Skipped the contract tests - this workspace has no contract test target yet."
+
+      - name: Contract tests
+        if: ${{ steps.targets.outputs.contract == 'true' }}
+        run: cargo test --locked --test contract
+
+  # ---------------------------------------------------------------------------
+  # §11.1 + §5.5: integration tests against an ephemeral real instance of the
+  # chosen engine, seeded through the migration chain. Not mocks.
+  #
+  # sqlx additionally needs a live schema at COMPILE time for its query macros,
+  # so this job builds as well as runs — the compile itself is part of the check.
+  # ---------------------------------------------------------------------------
+  integration:
+    name: integration tests (ephemeral database)
+    needs: [decide, carry]
+    # DL147: a skipped need is fine, a failed one is not; never rely on the implicit success().
+    if: ${{ !cancelled() && needs.decide.result != 'failure' && needs.decide.outputs.skip != 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.carry.result != 'cancelled' && fromJSON(needs.carry.outputs.carry_plan || '{}').run_integration != 'false' }}
+    runs-on: ${{ fromJSON(vars.RUNNER_JOB_INTEGRATION || vars.CRSP_INTEGRATION || vars.RUNNER_LINUX || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: app_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DELIVERY_SHARD: integration
+      # Throwaway service-container credentials, not a secret. The shared
+      # gitleaks config allowlists this exact DSN shape.
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/app_test
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      # DL295: how much of the workspace this run must build. rust_scope.py reads the diff and the
+      # member manifests. run=false: a pull request that touches no Rust path, so every later step is
+      # skipped. full=true: a push, a release pull request or a workspace-wide input. Otherwise
+      # crates= lists the touched crates and the crates that depend on them.
+      - name: Scope the Rust steps
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          # The diff base is HEAD^1; make sure it is present on a shallow clone.
+          if ! git fetch --no-tags --depth=2 --quiet origin "$GITHUB_SHA"; then echo "fetch of the diff base failed; the scope falls back to a full run if the diff is unreadable"; fi
+          python3 scripts/delivery/rust_scope.py --event "$EVENT" --head-ref "$HEAD_REF" --github-output
+      # D141: the exact channel from rust-toolchain.toml, installed with the
+      # sha256-pinned rustup-init (scripts/delivery/tools.json). Never `stable`.
+      - name: Install the pinned Rust toolchain
+        if: ${{ steps.scope.outputs.run != 'false' }}
+        run: |
+          python3 scripts/delivery/rust_ci.py toolchain
+          export PATH="$HOME/.cargo/bin:$PATH"   # DL192: GITHUB_PATH only reaches later steps
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          python3 scripts/delivery/ci_tool.py tool cargo-deny --dir >> "$GITHUB_PATH"
+
+      # D140: pinned linker environment for every later step.
+      - name: Apply the linker environment
+        if: ${{ steps.scope.outputs.run != 'false' }}
+        run: |
+          python3 scripts/delivery/rust_ci.py env --format json | python3 -c "import json,os,sys; e=json.load(sys.stdin); open(os.environ['GITHUB_ENV'],'a').writelines('%s=%s\\n' % kv for kv in e.items())"
+
+      # Hosted runners start empty, so Swatinem/rust-cache pays off there. Self-hosted
+      # runners keep the tool cache (CI_TOOLS_DIR) and the cargo target between runs.
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        if: ${{ steps.scope.outputs.run != 'false' && (runner.environment == 'github-hosted') }}
+
+      # §5.4: migrations applied in order by a dedicated runner. This must run
+      # before any sqlx compile step, because the macros check against the live
+      # schema — an unmigrated database fails the build with a confusing error.
+      # DL187: driven from the project, not hard-coded. A fresh workspace keeps its
+      # migrations in apps/<svc>/migrations (embedded with sqlx::migrate!) and has no
+      # root folder, so this finds every `migrations` folder (root, apps/*, crates/*)
+      # and runs each one. With none, it does nothing.
+      - name: Migrate (seed through the migration chain)
+        if: ${{ steps.scope.outputs.run != 'false' }}
+        run: |
+          dirs=$(for d in migrations apps/*/migrations crates/*/migrations; do [ -d "$d" ] && echo "$d"; done)
+          if [ -z "$dirs" ]; then
+            echo "No migrations folder; nothing to migrate."
+            exit 0
+          fi
+          cargo install --locked sqlx-cli --no-default-features --features postgres
+          for d in $dirs; do
+            echo "Migrating from $d"
+            sqlx migrate run --source "$d"
+          done
+
+      # DL187: named test targets run only when the workspace has them (cargo metadata).
+      - name: Find the integration test targets
+        if: ${{ steps.scope.outputs.run != 'false' }}
+        id: targets
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, subprocess
+          meta = json.loads(subprocess.check_output(["cargo", "metadata", "--no-deps", "--format-version", "1", "--locked"]))
+          names = {t["name"] for p in meta["packages"] for t in p["targets"] if "test" in t["kind"]}
+          for n in ("integration", "route_coverage"):
+              print("%s=%s" % (n, "true" if n in names else "false"))
+          PY
+
+      # DS287 (R5.92): on a pull request, ask rerun_tests.py what the previous head's run of this job leaves to run.
+      # Any error: `current`, and the normal command below runs.
+      - name: Narrow the rerun (Integration tests)
+        id: rerun
+        if: ${{ steps.targets.outputs.integration == 'true' && github.event_name == 'pull_request' }}
+        continue-on-error: true
+        uses: ./.github/actions/rerun-narrow
+        with:
+          runner: cargo
+          job: integration
+          job-name: integration tests (ephemeral database)
+          report-name: test-report-integration
+
+      - name: Integration tests (failed tests first, then affected packages)
+        if: ${{ steps.targets.outputs.integration == 'true' && github.event_name == 'pull_request' && steps.rerun.outputs.mode == 'narrow' }}
+        run: >-
+          python3 scripts/delivery/rerun_step.py exec --decision .rerun/decision.json
+          --prefix 'cargo test --locked' --tee test-report/cargo-integration.log
+
+      - name: Integration tests
+        if: ${{ steps.targets.outputs.integration == 'true' && steps.rerun.outputs.mode != 'narrow' }}
+        run: |
+          set -o pipefail
+          mkdir -p test-report
+          cargo test --locked --test integration 2>&1 | tee test-report/cargo-integration.log
+
+      - name: Upload the test report (Integration tests)
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: test-report-integration
+          path: test-report/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      # §11.1: route coverage — authorization declarations AND rate-limit
+      # buckets (§4.6). Needs the registered routes, so it runs here.
+      - name: Route coverage (authorization + rate limits)
+        if: ${{ steps.targets.outputs.route_coverage == 'true' }}
+        run: cargo test --locked --test route_coverage
+
+  # DS287 (R5.91): the required check. A job carried from an earlier head counts as passed.
+  carry-ok:
+    name: every job passed or was carried
+    needs: [carry, verify, integration]
+    if: ${{ !cancelled() && needs.carry.result != 'cancelled' && needs.verify.result != 'cancelled' && needs.integration.result != 'cancelled' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
+    runs-on: ${{ fromJSON(vars.RUNNER_JOB_CARRY_OK || vars.CRSP_CARRY_OK || vars.RUNNER_LINUX || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    env:
+      NEEDS: ${{ toJSON(needs) }}
+      CARRIED: ${{ needs.carry.outputs.carried || '{}' }}
+      IGNORE: carry
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Every needed job passed, or was skipped and carried
+        run: |
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            # R5.94: the plan job also checks that every file is mapped; its failure fails this check.
+            if [ "${{ needs.carry.result }}" = failure ]; then echo "::error::the plan job failed (an unmapped file, R5.94)"; exit 1; fi
+            python3 scripts/delivery/carry_verify.py --needs "$NEEDS" --carried "$CARRIED" --ignore "$IGNORE"
+          else
+            echo "$NEEDS" | python3 -c "import json,sys; n=json.load(sys.stdin); bad=[k for k,v in n.items() if v['result'] not in ('success','skipped')]; print('not green:', bad) if bad else print('ok'); sys.exit(1 if bad else 0)"
+          fi

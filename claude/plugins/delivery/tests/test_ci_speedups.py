@@ -35,7 +35,7 @@ REPO = Path(__file__).resolve().parents[4]
 TOOLING = REPO / "claude/plugins/project-setup/skills/tech-stack-setup/assets/tooling"
 TEMPLATES = REPO / "claude/plugins/delivery/templates"
 DELIVERY = TEMPLATES / "shared/scripts/delivery"
-NIGHTLY = TEMPLATES / "ts/.github/workflows/nightly-full.yml"
+NIGHTLY = TEMPLATES.parent / "adapters/github-actions/ts/workflows/nightly-full.yml"
 TS_MAP = TEMPLATES / "ts/scripts/delivery/ci-areas.json"
 TS_TIMINGS = TEMPLATES / "ts/scripts/delivery/ci-timings.json"
 
@@ -423,7 +423,7 @@ def nightly_problems(text: str) -> list[str]:
     if '[ "$head" = "$last" ]' not in first or 'echo "run=false"' not in first or 'echo "run=true"' not in first:
         p.append("changed must compare the heads and output run")
     for name, block in jobs.items():
-        if "runs-on:" not in block or not re.search(r"^    runs-on: \$\{\{ fromJSON\((?:vars\.CRSP_[A-Z0-9_]+ \|\| )?vars\.NIGHTLY_RUNS_ON \|\| vars\.CRSP_RUNS_ON_LINUX \|\| vars\.CI_RUNS_ON \|\| '\"ubuntu-latest\"'\) \}\}\s*$", block, re.M):
+        if "runs-on:" not in block or not re.search(r"^    runs-on: \$\{\{ fromJSON\((?:vars\.RUNNER_JOB_([A-Z0-9_]+) \|\| vars\.CRSP_\1 \|\| )?vars\.NIGHTLY_RUNS_ON \|\| vars\.RUNNER_LINUX \|\| vars\.CRSP_RUNS_ON_LINUX \|\| vars\.CI_RUNS_ON \|\| '\"ubuntu-latest\"'\) \}\}\s*$", block, re.M):
             p.append(f"job {name}: runner must come from the NIGHTLY_RUNS_ON / CI_RUNS_ON variables")
         if name != "changed":
             if not re.search(r"^    needs: changed\s*$", block, re.M):
@@ -495,7 +495,7 @@ def nightly_compare_step_skips_an_unchanged_head():
 
 @test
 def ts_ci_plan_job_is_in_the_template():
-    text = (TEMPLATES / "ts/.github/workflows/ci.yml").read_text(encoding="utf-8")
+    text = (TEMPLATES.parent / "adapters/github-actions/ts/workflows/ci.yml").read_text(encoding="utf-8")
     plan = jobs_of(text.replace("\r\n", "\n"))["plan"]
     check("area_select.py --base" in plan and "area_select.py --all" in plan,
           "the plan job runs area_select.py for pull requests and --all otherwise")
@@ -851,7 +851,7 @@ def run_times_summary_and_report_only():
 
 @test
 def ts_ci_runs_by_hand_and_reports_times():
-    text = (TEMPLATES / "ts/.github/workflows/ci.yml").read_text(encoding="utf-8").replace("\r\n", "\n")
+    text = (TEMPLATES.parent / "adapters/github-actions/ts/workflows/ci.yml").read_text(encoding="utf-8").replace("\r\n", "\n")
     check("workflow_dispatch:" in text, "ci.yml can be started by hand")
     plan = jobs_of(text)["plan"]
     check('area_select.py --base "origin/$DEFAULT_BRANCH"' in plan, "a manual run on a branch plans origin/<default>...HEAD")

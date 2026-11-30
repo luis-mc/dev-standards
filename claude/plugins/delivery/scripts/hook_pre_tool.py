@@ -20,6 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import delivery_config as C  # noqa: E402
 import hooklib as H  # noqa: E402
+import forge  # noqa: E402  the one place that starts the forge program (DS349)
 
 ATTRIBUTION_RE = re.compile(r'co-authored-by|generated with \[?claude|claude code|noreply@anthropic\.com|'
                             r'\U0001F916 generated|written by claude|\bclaude-session\b', re.I)
@@ -216,8 +217,7 @@ def cancel_run_id(seg):
 def read_run_state(run_id, cwd):
     """`gh run view <id> --json status,jobs,headBranch` as a dict, or None when gh fails (fail open)."""
     try:
-        r = subprocess.run(['gh', 'run', 'view', run_id, '--json', 'status,jobs,headBranch'], cwd=cwd,
-                           capture_output=True, text=True, timeout=5)
+        r = forge.run(['run', 'view', run_id, '--json', 'status,jobs,headBranch'], cwd=cwd, text=True, timeout=5)
         if r.returncode != 0:
             return None
         data = json.loads(r.stdout or '{}')

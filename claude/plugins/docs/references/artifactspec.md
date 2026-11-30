@@ -1424,8 +1424,8 @@ double-click.
   feature's. `docs_index.py` lists them in `docs/architecture/decisions.md` with the scope `project`. Verified
   by `test_ds333_project_decisions`.
 - **R5.68** — Live CI runs (DS295). At `pending --refresh` and `render`, the
-  plugin asks `gh` for the workflow runs of each open task and release:
-  `gh pr view N --json headRefOid,mergeCommit`, then
+  plugin asks the host for the CI runs of each open task and release. On GitHub
+  it runs `gh pr view N --json headRefOid,mergeCommit`, then
   `gh run list --commit <sha> --json name,status,conclusion,url,createdAt,updatedAt,headBranch,event`
   for the PR head and, once merged, the merge commit; runs whose branch is the
   release's `tag`; and, for a task with no PR, runs of a pushed branch named
@@ -1451,6 +1451,8 @@ double-click.
   runs, shows the PR link and the same run list (R5.69) as a compact cell under
   the Item. No column is added; the Full Progress fonts and widths are
   unchanged. Verified by `claude/plugins/docs/tests/test_ds295_live_ci.py`.
+
+The `gh` calls in R5.68 are facts about GitHub. A CI service other than GitHub Actions meets the same rule through its own adapter.
 
 ---
 

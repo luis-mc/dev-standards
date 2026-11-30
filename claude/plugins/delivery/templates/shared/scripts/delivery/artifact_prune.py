@@ -78,7 +78,6 @@ import argparse
 import json
 import os
 import re
-import shutil
 import random
 import subprocess
 import time
@@ -86,6 +85,9 @@ import urllib.request
 import urllib.error
 import urllib.parse
 from datetime import datetime, timezone
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -I leaves the script dir off sys.path
+import forge  # noqa: E402  the one place that starts the forge program (DS349)
 
 REPO_RE = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
 NOT_FOUND_RE = re.compile(r"\b404\b|\b410\b|not found|\bgone\b", re.IGNORECASE)
@@ -175,14 +177,10 @@ def rest_call(args: list[str], timeout: int) -> GhResult:
 def run_gh(args: list[str], timeout: int = 300) -> GhResult:
     """Run `gh` with an argument list (never a shell string)."""
     # The resolved path, so Windows finds gh whatever its extension.
-    if shutil.which("gh") is None:
+    if not forge.available():
         return rest_call(args, timeout)
-    gh = shutil.which("gh") or "gh"
     try:
-        proc = subprocess.run(
-            [gh, *args], capture_output=True, text=True, encoding="utf-8",
-            errors="replace", timeout=timeout,
-        )
+        proc = forge.run(args, resolve=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
     except (OSError, subprocess.SubprocessError) as exc:
         raise GhError(f"could not run gh: {exc}") from exc
     return GhResult(proc.returncode, proc.stdout or "", proc.stderr or "")
@@ -393,13 +391,17 @@ def file_workflows(path: str) -> list[str] | None:
 
 def template_workflow_text() -> str | None:
     """The shipped prune workflow, when this script runs from the plugin; None in a project."""
-    tpl = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".github", "workflows",
-                       os.path.basename(DEFAULT_WORKFLOW_FILE))
-    try:
-        with open(tpl, encoding="utf-8", newline="") as fh:
-            return fh.read()
-    except OSError:
-        return None
+    here = os.path.dirname(os.path.abspath(__file__))
+    name = os.path.basename(DEFAULT_WORKFLOW_FILE)
+    # In the plugin the workflow is in the GitHub Actions adapter (DS350); the old place stays a fallback.
+    for tpl in (os.path.join(here, "..", "..", "..", "..", "adapters", "github-actions", "shared", "workflows", name),
+                os.path.join(here, "..", "..", ".github", "workflows", name)):
+        try:
+            with open(tpl, encoding="utf-8", newline="") as fh:
+                return fh.read()
+        except OSError:
+            continue
+    return None
 
 
 def pick_sync_names(config: str, wf_path: str) -> tuple[list[str], str]:
@@ -671,7 +673,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.hold and not args.hold_workflow:
         print("artifact_prune: --hold needs --hold-workflow", file=sys.stderr)
         return 2
-    if shutil.which("gh") is None and not (os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")):
+    if not forge.available() and not (os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")):
         print("artifact_prune: the GitHub CLI (gh) is not installed or not on PATH, and neither "
               "GH_TOKEN nor GITHUB_TOKEN is set (the REST fallback needs one of them)",
               file=sys.stderr)

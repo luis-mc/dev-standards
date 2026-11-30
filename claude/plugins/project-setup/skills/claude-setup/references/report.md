@@ -37,7 +37,7 @@ their git hooks and CI, or are missing; audits are on demand. Example:
 ```
 Enforcement after claude-setup
   delivery       blocks in session   merge not protected: step 4
-  docs           warns               make dev-standards.yml a required check: step 4
+  docs           warns               make the CI check required: step 4
   design system  warns               v1 not approved yet: step 2
   project record active              Full Progress published at turn end
   specs          not enforced        no spec files found

@@ -848,22 +848,18 @@ values. The shipped `tools.json` carries real values for 8.30.1.
 
 ### U5 / U6 — runners as a setting
 
-Every workflow template's `runs-on` reads repository variables, in this order:
-first the per-job variable `CRSP_<JOB>` (DL399), then the variable of the runner service for its OS (`CRSP_RUNS_ON_LINUX`, `CRSP_RUNS_ON_WINDOWS`,
-`CRSP_RUNS_ON_MACOS`; a Windows job that declares a size reads `CRSP_RUNS_ON_WINDOWS_<SIZE>`
-first), then the old variable (`CI_RUNS_ON`, `CI_RUNS_ON_WINDOWS`), then the
-GitHub-hosted default:
-`runs-on: ${{ fromJSON(vars.CRSP_LINT || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}`
+Every workflow template's `runs-on` (the GitHub Actions adapter, `adapters/github-actions/`) reads repository variables, in this order:
+first the per-job variable `RUNNER_JOB_<JOB>` (then its earlier name `CRSP_<JOB>`), then the variable for the job's OS (`RUNNER_LINUX`, `RUNNER_WINDOWS`, `RUNNER_MACOS`; a Windows job that declares a size reads `RUNNER_WINDOWS_<SIZE>` first; then the earlier names `CRSP_RUNS_ON_*`), then the oldest variable (`CI_RUNS_ON`, `CI_RUNS_ON_WINDOWS`), then the GitHub-hosted default:
+`runs-on: ${{ fromJSON(vars.RUNNER_JOB_LINT || vars.CRSP_LINT || vars.RUNNER_LINUX || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}`
 for a job whose key is `lint`. `<JOB>` is the workflow job key uppercased with every non-alphanumeric
-character turned into `_` (job `linux-suites` reads `CRSP_LINUX_SUITES`). A matrix job keeps its job key, not its matrix values.
-The runner service writes one `CRSP_<JOB>` per job with that job's sized labels (each value a JSON string or array of labels, e.g. `["self-hosted","linux","x64","example-label"]`).
-An unset variable falls through to the next. When both the new and the old variable
-are set, the new one wins. The way back is to delete `CRSP_<JOB>` and `CRSP_RUNS_ON_*`
-(or set them to the old labels). `delivery_doctor.py` reports which variable each OS
-resolves to, lists the per-job `CRSP_<JOB>` overrides it finds set, and warns when both are set to different values. `delivery_ci_setup.py`
-writes `CRSP_RUNS_ON_LINUX` for a new setup, with `gh variable set CRSP_RUNS_ON_LINUX --body '<json>'`
+character turned into `_` (job `linux-suites` reads `RUNNER_JOB_LINUX_SUITES`). A matrix job keeps its job key, not its matrix values.
+Each value is a JSON string or array of labels, e.g. `["self-hosted","linux","x64","example-label"]`.
+An unset variable falls through to the next. When a new and an earlier variable
+are both set, the new one wins. The way back is to delete the `RUNNER_*` variables.
+`delivery_doctor.py` reports which variable each OS resolves to, lists the per-job overrides it finds set, and warns when a new and an earlier variable are set to different values. `delivery_ci_setup.py`
+writes `RUNNER_LINUX` for a new setup, with `gh variable set RUNNER_LINUX --body '<json>'`
 (asks before changing an existing repository). A Windows job reads
-`vars.CRSP_RUNS_ON_WINDOWS || vars.CI_RUNS_ON_WINDOWS || '"windows-latest"'`.
+`vars.RUNNER_WINDOWS || vars.CRSP_RUNS_ON_WINDOWS || vars.CI_RUNS_ON_WINDOWS || '"windows-latest"'`.
 
 ### U8 — one ready-PR CI at a time
 

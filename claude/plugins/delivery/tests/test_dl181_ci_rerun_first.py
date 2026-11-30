@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest import mock
 
 TEMPLATES = Path(__file__).resolve().parents[1] / "templates"
-CI = TEMPLATES / "ts" / ".github" / "workflows" / "ci.yml"
+CI = TEMPLATES.parent / "adapters" / "github-actions" / "ts" / "workflows" / "ci.yml"
 spec = importlib.util.spec_from_file_location("ci_rerun_first", TEMPLATES / "shared/scripts/delivery/ci_rerun_first.py")
 R = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(R)

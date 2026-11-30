@@ -13,14 +13,14 @@ import yaml
 PLUGIN = Path(__file__).resolve().parent.parent
 TPL = PLUGIN / "templates"
 SCRIPTS = TPL / "shared" / "scripts" / "delivery"
-ACTION = TPL / "shared" / ".github" / "actions" / "rerun-narrow" / "action.yml"
+ACTION = TPL.parent / "adapters" / "github-actions" / "shared" / "actions" / "rerun-narrow" / "action.yml"
 TEST_JOBS = {"ts": ["verify", "integration"], "go": ["verify", "integration"],
              "rust": ["verify", "integration"]}
 RUNNER = {"ts": "vitest", "go": "go", "rust": "cargo"}
 
 
 def load(track):
-    return yaml.safe_load((TPL / track / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8"))
+    return yaml.safe_load((TPL.parent / "adapters" / "github-actions" / track / "workflows" / "ci.yml").read_text(encoding="utf-8"))
 
 
 def uses_rerun(step):
@@ -216,14 +216,14 @@ class CiWiring(unittest.TestCase):
                 st = [s for s in steps if "area_select.py --unmapped --check" in str(s.get("run", ""))]
                 self.assertEqual(len(st), 1)
                 self.assertIn("github.event_name == 'pull_request'", st[0]["if"])
-        snip = yaml.safe_load((TPL / "ci-snippets" / "ci-areas-pattern.yml").read_text(encoding="utf-8"))
+        snip = yaml.safe_load((TPL.parent / "adapters" / "github-actions" / "snippets" / "ci-areas-pattern.yml").read_text(encoding="utf-8"))
         st = [s for s in snip["jobs"]["areas"]["steps"] if "changed_areas.py unmapped --check" in str(s.get("run", ""))]
         self.assertEqual(len(st), 1)
         self.assertIn("pull_request", st[0]["if"])
 
     def test_go_and_rust_check_fails_when_the_plan_job_fails(self):
         for track in ("go", "rust"):
-            text = (TPL / track / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+            text = (TPL.parent / "adapters" / "github-actions" / track / "workflows" / "ci.yml").read_text(encoding="utf-8")
             self.assertIn('needs.carry.result }}" = failure', text)
 
 

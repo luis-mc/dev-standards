@@ -4,8 +4,8 @@ import unittest
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent.parent / "templates"
-RUST = (BASE / "rust" / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
-TS = (BASE / "ts" / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+RUST = (BASE.parent / "adapters" / "github-actions" / "rust" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+TS = (BASE.parent / "adapters" / "github-actions" / "ts" / "workflows" / "ci.yml").read_text(encoding="utf-8")
 
 
 def integration(text, key="integration"):

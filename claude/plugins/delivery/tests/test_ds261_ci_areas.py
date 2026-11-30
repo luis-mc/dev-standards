@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 DELIVERY = Path(__file__).resolve().parent.parent / "templates" / "shared" / "scripts" / "delivery"
-SNIPPET = Path(__file__).resolve().parent.parent / "templates" / "ci-snippets" / "ci-areas-pattern.yml"
+SNIPPET = Path(__file__).resolve().parent.parent / "adapters" / "github-actions" / "snippets" / "ci-areas-pattern.yml"
 
 
 def load(name):

@@ -8,7 +8,7 @@ PLUGIN = Path(__file__).resolve().parent.parent
 TPL = PLUGIN / "templates"
 REF = PLUGIN / "references" / "release-asset-names.md"
 SCHEMA = PLUGIN / "references" / "config-schema.json"
-PACKAGES = sorted(TPL.glob("*/.github/workflows/package*.yml"))
+PACKAGES = sorted(TPL.parent.joinpath("adapters/github-actions").glob("*/workflows/package*.yml"))
 NEW_FILES = [REF, Path(__file__)]
 OTHER_PROJECTS = re.compile(r"\b(" + "|".join(["cap" + "tain", "ma" + "ple"]) + r")\b", re.I)
 
@@ -30,13 +30,13 @@ class Templates(unittest.TestCase):
         self.assertGreaterEqual(found, 1)
 
     def test_sha256sums_uses_versioned_names(self):
-        t = (TPL / "shared/.github/workflows/package-windows.yml").read_text()
+        t = (TPL.parent / "adapters/github-actions/shared/workflows/package-windows.yml").read_text()
         i = t.index("Name the release assets")
         self.assertLess(t.index("cp \"$f\" \"release/$name\"", i), t.index("sha256sum", i))
         self.assertIn("cd release && sha256sum *", t)
 
     def test_artifact_names_stable(self):
-        for p in PACKAGES + sorted(TPL.glob("*/.github/workflows/*.yml")):
+        for p in PACKAGES + sorted(TPL.parent.joinpath("adapters/github-actions").glob("*/workflows/*.yml")):
             t = p.read_text()
             for m in re.finditer(r"upload-artifact@[^\n]*\n(?:[^\n]*\n){0,6}?\s*name:\s*([^\n]+)", t):
                 self.assertNotIn("${{", m.group(1), "%s: %s" % (p, m.group(1)))

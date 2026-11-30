@@ -33,7 +33,7 @@ ROOT = Path(__file__).resolve().parents[4]
 TOOLING = (ROOT / "claude/plugins/project-setup/skills/tech-stack-setup/assets/tooling")
 TEMPLATES = ROOT / "claude/plugins/delivery/templates"
 SCRIPT = TEMPLATES / "shared/scripts/delivery/artifact_prune.py"
-WORKFLOW = TEMPLATES / "shared/.github/workflows/artifact-prune.yml"
+WORKFLOW = TEMPLATES.parent / "adapters/github-actions/shared/workflows/artifact-prune.yml"
 TRACKS = ("ts", "go", "rust", "dotnet")
 
 REPO = "acme/widgets"
@@ -772,7 +772,7 @@ def workflow_structure():
     check(not problems, "artifact-prune.yml: " + "; ".join(problems))
     # The workflow named in `workflows:` is the one the tracks really have.
     for track in TRACKS:
-        ci = (TEMPLATES / track / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        ci = (TEMPLATES.parent / "adapters/github-actions" / track / "workflows/ci.yml").read_text(encoding="utf-8")
         check(re.search(r"^name:\s*CI\s*$", ci, re.M), f"{track} ci.yml `name:` is not CI")
 
 
@@ -826,7 +826,7 @@ def upload_artifact_steps_use_stable_names():
         return bad
 
     for track in TRACKS:
-        text = (TEMPLATES / track / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        text = (TEMPLATES.parent / "adapters/github-actions" / track / "workflows/ci.yml").read_text(encoding="utf-8")
         check(not unstable(text), f"{track} ci.yml: unstable artifact names {unstable(text)}")
     # The detector can fail.
     sample = ("      - uses: actions/upload-artifact@v4\n        with:\n"
@@ -841,7 +841,7 @@ def script_is_stdlib_python_with_no_bytecode():
     check(SOURCE.startswith("#!/usr/bin/env python3"), "missing shebang")
     check("sys.dont_write_bytecode = True" in SOURCE, "must set sys.dont_write_bytecode = True")
     imports = set(re.findall(r"^(?:import|from)\s+([A-Za-z_][\w]*)", SOURCE, re.M))
-    stdlib = set(sys.stdlib_module_names)
+    stdlib = set(sys.stdlib_module_names) | {"forge"}  # DS349: forge.py, the stdlib-only sibling that starts gh
     check(imports <= stdlib, f"non-stdlib imports: {sorted(imports - stdlib)}")
     check("shell=True" not in SOURCE, "gh must be called with an argument list, not a shell")
     check("\r" not in SOURCE, "script must use LF line endings")

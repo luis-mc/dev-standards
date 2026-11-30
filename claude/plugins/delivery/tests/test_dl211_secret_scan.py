@@ -35,7 +35,7 @@ SECRETS = [
 
 class Scan(unittest.TestCase):
     def test_every_template_limits_the_scan_to_head(self):
-        files = sorted(TEMPLATES.glob("*/.github/workflows/ci.yml"))
+        files = sorted(TEMPLATES.parent.joinpath("adapters/github-actions").glob("*/workflows/ci.yml"))
         self.assertGreaterEqual(len(files), 4)
         for f in files:
             text = f.read_text(encoding="utf-8")

@@ -110,6 +110,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I leaves the script dir off sys.path
 try:
     import fallback_launch  # noqa: E402
+    import forge  # noqa: E402  the one place that starts the forge program (DS349)
 except ModuleNotFoundError as _exc:
     _name = _exc.name or "a module"
     print("%s: %s.py is missing from %s. Run `delivery_ci_install.py update --track <track>` from the plugin, "
@@ -144,12 +145,8 @@ def is_missing_workflow(message: str) -> bool:
 def gh_json(args: list[str]) -> object:
     """Run `gh` with an argument list and parse its JSON output."""
     # The resolved path, so Windows finds gh whatever its extension.
-    gh = shutil.which("gh") or "gh"
     try:
-        proc = subprocess.run(
-            [gh, *args], capture_output=True, text=True, encoding="utf-8",
-            errors="replace", timeout=120,
-        )
+        proc = forge.run(args, resolve=True, text=True, encoding="utf-8", errors="replace", timeout=120)
     except (OSError, subprocess.SubprocessError) as exc:
         raise GhError(f"could not run gh: {exc}") from exc
     if proc.returncode != 0:
@@ -163,9 +160,8 @@ def gh_json(args: list[str]) -> object:
 
 def gh_text(args: list[str]) -> str:
     """Run `gh` and return its text output ('' when it cannot be read)."""
-    gh = shutil.which("gh") or "gh"
     try:
-        proc = subprocess.run([gh, *args], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+        proc = forge.run(args, resolve=True, text=True, encoding="utf-8", errors="replace", timeout=120)
     except (OSError, subprocess.SubprocessError):
         return ""
     return proc.stdout if proc.returncode == 0 else ""
@@ -1120,7 +1116,7 @@ def main(argv: list[str] | None = None) -> int:
         print("ci_watch: --timeout must be positive and --interval not negative",
               file=sys.stderr)
         return 2
-    if shutil.which("gh") is None:
+    if not forge.available():
         print("ci_watch: the GitHub CLI (gh) is not installed or not on PATH",
               file=sys.stderr)
         return 2

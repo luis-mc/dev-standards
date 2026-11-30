@@ -1454,6 +1454,9 @@ changes, never for a documentation-only or record-only change, and it can
 always be started by hand. The path filter is the cost control: a merge that
 changed nothing the artifact is built from builds nothing.
 
+These gates name no product except where a rule states a fact about GitHub.
+A CI service other than GitHub Actions meets the same rule through its own adapter.
+
 ### 13.2 Promotion
 
 **The three-tier promotion flow is not optional**, whichever host is chosen:
@@ -1596,11 +1599,11 @@ scanner CI runs.
 - When the last join is pushed, one ready pull request goes from the integration
   branch to the default branch. Its first CI run is the only full suite (§13.1),
   end-to-end tests included (§11.2). A fix push after a red run reruns the jobs
-  that did not pass and the jobs its changes reach; every other job is carried. It merges when that run is green, never by a queued merge (`gh pr merge --auto`, DL-05). The merger is set by DL-03.
+  that did not pass and the jobs its changes reach; every other job is carried. It merges when that run is green, never by a merge the host does by itself (DL-05; GitHub Actions adapter: `gh pr merge --auto`). The merger is set by DL-03.
 - While that run is going, the train is frozen. A push to the branch the ready
   pull request comes from is refused until its CI has finished, passed or failed
   (so a fix goes forward), or the ready pull request is closed unmerged. When
-  GitHub cannot be reached, the push is allowed with a warning. An explicit
+  the host cannot be reached, the push is allowed with a warning. An explicit
   override allows the push and the running CI restarts. A branch that is late
   rides the next train.
 - A branch that is not green when the ready pull request opens waits for the
@@ -1610,7 +1613,7 @@ scanner CI runs.
   available). The CI watcher SHOULD warn about a job queued over ten minutes with
   no online runner for its labels. Both only warn: listing self-hosted runners
   needs administrator rights, and without them the check says it was skipped.
-- CI is watched through the workflow runs for the head commit, never through a
+- CI is watched through the CI runs for the head commit, never through a
   pull request's check list, which can be read before the new run is listed.
 - Branches MUST NOT edit a spec's version or change log (DOCSPEC R7.1). Each adds
   a change note naming the spec and the kind of change. The release folds the notes into
@@ -1681,7 +1684,8 @@ action instead. Each says why and what to do instead.
   (§13.6) on staged changes. A version or change-log edit off an integration branch
   is refused at commit time, not in CI. The check takes under 2 seconds and does
   nothing in a repository with no change-note settings.
-- **Ready pull requests.** A hook before `gh pr create` and `gh pr ready` MUST
+- **Ready pull requests.** A hook before a pull request is opened or marked ready
+  (GitHub Actions adapter: `gh pr create`, `gh pr ready`) MUST
   refuse a ready (non-draft) pull request whose head branch is not an integration
   branch (by default `*-integration`). Draft pull requests from task branches
   stay allowed.

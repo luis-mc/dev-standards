@@ -59,7 +59,7 @@ def lookup(a):
                 arts = CP.gh_api(f"repos/{a.repo}/actions/runs/{run['id']}/artifacts", per_page="100")
                 if any(x.get("name") == a.report_name and not x.get("expired") for x in arts.get("artifacts", [])):
                     d = out / "report"
-                    CP.run_cmd(["gh", "run", "download", str(run["id"]), "-R", a.repo, "-n", a.report_name, "-D", str(d)])
+                    CP.run_cmd(["run", "download", str(run["id"]), "-R", a.repo, "-n", a.report_name, "-D", str(d)], on_forge=True)
                     found = sorted(p for p in d.rglob("*") if p.is_file())
                     report = str(found[0]) if found else ""
             except CP.Undecided as exc:
