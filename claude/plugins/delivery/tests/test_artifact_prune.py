@@ -841,7 +841,7 @@ def script_is_stdlib_python_with_no_bytecode():
     check(SOURCE.startswith("#!/usr/bin/env python3"), "missing shebang")
     check("sys.dont_write_bytecode = True" in SOURCE, "must set sys.dont_write_bytecode = True")
     imports = set(re.findall(r"^(?:import|from)\s+([A-Za-z_][\w]*)", SOURCE, re.M))
-    stdlib = set(sys.stdlib_module_names)
+    stdlib = set(sys.stdlib_module_names) | {"forge"}  # DS349: forge.py, the stdlib-only sibling that starts gh
     check(imports <= stdlib, f"non-stdlib imports: {sorted(imports - stdlib)}")
     check("shell=True" not in SOURCE, "gh must be called with an argument list, not a shell")
     check("\r" not in SOURCE, "script must use LF line endings")
