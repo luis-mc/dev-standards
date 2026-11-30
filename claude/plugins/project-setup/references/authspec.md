@@ -2317,6 +2317,8 @@ All of these **MUST** exist and pass.
 - **R27.11** — **Retired identifier registry.** A requirement identifier that is withdrawn is recorded here and **MUST NOT** be cited or redefined anywhere in this document. Numbering is append-only: a retired number is never reused for new meaning, because a stale citation that resolves to the *wrong* requirement is worse than one that fails to resolve. Retired to date: *none*. `tools/authspec_check.py --only retired` reads this list, so an entry added here is enforced from the next run; an empty registry is the correct state for a document that has retired nothing, not a missing one.
 - **R27.12** — An import-boundary lint enforces R3.1 and R3.2 (STACKSPEC §3).
 
+The gates name no CI product. A CI service other than GitHub Actions meets the same rule through its own adapter.
+
 ### 27.4 Coverage map
 
 Each audit checklist section maps to the controls that satisfy it. Use the map when you triage a finding.
