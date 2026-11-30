@@ -178,7 +178,7 @@ class Results(unittest.TestCase):
 
 
 class Workflow(unittest.TestCase):
-    CI = DELIVERY.parent.parent.parent / "ts" / ".github" / "workflows" / "ci.yml"
+    CI = DELIVERY.parents[3] / "adapters" / "github-actions" / "ts" / "workflows" / "ci.yml"
 
     def jobs(self):
         text = self.CI.read_text(encoding="utf-8")
