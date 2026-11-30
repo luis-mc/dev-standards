@@ -152,9 +152,7 @@ def direct_starts(source):
             skip.update(id(x) for x in [n.left, *n.comparators])
     hits = []
     for n in ast.walk(tree):
-        if id(n) in skip:
-            continue
-        if isinstance(n, (ast.List, ast.Tuple)) and n.elts and _has_gh(n.elts[0]):
+        if isinstance(n, (ast.List, ast.Tuple)) and id(n) not in skip and n.elts and _has_gh(n.elts[0]):
             hits.append(n.lineno)
         elif isinstance(n, ast.Call):
             f = n.func
@@ -188,6 +186,7 @@ class NoDirectStarts(unittest.TestCase):
             'subprocess.run(["gh", "pr", "view"])',
             'subprocess.run([shutil.which("gh") or "gh", *args])',
             'gh = shutil.which("gh")',
+            'if shutil.which("gh") is None: pass',
             'run(["gh"] + argv)',
             'cmd = [os.environ.get("X") or "gh", *args]',
         ]
