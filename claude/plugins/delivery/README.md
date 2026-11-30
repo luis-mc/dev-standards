@@ -6,6 +6,8 @@ It enforces delivery rules in a repository that opts in with a `.delivery/` fold
 Hooks keep a ledger (`.delivery/ledger.json`) of trains, CI runs, agents, installs, publishes and owner questions, and block a turn or a tool call that breaks a rule.
 A background watcher pushes the next train, opens its pull request and merges it at green CI, per `watcher.merge_mode`. The rules are in DELIVERYSPEC (`references/deliveryspec.md`).
 
+The rules name no CI tool. The GitHub Actions adapter (`adapters/github-actions/`) is the one shipped today. It holds the GitHub commands, paths and settings (DELIVERYSPEC section 7). Another CI service needs its own adapter.
+
 ## Install
 
 ```

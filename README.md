@@ -272,6 +272,8 @@ It turns delivery rules into checks: hooks and a watcher keep a ledger of trains
 It needs a `.delivery/` folder in the project, Python 3.11 or newer, git and gh; without `.delivery/` it does nothing.
 Commands, hooks, config keys and what it sends: [delivery plugin README](claude/plugins/delivery/README.md).
 
+The rules name no CI tool. The GitHub Actions adapter (`claude/plugins/delivery/adapters/github-actions/`) is the one shipped today. It holds the GitHub commands, paths and settings (DELIVERYSPEC section 7). Another CI service needs its own adapter.
+
 ## `luismc-transcript-folds` — keep long diffs and commands from flooding the transcript
 
 Folds the transcript to one line per change. It draws a diff of more than a few
