@@ -13,7 +13,7 @@
     "url": "https://claude.ai/artifact/Niw1dVxGJczpzPrnyg2arv",
     "file": "full-progress-dev-standards.html",
     "published_sha256": "01d4d1ce6d6266b069c89b2610faf4c187a6296acbb109e2a7cd9b57664b89cf",
-    "published_at": "2026-11-30T17:45+00:00",
+    "published_at": "2026-11-30T19:45+00:00",
     "published_fingerprint": "cbb75d28227a5c287a5dfe35861f8b1ee34e7d3c3ce96f9844243138059dd065"
   },
   "feature_artifacts": [
@@ -54,7 +54,7 @@
   "project_prefixes": [
     "DS"
   ],
-  "updated": "2026-11-30T17:45+00:00",
+  "updated": "2026-11-30T19:45+00:00",
   "retired": [],
   "deleted": [
     {
