@@ -365,9 +365,9 @@ The schema `claude/plugins/delivery/references/config-schema.json` describes the
 
 ## 7. The GitHub Actions adapter
 
-The rules in section 1 name no CI product. The GitHub Actions adapter at `claude/plugins/delivery/adapters/github-actions/` is the one shipped today. It holds the GitHub-specific files and rules. This section lists the GitHub form of each generic rule. A CI service other than GitHub Actions meets the same rules through its own adapter, with its own table.
+The rule texts in section 1 name no CI product. The GitHub Actions adapter at `claude/plugins/delivery/adapters/github-actions/` is the one shipped today. It holds the GitHub-specific files and rules. This section lists the GitHub form of each generic rule. A CI service other than GitHub Actions meets the same rules through its own adapter, with its own table.
 
-The Detection and Today columns of section 1, the ledger writers in section 2 and the config keys in section 6 name `gh` commands where the hooks read them. Those are the GitHub Actions adapter's forms.
+The Kind, "The check reads" and Today columns of section 1, the ledger writers in section 2 and the config keys in section 6 name `gh` commands where the hooks read them. Those are the GitHub Actions adapter's forms.
 
 | Generic rule | GitHub Actions form |
 |---|---|
