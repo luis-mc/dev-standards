@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-11-29T21:37+00:00",
+  "updated": "2026-11-30T08:44+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -13332,41 +13332,49 @@
       "id": "DS316",
       "owner": "project",
       "app": "",
-      "status": "To do",
+      "status": "Dropped",
       "item": "Open-source kit (D347-D354)",
       "detail": "MIT licence, READMEs, manifest and marketplace fields, SECURITY and CONTRIBUTING, validate in CI, commands to skills, trimmed descriptions, split big skills, shell: bash, derive owner values, Python 3.11",
-      "expected": "",
-      "changed": "2026-11-29T08:46+00:00"
+      "expected": "30 Nov",
+      "changed": "2026-11-30T08:44+00:00",
+      "dropped_into": "DS327",
+      "dropped_reason": "split and shipped as DS327 (RELEASE-215)"
     },
     {
       "id": "DS317",
       "owner": "project",
       "app": "",
-      "status": "To do",
+      "status": "Dropped",
       "item": "Structure consistency (D346, D355-D358)",
       "detail": "One hook naming pattern, helpers into delivery_common.py, one change-note tool, project decisions file, test_kit_suite_sim.py in CI",
-      "expected": "",
-      "changed": "2026-11-29T08:46+00:00"
+      "expected": "30 Nov",
+      "changed": "2026-11-30T08:44+00:00",
+      "dropped_into": "DS328",
+      "dropped_reason": "split and shipped: DS328 (RELEASE-215), DS333 (216)"
     },
     {
       "id": "DS318",
       "owner": "project",
       "app": "",
-      "status": "To do",
+      "status": "Dropped",
       "item": "One home per rule and fold changes (D359-D371)",
       "detail": "Feature specs cite shipped IDs, duplicate rules retired with pointers, change logs keep 20 rows, watcher folds, delete not archive, version edits refused, DL-21 and DL-85 retired, pool text retired, one question-rules file, lifecycle O-1, six small items",
-      "expected": "",
-      "changed": "2026-11-29T08:46+00:00"
+      "expected": "30 Nov",
+      "changed": "2026-11-30T08:44+00:00",
+      "dropped_into": "DS336",
+      "dropped_reason": "split and shipped: DS332-DS336, DS341 (216-218)"
     },
     {
       "id": "DS319",
       "owner": "project",
       "app": "",
-      "status": "To do",
+      "status": "Dropped",
       "item": "AUTHSPEC decisions (D372-D379)",
       "detail": "Service name in R5.12, admin temporary block, session-check deviation, token owner principal, no step-up to revoke, HSTS after verification, public-metadata limit row, web device rows",
-      "expected": "",
-      "changed": "2026-11-29T08:46+00:00"
+      "expected": "30 Nov",
+      "changed": "2026-11-30T08:44+00:00",
+      "dropped_into": "DS326",
+      "dropped_reason": "shipped as DS326 (AUTHSPEC D372-D379)"
     },
     {
       "id": "DS320",
