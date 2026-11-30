@@ -78,7 +78,6 @@ import argparse
 import json
 import os
 import re
-import shutil
 import random
 import subprocess
 import time
