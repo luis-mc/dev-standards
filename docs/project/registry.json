@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-11-30T08:44+00:00",
+  "updated": "2026-11-30T14:03+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -13977,6 +13977,19 @@
       "changed": "2026-11-29T21:33+00:00",
       "no_release": "local project settings only",
       "started": "2026-11-29T21:16+00:00"
+    },
+    {
+      "id": "DS346",
+      "owner": "project",
+      "app": "",
+      "status": "Waiting",
+      "item": "Study: design-system parts proposed by a project",
+      "detail": "All 12 new parts are candidates, with generic names (sender, 30 Nov). Owner D390: wait for their build, then study and propose. Files: temp folder named in the message.",
+      "expected": "02 Dec ~12:00",
+      "changed": "2026-11-30T14:03+00:00",
+      "expected_basis": "sender's build is not promoted yet; recheck then",
+      "no_release": "study; plugin change only after owner approval",
+      "waits_on": "work"
     },
     {
       "id": "DU1",

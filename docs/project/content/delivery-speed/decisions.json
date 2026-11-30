@@ -8761,6 +8761,34 @@
    "chosen": "Decline",
    "decided": "2026-11-29",
    "owner_words": "this repo is the dev-standards repo, why install dev-standards here?"
+  },
+  {
+   "id": "D390",
+   "question": "How far does dev-standards go now with the design-system package sent by a project (12 new parts, 12 changes, next-version tokens, rules, content)?",
+   "asked": "2026-11-30",
+   "status": "decided",
+   "task": "DS346",
+   "options": [
+    {
+     "label": "Study first",
+     "summary": "Read the package and write a proposal; no plugin change until the owner picks"
+    },
+    {
+     "label": "Wait for their build",
+     "summary": "Park it until the project has built and promoted a version"
+    },
+    {
+     "label": "Take the 9 generic parts",
+     "summary": "Study, then ship the generic parts and the changes as a plugin release"
+    },
+    {
+     "label": "Decline",
+     "summary": "Do not take it into the default plugin"
+    }
+   ],
+   "chosen": "Wait for their build",
+   "decided": "2026-11-30",
+   "owner_words": "option 2, then option 1 (wait for their build, then study first)"
   }
  ]
 }
