@@ -35,7 +35,7 @@ import test_delivery_gate as tdg  # noqa: E402  (its harness: T, run, Box, mutat
 from test_delivery_gate import PY, SHARED, T, run  # noqa: E402
 
 ZERO = "0" * 40
-WORKFLOW = SHARED / ".github/workflows/train-cleanup.yml"
+WORKFLOW = tdg.TEMPLATES.parent / "adapters/github-actions/shared/workflows/train-cleanup.yml"
 TS_CI = tdg.TEMPLATES.parent / "adapters/github-actions/ts/workflows/ci.yml"
 _TMP = Path(tempfile.mkdtemp(prefix="delivery-cleanup-test-"))
 
@@ -1133,7 +1133,7 @@ def check_workflow(text: str, ci_text: str) -> list[str]:
 
 
 def sc_workflow(t: T, shared: Path) -> None:
-    path = shared / ".github/workflows/train-cleanup.yml"
+    path = WORKFLOW  # the adapter copy (D391); the scripts under test come from `shared`
     text = path.read_bytes().decode("utf-8").replace("\r\n", "\n")
     ci = TS_CI.read_bytes().decode("utf-8")
     t.eq("train-cleanup.yml matches the contract", check_workflow(text, ci), [])

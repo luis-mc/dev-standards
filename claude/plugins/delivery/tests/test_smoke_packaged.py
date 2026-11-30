@@ -231,7 +231,7 @@ def sc_templates(t: T, shared: Path) -> None:
             data = json.loads(smoke.read_text(encoding="utf-8")).get("smoke", {})
             t.check("%s: smoke.json has start, expect, timeout_s" % track,
                     all(k in data for k in ("start", "expect", "timeout_s")), str(data))
-        wf = base / ".github/workflows/package.yml"
+        wf = tdg.TEMPLATES.parent / "adapters/github-actions" / track / "workflows/package.yml"
         t.check("%s: has a package.yml workflow" % track, wf.exists())
         if not wf.exists():
             continue
@@ -244,7 +244,7 @@ def sc_templates(t: T, shared: Path) -> None:
         t.check("%s: package.yml reads the runner from CI_RUNS_ON" % track, "vars.RUNNER_LINUX || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '\"ubuntu-latest\"')" in text)
         if "upload-artifact" in text:
             t.check("%s: the artifact has a stable name" % track, re.search(r"name:\s*packaged-program\s*$", text, re.M) is not None)
-    prune = (shared / ".github/workflows/artifact-prune.yml").read_text(encoding="utf-8")
+    prune = (tdg.TEMPLATES.parent / "adapters/github-actions/shared/workflows/artifact-prune.yml").read_text(encoding="utf-8")
     t.check("artifact-prune.yml watches the Package workflow", '"Package"' in prune)
 
 
