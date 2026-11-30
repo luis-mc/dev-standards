@@ -46,6 +46,7 @@ import delivery_ledger as L  # noqa: E402
 import delivery_config as C  # noqa: E402
 import ci_runs as CR  # noqa: E402
 import hooklib as H  # noqa: E402
+import forge  # noqa: E402  the one place that starts the forge program (DS349)
 
 DEFAULT_INTERVAL = 60
 DEFAULT_CHECK_MIN = 15
@@ -68,12 +69,13 @@ NO_WINDOW = {"creationflags": 0x08000000} if os.name == "nt" else {}
 
 
 class Shell:
-    """The one seam for gh and git. run(argv, cwd) -> (returncode, stdout, stderr)."""
+    """The one seam for gh and git. run(argv, cwd) -> (returncode, stdout, stderr). A forge argv goes through forge."""
 
     def run(self, argv: list[str], cwd=None, timeout: int = 120):
+        args = forge.args_of(argv)
+        kw = dict(cwd=cwd, text=True, encoding="utf-8", errors="replace", timeout=timeout, **NO_WINDOW)
         try:
-            p = subprocess.run(argv, cwd=cwd, capture_output=True, text=True, encoding="utf-8",
-                               errors="replace", timeout=timeout, **NO_WINDOW)
+            p = forge.run(args, **kw) if args is not None else subprocess.run(argv, capture_output=True, **kw)
             return p.returncode, p.stdout, p.stderr
         except (OSError, subprocess.SubprocessError) as exc:
             return 127, "", str(exc)
@@ -222,7 +224,7 @@ class Watcher:
 
     def act(self, argv: list[str]):
         """A write (merge, push, cancel, rerun, pr create). Dry run only prints it."""
-        if argv[:3] == ["gh", "pr", "merge"] and any(a.startswith("--auto") for a in argv):
+        if forge.args_of(argv) is not None and argv[1:3] == ["pr", "merge"] and any(a.startswith("--auto") for a in argv):
             raise AssertionError("gh pr merge --auto is never used (D5)")
         self.actions.append(argv)
         if self.dry:
@@ -231,7 +233,7 @@ class Watcher:
         return self.sh.run(argv, cwd=str(self.root))
 
     def gh_json(self, args: list[str]):
-        rc, out, _ = self.read(["gh", *args])
+        rc, out, _ = self.read(forge.command(args))
         if rc != 0:
             return None
         try:
@@ -587,8 +589,8 @@ class Watcher:
         key = (pr, head)
         if key in self._ready_cache and not draft:
             return draft, self._ready_cache[key]
-        rc, out, _ = self.read(["gh", "api", "repos/%s/issues/%s/timeline" % (self.repo or "{owner}/{repo}", pr),
-                                "--paginate", "--jq", '.[] | select(.event=="ready_for_review") | .created_at'])
+        rc, out, _ = self.read(forge.command(["api", "repos/%s/issues/%s/timeline" % (self.repo or "{owner}/{repo}", pr),
+                                "--paginate", "--jq", '.[] | select(.event=="ready_for_review") | .created_at']))
         if rc == 0:
             stamps = [L.parse_iso(x.strip().strip('"')) for x in (out or "").splitlines() if x.strip()]
             stamps = [x for x in stamps if x]
@@ -703,7 +705,7 @@ class Watcher:
                 if red:
                     skip(i, "red_run")
                     continue
-            self.act(["gh", "run", "cancel", str(i), *self.repo_args])
+            self.act(forge.command(["run", "cancel", str(i), *self.repo_args]))
             done.append(i)
         if done:
             self.mut(lambda led: L.add_event(led, "ci.cancel_superseded", "%s %s" % (train["id"], done), "delivery_watch"))
@@ -883,8 +885,8 @@ class Watcher:
             return False
         if not self.merge_result_ok(train, head):
             return False
-        rc, out, err = self.act(["gh", "pr", "merge", str(train["pr"]), "--merge", "--match-head-commit", head,
-                                 *self.repo_args])
+        rc, out, err = self.act(forge.command(["pr", "merge", str(train["pr"]), "--merge", "--match-head-commit", head,
+                                 *self.repo_args]))
         if rc != 0:
             self.mut(lambda led: L.add_event(led, "merge.failed", "%s %s" % (train["id"], (err or out).strip()[:120]),
                                              "delivery_watch"))
@@ -910,7 +912,7 @@ class Watcher:
         if first.startswith(INFRA_SETUP_STEPS):
             return "before_project_step"
         if not log:
-            rc, out, _ = self.read(["gh", "run", "view", str(run.get("databaseId")), "--log-failed", *self.repo_args])
+            rc, out, _ = self.read(forge.command(["run", "view", str(run.get("databaseId")), "--log-failed", *self.repo_args]))
             log.append(out if rc == 0 else "")
         text = log[0]
         if re.search(r"runner has received a shutdown signal|lost communication with the server", text, re.I):
@@ -964,7 +966,7 @@ class Watcher:
             return False
         ids = [r["databaseId"] for r in runs if r.get("status") == "completed" and r.get("conclusion") not in OK_CONCLUSIONS]
         for rid in ids:
-            rc, out, err = self.act(["gh", "run", "rerun", str(rid), "--failed", *self.repo_args])
+            rc, out, err = self.act(forge.command(["run", "rerun", str(rid), "--failed", *self.repo_args]))
             if rc != 0:
                 self.mut(lambda led: L.add_event(led, "ci.retry_failed", "%s %s %s" % (train["id"], rid, (err or out).strip()[:100]),
                                                  "delivery_watch"))
@@ -1011,8 +1013,8 @@ class Watcher:
             if key in seen:
                 return False
             seen.add(key)
-            rc, out, err = self.act(["gh", "pr", "update-branch", str(train["pr"]), "--expected-head-sha", head,
-                                     *self.repo_args])
+            rc, out, err = self.act(forge.command(["pr", "update-branch", str(train["pr"]), "--expected-head-sha", head,
+                                     *self.repo_args]))
             kind = "merge.branch_updated" if rc == 0 else "merge.update_failed"
             detail = "%s behind %s by %d%s" % (tid, base, behind, "" if rc == 0 else ": " + (err or out).strip()[:100])
             self.mut(lambda led: L.add_event(led, kind, detail, "delivery_watch"))
@@ -1203,8 +1205,8 @@ class Watcher:
         if not pr and self.flags["open_prs"]:
             title = "Release %s" % (nxt.get("release_no") or b)
             body = self.pr_body(nxt)
-            rc, out, _ = self.act(["gh", "pr", "create", "--base", self.cfg.get("base", "main"), "--head", b,
-                                   "--title", title, "--body", body, *self.repo_args])
+            rc, out, _ = self.act(forge.command(["pr", "create", "--base", self.cfg.get("base", "main"), "--head", b,
+                                   "--title", title, "--body", body, *self.repo_args]))
             m = re.search(r"/pull/(\d+)", out or "")
             pr = int(m.group(1)) if rc == 0 and m else None
         if pr:
@@ -1235,7 +1237,7 @@ class Watcher:
                     if r["databaseId"] in seen:
                         continue
                     seen.add(r["databaseId"])
-                    rc, _, _ = self.act(["gh", "run", "cancel", str(r["databaseId"]), *self.repo_args])
+                    rc, _, _ = self.act(forge.command(["run", "cancel", str(r["databaseId"]), *self.repo_args]))
                     if rc == 0:
                         row = {"id": r["databaseId"], "branch": br, "sha": r.get("headSha"), "at": L.iso(self.now()),
                                "state": "held"}  # DL249: a held run is not a failure
@@ -1246,7 +1248,7 @@ class Watcher:
         else:
             for h in led.get("held_runs", []):
                 print("delivery_watch: re-running held run %s on %s" % (h["id"], h.get("branch")), flush=True)
-                self.act(["gh", "run", "rerun", str(h["id"]), *self.repo_args])
+                self.act(forge.command(["run", "rerun", str(h["id"]), *self.repo_args]))
             if led.get("held_runs"):
                 n = len(led["held_runs"])
                 self.mut(lambda l2: (l2.__setitem__("held_runs", []), L.add_event(l2, "ci.rerun_held", str(n), "delivery_watch")))

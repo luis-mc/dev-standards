@@ -26,6 +26,7 @@ from datetime import datetime, timedelta
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import hooklib as H  # noqa: E402
+import forge  # noqa: E402  the one place that starts the forge program (DS349)
 
 MONTHS = {m: i + 1 for i, m in enumerate(
     ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'])}
@@ -447,8 +448,7 @@ def check_agents(ledger, cfg, at):
 def gh_json(argv, root):
     """`gh` JSON output, None on any failure (the check then stays silent)."""
     try:
-        p = subprocess.run(['gh'] + argv, cwd=root, capture_output=True, text=True, encoding='utf-8',
-                           errors='replace', timeout=25)
+        p = forge.run(argv, cwd=root, text=True, encoding='utf-8', errors='replace', timeout=25)
         return json.loads(p.stdout) if p.returncode == 0 else None
     except (OSError, subprocess.SubprocessError, ValueError):
         return None

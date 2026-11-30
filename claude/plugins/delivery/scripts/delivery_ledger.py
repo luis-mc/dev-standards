@@ -34,6 +34,9 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import forge  # noqa: E402  the one place that starts the forge program (DS349)
+
 SCHEMA = 1
 EVENT_CAP = 500
 DEFAULT_RETENTION_DAYS = 14   # DS156: finished rows older than this are dropped on write; config ledger_retention_days
@@ -1017,10 +1020,11 @@ def stale_agents(root, record=None, led: dict | None = None) -> list:
 
 
 def _run_cmd(argv, root, timeout=25):
-    """DL303: stdout of a command, None on any failure. Tests replace this with a fake."""
+    """DL303: stdout of a command, None on any failure. Tests replace this with a fake. A forge argv goes through forge."""
+    args = forge.args_of(argv)
+    kw = dict(cwd=str(root), text=True, encoding="utf-8", errors="replace", timeout=timeout)
     try:
-        p = subprocess.run(argv, cwd=str(root), capture_output=True, text=True, encoding="utf-8",
-                           errors="replace", timeout=timeout)
+        p = forge.run(args, **kw) if args is not None else subprocess.run(argv, capture_output=True, **kw)
         return p.stdout if p.returncode == 0 else None
     except (OSError, subprocess.SubprocessError):
         return None
@@ -1034,7 +1038,7 @@ def branch_commit_time(root, branch) -> datetime | None:
     ref = _run_cmd(["git", "ls-remote", "--heads", "origin", str(branch)], root)
     if ref is not None and not ref.strip():
         return None                                   # the branch does not exist (yet)
-    out = _run_cmd(["gh", "api", "repos/{owner}/{repo}/commits/%s" % branch, "--jq", ".commit.committer.date"], root)
+    out = _run_cmd(forge.command(["api", "repos/{owner}/{repo}/commits/%s" % branch, "--jq", ".commit.committer.date"]), root)
     when = parse_iso((out or "").strip())
     if when is None and _run_cmd(["git", "fetch", "origin", str(branch)], root, 60) is not None:
         when = parse_iso((_run_cmd(["git", "log", "-1", "--format=%cI", "origin/%s" % branch], root) or "").strip())
@@ -1178,17 +1182,19 @@ DEFAULT_SMOKE_WORKFLOW = "Production smoke"
 
 
 def _run(argv, root, timeout=60):
-    """(returncode, stdout) of a command, (127, '') when it cannot run. The seam the tests replace."""
+    """(returncode, stdout) of a command, (127, '') when it cannot run. The seam the tests replace.
+    A forge argv goes through forge."""
+    args = forge.args_of(argv)
+    kw = dict(cwd=str(root), text=True, encoding="utf-8", errors="replace", timeout=timeout)
     try:
-        p = subprocess.run(argv, cwd=str(root), capture_output=True, text=True, encoding="utf-8",
-                           errors="replace", timeout=timeout)
+        p = forge.run(args, **kw) if args is not None else subprocess.run(argv, capture_output=True, **kw)
         return p.returncode, p.stdout
     except (OSError, subprocess.SubprocessError):
         return 127, ""
 
 
 def _gh_json(argv, root, run):
-    code, out = run(["gh"] + argv, root)
+    code, out = run(forge.command(argv), root)
     if code != 0:
         return None
     try:

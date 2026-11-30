@@ -17,6 +17,8 @@ Interface (arguments never include the program name):
   which()              the program's full path, or None when it is not installed
   available()          True when which() finds the program
   command(args)        the full argv: [program, *args]
+  args_of(argv)        the arguments of a full argv that starts the program, else None
+                       (lets a generic runner send forge commands through run())
   run(args, ...)       start the program; returns subprocess.CompletedProcess
                        (returncode, stdout, stderr). No new behaviour: it passes the caller's
                        options to subprocess.run unchanged.
@@ -75,6 +77,14 @@ def command(args, *, prog=None, resolve=False):
     else:
         head = [program()]
     return head + list(args)
+
+
+def args_of(argv):
+    """The arguments of `argv` when it starts the program (argv[0] == program()), else None."""
+    argv = list(argv)
+    if argv and argv[0] == program():
+        return argv[1:]
+    return None
 
 
 def run(args, *, timeout=None, check=False, capture=True, prog=None, resolve=False, **options):
