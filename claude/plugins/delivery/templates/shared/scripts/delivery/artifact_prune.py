@@ -391,13 +391,17 @@ def file_workflows(path: str) -> list[str] | None:
 
 def template_workflow_text() -> str | None:
     """The shipped prune workflow, when this script runs from the plugin; None in a project."""
-    tpl = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".github", "workflows",
-                       os.path.basename(DEFAULT_WORKFLOW_FILE))
-    try:
-        with open(tpl, encoding="utf-8", newline="") as fh:
-            return fh.read()
-    except OSError:
-        return None
+    here = os.path.dirname(os.path.abspath(__file__))
+    name = os.path.basename(DEFAULT_WORKFLOW_FILE)
+    # In the plugin the workflow is in the GitHub Actions adapter (DS350); the old place stays a fallback.
+    for tpl in (os.path.join(here, "..", "..", "..", "..", "adapters", "github-actions", "shared", "workflows", name),
+                os.path.join(here, "..", "..", ".github", "workflows", name)):
+        try:
+            with open(tpl, encoding="utf-8", newline="") as fh:
+                return fh.read()
+        except OSError:
+            continue
+    return None
 
 
 def pick_sync_names(config: str, wf_path: str) -> tuple[list[str], str]:
