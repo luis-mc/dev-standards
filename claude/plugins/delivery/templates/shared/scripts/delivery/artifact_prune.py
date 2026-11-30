@@ -87,6 +87,9 @@ import urllib.error
 import urllib.parse
 from datetime import datetime, timezone
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -I leaves the script dir off sys.path
+import forge  # noqa: E402  the one place that starts the forge program (DS349)
+
 REPO_RE = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
 NOT_FOUND_RE = re.compile(r"\b404\b|\b410\b|not found|\bgone\b", re.IGNORECASE)
 TRANSIENT_RE = re.compile(
@@ -175,14 +178,10 @@ def rest_call(args: list[str], timeout: int) -> GhResult:
 def run_gh(args: list[str], timeout: int = 300) -> GhResult:
     """Run `gh` with an argument list (never a shell string)."""
     # The resolved path, so Windows finds gh whatever its extension.
-    if shutil.which("gh") is None:
+    if not forge.available():
         return rest_call(args, timeout)
-    gh = shutil.which("gh") or "gh"
     try:
-        proc = subprocess.run(
-            [gh, *args], capture_output=True, text=True, encoding="utf-8",
-            errors="replace", timeout=timeout,
-        )
+        proc = forge.run(args, resolve=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
     except (OSError, subprocess.SubprocessError) as exc:
         raise GhError(f"could not run gh: {exc}") from exc
     return GhResult(proc.returncode, proc.stdout or "", proc.stderr or "")
@@ -671,7 +670,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.hold and not args.hold_workflow:
         print("artifact_prune: --hold needs --hold-workflow", file=sys.stderr)
         return 2
-    if shutil.which("gh") is None and not (os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")):
+    if not forge.available() and not (os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")):
         print("artifact_prune: the GitHub CLI (gh) is not installed or not on PATH, and neither "
               "GH_TOKEN nor GITHUB_TOKEN is set (the REST fallback needs one of them)",
               file=sys.stderr)
