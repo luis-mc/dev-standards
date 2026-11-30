@@ -4,7 +4,7 @@ from pathlib import Path
 
 TEMPLATES = Path(__file__).resolve().parents[1] / "templates"
 SETUP = TEMPLATES / "rust" / "test" / "rust-binaries.global-setup.ts"
-CI = TEMPLATES / "ts" / ".github" / "workflows" / "ci.yml"
+CI = TEMPLATES.parent / "adapters" / "github-actions" / "ts" / "workflows" / "ci.yml"
 
 
 class GlobalSetup(unittest.TestCase):

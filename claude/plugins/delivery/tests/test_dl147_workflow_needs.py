@@ -98,7 +98,7 @@ def check_text(text, label="workflow"):
 
 
 def template_files():
-    return sorted(TEMPLATES.glob("*/.github/workflows/*.yml"))
+    return sorted(TEMPLATES.parent.joinpath("adapters/github-actions").glob("*/workflows/*.yml"))
 
 
 def check_all():

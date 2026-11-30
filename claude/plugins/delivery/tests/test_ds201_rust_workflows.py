@@ -9,10 +9,10 @@ BASE = Path(__file__).resolve().parent.parent / "templates"
 sys.path.insert(0, str(BASE / "shared" / "scripts" / "delivery"))
 import delivery_common as dc  # noqa: E402
 
-WF = BASE / "rust" / ".github" / "workflows"
+WF = BASE.parent / "adapters" / "github-actions" / "rust" / "workflows"
 CI = (WF / "ci.yml").read_text(encoding="utf-8")
 PKG = (WF / "package.yml").read_text(encoding="utf-8")
-TS_CI = (BASE / "ts" / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+TS_CI = (BASE.parent / "adapters" / "github-actions" / "ts" / "workflows" / "ci.yml").read_text(encoding="utf-8")
 
 
 def code(text):

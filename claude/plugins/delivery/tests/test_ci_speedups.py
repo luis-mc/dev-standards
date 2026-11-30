@@ -35,7 +35,7 @@ REPO = Path(__file__).resolve().parents[4]
 TOOLING = REPO / "claude/plugins/project-setup/skills/tech-stack-setup/assets/tooling"
 TEMPLATES = REPO / "claude/plugins/delivery/templates"
 DELIVERY = TEMPLATES / "shared/scripts/delivery"
-NIGHTLY = TEMPLATES / "ts/.github/workflows/nightly-full.yml"
+NIGHTLY = TEMPLATES.parent / "adapters/github-actions/ts/workflows/nightly-full.yml"
 TS_MAP = TEMPLATES / "ts/scripts/delivery/ci-areas.json"
 TS_TIMINGS = TEMPLATES / "ts/scripts/delivery/ci-timings.json"
 
@@ -495,7 +495,7 @@ def nightly_compare_step_skips_an_unchanged_head():
 
 @test
 def ts_ci_plan_job_is_in_the_template():
-    text = (TEMPLATES / "ts/.github/workflows/ci.yml").read_text(encoding="utf-8")
+    text = (TEMPLATES.parent / "adapters/github-actions/ts/workflows/ci.yml").read_text(encoding="utf-8")
     plan = jobs_of(text.replace("\r\n", "\n"))["plan"]
     check("area_select.py --base" in plan and "area_select.py --all" in plan,
           "the plan job runs area_select.py for pull requests and --all otherwise")
@@ -851,7 +851,7 @@ def run_times_summary_and_report_only():
 
 @test
 def ts_ci_runs_by_hand_and_reports_times():
-    text = (TEMPLATES / "ts/.github/workflows/ci.yml").read_text(encoding="utf-8").replace("\r\n", "\n")
+    text = (TEMPLATES.parent / "adapters/github-actions/ts/workflows/ci.yml").read_text(encoding="utf-8").replace("\r\n", "\n")
     check("workflow_dispatch:" in text, "ci.yml can be started by hand")
     plan = jobs_of(text)["plan"]
     check('area_select.py --base "origin/$DEFAULT_BRANCH"' in plan, "a manual run on a branch plans origin/<default>...HEAD")

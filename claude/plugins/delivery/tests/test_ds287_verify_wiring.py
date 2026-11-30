@@ -12,7 +12,7 @@ import yaml
 PLUGIN = Path(__file__).resolve().parent.parent
 TPL = PLUGIN / "templates"
 VERIFY = TPL / "shared" / "scripts" / "delivery" / "carry_verify.py"
-ACTION = TPL / "shared" / ".github" / "actions" / "carry-plan" / "action.yml"
+ACTION = TPL.parent / "adapters" / "github-actions" / "shared" / "actions" / "carry-plan" / "action.yml"
 
 # workflow file -> jobs that must be gated by the plan
 WORKFLOWS = {
@@ -127,7 +127,7 @@ class Templates(unittest.TestCase):
         self.assertIn("pull_request", text)
 
     def test_snippet_shows_the_pattern(self):
-        text = (TPL / "ci-snippets" / "ci-areas-pattern.yml").read_text(encoding="utf-8")
+        text = (TPL.parent / "adapters" / "github-actions" / "snippets" / "ci-areas-pattern.yml").read_text(encoding="utf-8")
         self.assertIn("carry_plan", text)
         self.assertIn("carry_verify.py", text)
         yaml.safe_load(text)

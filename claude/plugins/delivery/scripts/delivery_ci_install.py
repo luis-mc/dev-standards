@@ -12,7 +12,8 @@ a `tracks` job switches each track on or off from the changed files; the aggrega
 names the file and the skipped track. State, `gate.json` and config keep a string for one track and a list for several.
 A single track is installed exactly as before.
 
-The sources are `templates/shared/` and `templates/<track>/` next to this plugin. They land at the same
+The sources are `templates/shared/` and `templates/<track>/` next to this plugin, plus the CI-service files in
+`adapters/github-actions/<shared|track>/`, which land under `.github/`. The others land at the same
 relative path in the project (`scripts/delivery/`, `.github/workflows/`). tech-stack-setup calls `install` at
 the end of its setup; it copies none of these files itself.
 
@@ -116,6 +117,9 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 PLUGIN = os.path.dirname(HERE)
 TEMPLATES = os.path.join(PLUGIN, "templates")
+# CI-service files live in an adapter (D391): adapters/github-actions/<track>/<path> installs as .github/<path>.
+ADAPTER = os.path.join(PLUGIN, "adapters", "github-actions")
+ADAPTER_PREFIX = ".github/"
 TRACKS = ("ts", "go", "rust", "dotnet")
 
 # Project-edited: `update` never overwrites these (the project owns them after the first install).
@@ -143,6 +147,26 @@ def files_of(base: str) -> list:
         for name in sorted(f for f in filenames if f not in SKIP_FILES and not f.endswith(SKIP_SUFFIXES)):
             full = os.path.join(dirpath, name)
             out.append(os.path.relpath(full, base).replace(os.sep, "/"))
+    return out
+
+
+def template_path(track: str, rel: str) -> str:
+    """The plugin file that installs at `rel` for `track` (the adapter for .github/, else templates/)."""
+    if rel.startswith(ADAPTER_PREFIX):
+        return os.path.join(ADAPTER, track, rel[len(ADAPTER_PREFIX):].replace("/", os.sep))
+    return os.path.join(TEMPLATES, track, rel.replace("/", os.sep))
+
+
+def template_files(track: str) -> dict:
+    """{relative path in the project: plugin file} for one track (or "shared"): templates/ plus the adapter."""
+    out = {}
+    base = os.path.join(TEMPLATES, track)
+    for rel in files_of(base):
+        out[rel] = os.path.join(base, rel.replace("/", os.sep))
+    base = os.path.join(ADAPTER, track)
+    if os.path.isdir(base):
+        for rel in files_of(base):
+            out[ADAPTER_PREFIX + rel] = os.path.join(base, rel.replace("/", os.sep))
     return out
 
 
@@ -497,7 +521,7 @@ def track_value(tracks):
 
 
 def _tpl(track: str, rel: str):
-    path = os.path.join(TEMPLATES, track, rel.replace("/", os.sep))
+    path = template_path(track, rel)
     if not os.path.isfile(path):
         return None
     with open(path, "rb") as f:
@@ -871,17 +895,14 @@ def track_sources(tracks: list, omit=()) -> dict:
     Several tracks merge ci.yml, gate.json and ci-scope.json; for any other shared path the first track's copy wins."""
     TRACK_NOTES.clear()
     sources, owners = {}, {}
-    base = os.path.join(TEMPLATES, "shared")
-    for rel in files_of(base):
-        sources[rel] = os.path.join(base, rel.replace("/", os.sep))
+    sources.update(template_files("shared"))
     for t in tracks:
-        base = os.path.join(TEMPLATES, t)
-        for rel in files_of(base):
+        for rel, src in sorted(template_files(t).items()):
             if (t, rel) in omit:
                 continue
             owners.setdefault(rel, []).append(t)
             if len(owners[rel]) == 1 or len(tracks) == 1:
-                sources[rel] = os.path.join(base, rel.replace("/", os.sep))
+                sources[rel] = src
     if len(tracks) == 1:
         return sources
     for rel, who in sorted(owners.items()):
@@ -1400,7 +1421,7 @@ def main(argv=None) -> int:
         # DL245: with another track the package files come from that track; only the ts copy is left out.
         omit = {(t, f) for t in tracks if t in PACKAGE_TRACKS for f in PACKAGE_FILES}
         no_package = not any(f for t in tracks if t not in PACKAGE_TRACKS
-                             for f in PACKAGE_FILES if os.path.isfile(os.path.join(TEMPLATES, t, f.replace("/", os.sep))))
+                             for f in PACKAGE_FILES if os.path.isfile(template_path(t, f)))
     user_skip = set(skip)
     if no_package:
         skip = set(skip) | set(PACKAGE_FILES)

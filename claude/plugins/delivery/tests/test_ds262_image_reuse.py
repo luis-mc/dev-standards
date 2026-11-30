@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 DELIVERY = Path(__file__).resolve().parent.parent / "templates" / "shared" / "scripts" / "delivery"
-SNIPPET = Path(__file__).resolve().parent.parent / "templates" / "ci-snippets" / "image-reuse.yml"
+SNIPPET = Path(__file__).resolve().parent.parent / "adapters" / "github-actions" / "snippets" / "image-reuse.yml"
 
 spec = importlib.util.spec_from_file_location("image_reuse", DELIVERY / "image_reuse.py")
 R = importlib.util.module_from_spec(spec)

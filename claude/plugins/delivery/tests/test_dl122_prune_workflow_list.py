@@ -13,7 +13,7 @@ TPL = Path(__file__).resolve().parent.parent / "templates" / "shared"
 sys.path.insert(0, str(TPL / "scripts" / "delivery"))
 import artifact_prune as AP  # noqa: E402
 
-WF = TPL / ".github" / "workflows" / "artifact-prune.yml"
+WF = TPL.parent.parent / "adapters" / "github-actions" / "shared" / "workflows" / "artifact-prune.yml"
 
 
 def run(*argv):

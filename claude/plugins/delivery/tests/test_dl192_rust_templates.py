@@ -12,8 +12,8 @@ import _helpers  # noqa: F401
 import delivery_ci_install as INS
 
 RUST = os.path.join(INS.TEMPLATES, "rust")
-CI = os.path.join(RUST, ".github", "workflows", "ci.yml")
-PKG = os.path.join(RUST, ".github", "workflows", "package.yml")
+CI = INS.template_path("rust", ".github/workflows/ci.yml")
+PKG = INS.template_path("rust", ".github/workflows/package.yml")
 WIN = INS.WINDOWS_FILES
 
 

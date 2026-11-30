@@ -693,7 +693,7 @@ def scripts_items(root):
         # ships them, only the ts copy is left out and the other track's copy is checked.
         if len(tracks) > 1:
             omit = {(t, f) for t in tracks if t in INST.PACKAGE_TRACKS for f in INST.PACKAGE_FILES}
-        if not any(os.path.isfile(os.path.join(INST.TEMPLATES, t, f.replace("/", os.sep)))
+        if not any(os.path.isfile(INST.template_path(t, f))
                    for t in tracks if t not in INST.PACKAGE_TRACKS for f in INST.PACKAGE_FILES):
             skip = set(skip) | set(INST.PACKAGE_FILES)
     stale, missing, kept, changed = [], [], [], []
@@ -819,7 +819,7 @@ def check_ci_filters(root, cfg):
         return None
     if not found:
         return None
-    return True, "WARN DL-116 a required workflow has a pull-request path filter, so a filtered change leaves the watcher "         "without a run: " + "; ".join(found) + ". Skip by job-level `if` plus an always-run aggregate job "         "(templates/ci-snippets/ci-areas-pattern.yml).", [_item("ci.path_filter", "warn", "; ".join(found))]
+    return True, "WARN DL-116 a required workflow has a pull-request path filter, so a filtered change leaves the watcher "         "without a run: " + "; ".join(found) + ". Skip by job-level `if` plus an always-run aggregate job "         "(adapters/github-actions/snippets/ci-areas-pattern.yml).", [_item("ci.path_filter", "warn", "; ".join(found))]
 
 
 def check_unmapped(root, cfg):

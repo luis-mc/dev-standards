@@ -64,14 +64,14 @@ class Names(unittest.TestCase):
 
 class Templates(unittest.TestCase):
     def test_windows_template_output_matches_rule(self):
-        t = (PLUGIN / "templates/shared/.github/workflows/package-windows.yml").read_text()
+        t = (PLUGIN / "adapters/github-actions/shared/workflows/package-windows.yml").read_text()
         self.assertIn('"${PRODUCT}-${version}-win-${ARCH}.msi"', t)
         self.assertNotIn("INSTALLER_NAME", t)
         name = "ExampleApp-%s-win-%s.msi" % ("2.5.0", "x64")
         self.assertEqual(R.check_names("ExampleApp", [T[name]], [name]), [])
 
     def test_no_template_uses_old_rule(self):
-        for p in (PLUGIN / "templates").rglob("*"):
+        for p in [*(PLUGIN / "templates").rglob("*"), *(PLUGIN / "adapters").rglob("*")]:
             if p.is_file() and p.suffix in {".yml", ".sh", ".py"}:
                 self.assertNotRegex(p.read_text(), r"<installer_name>_<version>", p)
 
