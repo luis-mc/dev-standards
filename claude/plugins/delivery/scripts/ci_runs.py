@@ -19,6 +19,9 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import forge  # noqa: E402  the one place that starts the forge program (DS349)
+
 OUT_REL = os.path.join(".delivery", "ci-runs.json")
 FINISHED_SHOWN = 20
 RUNS_PER_PAGE = 40
@@ -28,12 +31,13 @@ DEFAULT_MACHINE_DIR = {"nt": r"C:\ProgramData\luismc-delivery"}
 
 
 class Shell:
-    """The one seam for gh and git: run(argv, cwd) -> (returncode, stdout, stderr)."""
+    """The one seam for gh and git: run(argv, cwd) -> (returncode, stdout, stderr). A forge argv goes through forge."""
 
     def run(self, argv, cwd=None, timeout=60):
+        args = forge.args_of(argv)
+        kw = dict(cwd=cwd, text=True, encoding="utf-8", errors="replace", timeout=timeout)
         try:
-            p = subprocess.run(argv, cwd=cwd, capture_output=True, text=True, encoding="utf-8",
-                               errors="replace", timeout=timeout)
+            p = forge.run(args, **kw) if args is not None else subprocess.run(argv, capture_output=True, **kw)
             return p.returncode, p.stdout, p.stderr
         except (OSError, subprocess.SubprocessError) as exc:
             return 127, "", str(exc)
@@ -252,7 +256,7 @@ class Collector:
         self.claims = claims or self.default_claims
 
     def gh(self, endpoint):
-        rc, out, _ = self.sh.run(["gh", "api", endpoint], cwd=str(self.root))
+        rc, out, _ = self.sh.run(forge.command(["api", endpoint]), cwd=str(self.root))
         if rc != 0:
             return None
         try:

@@ -198,7 +198,7 @@ class Stub:
 # a throwaway repository
 # --------------------------------------------------------------------------
 
-DELIVERY_FILES = ["delivery_common.py", "fast_guards.py", "delivery_log.py", "cleanup.py"]
+DELIVERY_FILES = ["delivery_common.py", "fast_guards.py", "delivery_log.py", "cleanup.py", "forge.py"]  # DS349: forge starts gh
 
 
 class World:

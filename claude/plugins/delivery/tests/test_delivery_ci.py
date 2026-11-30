@@ -1150,6 +1150,8 @@ def skip_check_detects_each_defect():
               skip_false_when_the_list_cannot_be_parsed, skip_ci_skip_paths_in_gate_json_replaces_the_workflow_list]
     saved = CI_SKIP
     with tempfile.TemporaryDirectory(prefix="ds39-") as d:
+        # DS349: ci_skip_check imports forge.py, its sibling; without it every mutant would fail on the import.
+        shutil.copyfile(CI_SKIP.parent / "forge.py", Path(d) / "forge.py")
         for label, old, new in cases:
             mutated = mutate(original, old, new)
             path = Path(d) / "ci_skip_check.py"

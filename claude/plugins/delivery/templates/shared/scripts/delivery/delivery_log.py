@@ -41,7 +41,6 @@ from __future__ import annotations
 import argparse
 import json
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -51,6 +50,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 
 import delivery_common as dc
+import forge  # the one place that starts the forge program (DS349)
 
 START = "<!-- delivery-log:start -->"
 END = "<!-- delivery-log:end -->"
@@ -68,12 +68,12 @@ def warn(msg: str) -> None:
 
 
 def gh(args: list[str], repo: str | None, *, as_json: bool = False):
-    exe = shutil.which("gh")
+    exe = forge.which()
     if exe is None:
         raise GhFailure("gh is not installed")
-    cmd = [exe, *args] + (["--repo", repo] if repo else [])
     try:
-        p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+        p = forge.run([*args] + (["--repo", repo] if repo else []), prog=exe, text=True, encoding="utf-8",
+                      errors="replace", timeout=120)
     except (OSError, subprocess.SubprocessError) as exc:
         raise GhFailure("could not run gh: %s" % exc) from exc
     if p.returncode != 0:

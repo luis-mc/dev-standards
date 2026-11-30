@@ -31,12 +31,12 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import shutil
 import subprocess
 import sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import forge  # noqa: E402  the one place that starts the forge program (DS349)
 
 DEFAULT_TIMEOUT = 8.0
 
@@ -54,12 +54,11 @@ class GhError(Exception):
 
 
 def gh_json(args: list[str], timeout: float) -> object:
-    gh = shutil.which("gh")
+    gh = forge.which()
     if gh is None:
         raise GhError("the GitHub CLI (gh) is not installed")
     try:
-        proc = subprocess.run([gh, *args], capture_output=True, text=True, encoding="utf-8",
-                              errors="replace", timeout=timeout)
+        proc = forge.run(args, prog=gh, text=True, encoding="utf-8", errors="replace", timeout=timeout)
     except subprocess.TimeoutExpired:
         raise GhError("gh did not answer within %g s" % timeout) from None
     except (OSError, subprocess.SubprocessError) as exc:

@@ -40,6 +40,9 @@ import shutil
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -I leaves the script dir off sys.path
+import forge  # noqa: E402  the one place that starts the forge program (DS349)
+
 FAILED_JOB = {"failure", "cancelled", "timed_out", "action_required", "startup_failure"}
 
 
@@ -47,12 +50,15 @@ class Undecided(Exception):
     """Something prevented a decision; the suite runs."""
 
 
-def run(cmd: list[str]) -> str:
+def run(cmd: list[str], *, on_forge: bool = False) -> str:
+    """stdout of `cmd`; with on_forge, `cmd` holds the forge program's arguments. Raises Undecided."""
+    args = cmd
     # The resolved path, so Windows finds gh whatever its extension.
-    cmd = [shutil.which(cmd[0]) or cmd[0], *cmd[1:]]
+    cmd = forge.command(args, resolve=True) if on_forge else [shutil.which(cmd[0]) or cmd[0], *cmd[1:]]
+    kw = dict(text=True, encoding="utf-8", errors="replace", timeout=120)
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
-                              errors="replace", timeout=120)
+        proc = (forge.run(args, resolve=True, **kw) if on_forge
+                else subprocess.run(cmd, capture_output=True, **kw))
     except (OSError, subprocess.SubprocessError) as exc:
         raise Undecided(f"could not run {cmd[0]}: {exc}") from exc
     if proc.returncode != 0:
@@ -64,10 +70,7 @@ def run(cmd: list[str]) -> str:
 def gh_api(path: str, **query: str) -> object:
     """GET `path` with query parameters passed as `-f` fields (what `gh api` turns into
     `?k=v&...` for a GET), so no argument carries a shell metacharacter such as `&`."""
-    cmd = ["gh", "api", "--method", "GET", "-H", "Accept: application/vnd.github+json", path]
-    for key, value in query.items():
-        cmd += ["-f", f"{key}={value}"]
-    out = run(cmd)
+    out = run(forge.api_get_args(path, **query), on_forge=True)
     try:
         return json.loads(out or "null")
     except json.JSONDecodeError as exc:

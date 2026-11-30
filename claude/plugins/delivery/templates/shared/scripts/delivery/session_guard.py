@@ -35,6 +35,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import run_suite as rs  # noqa: E402
+import forge  # noqa: E402  the one place that starts the forge program (DS349)
 
 DEFAULT_RELEASE_BRANCHES = ["*-integration"]
 REDIRECT = re.compile(r"^\d*>{1,2}(&\d+|\S*)$")
@@ -261,8 +262,8 @@ def check_pr(root: Path, toks: list[str]) -> str | None:
         if target:
             try:
                 where = ["-R", repo] if repo else []  # the pull request of the repository named, not this one
-                p = subprocess.run(["gh", "pr", "view", target, *where, "--json", "headRefName", "-q", ".headRefName"],
-                                   cwd=root, capture_output=True, text=True, timeout=15)
+                p = forge.run(["pr", "view", target, *where, "--json", "headRefName", "-q", ".headRefName"],
+                              cwd=root, text=True, timeout=15)
                 head = p.stdout.strip() or None
             except (OSError, subprocess.TimeoutExpired):
                 head = None

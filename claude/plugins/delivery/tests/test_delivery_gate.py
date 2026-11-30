@@ -3151,7 +3151,7 @@ def sc_e2e_graph(t: T, shared: Path) -> None:
 # --------------------------------------------------------------------------
 
 # The script of DL6 is copied into every box.
-for _name in ("train_freeze.py",):
+for _name in ("train_freeze.py", "forge.py"):  # DS349: train_freeze starts gh through forge
     if _name not in SCRIPT_FILES:
         SCRIPT_FILES.append(_name)
 

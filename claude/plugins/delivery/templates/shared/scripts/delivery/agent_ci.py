@@ -60,6 +60,9 @@ import sys
 import time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I leaves the script dir off sys.path
+import forge  # noqa: E402  the one place that starts the forge program (DS349)
+
 DEFAULTS = {"workflow": "ci.yml", "base": "", "branch_prefix": "claude/", "ci_prefix": "ci/",
             "report": ["docs/work/{task}/REPORT.md", "docs/work/reports/{task}.md", "docs/work/agents/reports/{task}.md", "docs/agents/reports/{task}.md"],
             "marker": r"^\s*(?:(?:[-*+]|\d+\.)\s+)?(?:\[[xX]\]\s*)?CODE DONE\b", "require_e2e": True}
@@ -239,10 +242,10 @@ def ci_ref(branch: str, base: str, cfg: dict, push: bool = True) -> str | None:
 
 def started_for_ci(branch: str, sha: str, cfg: dict) -> bool:
     """A workflow_dispatch run on ci/<task> whose head commit's first parent is `sha` is already started."""
-    out = subprocess.run(
-        ["gh", "run", "list", "--workflow", cfg["workflow"], "--branch", ci_branch(branch, cfg), "--event",
+    out = forge.run(
+        ["run", "list", "--workflow", cfg["workflow"], "--branch", ci_branch(branch, cfg), "--event",
          "workflow_dispatch", "--limit", "20", "--json", "headSha"],
-        capture_output=True, text=True, encoding="utf-8",
+        text=True, encoding="utf-8",
     ).stdout
     try:
         runs = json.loads(out or "[]")
@@ -307,8 +310,7 @@ def one_pass(cfg: dict, dry_run: bool = False, said: dict | None = None, tasks: 
         if dry_run:
             print(f"{stamp} would start CI on {ref} = {branch} ({sha[:9]}) + {base}", flush=True)
         else:
-            r = subprocess.run(["gh", "workflow", "run", cfg["workflow"], "--ref", ref],
-                               capture_output=True, text=True)
+            r = forge.run(["workflow", "run", cfg["workflow"], "--ref", ref], text=True)
             print(f"{stamp} CI started on {ref} = {branch} ({sha[:9]}) + {base}" if r.returncode == 0
                   else f"{stamp} {branch}: could not start CI on {ref}: {r.stderr.strip()}", flush=True)
         started.append(branch)

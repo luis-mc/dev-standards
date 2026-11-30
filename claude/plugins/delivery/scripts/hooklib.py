@@ -25,6 +25,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 
 import delivery_config as C   # noqa: E402  (same folder; the hook scripts put it on sys.path)
+import forge  # noqa: E402  the one place that starts the forge program (DS349)
 
 DISABLE_VALUES = {'off', '0', 'false', 'no'}
 BLOCK_LIMIT = 3               # default of enforcement.block_ceiling
@@ -519,11 +520,11 @@ def gh_target(tokens):
 
 
 def gh(root, args, timeout=20):
-    """(rc, stdout) of gh (or DELIVERY_GH); None when it cannot run."""
+    """(rc, stdout) of the forge program (or DELIVERY_GH); None when it cannot run."""
     prog = os.environ.get('DELIVERY_GH')
-    argv = ([sys.executable, prog] if prog and prog.endswith('.py') else [prog] if prog else ['gh']) + list(args)
+    prog = [sys.executable, prog] if prog and prog.endswith('.py') else prog or None
     try:
-        p = subprocess.run(argv, cwd=root, capture_output=True, timeout=timeout, stdin=subprocess.DEVNULL)
+        p = forge.run(list(args), prog=prog, cwd=root, timeout=timeout, stdin=subprocess.DEVNULL)
     except (OSError, subprocess.SubprocessError):
         return None
     return p.returncode, p.stdout.decode('utf-8', 'replace')

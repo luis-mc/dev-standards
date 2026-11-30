@@ -71,7 +71,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import shutil
 import subprocess
 import sys
 from dataclasses import dataclass, field
@@ -82,6 +81,7 @@ sys.dont_write_bytecode = True  # keep scripts/delivery/ free of __pycache__ (a 
 import delivery_common as dc
 import delivery_log as dlog  # the delivery log in the train's release notes
 import fast_guards as fg  # the push-check folder naming and link removal
+import forge  # the one place that starts the forge program (DS349)
 
 try:  # the manual CI runs on ci/<task>, removed with their train; absent in a project without agent_ci.py
     import agent_ci
@@ -107,16 +107,16 @@ class GhError(Exception):
 # --------------------------------------------------------------------------
 
 def gh_available() -> bool:
-    return shutil.which("gh") is not None
+    return forge.available()
 
 
 def gh_json(args: list[str], repo: str | None) -> object:
-    gh = shutil.which("gh")
+    gh = forge.which()
     if gh is None:
         raise GhError("gh is not installed")
-    cmd = [gh, *args] + (["--repo", repo] if repo else [])
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+        proc = forge.run([*args] + (["--repo", repo] if repo else []), prog=gh, text=True, encoding="utf-8",
+                         errors="replace", timeout=120)
     except (OSError, subprocess.SubprocessError) as exc:
         raise GhError("could not run gh: %s" % exc) from exc
     if proc.returncode != 0:

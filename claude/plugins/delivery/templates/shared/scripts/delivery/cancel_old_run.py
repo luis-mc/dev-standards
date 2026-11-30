@@ -29,13 +29,14 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import delivery_common as dc  # noqa: E402
+import forge  # noqa: E402  the one place that starts the forge program (DS349)
 
 
 def gh(*args: str, repo: str | None = None) -> tuple[int, str, str]:
-    """The one subprocess seam: tests replace it. DELIVERY_GH names the gh program (default `gh`)."""
-    cmd = [os.environ.get("DELIVERY_GH") or "gh", *args] + (["--repo", repo] if repo else [])
+    """The one subprocess seam: tests replace it. DELIVERY_GH names the gh program (default: the forge program)."""
     try:
-        p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+        p = forge.run([*args] + (["--repo", repo] if repo else []), prog=os.environ.get("DELIVERY_GH") or None,
+                      text=True, encoding="utf-8", errors="replace", timeout=60)
     except (OSError, subprocess.SubprocessError) as exc:
         return 127, "", str(exc)
     return p.returncode, p.stdout, p.stderr

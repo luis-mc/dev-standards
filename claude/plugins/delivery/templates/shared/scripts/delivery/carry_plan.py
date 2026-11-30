@@ -42,6 +42,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import area_select as AS  # noqa: E402
+import forge  # noqa: E402  the one place that starts the forge program (DS349)
 
 DEFAULT_MAP = "scripts/delivery/ci-areas.json"
 SKIPPED = {"skipped", None, ""}
@@ -285,9 +286,13 @@ def changed_paths_since(repo: str, base_ref: str, head: str, proof: str) -> list
 
 # ---------------------------------------------------------------- gh
 
-def run_cmd(cmd: list[str]) -> str:
+def run_cmd(cmd: list[str], *, on_forge: bool = False) -> str:
+    """stdout of `cmd`; with on_forge, `cmd` holds the forge program's arguments. Raises Undecided."""
+    args = cmd
+    cmd = forge.command(args) if on_forge else cmd
+    kw = dict(text=True, encoding="utf-8", errors="replace", timeout=120)
     try:
-        p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+        p = forge.run(args, **kw) if on_forge else subprocess.run(cmd, capture_output=True, **kw)
     except (OSError, subprocess.SubprocessError) as exc:
         raise Undecided(f"could not run {cmd[0]}: {exc}") from exc
     if p.returncode != 0:
@@ -296,11 +301,8 @@ def run_cmd(cmd: list[str]) -> str:
 
 
 def gh_api(path: str, **query):
-    cmd = ["gh", "api", "--method", "GET", "-H", "Accept: application/vnd.github+json", path]
-    for k, v in query.items():
-        cmd += ["-f", f"{k}={v}"]
     try:
-        return json.loads(run_cmd(cmd) or "null")
+        return json.loads(run_cmd(forge.api_get_args(path, **query), on_forge=True) or "null")
     except json.JSONDecodeError as exc:
         raise Undecided(f"gh api {path}: invalid JSON: {exc}") from exc
 
