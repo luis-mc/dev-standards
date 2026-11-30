@@ -1,7 +1,7 @@
 # Product Invariants Specification
 
 **Spec ID:** `STACKSPEC`
-**Version:** 8.11.0
+**Version:** 8.12.0
 **Status:** Binding
 **Applies to:** every new product built by this organization
 
@@ -60,6 +60,10 @@ records the choice in its Stack Profile (§18). This document does not name or
 rank vendors.
 
 ### 0.1 What changed
+
+**8.12.0 — 2026-11-30.**
+
+- Section 13 says a host merge, the host and the CI runs in place of GitHub commands, and that another CI service meets the same rule through its own adapter.
 
 **8.11.0 — 2026-11-29.**
 

@@ -2,6 +2,10 @@
 
 The oldest change-log entries of [artifactspec.md](artifactspec.md), newest first. The release fold moves them here when the doc holds more than 20 (DOCSPEC R7.7). Do not edit by hand.
 
+**1.21.0 — 2026-11-13.**
+
+- R6.12, R6.13: in Full Progress every checklist group and every At a glance group starts closed, so the page opens as a list of headings with counts; feature artifacts keep their open rule (DL313).
+
 **1.20.2 — 2026-11-07.**
 
 - R5.46: a release with no Expected and no timed phases is headed `RELEASE-<n> · not scheduled`.

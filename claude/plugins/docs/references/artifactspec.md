@@ -1,7 +1,7 @@
 # ARTIFACTSPEC — Project Artifacts Specification
 
 **Status:** Normative
-**Version:** 1.36.0
+**Version:** 1.37.0
 **Applies to:** every project that keeps feature artifacts and a full-progress artifact with the `luismc-docs` plugin
 **Audience:** Claude Code sessions in those projects, and the implementers of `luismc-docs`
 **Owner:** Luis Carvalho
@@ -105,6 +105,10 @@ sections are never renumbered to close a gap. Invariants are numbered
 
 ### 0.4 What changed in 1.1.0
 
+**1.37.0 — 2026-11-30.**
+
+- R5.68 now asks the host for CI runs and keeps the `gh` calls as the GitHub form, and section 5 says another CI service meets the rule through its own adapter.
+
 **1.36.0 — 2026-11-29.**
 
 - ARTIFACTSPEC takes the rules the artifacts feature spec alone stated (D359, D382): read-only `gh` calls (R4.13), a missing accent token is refused (R5.11), UTF-8 in the first 1024 bytes of every page (R5.29), the RELEASE-n lede warning (R5.37), the `--local` folder forms and `CLAUDE_ARTIFACTS_NO_OPEN` (R9.7), the `--pr` clear and tie order (R5.55, R5.56), live CI runs (new R5.68 to R5.70) and the default Expected by task type (new R6.16). R13.3 now says CI runs `check --no-render` on this repository's record (D381).
@@ -181,10 +185,6 @@ sections are never renumbered to close a gap. Invariants are numbered
 **1.22.0 — 2026-11-19.**
 
 - Adds R9.12 (the publish copy follows the record; render wording; the three-step publish order) and R6.15 (task-add warns when a task has no release to ride).
-
-**1.21.0 — 2026-11-13.**
-
-- R6.12, R6.13: in Full Progress every checklist group and every At a glance group starts closed, so the page opens as a list of headings with counts; feature artifacts keep their open rule (DL313).
 
 Older entries are in [artifactspec.history.md](artifactspec.history.md).
 
