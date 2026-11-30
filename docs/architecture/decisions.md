@@ -356,6 +356,10 @@ Feature decisions come from each feature's `decisions.json` (and the Decisions t
 | delivery-speed | D39 | Runner pool: persistent or ephemeral runners? | Persistent only | decided | 2026-11-04 |
 | delivery-speed | D390 | How far does dev-standards go now with the design-system package sent by a project (12 new parts, 12 changes, next-version tokens, rules, content)? | Wait for their build | decided | 2026-11-30 |
 | delivery-speed | D391 | dev-standards must not depend on one CI tool. How do the specs, delivery templates and claude-setup treat CI? | Neutral core, one adapter | decided | 2026-11-30 |
+| delivery-speed | D392 | How deep does the CI-neutral change go? | Seam in stages | decided | 2026-11-30 |
+| delivery-speed | D393 | Where does the GitHub adapter live? | Folder in the delivery plugin | decided | 2026-11-30 |
+| delivery-speed | D394 | What do the runner variable names become in the adapter? | Neutral names, old ones still read | decided | 2026-11-30 |
+| delivery-speed | D395 | How does claude-setup offer CI once the core is neutral? | Ask which CI service | decided | 2026-11-30 |
 | delivery-speed | D4 | Point 4: what does the pre-push hook do when it cannot reach GitHub? | Allow and warn | decided | 2026-10-11 |
 | delivery-speed | D40 | Runner pool: how are test databases offered? | One shared DB sidecar | decided | 2026-11-04 |
 | delivery-speed | D41 | Runner pool: Docker inside jobs? | Refuse it | decided | 2026-11-04 |

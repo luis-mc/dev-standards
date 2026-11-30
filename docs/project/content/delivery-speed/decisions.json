@@ -8813,6 +8813,90 @@
    "chosen": "Neutral core, one adapter",
    "decided": "2026-11-30",
    "owner_words": "do option 1 \" Neutral core, one adapter\""
+  },
+  {
+   "id": "D392",
+   "question": "How deep does the CI-neutral change go?",
+   "asked": "2026-11-30",
+   "status": "decided",
+   "task": "DS347",
+   "options": [
+    {
+     "label": "Seam in stages",
+     "summary": "Neutral specs, a GitHub adapter, every gh call through one module; other hosts plug in later"
+    },
+    {
+     "label": "Words and files only",
+     "summary": "Specs and files only; scripts keep calling gh directly"
+    },
+    {
+     "label": "Full interface now",
+     "summary": "Seam and a second host contract together"
+    }
+   ],
+   "chosen": "Seam in stages",
+   "decided": "2026-11-30",
+   "owner_words": "Seam in stages (Recommended)"
+  },
+  {
+   "id": "D393",
+   "question": "Where does the GitHub adapter live?",
+   "asked": "2026-11-30",
+   "status": "decided",
+   "task": "DS347",
+   "options": [
+    {
+     "label": "Folder in the delivery plugin",
+     "summary": "claude/plugins/delivery/adapters/github-actions/"
+    },
+    {
+     "label": "Its own plugin",
+     "summary": "A seventh plugin the delivery plugin finds when installed"
+    }
+   ],
+   "chosen": "Folder in the delivery plugin",
+   "decided": "2026-11-30",
+   "owner_words": "Folder in the delivery plugin (Recommended)"
+  },
+  {
+   "id": "D394",
+   "question": "What do the runner variable names become in the adapter?",
+   "asked": "2026-11-30",
+   "status": "decided",
+   "task": "DS347",
+   "options": [
+    {
+     "label": "Neutral names, old ones still read",
+     "summary": "New RUNNER_<OS> style names; the old variables are still read, dropped later"
+    },
+    {
+     "label": "Keep the names",
+     "summary": "Leave the current names inside the adapter"
+    }
+   ],
+   "chosen": "Neutral names, old ones still read",
+   "decided": "2026-11-30",
+   "owner_words": "Neutral names, old ones still read (Recommended)"
+  },
+  {
+   "id": "D395",
+   "question": "How does claude-setup offer CI once the core is neutral?",
+   "asked": "2026-11-30",
+   "status": "decided",
+   "task": "DS347",
+   "options": [
+    {
+     "label": "Ask which CI service",
+     "summary": "GitHub Actions installs the adapter files; other prints the checks in tool-free words"
+    },
+    {
+     "label": "GitHub Actions only, stated",
+     "summary": "Offer the GitHub adapter and say it is the only one shipped"
+    }
+   ],
+   "chosen": "Ask which CI service",
+   "decided": "2026-11-30",
+   "owner_words": "Ask which CI service (Recommended)"
   }
  ]
 }

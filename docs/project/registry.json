@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-11-30T22:42+00:00",
+  "updated": "2026-11-30T22:44+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -13999,10 +13999,65 @@
       "item": "CI-tool neutral core with a GitHub Actions adapter (D391)",
       "detail": "Study the GitHub coupling in specs, delivery templates, scripts and claude-setup; propose a tool-free core and one adapter; then do the work in small file-disjoint pieces.",
       "expected": "30 Nov ~23:05",
-      "changed": "2026-11-30T22:42+00:00",
-      "expected_basis": "default ETA, study: 20 min",
+      "changed": "2026-11-30T22:44+00:00",
+      "expected_basis": "study done; plan is DS348 to DS352",
       "no_release": "a study of the code",
       "started": "2026-11-30T22:42+00:00"
+    },
+    {
+      "id": "DS348",
+      "owner": "project",
+      "app": "",
+      "status": "To do",
+      "item": "RELEASE: CI-neutral core, stage 1 (D391-D395)",
+      "detail": "Join DS349 forge module, DS350 adapter folder and neutral runner variables, DS351 neutral specs, DS352 claude-setup CI choice.",
+      "expected": "",
+      "changed": "2026-11-30T22:44+00:00",
+      "release": 219
+    },
+    {
+      "id": "DS349",
+      "owner": "project",
+      "app": "",
+      "status": "To do",
+      "item": "One forge module for every gh call in the delivery scripts",
+      "detail": "scripts/forge.py holds the calls the scripts need; the 26 scripts move onto it in file-disjoint groups; tests keep passing.",
+      "expected": "",
+      "changed": "2026-11-30T22:44+00:00",
+      "rides": "DS348"
+    },
+    {
+      "id": "DS350",
+      "owner": "project",
+      "app": "",
+      "status": "To do",
+      "item": "GitHub adapter folder; neutral runner variable names",
+      "detail": "Workflow templates move to delivery/adapters/github-actions/; RUNNER_<OS> names read first, old ones still read (D394); installer and tests follow.",
+      "expected": "",
+      "changed": "2026-11-30T22:44+00:00",
+      "rides": "DS348"
+    },
+    {
+      "id": "DS351",
+      "owner": "project",
+      "app": "",
+      "status": "To do",
+      "item": "Specs in tool-free words",
+      "detail": "DELIVERYSPEC, ARTIFACTSPEC, STACKSPEC, AUTHSPEC, DOCSPEC say CI service and pull request host; one section names the GitHub adapter; no ID renumbers.",
+      "expected": "",
+      "changed": "2026-11-30T22:44+00:00",
+      "rides": "DS348"
+    },
+    {
+      "id": "DS352",
+      "owner": "project",
+      "app": "",
+      "status": "To do",
+      "item": "claude-setup asks which CI service",
+      "detail": "GitHub Actions installs the adapter files; other prints the checks in tool-free words (D395).",
+      "expected": "",
+      "changed": "2026-11-30T22:44+00:00",
+      "rides": "DS348"
     },
     {
       "id": "DU1",
