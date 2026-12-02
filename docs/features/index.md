@@ -21,7 +21,7 @@
 
 | Feature | Apps | Topics | Status | Version | Last verified |
 |---|---|---|---|---|---|
-| [Delivery guard rails](delivery/spec.md) | luismc-delivery, luismc-project-setup | delivery, hooks, ci | live | 0.60.1 | 2026-11-29 |
+| [Delivery guard rails](delivery/spec.md) | luismc-delivery, luismc-project-setup | delivery, hooks, ci | live | 0.60.1 | 2026-12-02 |
 | [Delivery speed](delivery-speed/spec.md) | luismc-delivery, luismc-project-setup | delivery, ci | live | 0.21.1 | 2026-11-29 |
 | [Install, update and remove](lifecycle/spec.md) | luismc-docs, luismc-delivery | delivery, docs, testing | live | 0.5.1 | 2026-11-29 |
 
@@ -38,7 +38,7 @@
 
 | Feature | Apps | Topics | Status | Version | Last verified |
 |---|---|---|---|---|---|
-| [Delivery guard rails](delivery/spec.md) | luismc-delivery, luismc-project-setup | delivery, hooks, ci | live | 0.60.1 | 2026-11-29 |
+| [Delivery guard rails](delivery/spec.md) | luismc-delivery, luismc-project-setup | delivery, hooks, ci | live | 0.60.1 | 2026-12-02 |
 | [Delivery speed](delivery-speed/spec.md) | luismc-delivery, luismc-project-setup | delivery, ci | live | 0.21.1 | 2026-11-29 |
 | [Model and effort profiles](models/spec.md) | luismc-project-setup, luismc-agents | models | live | 0.5.5 | 2026-11-29 |
 | [Project setup (luismc-project-setup)](project-setup/spec.md) | luismc-project-setup | stack, auth, delivery, models, testing, ci | live | 0.22.1 | 2026-11-30 |
@@ -75,7 +75,7 @@
 
 | Feature | Apps | Topics | Status | Version | Last verified |
 |---|---|---|---|---|---|
-| [Delivery guard rails](delivery/spec.md) | luismc-delivery, luismc-project-setup | delivery, hooks, ci | live | 0.60.1 | 2026-11-29 |
+| [Delivery guard rails](delivery/spec.md) | luismc-delivery, luismc-project-setup | delivery, hooks, ci | live | 0.60.1 | 2026-12-02 |
 | [Delivery speed](delivery-speed/spec.md) | luismc-delivery, luismc-project-setup | delivery, ci | live | 0.21.1 | 2026-11-29 |
 | [Project setup (luismc-project-setup)](project-setup/spec.md) | luismc-project-setup | stack, auth, delivery, models, testing, ci | live | 0.22.1 | 2026-11-30 |
 | [Test and validation cost](test-cost/spec.md) |  | ci, testing | live | 0.4.4 | 2026-11-29 |
@@ -84,7 +84,7 @@
 
 | Feature | Apps | Topics | Status | Version | Last verified |
 |---|---|---|---|---|---|
-| [Delivery guard rails](delivery/spec.md) | luismc-delivery, luismc-project-setup | delivery, hooks, ci | live | 0.60.1 | 2026-11-29 |
+| [Delivery guard rails](delivery/spec.md) | luismc-delivery, luismc-project-setup | delivery, hooks, ci | live | 0.60.1 | 2026-12-02 |
 | [Delivery speed](delivery-speed/spec.md) | luismc-delivery, luismc-project-setup | delivery, ci | live | 0.21.1 | 2026-11-29 |
 | [Install, update and remove](lifecycle/spec.md) | luismc-docs, luismc-delivery | delivery, docs, testing | live | 0.5.1 | 2026-11-29 |
 | [Project setup (luismc-project-setup)](project-setup/spec.md) | luismc-project-setup | stack, auth, delivery, models, testing, ci | live | 0.22.1 | 2026-11-30 |
@@ -100,7 +100,7 @@
 
 | Feature | Apps | Topics | Status | Version | Last verified |
 |---|---|---|---|---|---|
-| [Delivery guard rails](delivery/spec.md) | luismc-delivery, luismc-project-setup | delivery, hooks, ci | live | 0.60.1 | 2026-11-29 |
+| [Delivery guard rails](delivery/spec.md) | luismc-delivery, luismc-project-setup | delivery, hooks, ci | live | 0.60.1 | 2026-12-02 |
 | [Documentation standard plugin (luismc-docs)](docs/spec.md) | luismc-docs | docs, hooks | live | 1.21.1 | 2026-11-29 |
 
 ### models
@@ -146,7 +146,7 @@
 |---|---|---|---|---|---|
 | [Architect agent (luismc-agents)](agents/spec.md) | luismc-agents | audits, models | live | 0.1.4 | 2026-11-29 |
 | [Audit skills (luismc-audits)](audits/spec.md) | luismc-audits | audits, models | live | 0.1.5 | 2026-11-29 |
-| [Delivery guard rails](delivery/spec.md) | luismc-delivery, luismc-project-setup | delivery, hooks, ci | live | 0.60.1 | 2026-11-29 |
+| [Delivery guard rails](delivery/spec.md) | luismc-delivery, luismc-project-setup | delivery, hooks, ci | live | 0.60.1 | 2026-12-02 |
 | [Delivery speed](delivery-speed/spec.md) | luismc-delivery, luismc-project-setup | delivery, ci | live | 0.21.1 | 2026-11-29 |
 | [Documentation standard plugin (luismc-docs)](docs/spec.md) | luismc-docs | docs, hooks | live | 1.21.1 | 2026-11-29 |
 | [Install, update and remove](lifecycle/spec.md) | luismc-docs, luismc-delivery | delivery, docs, testing | live | 0.5.1 | 2026-11-29 |

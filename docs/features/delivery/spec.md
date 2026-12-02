@@ -20,7 +20,7 @@ code:
   - claude/plugins/delivery/tests/test_delivery_*.py
   - claude/plugins/delivery/tests/*.py
   - claude/plugins/delivery/tests/test_delivery_cloud.py
-last_verified: 2026-11-29
+last_verified: 2026-12-02
 ---
 # Delivery guard rails
 
@@ -178,7 +178,7 @@ use: { launchOptions: { executablePath: process.env.E2E_CHROMIUM_PATH || undefin
 
 **R5.46a** — When a branch changes `.cs` or `.csproj` files, `branch_gate.py` builds each owning project with `dotnet build` if dotnet exists and the project is not Windows-only. A failing build adds the failed step `csharp-build`. Otherwise `gate-result.json` gets `"warnings": ["C# changed, not compiled on <os> (release CI compiles it)..."]` and the summary prints `warning : ...`. The `warnings` key is written only when it is not empty. With `--only` or `--skip`, the build is skipped. (DL141)
 
-**R5.47** — `test_dl147_workflow_needs.py` reads every `.yml` under `templates/*/.github/workflows/`. A job with `needs` must have an `if:` that starts with `!cancelled()` and checks each needed job's result (`needs.<name>.result`). A job that depends on a `decide` or `plan` job accepts a skipped one: it tests `!= 'failure'`. An aggregate job that judges results itself tests `!= 'cancelled'`. (DL147)
+**R5.47** — `test_dl147_workflow_needs.py` reads every `.yml` under `adapters/github-actions/*/workflows/`. A job with `needs` must have an `if:` that starts with `!cancelled()` and checks each needed job's result (`needs.<name>.result`). A job that depends on a `decide` or `plan` job accepts a skipped one: it tests `!= 'failure'`. An aggregate job that judges results itself tests `!= 'cancelled'`. (DL147)
 
 **R5.48** — The rust track's CI helper `scripts/delivery/rust_ci.py` (standard library only) holds the Rust steps, so CI, the pre-push hook and the agent gate run the same commands.
 - `toolchain` installs the exact channel and targets of `rust-toolchain.toml` with the pinned `rustup-init`. A channel that is not exact (such as `stable`) fails.

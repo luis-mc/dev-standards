@@ -19,12 +19,8 @@ PLUGIN_SCRIPTS = PLUGIN / "scripts"
 PROJECT_SCRIPTS = PLUGIN / "templates" / "shared" / "scripts" / "delivery"
 COPIES = (PLUGIN_SCRIPTS / "forge.py", PROJECT_SCRIPTS / "forge.py")
 
-# Files another task owns (DS350). They still start gh themselves; they move in a later step.
-ALLOW = {
-    "scripts/delivery_ci_install.py": "owned by DS350 (CI install); moves to forge after that task",
-    "scripts/delivery_ci_setup.py": "owned by DS350 (CI setup); moves to forge after that task",
-    "scripts/delivery_doctor.py": "owned by DS350 (doctor); moves to forge after that task",
-}
+# Files that may still start gh themselves. Empty since stage 2 (DL433): every start goes through forge.py.
+ALLOW = {}
 GH = ("gh", "gh.exe")
 
 
@@ -152,6 +148,8 @@ def direct_starts(source):
             skip.update(id(x) for x in [n.left, *n.comparators])
     hits = []
     for n in ast.walk(tree):
+        if isinstance(n, ast.Tuple) and len(n.elts) == 2 and isinstance(n.elts[1], ast.Name) and n.elts[1].id.startswith("check_"):
+            continue  # a (name, check function) row of the doctor, not a command line
         if isinstance(n, (ast.List, ast.Tuple)) and id(n) not in skip and n.elts and _has_gh(n.elts[0]):
             hits.append(n.lineno)
         elif isinstance(n, ast.Call):

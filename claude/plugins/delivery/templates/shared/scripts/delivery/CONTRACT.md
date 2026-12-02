@@ -28,7 +28,7 @@ hook, language guard tests). tech-stack-setup and claude-setup carry no CI or de
 | `scripts/delivery/ci_watch.py` | same | ci |
 | `scripts/delivery/fallback_launch.py` | same (Option 4: measures shard waits, starts the cloud or hosted fallback once per shard over X; `sweep` is the hourly routine; `launch` starts one by hand; DL24) | ci |
 | `scripts/delivery/fallback_run.py` | same (what a fallback job runs: HEAD check, claim last, shard, one status; DL24) | ci |
-| `.github/workflows/ci-fallback.yml` | `templates/shared/.github/workflows/ci-fallback.yml` (hosted fallback, started only by `workflow_dispatch`) | ci |
+| `.github/workflows/ci-fallback.yml` | `adapters/github-actions/shared/workflows/ci-fallback.yml` (hosted fallback, started only by `workflow_dispatch`) | ci |
 | `routines/ci-fallback-watch.json` | `templates/shared/routines/` (template of the hourly safety-net routine; never created by a script) | ci |
 | `scripts/delivery/train_freeze.py` | same (called by the `pre-push` hook) | gate |
 | `scripts/delivery/ci_skip_check.py` | same | ci |
@@ -42,16 +42,16 @@ hook, language guard tests). tech-stack-setup and claude-setup carry no CI or de
 | `scripts/delivery/agent_ci.py` | same (starts one `workflow_dispatch` CI run per agent branch head when its report has a `CODE DONE` line; that run is the agent's gate; DL-81, DS26) | ci |
 | `scripts/delivery/ci_run_times.py` | same (the last CI job: wall time and per-job queue/run times as a job summary and the artifact `ci-run-times`; report only; DL-82, DS26) | ci |
 | `scripts/delivery/ci-areas.json`, `scripts/delivery/ci-timings.json` | `templates/ts/scripts/delivery/` (the area map and the shard timings; the project edits them) | ci |
-| `.github/workflows/nightly-full.yml` (ts only) | `templates/ts/.github/workflows/nightly-full.yml` | ci |
+| `.github/workflows/nightly-full.yml` (ts only) | `adapters/github-actions/ts/workflows/nightly-full.yml` | ci |
 | `scripts/delivery/delivery_log.py` | same | cleanup |
 | `scripts/delivery/smoke_packaged.py` | same | ci |
 | `scripts/delivery/run_suite.py` | same (declared suites, named cases, per-machine times in `.delivery/suite-times.json`; STACKSPEC 13.8) | gate |
 | `scripts/delivery/session_guard.py` | same (Claude Code PreToolUse hook for Bash: test guard and ready-PR guard; exit 2 refuses; STACKSPEC 13.8) | gate |
 | `scripts/delivery/suites.json` | per product (`suites`: name, `full`, `cases` with `{cases}`, `full_args`, `ci_step`, `measure`); or `.claude/suites.json`, or `$SUITES_JSON` | gate |
 | `scripts/delivery/smoke.json` | `templates/<track>/scripts/delivery/smoke.json` | ci |
-| `.github/workflows/package.yml` | `templates/<track>/.github/workflows/package.yml` | ci |
-| `.github/workflows/train-cleanup.yml` | `templates/shared/.github/workflows/train-cleanup.yml` | cleanup |
-| `.github/workflows/artifact-prune.yml` | `templates/shared/.github/workflows/artifact-prune.yml` | ci |
+| `.github/workflows/package.yml` | `adapters/github-actions/<track>/workflows/package.yml` | ci |
+| `.github/workflows/train-cleanup.yml` | `adapters/github-actions/shared/workflows/train-cleanup.yml` | cleanup |
+| `.github/workflows/artifact-prune.yml` | `adapters/github-actions/shared/workflows/artifact-prune.yml` | ci |
 | `scripts/delivery/tools.json` | same | gate |
 | `scripts/delivery/gate.json` | `templates/<track>/scripts/delivery/gate.json` | gate |
 | `.githooks/pre-push` | `templates/shared/.githooks/pre-push` (`install` moves a different existing hook to `pre-push.local`; DL172) | gate |
@@ -64,7 +64,7 @@ hook, language guard tests). tech-stack-setup and claude-setup carry no CI or de
 | guard starter, Rust | `tooling/rust/crates/guards/`, a member crate; add `crates/guards` to the workspace `members` | gate |
 | guard starter, .NET | `tooling/dotnet/tests/Guards/`; add the project to the solution | gate |
 | `e2e/quarantine.json` (ts only) | `tooling/ts/e2e/quarantine.json` | ci |
-| `.github/workflows/ci.yml` | `templates/<track>/.github/workflows/ci.yml` | ci |
+| `.github/workflows/ci.yml` | `adapters/github-actions/<track>/workflows/ci.yml` | ci |
 | `scripts/delivery/cloud_shard.py` | `templates/shared/scripts/delivery/` (CI option c: runs one shard in a cloud session and writes its result JSON; starter, see "CI options") | ci |
 | `scripts/delivery/shard_table.py`, `scripts/delivery/shard_guard.py` | same (DL19: resolves the shard table to test files per shard; the guard that every test file is in exactly one shard and every shard fits its limits) | ci |
 | `scripts/delivery/cloud_status.py` | same (CI option c: lists the heads that need shards and posts the results as commit statuses; starter) | ci |
@@ -963,7 +963,7 @@ such as the record commits, start no run at all.
 
 A workflow that builds a shipped artifact (installer, bundle, package, image) is
 its own workflow, not a job of `ci.yml`, so the paths that feed it can filter it.
-`templates/<track>/.github/workflows/package.yml` (workflow name `Package`) is the
+`adapters/github-actions/<track>/workflows/package.yml` (workflow name `Package`) is the
 template: `on: pull_request` (types as `ci.yml`, drafts skipped by the job-level
 `if`) and `push` to the default branch, both with a `paths:` list of the
 directories and manifests that feed the packaged program, the workflow itself and
