@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-02T23:57+00:00",
+  "updated": "2026-12-02T23:58+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -7865,7 +7865,32 @@
       },
       "release_start": "2026-12-03T00:05+00:00",
       "started": "2026-12-02T23:55+00:00",
-      "pr": 324
+      "pr": 324,
+      "ci_runs": {
+        "fetched_at": "2026-12-02T23:58+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "running",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/46999183451",
+            "created": "2026-12-02T23:57:19Z",
+            "updated": "2026-12-02T23:57:36Z",
+            "branch": "DL432-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/46999183382",
+            "created": "2026-12-02T23:57:19Z",
+            "updated": "2026-12-02T23:57:37Z",
+            "branch": "DL432-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          }
+        ]
+      }
     },
     {
       "id": "DL433",
@@ -14045,9 +14070,9 @@
       "status": "Running",
       "item": "CI-tool neutral core with a GitHub Actions adapter (D391)",
       "detail": "Study the GitHub coupling in specs, delivery templates, scripts and claude-setup; propose a tool-free core and one adapter; then do the work in small file-disjoint pieces.",
-      "expected": "30 Nov ~23:05",
-      "changed": "2026-12-02T23:57+00:00",
-      "expected_basis": "stage 2 in RELEASE-220 (PR 324)",
+      "expected": "03 Dec ~00:30",
+      "changed": "2026-12-02T23:58+00:00",
+      "expected_basis": "stage 2 CI 15 min then watcher merge (RELEASE-220)",
       "no_release": "a study of the code",
       "started": "2026-11-30T22:42+00:00"
     },
