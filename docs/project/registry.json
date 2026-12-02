@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-02T23:56+00:00",
+  "updated": "2026-12-02T23:57+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -7838,25 +7838,25 @@
       "status": "Running",
       "item": "RELEASE: CI-neutral core, stage 2 (D392)",
       "detail": "Clean-up after stage 1: forge allow-list emptied; template paths in CONTRACT.md and DELIVERYSPEC name the adapter.",
-      "expected": "03 Dec ~00:50",
-      "changed": "2026-12-02T23:55+00:00",
-      "expected_basis": "one small piece; CI about 15 min",
+      "expected": "03 Dec ~00:22",
+      "changed": "2026-12-02T23:57+00:00",
+      "expected_basis": "PR 324 open; CI about 15 min",
       "release": 220,
       "phases": [
         {
           "name": "join",
           "start": "2026-12-03T00:00+00:00",
-          "end": "2026-12-03T00:30+00:00"
+          "end": "2026-12-03T00:05+00:00"
         },
         {
           "name": "ci",
-          "start": "2026-12-03T00:30+00:00",
-          "end": "2026-12-03T00:45+00:00"
+          "start": "2026-12-03T00:05+00:00",
+          "end": "2026-12-03T00:20+00:00"
         },
         {
           "name": "merge",
-          "start": "2026-12-03T00:45+00:00",
-          "end": "2026-12-03T00:50+00:00"
+          "start": "2026-12-03T00:20+00:00",
+          "end": "2026-12-03T00:22+00:00"
         }
       ],
       "risk": {
@@ -7864,18 +7864,18 @@
         "minutes": 15
       },
       "release_start": "2026-12-03T00:05+00:00",
-      "started": "2026-12-02T23:55+00:00"
+      "started": "2026-12-02T23:55+00:00",
+      "pr": 324
     },
     {
       "id": "DL433",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Built",
       "item": "Stage 2 clean-up: forge allow-list, adapter paths in specs",
       "detail": "test_forge allow-list emptied (doctor tuple false hit fixed); CONTRACT.md and DELIVERYSPEC cite adapters/github-actions paths.",
-      "expected": "03 Dec ~00:30",
-      "changed": "2026-12-02T23:56+00:00",
-      "expected_basis": "small edits and tests, about 25 min",
+      "expected": "02 Dec",
+      "changed": "2026-12-02T23:57+00:00",
       "rides": "DL432",
       "started": "2026-12-02T23:56+00:00"
     },
@@ -14032,9 +14032,9 @@
       "status": "Waiting",
       "item": "Study: design-system parts proposed by a project",
       "detail": "All 12 new parts are candidates, with generic names (sender, 30 Nov). Owner D390: wait for their build, then study and propose. Files: temp folder named in the message.",
-      "expected": "02 Dec ~12:00",
-      "changed": "2026-11-30T14:03+00:00",
-      "expected_basis": "sender's build is not promoted yet; recheck then",
+      "expected": "03 Dec ~12:00",
+      "changed": "2026-12-02T23:57+00:00",
+      "expected_basis": "asked the sender 2 Dec 23:58 UTC; reply or a date",
       "no_release": "study; plugin change only after owner approval",
       "waits_on": "work"
     },
@@ -14042,12 +14042,12 @@
       "id": "DS347",
       "owner": "project",
       "app": "",
-      "status": "Needs you",
+      "status": "Running",
       "item": "CI-tool neutral core with a GitHub Actions adapter (D391)",
       "detail": "Study the GitHub coupling in specs, delivery templates, scripts and claude-setup; propose a tool-free core and one adapter; then do the work in small file-disjoint pieces.",
       "expected": "30 Nov ~23:05",
-      "changed": "2026-12-01T00:45+00:00",
-      "expected_basis": "stage 1 live in RELEASE-219; stage 2 needs the owner's go",
+      "changed": "2026-12-02T23:57+00:00",
+      "expected_basis": "stage 2 in RELEASE-220 (PR 324)",
       "no_release": "a study of the code",
       "started": "2026-11-30T22:42+00:00"
     },
