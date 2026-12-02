@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-01T00:45+00:00",
+  "updated": "2026-12-02T23:56+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -7832,6 +7832,54 @@
       "started": "2026-11-26T09:42+00:00"
     },
     {
+      "id": "DL432",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Running",
+      "item": "RELEASE: CI-neutral core, stage 2 (D392)",
+      "detail": "Clean-up after stage 1: forge allow-list emptied; template paths in CONTRACT.md and DELIVERYSPEC name the adapter.",
+      "expected": "03 Dec ~00:50",
+      "changed": "2026-12-02T23:55+00:00",
+      "expected_basis": "one small piece; CI about 15 min",
+      "release": 220,
+      "phases": [
+        {
+          "name": "join",
+          "start": "2026-12-03T00:00+00:00",
+          "end": "2026-12-03T00:30+00:00"
+        },
+        {
+          "name": "ci",
+          "start": "2026-12-03T00:30+00:00",
+          "end": "2026-12-03T00:45+00:00"
+        },
+        {
+          "name": "merge",
+          "start": "2026-12-03T00:45+00:00",
+          "end": "2026-12-03T00:50+00:00"
+        }
+      ],
+      "risk": {
+        "label": "fix",
+        "minutes": 15
+      },
+      "release_start": "2026-12-03T00:05+00:00",
+      "started": "2026-12-02T23:55+00:00"
+    },
+    {
+      "id": "DL433",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Running",
+      "item": "Stage 2 clean-up: forge allow-list, adapter paths in specs",
+      "detail": "test_forge allow-list emptied (doctor tuple false hit fixed); CONTRACT.md and DELIVERYSPEC cite adapters/github-actions paths.",
+      "expected": "03 Dec ~00:30",
+      "changed": "2026-12-02T23:56+00:00",
+      "expected_basis": "small edits and tests, about 25 min",
+      "rides": "DL432",
+      "started": "2026-12-02T23:56+00:00"
+    },
+    {
       "id": "DP1",
       "owner": "delivery-plugin-review",
       "app": "luismc-delivery",
@@ -13958,13 +14006,12 @@
       "id": "DS344",
       "owner": "project",
       "app": "",
-      "status": "Needs you",
+      "status": "Live",
       "item": "Turn on the watcher release fold in this repository",
       "detail": "D383. Set watcher.release_fold with this repository's fold commands; watch the first fold.",
-      "expected": "29 Nov ~18:05",
-      "changed": "2026-11-29T21:37+00:00",
-      "no_release": "a config change in this repository only",
-      "expected_basis": "config set; needs delivery 1.78.0+ installed and the watcher restarted"
+      "expected": "02 Dec",
+      "changed": "2026-12-02T23:54+00:00",
+      "no_release": "a config change in this repository only"
     },
     {
       "id": "DS345",

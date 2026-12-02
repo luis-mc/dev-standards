@@ -969,18 +969,30 @@ details.status-fold.release-group > summary { color: var(--ink); }
 </head>
 <body>
 <div class="layout"><nav aria-label="Contents" class="contents"><button class="contents-toggle" id="contents-toggle" type="button" aria-expanded="true" aria-controls="contents-links"><span class="contents-toggle-icon" aria-hidden="true">&lsaquo;</span><span class="contents-toggle-label">Hide contents</span></button><div class="contents-title">Contents</div><div class="contents-links" id="contents-links"><a href="#s0"><b>0</b>Status and checklist</a><a href="#s1"><b>1</b>What and why</a><a href="#s2"><b>2</b>The plan (rewritten prompt)</a><a href="#s3"><b>3</b>Decisions</a><a href="#s4"><b>4</b>History</a></div><button class="theme-toggle" id="theme-toggle" type="button">Light / dark</button></nav><main>
-<header class="artifact-header"><span class="gen-badge" data-gen-state="update">luismc-docs 2.37.0 <span class="gen-flag gen-update">update: 2.38.0</span></span><div class="artifact-kind">Feature artifact &middot; dev-standards</div><h1>Feature: Delivery speed</h1><p>Each delivery layer does only its share, so a finished change goes live sooner</p><div class="artifact-meta">dev-standards &middot; feature artifact</div></header>
+<header class="artifact-header"><span class="gen-badge" data-gen-state="latest">luismc-docs 2.38.0 <span class="gen-flag gen-latest">latest</span></span><div class="artifact-kind">Feature artifact &middot; dev-standards</div><h1>Feature: Delivery speed</h1><p>Each delivery layer does only its share, so a finished change goes live sooner</p><div class="artifact-meta">dev-standards &middot; feature artifact</div></header>
 <section id="s0"><h2><span class="section-number">&sect; 0</span>Status and checklist</h2>
-<p class="last-update">Last update: <time datetime="2026-11-30T23:21+00:00">30 Nov 23:21</time> (Lisbon)</p>
+<p class="last-update">Last update: <time datetime="2026-12-02T23:56+00:00">02 Dec 23:56</time> (Lisbon)</p>
 <p class="full-progress-published">Full Progress published: <a href="https://claude.ai/artifact/Niw1dVxGJczpzPrnyg2arv">01 Dec 13:45</a> (Lisbon)</p>
 <p class="lede">Live: RELEASE-156 (luismc-delivery 1.51.0, 20 Nov): red release runs finish, rerun narrowing for every test job, test guardrails G1-G7. Waiting: DL346-DL348 on the new pool (about 23 Nov); then DL349.</p>
 <div class="at-a-glance">
 <details class="glance-group glance-you" data-glance="you" open><summary><span class="glance-label">Needs you</span><span class="fold-count">0 tasks</span></summary>
 <p class="glance-none">Nothing needs you.</p>
 </details>
+<details class="glance-group glance-running" data-glance="running" open><summary><span class="glance-label">Running now</span><span class="fold-count">2 tasks</span></summary>
+<ul>
+<li data-glance-task="DL433"><span class="task-id">DL433</span>Stage 2 clean-up: forge allow-list, adapter paths in specs <span class="glance-expected">03 Dec ~00:30</span><span class="glance-basis">small edits and tests, about 25 min</span></li>
+<li data-glance-task="DL432"><span class="task-id">DL432</span><span class="release-name">RELEASE-220</span>RELEASE: CI-neutral core, stage 2 (D392) <span class="glance-expected">03 Dec ~00:50</span><span class="glance-basis">one small piece; CI about 15 min</span></li>
+</ul>
+</details>
 </div>
-<div class="status-count-tiles"><div class="status-count-tile status-live"><div class="count">415</div><div class="label">tasks live</div></div><div class="status-count-tile status-dropped"><div class="count">16</div><div class="label">tasks dropped</div></div></div>
+<div class="status-count-tiles"><div class="status-count-tile status-live"><div class="count">415</div><div class="label">tasks live</div></div><div class="status-count-tile status-running"><div class="count">2</div><div class="label">tasks running</div></div><div class="status-count-tile status-dropped"><div class="count">16</div><div class="label">tasks dropped</div></div></div>
 <p class="note">Key: <span class="status-chip status-live">Live</span> · <span class="status-chip status-built">Built</span> · <span class="status-chip status-running">Running</span> · <span class="status-chip status-needs-you">Needs you</span> · <span class="status-chip status-waiting">Waiting</span> · <span class="status-chip status-to-do">To do</span> · <span class="status-chip status-on-hold">On hold</span> · <span class="status-chip status-failed">Failed</span> · <span class="status-chip status-dropped">Dropped</span>. Times are Lisbon time; each estimate names what sets it.</p>
+<details class="status-fold" data-group="now" open><summary><strong>Running now and next</strong><span class="fold-count">2 tasks</span></summary>
+<div class="table-scroll"><table class="status-checklist"><colgroup><col class="col-status"><col class="col-item"><col class="col-detail"><col class="col-expected"></colgroup><thead><tr><th>Status</th><th>Item</th><th>Detail</th><th>Expected (Lisbon)</th></tr></thead><tbody>
+<tr data-task="DL433"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL433</span>Stage 2 clean-up: forge allow-list, adapter paths in specs<span class="release-line"><span class="release-name">RELEASE-220</span></span></td><td>test_forge allow-list emptied (doctor tuple false hit fixed); CONTRACT.md and DELIVERYSPEC cite adapters/github-actions paths.</td><td>03 Dec ~00:30<span class="expected-basis">small edits and tests, about 25 min</span></td></tr>
+<tr data-task="DL432"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL432</span><span class="release-name">RELEASE-220</span>RELEASE: CI-neutral core, stage 2 (D392)</td><td>Clean-up after stage 1: forge allow-list emptied; template paths in CONTRACT.md and DELIVERYSPEC name the adapter.</td><td>03 Dec ~00:50<span class="expected-basis">one small piece; CI about 15 min</span></td></tr>
+</tbody></table></div>
+</details>
 <details class="status-fold" data-group="built"><summary><strong>Live or built</strong><span class="fold-count">431 tasks</span></summary>
 <div class="table-scroll"><table class="status-checklist"><colgroup><col class="col-status"><col class="col-item"><col class="col-detail"><col class="col-expected"></colgroup><thead><tr><th>Status</th><th>Item</th><th>Detail</th><th>Expected (Lisbon)</th></tr></thead><tbody>
 <tr data-task="DL424"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL424</span><span class="release-name">RELEASE-192</span>Allow cancelling old run during freeze</td><td>Train freeze blocks a fix push during gh run rerun --failed; documented cancel of the old run or watcher cancels; peer finding 4</td><td>26 Nov</td></tr>
