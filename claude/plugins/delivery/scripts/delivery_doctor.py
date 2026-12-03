@@ -1006,7 +1006,7 @@ PIN_TOOLS = ("node", "pnpm", "go", "golangci-lint", "gitleaks")
 _SH_PIN = re.compile(r"^\s*(?:export\s+|readonly\s+|local\s+)?(NODE|PNPM|GO|GOLANGCI_LINT|GOLANGCI|GITLEAKS)_VERSION="
                      r"[\"']?(?:\$\{\w+:-)?([^\"'\s}]+)", re.IGNORECASE | re.MULTILINE)
 _YML_ENV_PIN = re.compile(r"^\s*(NODE|PNPM|GO|GOLANGCI_LINT|GOLANGCI|GITLEAKS)_VERSION:\s*[\"']?([^\"'\s#]+)", re.MULTILINE)
-_YML_KEY = re.compile(r"^\s*-?\s*(node-version|go-version|version):\s*[\"']?([^\"'\s#]+)")
+_YML_FIELD = re.compile(r"^\s*-?\s*(node-version|go-version|version):\s*[\"']?([^\"'\s#]+)")
 _YML_USES = re.compile(r"^\s*-?\s*uses:\s*([^\s#@]+)")
 _USES_TOOL = {"pnpm/action-setup": "pnpm", "golangci/golangci-lint-action": "golangci-lint",
               "gitleaks/gitleaks-action": "gitleaks"}
@@ -1075,7 +1075,7 @@ def workflow_pins(root):
             if u:
                 uses = u.group(1)
                 continue
-            k = _YML_KEY.match(line)
+            k = _YML_FIELD.match(line)
             if not k or "${{" in line:
                 continue
             key, val = k.group(1), k.group(2)
