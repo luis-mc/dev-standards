@@ -13,7 +13,12 @@ its output, so a blocked push says which check failed and why. Step logs are in
 gate.json "always_on_guards" (DL307): each {name, command, inputs: [globs]} whose
 inputs match a file changed since the base, one at a time; the others are skipped
 with one line each, and "**" always runs. A failed guard fails the run with its
-name and output tail. A push that
+name and output tail. A step or guard that fails because a tool is missing or
+too old (exit 127, "command not found", "not recognized as an internal or external
+command", "built with go1.N", "requires go >= ") also gets an
+"ENVIRONMENT: <tool> is missing or too old" line with the command that installs it
+(DL446). The exit code stays 1: a missing tool never passes, on any branch, and a
+missing secret scanner is always an error. A push that
 changes only docs, markdown, config or .delivery/ files (gate.json "inert_paths" plus those) skips the
 typecheck and lint steps (DL425); a push with code runs them. Never writes or
 publishes a gate result; the pre-push hook calls it once per pushed ref.
@@ -287,7 +292,85 @@ def run_always_on_guards(root: Path, guards: list[dict], ctx, args: argparse.Nam
         print("FAIL always-on guard %s: %s (%.1fs) - log: %s" % (g["name"], why, secs, log_rel), flush=True)
         for line in dc.log_tail(log_path):
             print("    " + line)
+        tool = None if timed_out else environment_problem(code, _log_text(log_path), g["command"])
+        if tool:
+            print("%s (always-on guard %s)" % (environment_line(tool), g["name"]), flush=True)
     return ok
+
+
+_NOT_FOUND = (
+    re.compile(r"([^\s:'\"]+): command not found"),
+    re.compile(r"'([^']+)' is not recognized as an internal or external command"),
+)
+_SH_NOT_FOUND = re.compile(r"([^\s:'\"]+): not found")  # dash; trusted only with exit 127
+_OLD_GO = (
+    re.compile(r"built with go1\.\d+", re.IGNORECASE),
+    re.compile(r"requires go >= ?\S+", re.IGNORECASE),
+)
+SECRET_SCANNERS = ("gitleaks",)
+SETUP_HINT = "bash scripts/delivery/agent_setup.sh"
+INSTALL_HINTS = {
+    "gitleaks": SETUP_HINT + " (step 2 installs gitleaks at the tools.json version)",
+    "node": SETUP_HINT + " (step 3b installs the Node major package.json engines.node names)",
+    "npm": SETUP_HINT + " (step 3b installs the Node major package.json engines.node names)",
+    "npx": SETUP_HINT + " (step 3b installs the Node major package.json engines.node names)",
+    "pnpm": "corepack enable pnpm (after " + SETUP_HINT + " step 3b for Node)",
+    "go": "install the Go version go.mod names from https://go.dev/dl/",
+    "golangci-lint": "go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@<the version CI pins> "
+                     "(rebuild it with the Go version go.mod names)",
+    "python": SETUP_HINT + " (step 1 installs Python 3.11+)",
+    "python3": SETUP_HINT + " (step 1 installs Python 3.11+)",
+}
+
+
+def _first_tool(command: str | None) -> str:
+    """The program a shell command starts with, skipping VAR=value prefixes."""
+    for word in (command or "").replace("&&", " ").split():
+        if "=" in word and not word.startswith(("-", "/", ".")):
+            continue
+        return os.path.basename(word.strip("'\"")) or "?"
+    return "?"
+
+
+def environment_problem(code: int | None, output: str, command: str | None = None) -> str | None:
+    """DL446: the tool a failure blames on the machine (missing, or built with an
+    older Go than the repository targets), or None for an ordinary failure."""
+    for rx in _NOT_FOUND + ((_SH_NOT_FOUND,) if code == 127 else ()):
+        m = rx.search(output)
+        if m:
+            return os.path.basename(m.group(1))
+    if any(rx.search(output) for rx in _OLD_GO):
+        tool = _first_tool(command)
+        return "go" if tool == "?" else tool
+    if code == 127:
+        return _first_tool(command)
+    return None
+
+
+def environment_line(tool: str) -> str:
+    fix = INSTALL_HINTS.get(tool, "install %s and put it on PATH, or run %s" % (tool, SETUP_HINT))
+    line = "ENVIRONMENT: %s is missing or too old. Fix: %s" % (tool, fix)
+    if tool in SECRET_SCANNERS:
+        line += ". The secret scan cannot be skipped: this push stays blocked until it runs"
+    return line
+
+
+def _log_text(path: Path) -> str:
+    return "\n".join(dc.log_tail(path, 200))
+
+
+def report_environment(entries: list[dict], root: Path) -> int:
+    """Print an ENVIRONMENT line for each failed step a missing or old tool
+    explains. Returns how many it printed; the failure itself stands."""
+    n = 0
+    for e in entries:
+        if e["outcome"] != "fail" or not e.get("log"):
+            continue
+        tool = environment_problem(e.get("exit_code"), _log_text(root / e["log"]), e.get("command"))
+        if tool:
+            print("%s (step %s)" % (environment_line(tool), e["name"]), flush=True)
+            n += 1
+    return n
 
 
 def run_test_guardrails(work: Path) -> bool:
@@ -326,6 +409,7 @@ def _run_steps(root: Path, steps: list[dict], ctx, args: argparse.Namespace) -> 
     )
     print("\n" + dc.summary_table(entries))
     dc.print_failures(entries, root)
+    report_environment(entries, root)
     guards = ctx.cfg.get("always_on_guards") or []
     guards_ok = run_always_on_guards(root, guards, ctx, args) if guards else True
     guards_ok = run_test_guardrails(ctx.root) and guards_ok
