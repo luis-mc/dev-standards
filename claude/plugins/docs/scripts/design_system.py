@@ -1214,7 +1214,8 @@ def main(argv=None) -> int:
             print(f"design_system: {len(res)} finding(s)")
         return 1 if any(x["severity"] == ERR for x in res) else 0
     if a.command == "visuals":
-        v = a.version or enforced(root)
+        # DL437: the gallery is built for the draft, so with no --version use next-version when it exists
+        v = a.version or (DRAFT if (ds_dir(root) / DRAFT).is_dir() else enforced(root))
         if not v or not (ds_dir(root) / v).is_dir():
             print("no such version folder", file=sys.stderr)
             return 2

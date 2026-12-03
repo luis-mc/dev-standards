@@ -124,6 +124,25 @@ def infer_task(prompt: str, root=None) -> dict:
     return {}
 
 
+def infer_cloud_task(inp: dict, root=None) -> dict:
+    """DL436: {task, branch?} for a RemoteTrigger create or run with no ```delivery block. The routine's name
+    comes first (`<ID> wave 6 ...`, in `name` or `body.name` or `description`), then the prompt text as
+    infer_task reads it. With a readable project record only an ID that exists there counts."""
+    known = None
+    if root is not None:
+        try:
+            known = L.project_statuses(root) or None
+        except Exception:  # noqa: BLE001
+            known = None
+    body = inp.get("body") if isinstance(inp.get("body"), dict) else {}
+    for name in (inp.get("name"), body.get("name"), inp.get("description")):
+        if isinstance(name, str):
+            m = re.match(r"\s*[`'\"]*(" + TASK_ID + r")\b", name)
+            if m and (known is None or m.group(1) in known):
+                return {"task": m.group(1)}
+    return infer_task("\n".join(find_strings(inp)), root)
+
+
 def find_strings(obj, limit: int = 200):
     """Every string in a nested structure (depth-first, bounded)."""
     stack, n = [obj], 0
@@ -498,8 +517,8 @@ def rec_agent(led, data, cfg, now, where="local", root=None) -> None:
     else:
         prompt = inp.get("prompt") or ""
     blk = parse_delivery_block(prompt)
-    if not blk.get("task") and where == "local":      # DS267: no delivery block: read the task from the prompt
-        guess = infer_task(prompt, root)
+    if not blk.get("task"):      # DS267 (local) and DL436 (cloud): no delivery block: read the task from the prompt or name
+        guess = infer_task(prompt, root) if where == "local" else infer_cloud_task(inp, root)
         if guess.get("task"):
             blk["task"] = guess["task"]
             if guess.get("branch") and not blk.get("branch"):
@@ -661,7 +680,7 @@ def handle(data: dict, root=None) -> bool:
         elif tool in ("Agent", "Task"):
             rec_agent(led, data, cfg, now, "local", root)
         elif tool == "RemoteTrigger":
-            rec_agent(led, data, cfg, now, "cloud")
+            rec_agent(led, data, cfg, now, "cloud", root)
         elif tool == "Artifact":
             rec_artifact(led, data, cfg, now)
         elif tool == "AskUserQuestion":

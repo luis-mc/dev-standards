@@ -75,9 +75,14 @@ def changes(now: dict[str, str], applied: dict[str, str]) -> list[str]:
     return lines
 
 
+def is_marketplace_source(root: Path) -> bool:
+    """True in the repository that holds the plugins themselves: it builds them, so it is never offered an update of them."""
+    return (root / ".claude-plugin/marketplace.json").is_file() and any(root.glob(PLUGIN_GLOB))
+
+
 def offer(root: Path, config_dir: Path | None = None) -> str:
     """The offer text, or '' when there is nothing to offer."""
-    if not uses_luismc(root):
+    if not uses_luismc(root) or is_marketplace_source(root):
         return ""
     now = installed(config_dir)
     stamp = read_json(root / STAMP)

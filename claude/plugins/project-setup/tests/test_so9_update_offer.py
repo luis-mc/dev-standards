@@ -44,6 +44,17 @@ class UpdateOffer(unittest.TestCase):
             text = U.offer(proj, cfg)
             assert "luismc-docs 2.17.0 -> 2.19.0" in text and "AskUserQuestion" in text and "claude-setup" in text
 
+    def test_no_offer_in_the_marketplace_source_repository(self):
+        with tempfile.TemporaryDirectory() as t:
+            proj, cfg = make_world(Path(t), {"luismc-docs": "2.19.0"}, stamp={"applied": {"luismc-docs": "2.17.0"}})
+            assert "luismc-docs" in U.offer(proj, cfg)
+            (proj / ".claude-plugin").mkdir()
+            (proj / ".claude-plugin/marketplace.json").write_text("{}", "utf-8")
+            d = proj / "claude/plugins/docs/.claude-plugin"
+            d.mkdir(parents=True)
+            (d / "plugin.json").write_text(json.dumps({"name": "luismc-docs", "version": "2.19.0"}), "utf-8")
+            assert U.offer(proj, cfg) == ""
+
     def test_no_offer_when_in_step_declined_or_not_a_project(self):
         with tempfile.TemporaryDirectory() as t:
             proj, cfg = make_world(Path(t), {"luismc-docs": "2.19.0"}, stamp={"applied": {"luismc-docs": "2.19.0"}})

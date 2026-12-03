@@ -623,7 +623,8 @@ def check_running_idle(root, ledger, cfg):
     for t in tasks:
         if isinstance(t, dict) and t.get('status') == 'Running' and t.get('id') and str(t['id']) not in busy:
             out.append(('DL-124:' + str(t['id']), 'DL-124 %s is Running but no agent is working on it: set it Built, Waiting or '
-                        'Needs you.' % t['id']))
+                        'Needs you. A cloud routine counts once its row names this task: start the routine name '
+                        'with the task ID, or put a ```delivery block with the task at the top of its prompt.' % t['id']))
     return out
 
 
