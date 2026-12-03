@@ -51,6 +51,9 @@ import forge  # noqa: E402  the one place that starts the forge program (DS349)
 DEFAULT_INTERVAL = 60
 DEFAULT_CHECK_MIN = 15
 WORKFLOW = "ci.yml"
+DEFAULT_LOST_AFTER_MIN = 15  # DL443: a cloud row whose branch never reached origin is lost after this
+NEEDS_YOU_WINDOW_H = 24      # DL443: only rows closed this recently raise agent.needs_you (old ledgers stay quiet)
+ENDED_STATES = ("done", "failed", "stopped", "empty")
 NOT_READY_QUIET_MIN = 10     # DL396: a terminal NOT READY closes the row only after this many quiet minutes
 _NOT_READY_FINAL_RE = re.compile(r"^NOT READY(?::\s+\S.*)?$")
 _IN_PROGRESS_RE = re.compile(r"\b(in[ -]progress|wip|working)\b", re.I)
@@ -262,6 +265,9 @@ class Watcher:
                 rc, out, _ = self.read(["git", "ls-remote", "origin", "refs/heads/%s" % branch])
                 sha = out.split()[0] if rc == 0 and out.strip() else None
                 remote_seen = bool(sha) if rc == 0 else None
+                if sha and a.get("head_sha") and sha != a.get("head_sha") and self._head_mismatch(a["head_sha"], sha):
+                    self._event("agent.head_mismatch", "%s %s reported %s, origin %s" % (
+                        a.get("task") or a.get("id"), branch, a["head_sha"][:7], sha[:7]))
                 if sha and sha != a.get("head_sha"):
                     changes["head_sha"] = sha
                     activity = now
@@ -296,8 +302,89 @@ class Watcher:
                 closed = self.branch_signal(a, changes.get("head_sha") or a.get("head_sha"), branch, remote_seen)
                 if closed:
                     changes.update(closed)
+            if self._is_lost(a, changes, remote_seen, now):
+                changes.update({"state": "lost", "lost_at": L.iso(now),
+                                "close_reason": "no push to %s after %d min" % (branch, self.lost_after_min())})
             if changes:
                 self._apply_agent(idx, a, changes)
+        self.pass_needs_you()
+
+    # -- lost agents and owner hand-offs (DL443, D399) --
+    def lost_after_min(self) -> float:
+        w = self.cfg.get("watcher") if isinstance(self.cfg.get("watcher"), dict) else {}
+        try:
+            return float(w.get("lost_after_min") or DEFAULT_LOST_AFTER_MIN)
+        except (TypeError, ValueError):
+            return float(DEFAULT_LOST_AFTER_MIN)
+
+    def _is_lost(self, a: dict, changes: dict, remote_seen, now) -> bool:
+        """A running cloud row with a branch that origin has never had, started lost_after_min or more ago.
+        A branch the ledger saw before is `deleted` (DL-32a), not lost; a row with no branch is not judged."""
+        if a.get("where") != "cloud" or a.get("state") != "running" or not a.get("branch"):
+            return False
+        if remote_seen is not False or a.get("head_sha") or changes.get("state") not in (None, "running"):
+            return False
+        started = L.parse_iso(a.get("started"))
+        return bool(started) and (now - started).total_seconds() >= self.lost_after_min() * 60
+
+    def _head_mismatch(self, reported: str, origin: str) -> bool:
+        """True when origin's head does not build on the head last reported for the row (a rewrite or a wrong
+        report). A normal push, whose new head descends from the old one, is no mismatch."""
+        self._fetch_once()
+        rc, _, _ = self.read(["git", "merge-base", "--is-ancestor", reported, origin])
+        return rc != 0
+
+    def _event(self, kind: str, ref: str) -> None:
+        self.mut(lambda led: L.add_event(led, kind, ref, "delivery_watch"))
+        if self.dry:
+            self.out("dry-run: event %s %s" % (kind, ref))
+
+    def _needs_you_reason(self, a: dict):
+        """Why a closed row needs the owner, or None: a final NOT READY, or an end with no push."""
+        if a.get("done_by") == "report-not-ready" or a.get("result") == "not-ready":
+            return a.get("close_reason") or "NOT READY"
+        if a.get("state") in ENDED_STATES and a.get("branch") and not a.get("head_sha"):
+            return "ended with no push"
+        return None
+
+    def pass_needs_you(self) -> None:
+        """DL443: each row that closed NOT READY or ended with no push gets one agent.needs_you event, and its
+        task is set to Needs you in the project record when one exists. Rows closed long ago are left alone."""
+        led = L.load(self.root)
+        now = self.now()
+        for a in led["agents"]:
+            if a.get("needs_you_at") or a.get("state") not in ENDED_STATES:
+                continue
+            closed = L.parse_iso(a.get("done_at") or a.get("finished_at") or a.get("last_activity"))
+            if closed and (now - closed).total_seconds() > NEEDS_YOU_WINDOW_H * 3600:
+                continue
+            reason = self._needs_you_reason(a)
+            if not reason:
+                continue
+            task = str(a.get("task") or a.get("id"))
+            ident = (a.get("id"), a.get("branch"), a.get("task"))
+
+            def fn(led2, ident=ident, task=task, reason=reason):
+                row = next((x for x in led2["agents"] if (x.get("id"), x.get("branch"), x.get("task")) == ident), None)
+                if row is None or row.get("needs_you_at"):
+                    return
+                row["needs_you_at"] = L.iso(now)
+                row["needs_you_reason"] = reason
+                L.add_event(led2, "agent.needs_you", "%s %s" % (task, reason), "delivery_watch")
+            self.mut(fn)
+            if self.dry:
+                self.out("dry-run: needs you %s: %s" % (task, reason))
+            if a.get("task"):
+                self._set_needs_you(str(a["task"]))
+
+    def _set_needs_you(self, task: str) -> None:
+        """Best effort: `project_artifacts.py set-task-status <task> "Needs you"` when the project has a record."""
+        if not any((self.root / rel).is_file() for rel in ("docs/project/registry.json",
+                                                           "docs/artifacts/registry.json")):
+            return
+        script = L._record_script(self.root)
+        if script is not None:
+            self.act([sys.executable, str(script), "set-task-status", task, "Needs you"])
 
     # -- branch signals (DL14, D20): how a finished agent row is closed without claude.ai --
     def _default_branch(self) -> str:
@@ -329,6 +416,7 @@ class Watcher:
             if lines and lines[-1].startswith("NOT READY"):
                 last = lines[-1]       # DL396: only a terminal form is final; an in-progress form keeps the row open
                 if _NOT_READY_FINAL_RE.match(last) and not _IN_PROGRESS_RE.search(last):
+                    self._report_line = last          # DL443: the reason the needs-you event carries
                     return "not-ready"
                 return None
             if lines and lines[-1].startswith("READY"):
@@ -363,6 +451,8 @@ class Watcher:
         if verdict == "not-ready" and stamp and (self.now() - stamp).total_seconds() < NOT_READY_QUIET_MIN * 60:
             return None                                   # DL396: commits still arrive; close on a quiet pass
         out["finished_at"] = L.iso(stamp) if stamp else out["done_at"]
+        if verdict == "not-ready":
+            out["close_reason"] = getattr(self, "_report_line", None) or "NOT READY"
         return out
 
     def _apply_agent(self, idx: int, before: dict, changes: dict) -> None:
