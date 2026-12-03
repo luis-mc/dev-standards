@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-03T19:22+00:00",
+  "updated": "2026-12-03T19:42+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -8017,30 +8017,30 @@
       "status": "Running",
       "item": "RELEASE: ten peer findings (lost work, join, tracker, env)",
       "detail": "Owner approved all ten on 3 Dec (D399-D403): brief step zero, lost-branch check, NOT READY row, join.py, tracker, fast_guards, doctor pins.",
-      "expected": "03 Dec ~20:40",
-      "changed": "2026-12-03T19:22+00:00",
-      "expected_basis": "agents report ~19:55 (started 19:21), then join and CI",
+      "expected": "03 Dec ~20:15",
+      "changed": "2026-12-03T19:42+00:00",
+      "expected_basis": "CI on PR 331 started 19:45, about 20 min",
       "release": 222,
       "phases": [
         {
           "name": "agents",
           "start": "2026-12-03T19:25+00:00",
-          "end": "2026-12-03T19:55+00:00"
+          "end": "2026-12-03T19:30+00:00"
         },
         {
           "name": "join",
-          "start": "2026-12-03T19:55+00:00",
-          "end": "2026-12-03T20:15+00:00"
+          "start": "2026-12-03T19:30+00:00",
+          "end": "2026-12-03T19:45+00:00"
         },
         {
           "name": "ci",
-          "start": "2026-12-03T20:15+00:00",
-          "end": "2026-12-03T20:35+00:00"
+          "start": "2026-12-03T19:45+00:00",
+          "end": "2026-12-03T20:10+00:00"
         },
         {
           "name": "merge",
-          "start": "2026-12-03T20:35+00:00",
-          "end": "2026-12-03T20:40+00:00"
+          "start": "2026-12-03T20:10+00:00",
+          "end": "2026-12-03T20:15+00:00"
         }
       ],
       "risk": {
@@ -8048,22 +8048,47 @@
         "minutes": 20
       },
       "release_start": "2026-12-03T19:25+00:00",
-      "started": "2026-12-03T19:19+00:00"
+      "started": "2026-12-03T19:19+00:00",
+      "pr": 331,
+      "ci_runs": {
+        "fetched_at": "2026-12-03T19:42+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "running",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47187776989",
+            "created": "2026-12-03T19:41:29Z",
+            "updated": "2026-12-03T19:41:47Z",
+            "branch": "DL441-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "secret-scan",
+            "state": "failed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47187776812",
+            "created": "2026-12-03T19:41:29Z",
+            "updated": "2026-12-03T19:41:49Z",
+            "branch": "DL441-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          }
+        ]
+      }
     },
     {
       "id": "DL442",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Built",
       "item": "Briefs: step zero and registry IDs",
       "detail": "agent-brief-template.md: mandatory step zero (setup, push branch, draft PR, push after each step, stop after 2 failed pushes); IDs from the registry.",
-      "expected": "03 Dec ~19:55",
-      "changed": "2026-12-03T19:19+00:00",
-      "expected_basis": "cloud agent about 30 min",
+      "expected": "03 Dec",
+      "changed": "2026-12-03T19:41+00:00",
       "rides": "DL441",
       "started": "2026-12-03T19:19+00:00",
       "ci_runs": {
-        "fetched_at": "2026-12-03T19:22+00:00",
+        "fetched_at": "2026-12-03T19:42+00:00",
         "runs": [
           {
             "name": "secret-scan",
@@ -8112,16 +8137,15 @@
       "id": "DL443",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Built",
       "item": "Watcher: lost-branch check, NOT READY row",
       "detail": "delivery_watch.py marks an agent LOST when its branch is not on the remote 15 min after launch; NOT READY finish becomes Needs you at once.",
-      "expected": "03 Dec ~19:55",
-      "changed": "2026-12-03T19:19+00:00",
-      "expected_basis": "cloud agent about 30 min",
+      "expected": "03 Dec",
+      "changed": "2026-12-03T19:41+00:00",
       "rides": "DL441",
       "started": "2026-12-03T19:19+00:00",
       "ci_runs": {
-        "fetched_at": "2026-12-03T19:22+00:00",
+        "fetched_at": "2026-12-03T19:42+00:00",
         "runs": [
           {
             "name": "secret-scan",
@@ -8129,6 +8153,76 @@
             "url": "https://github.com/luis-mc/dev-standards/actions/runs/47184152691",
             "created": "2026-12-03T19:21:49Z",
             "updated": "2026-12-03T19:21:51Z",
+            "branch": "DL443-watcher-lost-agent",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47184377746",
+            "created": "2026-12-03T19:23:02Z",
+            "updated": "2026-12-03T19:23:04Z",
+            "branch": "DL443-watcher-lost-agent",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47184377740",
+            "created": "2026-12-03T19:23:02Z",
+            "updated": "2026-12-03T19:23:13Z",
+            "branch": "DL443-watcher-lost-agent",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47184472998",
+            "created": "2026-12-03T19:23:33Z",
+            "updated": "2026-12-03T19:27:06Z",
+            "branch": "DL443-watcher-lost-agent",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47184488072",
+            "created": "2026-12-03T19:23:38Z",
+            "updated": "2026-12-03T19:23:39Z",
+            "branch": "DL443-watcher-lost-agent",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47184488054",
+            "created": "2026-12-03T19:23:38Z",
+            "updated": "2026-12-03T19:23:46Z",
+            "branch": "DL443-watcher-lost-agent",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47185246654",
+            "created": "2026-12-03T19:27:44Z",
+            "updated": "2026-12-03T19:27:46Z",
+            "branch": "DL443-watcher-lost-agent",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47185246536",
+            "created": "2026-12-03T19:27:44Z",
+            "updated": "2026-12-03T19:27:45Z",
             "branch": "DL443-watcher-lost-agent",
             "event": "pull_request",
             "kind": "branch"
@@ -8140,16 +8234,15 @@
       "id": "DL444",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Built",
       "item": "join.py: auto-resolve and final checks",
       "detail": "join.py resolves generated-file conflicts and ends with strip, rebuild and strict docs check on a detached HEAD.",
-      "expected": "03 Dec ~19:55",
-      "changed": "2026-12-03T19:19+00:00",
-      "expected_basis": "cloud agent about 30 min",
+      "expected": "03 Dec",
+      "changed": "2026-12-03T19:41+00:00",
       "rides": "DL441",
       "started": "2026-12-03T19:19+00:00",
       "ci_runs": {
-        "fetched_at": "2026-12-03T19:22+00:00",
+        "fetched_at": "2026-12-03T19:42+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -8170,6 +8263,116 @@
             "branch": "DL444-join-resolve",
             "event": "pull_request",
             "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47184444417",
+            "created": "2026-12-03T19:23:24Z",
+            "updated": "2026-12-03T19:23:26Z",
+            "branch": "DL444-join-resolve",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47184443970",
+            "created": "2026-12-03T19:23:24Z",
+            "updated": "2026-12-03T19:23:25Z",
+            "branch": "DL444-join-resolve",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47184561877",
+            "created": "2026-12-03T19:24:02Z",
+            "updated": "2026-12-03T19:24:12Z",
+            "branch": "DL444-join-resolve",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47184561518",
+            "created": "2026-12-03T19:24:02Z",
+            "updated": "2026-12-03T19:24:04Z",
+            "branch": "DL444-join-resolve",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "failed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47184919783",
+            "created": "2026-12-03T19:25:58Z",
+            "updated": "2026-12-03T19:29:02Z",
+            "branch": "DL444-join-resolve",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47184935533",
+            "created": "2026-12-03T19:26:04Z",
+            "updated": "2026-12-03T19:26:13Z",
+            "branch": "DL444-join-resolve",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47184935514",
+            "created": "2026-12-03T19:26:04Z",
+            "updated": "2026-12-03T19:26:05Z",
+            "branch": "DL444-join-resolve",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47185599178",
+            "created": "2026-12-03T19:29:39Z",
+            "updated": "2026-12-03T19:29:41Z",
+            "branch": "DL444-join-resolve",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47185599109",
+            "created": "2026-12-03T19:29:39Z",
+            "updated": "2026-12-03T19:29:40Z",
+            "branch": "DL444-join-resolve",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47185619655",
+            "created": "2026-12-03T19:29:46Z",
+            "updated": "2026-12-03T19:29:49Z",
+            "branch": "DL444-join-resolve",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47185619625",
+            "created": "2026-12-03T19:29:46Z",
+            "updated": "2026-12-03T19:29:50Z",
+            "branch": "DL444-join-resolve",
+            "event": "pull_request",
+            "kind": "branch"
           }
         ]
       }
@@ -8178,27 +8381,245 @@
       "id": "DL445",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Built",
       "item": "Tracker: error hints, reserved IDs, Built-until-installed",
       "detail": "project_artifacts.py: errors name the fix; task-add reserves an ID; a merge of an install product queues Built.",
-      "expected": "03 Dec ~19:55",
-      "changed": "2026-12-03T19:19+00:00",
-      "expected_basis": "cloud agent about 30 min",
+      "expected": "03 Dec",
+      "changed": "2026-12-03T19:41+00:00",
       "rides": "DL441",
-      "started": "2026-12-03T19:19+00:00"
+      "started": "2026-12-03T19:19+00:00",
+      "ci_runs": {
+        "fetched_at": "2026-12-03T19:42+00:00",
+        "runs": [
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47184484153",
+            "created": "2026-12-03T19:23:37Z",
+            "updated": "2026-12-03T19:23:38Z",
+            "branch": "DL445-tracker-fixes",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47184484122",
+            "created": "2026-12-03T19:23:37Z",
+            "updated": "2026-12-03T19:23:41Z",
+            "branch": "DL445-tracker-fixes",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47184614144",
+            "created": "2026-12-03T19:24:19Z",
+            "updated": "2026-12-03T19:24:20Z",
+            "branch": "DL445-tracker-fixes",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47184614099",
+            "created": "2026-12-03T19:24:19Z",
+            "updated": "2026-12-03T19:24:21Z",
+            "branch": "DL445-tracker-fixes",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47185440781",
+            "created": "2026-12-03T19:28:47Z",
+            "updated": "2026-12-03T19:34:06Z",
+            "branch": "DL445-tracker-fixes",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47185510901",
+            "created": "2026-12-03T19:29:10Z",
+            "updated": "2026-12-03T19:29:13Z",
+            "branch": "DL445-tracker-fixes",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47185510796",
+            "created": "2026-12-03T19:29:10Z",
+            "updated": "2026-12-03T19:29:14Z",
+            "branch": "DL445-tracker-fixes",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47186546469",
+            "created": "2026-12-03T19:34:46Z",
+            "updated": "2026-12-03T19:34:56Z",
+            "branch": "DL445-tracker-fixes",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47186546400",
+            "created": "2026-12-03T19:34:46Z",
+            "updated": "2026-12-03T19:34:46Z",
+            "branch": "DL445-tracker-fixes",
+            "event": "pull_request",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DL446",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Built",
       "item": "Env: fast_guards environment error, doctor pins",
       "detail": "fast_guards labels a missing or too-old tool as an environment error with the fix; the doctor compares agent_setup.sh pins with CI.",
-      "expected": "03 Dec ~19:55",
-      "changed": "2026-12-03T19:19+00:00",
-      "expected_basis": "cloud agent about 30 min",
+      "expected": "03 Dec",
+      "changed": "2026-12-03T19:41+00:00",
       "rides": "DL441",
-      "started": "2026-12-03T19:19+00:00"
+      "started": "2026-12-03T19:19+00:00",
+      "ci_runs": {
+        "fetched_at": "2026-12-03T19:42+00:00",
+        "runs": [
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47184353334",
+            "created": "2026-12-03T19:22:55Z",
+            "updated": "2026-12-03T19:22:55Z",
+            "branch": "DL446-env-errors",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47184353180",
+            "created": "2026-12-03T19:22:55Z",
+            "updated": "2026-12-03T19:23:02Z",
+            "branch": "DL446-env-errors",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "failed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47184603385",
+            "created": "2026-12-03T19:24:16Z",
+            "updated": "2026-12-03T19:27:13Z",
+            "branch": "DL446-env-errors",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47184611963",
+            "created": "2026-12-03T19:24:18Z",
+            "updated": "2026-12-03T19:24:19Z",
+            "branch": "DL446-env-errors",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47184610937",
+            "created": "2026-12-03T19:24:18Z",
+            "updated": "2026-12-03T19:24:20Z",
+            "branch": "DL446-env-errors",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47184670778",
+            "created": "2026-12-03T19:24:38Z",
+            "updated": "2026-12-03T19:24:39Z",
+            "branch": "DL446-env-errors",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47184670609",
+            "created": "2026-12-03T19:24:38Z",
+            "updated": "2026-12-03T19:24:39Z",
+            "branch": "DL446-env-errors",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47185256219",
+            "created": "2026-12-03T19:27:47Z",
+            "updated": "2026-12-03T19:30:39Z",
+            "branch": "DL446-env-errors",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47185272327",
+            "created": "2026-12-03T19:27:52Z",
+            "updated": "2026-12-03T19:27:53Z",
+            "branch": "DL446-env-errors",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47185272267",
+            "created": "2026-12-03T19:27:52Z",
+            "updated": "2026-12-03T19:27:53Z",
+            "branch": "DL446-env-errors",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47185826490",
+            "created": "2026-12-03T19:30:49Z",
+            "updated": "2026-12-03T19:30:51Z",
+            "branch": "DL446-env-errors",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47185826448",
+            "created": "2026-12-03T19:30:49Z",
+            "updated": "2026-12-03T19:30:50Z",
+            "branch": "DL446-env-errors",
+            "event": "pull_request",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DP1",
