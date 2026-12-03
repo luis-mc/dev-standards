@@ -27,7 +27,7 @@ skip the guide and say so in the step 5 report.
 
 The template contains the placeholder `{{SUBAGENT_EFFORT}}`. When writing the
 file, substitute the Sonnet effort chosen in step 1 (`medium` or `high`) for
-every occurrence. The placeholder never reaches a target. The file tells the
+every occurrence. Do not copy the file by hand: run `python3 <plugin>/scripts/render_rules.py --effort <medium|high> --out <target>/.claude/rules/agents-and-integration.md`, which fills the placeholder and refuses a file that still holds a marker. The placeholder never reaches a target. The file tells the
 main loop to pass `effort` on each Agent call that launches an implementation
 subagent. This is needed on top of the settings entry. The docs do not say a
 `modelSettings` entry applies to subagents, but they do document the Agent

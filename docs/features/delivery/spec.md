@@ -20,7 +20,7 @@ code:
   - claude/plugins/delivery/tests/test_delivery_*.py
   - claude/plugins/delivery/tests/*.py
   - claude/plugins/delivery/tests/test_delivery_cloud.py
-last_verified: 2026-12-02
+last_verified: 2026-12-03
 ---
 # Delivery guard rails
 

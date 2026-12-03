@@ -171,6 +171,14 @@ class DesignSystemTests(unittest.TestCase):
         self.assertEqual(self._verify_codes(d, True), [])
         self.assertEqual(S.main(["verify", "--release", "--root", str(d)]), 0)
 
+    def test_visuals_without_a_version_builds_next_version(self):  # DL437
+        d = ds_repo()
+        S.cmd_promote(d, args())
+        S.cmd_approve_impl(d, args(version="v1", approved_on="2026-11-05"))
+        self.assertEqual(S.enforced(d), "v1")
+        self.assertEqual(S.main(["visuals", "--root", str(d)]), 0)
+        self.assertEqual(S.main(["visuals", "v1", "--root", str(d)]), 2)
+
     def test_verify_release_branch_name_and_env(self):  # R15.25
         d = ds_repo()
         S.D.git(d, "init", "-q")
