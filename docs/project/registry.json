@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-03T12:51+00:00",
+  "updated": "2026-12-03T19:19+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -7919,12 +7919,11 @@
       "id": "DL435",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "RELEASE: four small fixes (routine rows, visuals, placeholder, offer)",
       "detail": "Owner approved 3 Dec: cloud routine task guess for DL-124; visuals defaults to next-version; no raw {{SUBAGENT_EFFORT}} in setup files; update offer skips a declined version.",
-      "expected": "03 Dec ~13:17",
-      "changed": "2026-12-03T12:51+00:00",
-      "expected_basis": "PR 325 open; CI about 20 min",
+      "expected": "03 Dec",
+      "changed": "2026-12-03T19:18+00:00",
       "release": 221,
       "phases": [
         {
@@ -7955,11 +7954,11 @@
       "id": "DL436",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Built",
+      "status": "Live",
       "item": "Routine rows: guess the task from name and prompt (DL-124)",
       "detail": "rec_agent infers the task for a cloud create or run with no delivery block; DL-124 message names the routine case.",
       "expected": "03 Dec",
-      "changed": "2026-12-03T12:51+00:00",
+      "changed": "2026-12-03T19:18+00:00",
       "rides": "DL435",
       "started": "2026-12-03T12:43+00:00"
     },
@@ -7967,11 +7966,11 @@
       "id": "DL437",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Built",
+      "status": "Live",
       "item": "visuals: default to next-version when it exists",
       "detail": "design_system.py visuals with no --version uses next-version when the folder exists; numbered versions stay read-only.",
       "expected": "03 Dec",
-      "changed": "2026-12-03T12:51+00:00",
+      "changed": "2026-12-03T19:18+00:00",
       "rides": "DL435",
       "started": "2026-12-03T12:43+00:00"
     },
@@ -7979,11 +7978,11 @@
       "id": "DL438",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Built",
+      "status": "Live",
       "item": "No raw {{SUBAGENT_EFFORT}} in setup files",
       "detail": "claude-setup replaces the placeholder when it writes a file; a test fails on any leftover {{...}}.",
       "expected": "03 Dec",
-      "changed": "2026-12-03T12:51+00:00",
+      "changed": "2026-12-03T19:18+00:00",
       "rides": "DL435",
       "started": "2026-12-03T12:43+00:00"
     },
@@ -7991,11 +7990,11 @@
       "id": "DL439",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Built",
+      "status": "Live",
       "item": "Update offer: skip a version the project declined",
       "detail": "The session-start offer is not shown when the declined version in .claude/plugin-versions.json matches.",
       "expected": "03 Dec",
-      "changed": "2026-12-03T12:51+00:00",
+      "changed": "2026-12-03T19:18+00:00",
       "rides": "DL435",
       "started": "2026-12-03T12:43+00:00"
     },
@@ -8011,6 +8010,111 @@
       "expected_basis": "read the code each finding names; about 90 min",
       "no_release": "a study of the code",
       "started": "2026-12-03T12:43+00:00"
+    },
+    {
+      "id": "DL441",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Running",
+      "item": "RELEASE: ten peer findings (lost work, join, tracker, env)",
+      "detail": "Owner approved all ten on 3 Dec (D399-D403): brief step zero, lost-branch check, NOT READY row, join.py, tracker, fast_guards, doctor pins.",
+      "expected": "03 Dec ~20:40",
+      "changed": "2026-12-03T19:19+00:00",
+      "expected_basis": "5 cloud agents about 30 min, then join and CI about 40 min",
+      "release": 222,
+      "phases": [
+        {
+          "name": "agents",
+          "start": "2026-12-03T19:25+00:00",
+          "end": "2026-12-03T19:55+00:00"
+        },
+        {
+          "name": "join",
+          "start": "2026-12-03T19:55+00:00",
+          "end": "2026-12-03T20:15+00:00"
+        },
+        {
+          "name": "ci",
+          "start": "2026-12-03T20:15+00:00",
+          "end": "2026-12-03T20:35+00:00"
+        },
+        {
+          "name": "merge",
+          "start": "2026-12-03T20:35+00:00",
+          "end": "2026-12-03T20:40+00:00"
+        }
+      ],
+      "risk": {
+        "label": "fix",
+        "minutes": 20
+      },
+      "release_start": "2026-12-03T19:25+00:00",
+      "started": "2026-12-03T19:19+00:00"
+    },
+    {
+      "id": "DL442",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Running",
+      "item": "Briefs: step zero and registry IDs",
+      "detail": "agent-brief-template.md: mandatory step zero (setup, push branch, draft PR, push after each step, stop after 2 failed pushes); IDs from the registry.",
+      "expected": "03 Dec ~19:55",
+      "changed": "2026-12-03T19:19+00:00",
+      "expected_basis": "cloud agent about 30 min",
+      "rides": "DL441",
+      "started": "2026-12-03T19:19+00:00"
+    },
+    {
+      "id": "DL443",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Running",
+      "item": "Watcher: lost-branch check, NOT READY row",
+      "detail": "delivery_watch.py marks an agent LOST when its branch is not on the remote 15 min after launch; NOT READY finish becomes Needs you at once.",
+      "expected": "03 Dec ~19:55",
+      "changed": "2026-12-03T19:19+00:00",
+      "expected_basis": "cloud agent about 30 min",
+      "rides": "DL441",
+      "started": "2026-12-03T19:19+00:00"
+    },
+    {
+      "id": "DL444",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Running",
+      "item": "join.py: auto-resolve and final checks",
+      "detail": "join.py resolves generated-file conflicts and ends with strip, rebuild and strict docs check on a detached HEAD.",
+      "expected": "03 Dec ~19:55",
+      "changed": "2026-12-03T19:19+00:00",
+      "expected_basis": "cloud agent about 30 min",
+      "rides": "DL441",
+      "started": "2026-12-03T19:19+00:00"
+    },
+    {
+      "id": "DL445",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Running",
+      "item": "Tracker: error hints, reserved IDs, Built-until-installed",
+      "detail": "project_artifacts.py: errors name the fix; task-add reserves an ID; a merge of an install product queues Built.",
+      "expected": "03 Dec ~19:55",
+      "changed": "2026-12-03T19:19+00:00",
+      "expected_basis": "cloud agent about 30 min",
+      "rides": "DL441",
+      "started": "2026-12-03T19:19+00:00"
+    },
+    {
+      "id": "DL446",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Running",
+      "item": "Env: fast_guards environment error, doctor pins",
+      "detail": "fast_guards labels a missing or too-old tool as an environment error with the fix; the doctor compares agent_setup.sh pins with CI.",
+      "expected": "03 Dec ~19:55",
+      "changed": "2026-12-03T19:19+00:00",
+      "expected_basis": "cloud agent about 30 min",
+      "rides": "DL441",
+      "started": "2026-12-03T19:19+00:00"
     },
     {
       "id": "DP1",
