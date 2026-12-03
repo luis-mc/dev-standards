@@ -5,11 +5,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from _docs_stub import stub_docs_work
+
 ROOT = Path(__file__).resolve().parents[4]
 JOIN = Path(__file__).resolve().parent.parent / "templates" / "shared" / "scripts" / "delivery" / "join.py"
 DOCS_WORK = ROOT / "claude" / "plugins" / "docs" / "scripts" / "docs_work.py"
 ENV = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.com",
-           GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@example.com", LUISMC_DOCS_WORK=str(DOCS_WORK))
+           GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@example.com", LUISMC_DOCS_WORK=stub_docs_work())
 
 
 def git(cwd, *a):

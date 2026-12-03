@@ -2388,7 +2388,8 @@ def sc_join_untrusted(t: T, shared: Path) -> None:
 
 def sc_join_docs_strip(t: T, shared: Path) -> None:
     """DOCSPEC R10.3: join strips docs/work/ with luismc-docs' docs_work.py and keeps the summaries."""
-    plugin = str(REPO / "claude/plugins/docs/scripts/docs_work.py")
+    import _docs_stub  # DL444: a docs plugin copy whose strict check passes on this toy repository
+    plugin = _docs_stub.stub_docs_work()
     report = "# DOC9\n\nStatus: READY\n\nSummary: the thing works.\n"
     box = integ_box(shared)
     box.gated("feat/a", {"apps/web/a.txt": "a\n", "docs/work/reports/DOC9.md": report, "docs/work/briefs/DOC9.md": "brief\n"},

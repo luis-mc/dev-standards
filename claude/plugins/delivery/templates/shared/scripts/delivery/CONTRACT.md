@@ -220,6 +220,7 @@ timed out. A script never exits 0 when it could not decide.
 - `timeout_minutes` (optional, integer >= 1, default 30): the wall-clock limit
   for one `branch_gate.py` run, setup included.
 - Temporary agent docs (DOCSPEC R10.3): after the last merge `join.py` runs the luismc-docs `docs_work.py strip --apply` when that plugin is present (`$LUISMC_DOCS_WORK`, the plugin cache, or the marketplace checkout), commits the removal, and records each report summary in `join-result.json` (`docs_summaries`, `docs`) and `.delivery/docs-summaries.md` for the ready pull request body; without the plugin it skips and says so.
+- Join conflicts and last steps (DL444): `join.py` resolves a merge conflict in a generated doc (`docs/index.html`, `docs/llms.txt`, `docs/features/index.md`, `docs/docs-map.json`, `docs/architecture/decisions.md`, `docs/reference/`, any `review-visuals/index.html`) by taking the integration branch's side, and one in `docs/**/CHANGES.md`, `docs/features/*/spec.md` or `docs/design-system/next-version/*.md` by a union merge. Any other conflicting file aborts that branch's merge and is named. The last steps of a full join are: strip `docs/work`, build the docs index, rebuild the next-version gallery (when `docs/design-system/next-version` exists) and run `docs_check.py --strict` on a detached HEAD, as CI sees it. A failing strict check exits 1 and pushes nothing. A step whose script is not in the project is skipped with a printed reason.
 - `join_guards` (optional, boolean, default `true`): whether `join.py`'s light check also runs
   the `pre_push` steps (`fast_guards.py`). A step's optional `"join": true|false` adds it to,
   or drops it from, that check (default: `typecheck` and `lint` are in, the rest out).
@@ -352,6 +353,8 @@ main checkout's target directory through `CARGO_TARGET_DIR`), runs the steps
 there, and always
 removes the worktree afterwards, also on failure or interruption. Without
 `--commit`, or when it equals `HEAD`, it runs in place as before.
+
+A failure that a missing or too-old tool explains (exit 127, "command not found", "not recognized as an internal or external command", "built with go1.N", "requires go >= ") also prints `ENVIRONMENT: <tool> is missing or too old. Fix: <command>` (DL446). The exit code stays non-zero and a missing secret scanner is still an error on every branch. The doctor check `agent-setup-pins` compares the tool pins in `agent_setup.sh` (and `tools.json` for gitleaks) with the workflow files: a difference fails, a pin on one side only warns.
 
 **Known limit (accepted).** The temporary worktree borrows the checkout's
 dependency directories instead of installing. A workspace package imported by a
