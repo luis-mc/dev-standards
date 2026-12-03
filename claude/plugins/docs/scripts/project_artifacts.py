@@ -2029,7 +2029,14 @@ def apply_phase_rule(task, by_id, args, status):
     if not target.get('phases') and not target.get('no_phases'):
         who = '%s' % target.get('id') if target is task else '%s (the release %s rides)' % (target.get('id'), task.get('id'))
         raise Fail(1, '%s: %s has no phases, so moving %s to %s is refused (R5.41a); %s'
-                   % (task.get('id'), who, task.get('id'), status, PHASES_FIX))
+                   % (task.get('id'), who, task.get('id'), status, phases_first_hint(target.get('id'))))
+
+
+def phases_first_hint(release_id):
+    """DL445: the fix for a refusal under R5.41a, with the real release task ID."""
+    return ('give the release phases first: set-task-status %s Running --phase NAME=HH:MM-HH:MM ... '
+            '(names: %s; for example --phase agents=HH:MM-HH:MM), or --no-phases REASON when the release '
+            'really has none' % (release_id, ', '.join(PHASE_NAMES)))
 
 
 TREE_FIELDS = ('pr', 'release_start', 'release_waits_on')
@@ -2216,7 +2223,8 @@ def clean_basis(text):
     """R6.10: the basis as stored ('' clears it); refused when longer than BASIS_MAX."""
     text = ' '.join(str(text).split())
     if len(text) > BASIS_MAX:
-        raise Fail(1, '--basis is %d characters; at most %d (what the estimate waits on, and how long)' % (len(text), BASIS_MAX))
+        raise Fail(1, '--basis is %d characters; shorten --basis to %d characters (what the estimate waits on, '
+                      'and how long)' % (len(text), BASIS_MAX))
     return text
 
 
@@ -2315,6 +2323,14 @@ def cmd_task_add(args):
         feats = {e['key']: e for e in m['feature_artifacts']}
         pfx = args.prefix
         app = args.app
+        wanted = getattr(args, 'id', None)
+        if wanted is not None:           # DL445: a reserved ID, taken as given when it is free
+            mt = ID_RE.match(wanted)
+            if not mt:
+                raise Fail(1, '--id %s is not a prefix of 2 to 5 capital letters plus a positive number' % wanted)
+            if pfx is not None and pfx != mt.group(1):
+                raise Fail(1, '--id %s does not match --prefix %s' % (wanted, pfx))
+            pfx = mt.group(1)
         if owner == 'project':
             pp = m['project_prefixes']
             if pfx is None:
@@ -2341,9 +2357,14 @@ def cmd_task_add(args):
             pfx = e['prefix']
             if app is None:
                 app = e['apps'][0] if len(e['apps']) == 1 else ''
-        nums = [int(ID_RE.match(t['id']).group(2)) for t in rec.tasks()
-                if ID_RE.match(str(t.get('id', ''))) and ID_RE.match(t['id']).group(1) == pfx]
-        tid = '%s%d' % (pfx, max(nums, default=0) + 1)
+        if wanted is not None:
+            holder = next((t for t in rec.tasks() if isinstance(t, dict) and t.get('id') == wanted), None)
+            if holder is not None:
+                raise Fail(1, 'ID %s is taken: the row "%s" (%s, %s) holds it; run next-id --prefix %s for a free one'
+                           % (wanted, holder.get('item', ''), holder.get('owner', ''), holder.get('status', ''), pfx))
+            tid = wanted
+        else:
+            tid = next_task_id(rec, pfx)
         now = rec.now()
         nonlocal basis
         if default_eta:
@@ -2386,6 +2407,31 @@ def cmd_task_add(args):
              '(a release row), then set `--rides <release id>` on the task' % res['id'])
     if not args.json_out:
         print('project_artifacts: %s added (%s)' % (res['id'], short(res)), file=sys.stderr)
+    return 0
+
+
+def next_task_id(rec, pfx):
+    """The next free ID of a prefix: one more than the highest number the registry holds for it."""
+    nums = [int(ID_RE.match(t['id']).group(2)) for t in rec.tasks()
+            if isinstance(t, dict) and ID_RE.match(str(t.get('id', ''))) and ID_RE.match(t['id']).group(1) == pfx]
+    return '%s%d' % (pfx, max(nums, default=0) + 1)
+
+
+def cmd_next_id(args):
+    """DL445: print the next free task ID without writing a row."""
+    _, rec = load_for_read(args)
+    if rec is None:
+        raise Fail(2, 'no project record here; run init first')
+    pfx = args.prefix
+    if pfx is None:
+        pp = rec.manifest.get('project_prefixes') or []
+        if len(pp) != 1:
+            raise Fail(1, 'give --prefix (project prefixes: %s)' % (', '.join(pp) or 'none'))
+        pfx = pp[0]
+    if not PREFIX_RE.match(pfx):
+        raise Fail(1, 'prefix must be 2 to 5 capital letters')
+    tid = next_task_id(rec, pfx)
+    emit(args, {'command': 'next-id', 'prefix': pfx, 'id': tid}, tid)
     return 0
 
 
@@ -3797,6 +3843,32 @@ def record_last_write(rec, ctx=None):
     return max(stamps, key=lambda t: (parse_iso(t) or datetime.min.replace(tzinfo=timezone.utc))) if stamps else ''
 
 
+MERGE_EVENTS = ('gh pr merge', 'pull request merged')
+
+
+def merged_status_now(manifest):
+    """DL445: the status a merge gives: `Built` when the manifest says so (the old `Done` too), else `Live`."""
+    return 'Built' if isinstance(manifest, dict) and manifest.get('merged_status') in ('Built', 'Done') else 'Live'
+
+
+def merged_queue(events, manifest):
+    """DL445: queued events with a merge event's status set from the manifest's merged_status, so a project that
+    installs or deploys later sees Built, never Live, for a merge; Live then comes only from set-task-status.
+    Events that become the same are listed once."""
+    status = merged_status_now(manifest)
+    out, seen = [], set()
+    for e in events:
+        if not isinstance(e, dict):
+            continue
+        if e.get('event') in MERGE_EVENTS and e.get('suggested_status') in ('Live', 'Built'):
+            e = dict(e, suggested_status=status)
+        k = (e.get('id'), e.get('suggested_status'), e.get('event'))
+        if k not in seen:
+            seen.add(k)
+            out.append(e)
+    return out
+
+
 def cmd_pending(args):
     """Lists Full Progress when its committed render changed since the last publish, and queued events.
     A feature artifact is never listed (R9.5)."""
@@ -3868,7 +3940,7 @@ def cmd_pending(args):
                 item['copy_sha256'] = meta.get('sha256')
                 item['copy_written_at'] = meta.get('written_at')
             arts.append(item)
-    queue = artifact_queue.read_queue(str(ctx.root))
+    queue = merged_queue(artifact_queue.read_queue(str(ctx.root)), rec.manifest if rec else {})
     retired = [{'key': e.get('key', ''), 'title': e.get('title', ''), 'url': e.get('url', ''),
                 'retired': e.get('retired', '')} for e in (AR.retired_pages(rec.manifest) if AR and rec else [])]
     schema_warns = schema_warnings(str(ctx.root))      # DL173
@@ -4135,6 +4207,8 @@ def build_parser():
     s.add_argument('--app')
     s.add_argument('--status', default='To do')
     s.add_argument('--prefix')
+    s.add_argument('--id', metavar='ID', help='take this reserved ID when it is free and follows the prefix rule; '
+                   'refused when a row holds it (see next-id)')
     s.add_argument('--release', nargs='?', const=True, type=release_arg, metavar='N',
                    help='this task is a release; it gets the next number, RELEASE-n, or N when given (which also corrects a stored number) (R5.40, R5.45)')
     s.add_argument('--phase', action='append', metavar='NAME=HH:MM-HH:MM',
@@ -4150,6 +4224,10 @@ def build_parser():
     s.add_argument('--type', dest='task_type', choices=sorted(H.DEFAULT_ETA_MINUTES) if H is not None else None,
                    help='task type for the default Expected when --expected is not given: agent 15 min, ci 5, join 10, test 10, docs 15, study 20, release 30, other 30 (DP7)')
     s.set_defaults(func=cmd_task_add)
+
+    s = sub.add_parser('next-id', parents=[j], help='print the next free task ID; writes nothing')
+    s.add_argument('--prefix', help='the prefix (default: the one project prefix)')
+    s.set_defaults(func=cmd_next_id)
 
     s = sub.add_parser('set-task-status', parents=[w], help='change one task')
     s.add_argument('id')
