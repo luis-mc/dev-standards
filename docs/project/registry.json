@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-03T19:19+00:00",
+  "updated": "2026-12-03T19:22+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -8002,12 +8002,11 @@
       "id": "DL440",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "Study: ten peer findings on lost cloud agent work and join tools",
       "detail": "Peer (3 Dec): step zero in briefs, lost-branch check, join.py auto-resolve and final checks, Built not Live for installs, brief IDs, error hints.",
-      "expected": "03 Dec ~14:30",
-      "changed": "2026-12-03T12:43+00:00",
-      "expected_basis": "read the code each finding names; about 90 min",
+      "expected": "03 Dec",
+      "changed": "2026-12-03T19:22+00:00",
       "no_release": "a study of the code",
       "started": "2026-12-03T12:43+00:00"
     },
@@ -8019,8 +8018,8 @@
       "item": "RELEASE: ten peer findings (lost work, join, tracker, env)",
       "detail": "Owner approved all ten on 3 Dec (D399-D403): brief step zero, lost-branch check, NOT READY row, join.py, tracker, fast_guards, doctor pins.",
       "expected": "03 Dec ~20:40",
-      "changed": "2026-12-03T19:19+00:00",
-      "expected_basis": "5 cloud agents about 30 min, then join and CI about 40 min",
+      "changed": "2026-12-03T19:22+00:00",
+      "expected_basis": "agents report ~19:55 (started 19:21), then join and CI",
       "release": 222,
       "phases": [
         {
@@ -8062,7 +8061,52 @@
       "changed": "2026-12-03T19:19+00:00",
       "expected_basis": "cloud agent about 30 min",
       "rides": "DL441",
-      "started": "2026-12-03T19:19+00:00"
+      "started": "2026-12-03T19:19+00:00",
+      "ci_runs": {
+        "fetched_at": "2026-12-03T19:22+00:00",
+        "runs": [
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47184234392",
+            "created": "2026-12-03T19:22:15Z",
+            "updated": "2026-12-03T19:22:16Z",
+            "branch": "DL442-brief-step-zero",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47184234510",
+            "created": "2026-12-03T19:22:16Z",
+            "updated": "2026-12-03T19:22:17Z",
+            "branch": "DL442-brief-step-zero",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47184264295",
+            "created": "2026-12-03T19:22:25Z",
+            "updated": "2026-12-03T19:22:26Z",
+            "branch": "DL442-brief-step-zero",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47184264503",
+            "created": "2026-12-03T19:22:26Z",
+            "updated": "2026-12-03T19:22:27Z",
+            "branch": "DL442-brief-step-zero",
+            "event": "pull_request",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DL443",
@@ -8075,7 +8119,22 @@
       "changed": "2026-12-03T19:19+00:00",
       "expected_basis": "cloud agent about 30 min",
       "rides": "DL441",
-      "started": "2026-12-03T19:19+00:00"
+      "started": "2026-12-03T19:19+00:00",
+      "ci_runs": {
+        "fetched_at": "2026-12-03T19:22+00:00",
+        "runs": [
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47184152691",
+            "created": "2026-12-03T19:21:49Z",
+            "updated": "2026-12-03T19:21:51Z",
+            "branch": "DL443-watcher-lost-agent",
+            "event": "pull_request",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DL444",
@@ -8088,7 +8147,32 @@
       "changed": "2026-12-03T19:19+00:00",
       "expected_basis": "cloud agent about 30 min",
       "rides": "DL441",
-      "started": "2026-12-03T19:19+00:00"
+      "started": "2026-12-03T19:19+00:00",
+      "ci_runs": {
+        "fetched_at": "2026-12-03T19:22+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47184252372",
+            "created": "2026-12-03T19:22:22Z",
+            "updated": "2026-12-03T19:22:23Z",
+            "branch": "DL444-join-resolve",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47184252128",
+            "created": "2026-12-03T19:22:22Z",
+            "updated": "2026-12-03T19:22:23Z",
+            "branch": "DL444-join-resolve",
+            "event": "pull_request",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DL445",
