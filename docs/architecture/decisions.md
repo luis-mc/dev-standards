@@ -360,8 +360,16 @@ Feature decisions come from each feature's `decisions.json` (and the Decisions t
 | delivery-speed | D393 | Where does the GitHub adapter live? | Folder in the delivery plugin | decided | 2026-11-30 |
 | delivery-speed | D394 | What do the runner variable names become in the adapter? | Neutral names, old ones still read | decided | 2026-11-30 |
 | delivery-speed | D395 | How does claude-setup offer CI once the core is neutral? | Ask which CI service | decided | 2026-11-30 |
+| delivery-speed | D396 | Fix DL-124 for cloud routines that have no delivery block? | Yes, small release | decided | 2026-12-03 |
+| delivery-speed | D397 | Should design_system.py visuals default to next-version when it exists? | Yes, next-version default | decided | 2026-12-03 |
+| delivery-speed | D398 | Fix the raw {{SUBAGENT_EFFORT}} placeholder leak in setup files now? | Yes, fix it | decided | 2026-12-03 |
+| delivery-speed | D399 | Stop the plugin update offer in the repository that holds the plugins? | Yes, fix the hook | decided | 2026-12-03 |
 | delivery-speed | D4 | Point 4: what does the pre-push hook do when it cannot reach GitHub? | Allow and warn | decided | 2026-10-11 |
 | delivery-speed | D40 | Runner pool: how are test databases offered? | One shared DB sidecar | decided | 2026-11-04 |
+| delivery-speed | D400 | Build the lost-agent-work findings (step zero in briefs, lost-branch check, immediate Needs you row)? | All three | decided | 2026-12-03 |
+| delivery-speed | D401 | Build join.py auto-resolve of generated-file conflicts and the final strip, rebuild and strict check? | Yes, both parts | decided | 2026-12-03 |
+| delivery-speed | D402 | Which tracker findings to build (Built until installed, error hints, brief IDs from the registry)? | All three tracker findings | decided | 2026-12-03 |
+| delivery-speed | D403 | Build the fast_guards environment error and the doctor check that agent_setup.sh pins equal CI's? | Both | decided | 2026-12-03 |
 | delivery-speed | D41 | Runner pool: Docker inside jobs? | Refuse it | decided | 2026-11-04 |
 | delivery-speed | D42 | Runner pool: where do the pool's files live? | Plugin folder on the PC | decided | 2026-11-04 |
 | delivery-speed | D43 | Runner pool: how are Windows jobs handled? | Services per repo, PC slots | decided | 2026-11-04 |
