@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-03T00:05+00:00",
+  "updated": "2026-12-03T00:11+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -7902,6 +7902,19 @@
       "changed": "2026-12-03T00:04+00:00",
       "rides": "DL432",
       "started": "2026-12-02T23:56+00:00"
+    },
+    {
+      "id": "DL434",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Needs you",
+      "item": "Study: DL-124 flags a live cloud routine as orphaned",
+      "detail": "Peer finding 3 Dec: routines made with RemoteTrigger are not in the ledger, so DL-124 fires on a running agent. Find the cause, propose a local fix.",
+      "expected": "03 Dec ~01:00",
+      "changed": "2026-12-03T00:11+00:00",
+      "expected_basis": "finding sent to peer; fix proposed, owner approves",
+      "no_release": "a study of the code",
+      "started": "2026-12-03T00:11+00:00"
     },
     {
       "id": "DP1",
