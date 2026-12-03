@@ -40,7 +40,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from hook_post_tool_use import (STATE_NAME, command_for, hook_root, hooks_off,  # noqa: E402
-                                load_manifest, migration_reasons_now, origin_record_file,
+                                load_manifest, merged_status_of, migration_reasons_now, origin_record_file,
                                 parse_json, read_input, read_state, record_rel_of, run, script_path, warn,
                                 worktree_dir, write_state)
 
@@ -131,14 +131,22 @@ def only_full_progress(artifacts):
     return [a for a in artifacts if a.get('kind') == 'full-progress' or a.get('key') == 'full-progress']
 
 
-def merge_queue(root, queue):
-    """The queue pending reported plus the queue file, without duplicates."""
+MERGE_EVENTS = ('gh pr merge', 'pull request merged')
+
+
+def merge_queue(root, queue, manifest=None):
+    """The queue pending reported plus the queue file, without duplicates. DL445: a merge event says the
+    manifest's merged_status (Built when the project installs or deploys later), never Live on its own."""
     from artifact_queue import read_queue
-    merged = list(queue)
-    seen = {(e.get('id'), e.get('suggested_status'), e.get('event')) for e in merged}
-    for e in read_queue(root):
+    status = merged_status_of(manifest) if isinstance(manifest, dict) else None
+    merged, seen = [], set()
+    for e in list(queue) + list(read_queue(root)):
+        if not isinstance(e, dict):
+            continue
+        if status and e.get('event') in MERGE_EVENTS and e.get('suggested_status') in ('Live', 'Built'):
+            e = dict(e, suggested_status=status)
         k = (e.get('id'), e.get('suggested_status'), e.get('event'))
-        if isinstance(e, dict) and k not in seen:
+        if k not in seen:
             seen.add(k)
             merged.append(e)
     return merged
@@ -452,7 +460,7 @@ def main():
         reasons = []
     migration = bool(reasons)
     artifacts = only_full_progress(artifacts)
-    queue = merge_queue(root, queue)
+    queue = merge_queue(root, queue, manifest)
     try:
         stale, overdue = freshness(root, manifest, artifacts)
     except Exception as exc:
