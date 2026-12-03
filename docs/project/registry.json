@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-03T00:11+00:00",
+  "updated": "2026-12-03T12:43+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -7915,6 +7915,106 @@
       "expected_basis": "finding sent to peer; fix proposed, owner approves",
       "no_release": "a study of the code",
       "started": "2026-12-03T00:11+00:00"
+    },
+    {
+      "id": "DL435",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Running",
+      "item": "RELEASE: four small fixes (routine rows, visuals, placeholder, offer)",
+      "detail": "Owner approved 3 Dec: cloud routine task guess for DL-124; visuals defaults to next-version; no raw {{SUBAGENT_EFFORT}} in setup files; update offer skips a declined version.",
+      "expected": "03 Dec ~14:10",
+      "changed": "2026-12-03T12:43+00:00",
+      "expected_basis": "four small edits with tests, then CI about 20 min",
+      "release": 221,
+      "phases": [
+        {
+          "name": "join",
+          "start": "2026-12-03T12:45+00:00",
+          "end": "2026-12-03T13:45+00:00"
+        },
+        {
+          "name": "ci",
+          "start": "2026-12-03T13:45+00:00",
+          "end": "2026-12-03T14:05+00:00"
+        },
+        {
+          "name": "merge",
+          "start": "2026-12-03T14:05+00:00",
+          "end": "2026-12-03T14:10+00:00"
+        }
+      ],
+      "risk": {
+        "label": "fix",
+        "minutes": 20
+      },
+      "release_start": "2026-12-03T12:45+00:00",
+      "started": "2026-12-03T12:43+00:00"
+    },
+    {
+      "id": "DL436",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Running",
+      "item": "Routine rows: guess the task from name and prompt (DL-124)",
+      "detail": "rec_agent infers the task for a cloud create or run with no delivery block; DL-124 message names the routine case.",
+      "expected": "03 Dec ~13:30",
+      "changed": "2026-12-03T12:43+00:00",
+      "expected_basis": "small edit and tests, about 30 min",
+      "rides": "DL435",
+      "started": "2026-12-03T12:43+00:00"
+    },
+    {
+      "id": "DL437",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Running",
+      "item": "visuals: default to next-version when it exists",
+      "detail": "design_system.py visuals with no --version uses next-version when the folder exists; numbered versions stay read-only.",
+      "expected": "03 Dec ~13:30",
+      "changed": "2026-12-03T12:43+00:00",
+      "expected_basis": "small edit and tests, about 30 min",
+      "rides": "DL435",
+      "started": "2026-12-03T12:43+00:00"
+    },
+    {
+      "id": "DL438",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Running",
+      "item": "No raw {{SUBAGENT_EFFORT}} in setup files",
+      "detail": "claude-setup replaces the placeholder when it writes a file; a test fails on any leftover {{...}}.",
+      "expected": "03 Dec ~13:30",
+      "changed": "2026-12-03T12:43+00:00",
+      "expected_basis": "small edit and tests, about 30 min",
+      "rides": "DL435",
+      "started": "2026-12-03T12:43+00:00"
+    },
+    {
+      "id": "DL439",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Running",
+      "item": "Update offer: skip a version the project declined",
+      "detail": "The session-start offer is not shown when the declined version in .claude/plugin-versions.json matches.",
+      "expected": "03 Dec ~13:30",
+      "changed": "2026-12-03T12:43+00:00",
+      "expected_basis": "small edit and tests, about 30 min",
+      "rides": "DL435",
+      "started": "2026-12-03T12:43+00:00"
+    },
+    {
+      "id": "DL440",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Running",
+      "item": "Study: ten peer findings on lost cloud agent work and join tools",
+      "detail": "Peer (3 Dec): step zero in briefs, lost-branch check, join.py auto-resolve and final checks, Built not Live for installs, brief IDs, error hints.",
+      "expected": "03 Dec ~14:30",
+      "changed": "2026-12-03T12:43+00:00",
+      "expected_basis": "read the code each finding names; about 90 min",
+      "no_release": "a study of the code",
+      "started": "2026-12-03T12:43+00:00"
     },
     {
       "id": "DP1",
