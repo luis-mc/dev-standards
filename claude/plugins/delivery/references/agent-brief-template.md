@@ -2,6 +2,8 @@
 
 Copy this, fill the `<...>`, and send it as the agent's prompt. The hooks read the `delivery` block (DL-30, DL-36, DL-37). Its `docs:` line names the docs the task updates in the same branch (DOCSPEC R8.5, luismc-docs). The agent writes them. A task that changes no docs says `none, <reason>`, and the same reason goes in a `Docs: none, <reason>` commit line. Briefs and reports are temporary (R10.1): the join strips them, so keep anything worth keeping in a lasting doc. The markers below are what `brief_markers` in `.delivery/config.json` require. Replace the project's shared brief name (`BRIEF.md`) with the one it has.
 
+Task IDs (D402): copy the task ID and branch from the project registry (`docs/project/registry.json`, or the `task-add` output). Never invent them or count them by hand.
+
 ````
 This prompt is your BRIEF.md (<no-attribution line if the project sets no_attribution>). No push notifications. CRITICAL RUN RULE: never end your turn while waiting; push after every step; write your report first and keep it current.
 
@@ -15,6 +17,8 @@ owns: <files or folders this agent alone changes>
 docs: <the docs this task updates (paths under docs/), or "none, <reason>">
 eta: setup <m> + work <m> + checks <m> = <total> min
 ```
+
+STEP ZERO (mandatory, before any work): set up the toolchain with the project's setup script (`scripts/delivery/agent_setup.sh` when the project has it). Cut the branch from origin/main, push it, and open the draft PR. Push after every step. After 2 failed pushes, stop and report the exact error text. If a pre-push check fails because of the sandbox tools (not the code), say so in the report instead of retrying.
 
 <What to build, the files, the constraints.>
 
