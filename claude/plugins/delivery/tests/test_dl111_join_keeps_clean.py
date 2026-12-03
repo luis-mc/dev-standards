@@ -46,7 +46,9 @@ def make_repo(conflict=True):
 
 
 def run_join(work, *args):
-    return subprocess.run(["python3", str(JOIN), "--into", "integ", *args], cwd=work,
+    # DL444: no docs plugin for this toy repository, so the join does not run the real strict docs check
+    env = dict(os.environ, LUISMC_DOCS_WORK=str(Path(work).parent / "no-docs-plugin" / "docs_work.py"))
+    return subprocess.run(["python3", str(JOIN), "--into", "integ", *args], cwd=work, env=env,
                           capture_output=True, text=True)
 
 

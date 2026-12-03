@@ -36,6 +36,12 @@ Seven checks (an eighth, `rust`, appears only on the rust track: see below), eac
            (~/.claude/plugins/cache/<marketplace>/<plugin>/<version>/; DELIVERY_PLUGIN_CACHE replaces the root in tests),
            against references/plugin-compat.json. WARNS (never fails) per pair that does not fit, with
            `claude plugin update <plugin>@dev-standards`. A plugin that is not installed is skipped; with nothing to warn about there is no row. No network.
+  agent-setup-pins (DL446) when scripts/delivery/agent_setup.sh exists: each tool version it pins (Node, pnpm, Go,
+           golangci-lint, gitleaks; shell `<TOOL>_VERSION=` lines, and gitleaks from tools.json next to it) against the
+           pin in .github/workflows/*.yml (`node-version:`, `go-version:`, `version:` under pnpm/action-setup or
+           golangci-lint-action, or a `<TOOL>_VERSION:` env line). A different version FAILS, naming the tool, both
+           versions and both files ("1.23" and "1.23.4" agree). A tool pinned on one side only WARNS. No script: no
+           row. No workflow: an ok row that says it was skipped and why.
 Exit 0 all ok, 1 at least one FAIL, 2 no .delivery/ folder. Standard library only.
 """
 from __future__ import annotations
@@ -996,10 +1002,128 @@ def check_stack(root, cfg):
     return True, "%d tool(s), none unchecked" % len(items), items
 
 
+PIN_TOOLS = ("node", "pnpm", "go", "golangci-lint", "gitleaks")
+_SH_PIN = re.compile(r"^\s*(?:export\s+|readonly\s+|local\s+)?(NODE|PNPM|GO|GOLANGCI_LINT|GOLANGCI|GITLEAKS)_VERSION="
+                     r"[\"']?(?:\$\{\w+:-)?([^\"'\s}]+)", re.IGNORECASE | re.MULTILINE)
+_YML_ENV_PIN = re.compile(r"^\s*(NODE|PNPM|GO|GOLANGCI_LINT|GOLANGCI|GITLEAKS)_VERSION:\s*[\"']?([^\"'\s#]+)", re.MULTILINE)
+_YML_FIELD = re.compile(r"^\s*-?\s*(node-version|go-version|version):\s*[\"']?([^\"'\s#]+)")
+_YML_USES = re.compile(r"^\s*-?\s*uses:\s*([^\s#@]+)")
+_USES_TOOL = {"pnpm/action-setup": "pnpm", "golangci/golangci-lint-action": "golangci-lint",
+              "gitleaks/gitleaks-action": "gitleaks"}
+
+
+def _pin_tool(name):
+    name = name.lower().replace("_", "-")
+    return "golangci-lint" if name.startswith("golangci") else name
+
+
+def _norm_version(v):
+    v = v.strip().strip("\"'")
+    return v[1:] if v[:1] in ("v", "V") and v[1:2].isdigit() else v
+
+
+def _same_version(a, b):
+    """True when one dotted version is the other or a prefix of it ("1.23" and "1.23.4")."""
+    pa, pb = _norm_version(a).split("."), _norm_version(b).split(".")
+    n = min(len(pa), len(pb))
+    return pa[:n] == pb[:n]
+
+
+def setup_pins(root):
+    """{tool: (version, file)} that scripts/delivery/agent_setup.sh pins."""
+    rel = "scripts/delivery/agent_setup.sh"
+    try:
+        with open(os.path.join(root, *rel.split("/")), encoding="utf-8", errors="replace") as f:
+            text = f.read()
+    except OSError:
+        return {}
+    pins = {}
+    for m in _SH_PIN.finditer(text):
+        pins.setdefault(_pin_tool(m.group(1)), (m.group(2), rel))
+    if "gitleaks" not in pins and "tools.json" in text:
+        g = _read_json(os.path.join(root, "scripts", "delivery", "tools.json")).get("gitleaks")
+        ver = g if isinstance(g, str) else g.get("version") if isinstance(g, dict) else None
+        if ver:
+            pins["gitleaks"] = (str(ver), "scripts/delivery/tools.json")
+    return pins
+
+
+def workflow_pins(root):
+    """{tool: [(version, file), ...]} the CI workflows pin. Expressions (${{ }}) are not pins."""
+    wf = os.path.join(root, ".github", "workflows")
+    pins = {}
+    try:
+        names = sorted(n for n in os.listdir(wf) if n.endswith((".yml", ".yaml")))
+    except OSError:
+        return None
+    if not names:
+        return None
+    for name in names:
+        rel = ".github/workflows/" + name
+        try:
+            with open(os.path.join(wf, name), encoding="utf-8", errors="replace") as f:
+                text = f.read()
+        except OSError:
+            continue
+        for m in _YML_ENV_PIN.finditer(text):
+            pins.setdefault(_pin_tool(m.group(1)), []).append((m.group(2), rel))
+        uses = None
+        for line in text.splitlines():
+            if re.match(r"^\s*-\s", line):
+                uses = None  # a new step
+            u = _YML_USES.match(line)
+            if u:
+                uses = u.group(1)
+                continue
+            k = _YML_FIELD.match(line)
+            if not k or "${{" in line:
+                continue
+            key, val = k.group(1), k.group(2)
+            tool = {"node-version": "node", "go-version": "go"}.get(key) or _USES_TOOL.get(uses or "")
+            if tool:
+                pins.setdefault(tool, []).append((val, rel))
+    return pins
+
+
+def check_agent_setup_pins(root, cfg):
+    """DL446: the tool pins of agent_setup.sh agree with the ones CI uses."""
+    if not os.path.isfile(os.path.join(root, "scripts", "delivery", "agent_setup.sh")):
+        return None  # skipped: nothing to compare, so no row (like `rust` on other tracks)
+    ci = workflow_pins(root)
+    if ci is None:
+        return True, "skipped: no CI workflow in .github/workflows", [_item("setup.pins", "skip", "no workflow")]
+    local = setup_pins(root)
+    items, bad, warn = [], [], []
+    for tool in PIN_TOOLS:
+        mine, theirs = local.get(tool), ci.get(tool) or []
+        if not mine and not theirs:
+            continue
+        if not mine or not theirs:
+            where = mine[1] if mine else theirs[0][1]
+            ver = mine[0] if mine else theirs[0][0]
+            msg = "%s %s is pinned only in %s" % (tool, ver, where)
+            warn.append(msg)
+            items.append(_item("setup.pins", "warn", msg))
+            continue
+        diff = [(v, f) for v, f in theirs if not _same_version(mine[0], v)]
+        if diff:
+            msg = "%s: %s in %s but %s in %s" % (tool, mine[0], mine[1], diff[0][0], diff[0][1])
+            bad.append(msg)
+            items.append(_item("setup.pins", "fail", msg))
+        else:
+            items.append(_item("setup.pins", "ok", "%s %s matches CI" % (tool, mine[0])))
+    if bad:
+        return False, "agent_setup.sh and CI pin different versions: " + "; ".join(bad) + \
+            ". Make them the same.", items
+    if warn:
+        return True, "WARN " + "; ".join(warn), items
+    return True, "%d tool pin(s) match CI" % len(items) if items else "no tool pins found", items
+
+
 CHECKS = (("config", check_config), ("gh", check_gh), ("tz", check_tz), ("tz-match", check_tz_match), ("hooks", check_hooks), ("ledger", check_ledger),
           ("ci", check_ci), ("rust", check_rust),
           ("scripts", check_scripts), ("fail-fast", check_fail_fast), ("ci-filters", check_ci_filters), ("unmapped", check_unmapped), ("affected-targets", check_affected_targets), ("plugins", check_plugins),
-          ("gate-steps", check_gate_steps), ("stack", check_stack))
+          ("gate-steps", check_gate_steps), ("stack", check_stack), ("agent-setup-pins", check_agent_setup_pins))
 
 
 def run_checks(root):

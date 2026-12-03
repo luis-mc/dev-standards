@@ -38,7 +38,7 @@ code:
   - claude/plugins/docs/tests/test_render_artifacts.py
   - claude/plugins/delivery/tests/test_artifact_prune.py
   - claude/plugins/docs/tests/test_artifacts_ar*.py
-last_verified: 2026-11-29
+last_verified: 2026-12-03
 ---
 # Project artifacts
 
