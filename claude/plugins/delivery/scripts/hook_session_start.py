@@ -5,8 +5,9 @@ Prints hookSpecificOutput.additionalContext with a short ledger summary (trains,
 overdue, installs, Full Progress age), trains that gh reports merged but the ledger still
 shows open (the catch-up; this hook only reports, delivery_ledger.py writes), the rule to
 keep an hourly check-in, and the prompt to start delivery_watch.py when no watcher has a
-fresh heartbeat. Also delivers the plugin's rules/ files (clarifying-questions, Q-1..Q-5) every session. Read-only; a project
-without .delivery/ gets nothing.
+fresh heartbeat. DL450: closes ledger agent rows whose task the registry shows Live or Dropped, and flags open
+PRs and branches of such tasks (cached in .delivery/stale-cache.json for 60 min). Also delivers the plugin's rules/ files (clarifying-questions, Q-1..Q-5) every session. Apart from those two
+writes it is read-only; a project without .delivery/ gets nothing.
 """
 import json
 import os
@@ -111,6 +112,29 @@ def _quarantine_line(root):
     return ''
 
 
+STALE_CACHE_MIN = 60
+STALE_BUDGET_S = 4.0
+
+
+def stale_flag_line(root, at):
+    """DL450 (D406): '- Stale: ...' text (without the dash) when open PRs or branches belong to Live or Dropped tasks;
+    empty otherwise. Uses .delivery/stale-cache.json when younger than 60 min; else counts with gh in under 5 s and
+    writes the cache. Never raises."""
+    try:
+        import delivery_doctor as D
+        cache = H.read_json(os.path.join(root, D.STALE_CACHE))
+        age = H.minutes_since(cache.get('at'), at) if isinstance(cache, dict) else None
+        if age is not None and 0 <= age < STALE_CACHE_MIN:
+            counts = cache
+        else:
+            counts = D.stale_counts(root, budget=STALE_BUDGET_S)
+            D.write_stale_cache(root, counts)
+        line = D.stale_line(counts)
+        return ('Stale: %s; run cleanup.py --sweep' % line) if line else ''
+    except Exception:  # noqa: BLE001
+        return ''
+
+
 def summary(root, cfg, ledger, at):
     lines = []
     by_state = {}
@@ -118,6 +142,16 @@ def summary(root, cfg, ledger, at):
         if t.get('state') not in H.TERMINAL_TRAIN:
             by_state.setdefault(t.get('state') or '?', []).append(H.release_name(t))
     lines.append('Trains: ' + ('; '.join('%s: %s' % (s, ', '.join(n)) for s, n in sorted(by_state.items())) or 'none open'))
+    closed = []
+    try:
+        import delivery_ledger as L  # noqa: E402
+        record = L._registry_statuses(root)     # DL450 (D405): rows of Live or Dropped tasks are done
+        closed = [{'task': str(a.get('task')), 'id': a.get('id') or '-', 'done_by': a.get('done_by')}
+                  for a in L.close_by_record(ledger, record)]
+        if closed and os.path.exists(os.path.join(root, '.delivery', 'ledger.json')):
+            L.close_by_record_on_disk(root)
+    except Exception:  # noqa: BLE001
+        pass
     running = H.running_agents(ledger)
     overdue = []
     for a in running:
@@ -138,6 +172,12 @@ def summary(root, cfg, ledger, at):
         lines.append('Needing a check (finished in the project record): agent task %s, id %s is still open; the record shows %s as %s. '
                      'Fix: delivery_ledger.py agent-done %s --by session --result ready'
                      % (r['task'], r['id'], r['task'], r['status'].capitalize(), r['id']))
+    if closed:
+        lines.append('Closed by the project record (Live or Dropped): ' + ', '.join(
+            'agent task %s, id %s (%s)' % (r['task'], r['id'], r['done_by']) for r in closed))
+    flag = stale_flag_line(root, at)
+    if flag:
+        lines.append(flag)
     lines.append('Installs: ' + (', '.join('%s installing' % p for p in installing) or 'none running'))
     fp = [p for p in ledger['publishes'] if p.get('artifact') == 'full-progress']
     age = H.minutes_since(fp[0].get('last_at'), at) if fp else None

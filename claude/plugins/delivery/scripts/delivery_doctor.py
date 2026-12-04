@@ -42,6 +42,11 @@ Seven checks (an eighth, `rust`, appears only on the rust track: see below), eac
            golangci-lint-action, or a `<TOOL>_VERSION:` env line). A different version FAILS, naming the tool, both
            versions and both files ("1.23" and "1.23.4" agree). A tool pinned on one side only WARNS. No script: no
            row. No workflow: an ok row that says it was skipped and why.
+  stale-prs-branches (DL450, D406) counts open PRs and remote branches whose task (the leading letters and digits of
+           the branch name) is Live or Dropped in docs/project/registry.json, skipping the default branch,
+           ci-pass-records and cleanup.keep_branches (exact or * glob). WARNS with the counts and
+           `python3 scripts/delivery/cleanup.py --sweep`; never fails. No gh or no registry: ok, skipped with the reason.
+           It writes the counts to .delivery/stale-cache.json for the SessionStart hook.
 Exit 0 all ok, 1 at least one FAIL, 2 no .delivery/ folder. Standard library only.
 """
 from __future__ import annotations
@@ -1120,10 +1125,122 @@ def check_agent_setup_pins(root, cfg):
     return True, "%d tool pin(s) match CI" % len(items) if items else "no tool pins found", items
 
 
+# --- stale PRs and branches (DL450, D406) ------------------------------------------------------------
+
+STALE_CACHE = os.path.join(".delivery", "stale-cache.json")
+STALE_FIX = "python3 scripts/delivery/cleanup.py --sweep"
+_TASK_RE = re.compile(r"[A-Za-z]+\d+")
+
+
+def _keep_patterns(root):
+    """The default keep list plus cleanup.keep_branches of .delivery/config.json (exact names or * globs)."""
+    out = ["ci-pass-records"]
+    try:
+        with open(os.path.join(root, ".delivery", "config.json"), encoding="utf-8") as f:
+            cfg = json.load(f)
+        extra = (cfg.get("cleanup") or {}).get("keep_branches") if isinstance(cfg, dict) else None
+        out += [str(x) for x in extra or [] if isinstance(x, str) and x]
+    except (OSError, ValueError, AttributeError):
+        pass
+    return out
+
+
+def _kept(name, keep):
+    import fnmatch
+    return any(name == k or ("*" in k and fnmatch.fnmatchcase(name, k)) for k in keep)
+
+
+def _gh_names(root, path, jq, deadline):
+    """Every name a paged `gh api` list gives, or None when gh cannot run, fails or the deadline passes."""
+    import time
+    names = []
+    for page in range(1, 51):
+        left = deadline - time.monotonic()
+        if left <= 0:
+            return None
+        res = H.gh(root, ["api", "%s%sper_page=100&page=%d" % (path, "&" if "?" in path else "?", page), "--jq", jq],
+                   timeout=left)
+        if res is None or res[0] != 0:
+            return None
+        got = [l.strip() for l in res[1].splitlines() if l.strip()]
+        names += got
+        if len(got) < 100:
+            return names
+    return names
+
+
+def stale_counts(root, budget=60.0):
+    """DL450: {"prs": N, "branches": M} of open PRs and remote branches whose task (the leading letters and digits of
+    the branch name) the registry shows Live or Dropped, the keep list skipped; or {"skipped": reason}. Never raises."""
+    import time
+    try:
+        import delivery_ledger as L
+        record = L._registry_statuses(root)
+    except Exception:  # noqa: BLE001
+        record = None
+    if not record:
+        return {"skipped": "no project registry (docs/project/registry.json)"}
+    closed = {t for t, s in record.items() if s in ("live", "dropped")}
+    deadline = time.monotonic() + budget
+    res = H.gh(root, ["api", "repos/{owner}/{repo}", "--jq", ".default_branch"], timeout=max(0.1, budget))
+    if res is None:
+        return {"skipped": "gh cannot run"}
+    if res[0] != 0:
+        return {"skipped": "gh cannot read the repository"}
+    keep = _keep_patterns(root) + [res[1].strip() or "main"]
+    prs = _gh_names(root, "repos/{owner}/{repo}/pulls?state=open", ".[].head.ref", deadline)
+    branches = _gh_names(root, "repos/{owner}/{repo}/branches", ".[].name", deadline)
+    if prs is None or branches is None:
+        return {"skipped": "gh could not list the open PRs or the branches in time"}
+
+    def stale(name):
+        m = _TASK_RE.match(name)
+        return bool(m) and m.group(0) in closed and not _kept(name, keep)
+    return {"prs": sum(1 for n in prs if stale(n)), "branches": sum(1 for n in set(branches) if stale(n))}
+
+
+def write_stale_cache(root, counts):
+    """Best effort: keep the counts with the time, for the SessionStart hook."""
+    try:
+        import delivery_ledger as L
+        data = dict(counts, at=L.iso())
+        path = os.path.join(root, STALE_CACHE)
+        tmp = path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(data, f)
+        os.replace(tmp, path)
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def stale_line(counts):
+    """The WARN text for counts above zero, else None."""
+    if not isinstance(counts, dict) or "skipped" in counts:
+        return None
+    prs, branches = int(counts.get("prs") or 0), int(counts.get("branches") or 0)
+    if prs + branches <= 0:
+        return None
+    return "%d open PRs and %d branches belong to Live or Dropped tasks" % (prs, branches)
+
+
+def check_stale_prs_branches(root, cfg):
+    """DL450 (D406): WARN with the counts and the fix when open PRs or branches belong to Live or Dropped tasks.
+    No gh or no registry: an ok row that says it was skipped and why. Never fails."""
+    counts = stale_counts(root)
+    if "skipped" in counts:
+        return True, "skipped: " + counts["skipped"]
+    write_stale_cache(root, counts)
+    line = stale_line(counts)
+    if line:
+        return True, "WARN %s. Fix: %s" % (line, STALE_FIX)
+    return True, "no open PRs or branches of Live or Dropped tasks"
+
+
 CHECKS = (("config", check_config), ("gh", check_gh), ("tz", check_tz), ("tz-match", check_tz_match), ("hooks", check_hooks), ("ledger", check_ledger),
           ("ci", check_ci), ("rust", check_rust),
           ("scripts", check_scripts), ("fail-fast", check_fail_fast), ("ci-filters", check_ci_filters), ("unmapped", check_unmapped), ("affected-targets", check_affected_targets), ("plugins", check_plugins),
-          ("gate-steps", check_gate_steps), ("stack", check_stack), ("agent-setup-pins", check_agent_setup_pins))
+          ("gate-steps", check_gate_steps), ("stack", check_stack), ("agent-setup-pins", check_agent_setup_pins),
+          ("stale-prs-branches", check_stale_prs_branches))
 
 
 def run_checks(root):
