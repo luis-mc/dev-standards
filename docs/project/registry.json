@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-04T11:15+00:00",
+  "updated": "2026-12-04T11:16+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -8653,7 +8653,32 @@
           "end": "2026-12-04T11:55+00:00"
         }
       ],
-      "pr": 335
+      "pr": 335,
+      "ci_runs": {
+        "fetched_at": "2026-12-04T11:16+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "running",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47323550737",
+            "created": "2026-12-04T11:15:25Z",
+            "updated": "2026-12-04T11:15:49Z",
+            "branch": "DL447-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47323550441",
+            "created": "2026-12-04T11:15:25Z",
+            "updated": "2026-12-04T11:15:46Z",
+            "branch": "DL447-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          }
+        ]
+      }
     },
     {
       "id": "DL448",
@@ -8666,7 +8691,7 @@
       "changed": "2026-12-04T11:15+00:00",
       "rides": "DL447",
       "ci_runs": {
-        "fetched_at": "2026-12-04T11:02+00:00",
+        "fetched_at": "2026-12-04T11:16+00:00",
         "runs": [
           {
             "name": "secret-scan",
@@ -8687,6 +8712,116 @@
             "branch": "DL448-cleanup-close",
             "event": "pull_request",
             "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47321814134",
+            "created": "2026-12-04T11:04:26Z",
+            "updated": "2026-12-04T11:04:28Z",
+            "branch": "DL448-cleanup-close",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47321814100",
+            "created": "2026-12-04T11:04:26Z",
+            "updated": "2026-12-04T11:04:27Z",
+            "branch": "DL448-cleanup-close",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47321999358",
+            "created": "2026-12-04T11:05:35Z",
+            "updated": "2026-12-04T11:05:37Z",
+            "branch": "DL448-cleanup-close",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47321999344",
+            "created": "2026-12-04T11:05:35Z",
+            "updated": "2026-12-04T11:05:38Z",
+            "branch": "DL448-cleanup-close",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47322119861",
+            "created": "2026-12-04T11:06:21Z",
+            "updated": "2026-12-04T11:10:13Z",
+            "branch": "DL448-cleanup-close",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47322131291",
+            "created": "2026-12-04T11:06:25Z",
+            "updated": "2026-12-04T11:06:27Z",
+            "branch": "DL448-cleanup-close",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47322131237",
+            "created": "2026-12-04T11:06:25Z",
+            "updated": "2026-12-04T11:06:26Z",
+            "branch": "DL448-cleanup-close",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47322203290",
+            "created": "2026-12-04T11:06:53Z",
+            "updated": "2026-12-04T11:06:54Z",
+            "branch": "DL448-cleanup-close",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47322203277",
+            "created": "2026-12-04T11:06:53Z",
+            "updated": "2026-12-04T11:07:03Z",
+            "branch": "DL448-cleanup-close",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47322941196",
+            "created": "2026-12-04T11:11:36Z",
+            "updated": "2026-12-04T11:11:37Z",
+            "branch": "DL448-cleanup-close",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47322941167",
+            "created": "2026-12-04T11:11:36Z",
+            "updated": "2026-12-04T11:11:37Z",
+            "branch": "DL448-cleanup-close",
+            "event": "pull_request",
+            "kind": "branch"
           }
         ]
       }
@@ -8702,7 +8837,7 @@
       "changed": "2026-12-04T11:15+00:00",
       "rides": "DL447",
       "ci_runs": {
-        "fetched_at": "2026-12-04T11:02+00:00",
+        "fetched_at": "2026-12-04T11:16+00:00",
         "runs": [
           {
             "name": "secret-scan",
@@ -8723,6 +8858,116 @@
             "branch": "DL449-join-closes-prs",
             "event": "pull_request",
             "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47321503570",
+            "created": "2026-12-04T11:02:26Z",
+            "updated": "2026-12-04T11:02:27Z",
+            "branch": "DL449-join-closes-prs",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47321503478",
+            "created": "2026-12-04T11:02:26Z",
+            "updated": "2026-12-04T11:02:33Z",
+            "branch": "DL449-join-closes-prs",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47321619915",
+            "created": "2026-12-04T11:03:11Z",
+            "updated": "2026-12-04T11:03:22Z",
+            "branch": "DL449-join-closes-prs",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47321619851",
+            "created": "2026-12-04T11:03:11Z",
+            "updated": "2026-12-04T11:03:12Z",
+            "branch": "DL449-join-closes-prs",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47321808786",
+            "created": "2026-12-04T11:04:24Z",
+            "updated": "2026-12-04T11:08:14Z",
+            "branch": "DL449-join-closes-prs",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47321810739",
+            "created": "2026-12-04T11:04:25Z",
+            "updated": "2026-12-04T11:04:27Z",
+            "branch": "DL449-join-closes-prs",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47321810616",
+            "created": "2026-12-04T11:04:25Z",
+            "updated": "2026-12-04T11:04:26Z",
+            "branch": "DL449-join-closes-prs",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47321859877",
+            "created": "2026-12-04T11:04:44Z",
+            "updated": "2026-12-04T11:04:46Z",
+            "branch": "DL449-join-closes-prs",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47321859859",
+            "created": "2026-12-04T11:04:44Z",
+            "updated": "2026-12-04T11:04:45Z",
+            "branch": "DL449-join-closes-prs",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47322453728",
+            "created": "2026-12-04T11:08:28Z",
+            "updated": "2026-12-04T11:08:29Z",
+            "branch": "DL449-join-closes-prs",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47322453558",
+            "created": "2026-12-04T11:08:28Z",
+            "updated": "2026-12-04T11:08:29Z",
+            "branch": "DL449-join-closes-prs",
+            "event": "pull_request",
+            "kind": "branch"
           }
         ]
       }
@@ -8738,7 +8983,7 @@
       "changed": "2026-12-04T11:15+00:00",
       "rides": "DL447",
       "ci_runs": {
-        "fetched_at": "2026-12-04T11:02+00:00",
+        "fetched_at": "2026-12-04T11:16+00:00",
         "runs": [
           {
             "name": "secret-scan",
@@ -8756,6 +9001,76 @@
             "url": "https://github.com/luis-mc/dev-standards/actions/runs/47321423057",
             "created": "2026-12-04T11:01:54Z",
             "updated": "2026-12-04T11:01:56Z",
+            "branch": "DL450-stale-report",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47321887370",
+            "created": "2026-12-04T11:04:55Z",
+            "updated": "2026-12-04T11:04:56Z",
+            "branch": "DL450-stale-report",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47321887349",
+            "created": "2026-12-04T11:04:55Z",
+            "updated": "2026-12-04T11:04:56Z",
+            "branch": "DL450-stale-report",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "failed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47322075914",
+            "created": "2026-12-04T11:06:04Z",
+            "updated": "2026-12-04T11:09:18Z",
+            "branch": "DL450-stale-report",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47322086411",
+            "created": "2026-12-04T11:06:08Z",
+            "updated": "2026-12-04T11:06:18Z",
+            "branch": "DL450-stale-report",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47322086376",
+            "created": "2026-12-04T11:06:08Z",
+            "updated": "2026-12-04T11:06:09Z",
+            "branch": "DL450-stale-report",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47322781295",
+            "created": "2026-12-04T11:10:34Z",
+            "updated": "2026-12-04T11:10:35Z",
+            "branch": "DL450-stale-report",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47322781244",
+            "created": "2026-12-04T11:10:34Z",
+            "updated": "2026-12-04T11:10:35Z",
             "branch": "DL450-stale-report",
             "event": "pull_request",
             "kind": "branch"
