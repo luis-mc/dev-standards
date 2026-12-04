@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Remove what a merged train leaves behind (STACKSPEC 13.6, last bullet).
 
-    cleanup.py [--pr N] [--remote origin] [--local] [--remote-only] [--dry-run] [--json] [--delivery-log] [--repo OWNER/NAME]
+    cleanup.py [--pr N] [--sweep] [--remote origin] [--local] [--remote-only] [--dry-run] [--json] [--delivery-log] [--repo OWNER/NAME]
 
 A branch is FINISHED when it is not the default branch, has no open pull
 request, and either (a) a pull request with it as head is merged, or (b) it is
@@ -61,16 +61,35 @@ branch whose upstream is gone from the remote is listed as `would delete (needs 
 to confirm)`, the others as kept. --dry-run changes nothing except what a
 `git fetch` brings in.
 
+CLOSE (--pr N, not --local; DL448): the open pull requests whose base is the merged pull
+request's head branch are closed with `gh pr close <n> --delete-branch`, never with a
+comment. Their head branches are then finished. A head on the keep list (below) is closed
+without --delete-branch. A gh error keeps the pull request and prints a row.
+
+SWEEP (--sweep, also run by --pr N; not --local; DL448): a remote branch whose task (the
+leading [A-Za-z]+<digits> of its name) is Live or Dropped in docs/project/registry.json is
+removed. Live: deleted when it has no open pull request. Dropped: its open pull requests are
+closed as above, else it is deleted. Before the pull requests INTO a swept branch are closed
+(or the branch deleted under them), its changes must be on the default branch: no diff
+with <remote>/<default>, or every path changed since the merge base has the same content
+there. Otherwise the branch and those pull requests stay: `kept: N file(s) not on <default>`.
+The KEEP LIST is never touched: the default branch, ci-pass-records, every name or `*` glob
+in `cleanup.keep_branches` of .delivery/config.json, and every branch an artifact links to
+(`refs/heads/<name>` or `/tree/<name>` in a file under docs/project/ or
+.claude/artifacts-publish/). Without the project record the sweep does nothing and says so.
+
 One row per branch: `deleted`, `would delete`, `would delete (needs gh to
-confirm)`, `kept: <reason>` or `failed: ...`.
+confirm)`, `kept: <reason>`, `failed: ...`, `pr #N closed` or `would close pr #N`.
 Exit: 0 it ran (kept branches are not a failure), 1 a deletion failed, 2 usage,
 no repository, or it could not decide.
 """
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import json
 import os
+import re
 import subprocess
 import sys
 from dataclasses import dataclass, field
@@ -96,6 +115,12 @@ except ImportError:
 PR_FIELDS = "number,state,baseRefName,headRefOid,mergedAt"
 MAX_PRS = "200"
 NEEDS_GH = "needs gh to confirm"  # the detail of a branch that only gh can say is finished
+OPEN_FIELDS = "number,state,headRefName,headRefOid,baseRefName"
+REGISTRY = Path("docs/project/registry.json")  # the project record: task ID -> status
+ARTIFACT_DIRS = (Path("docs/project"), Path(".claude/artifacts-publish"))
+TASK_RE = re.compile(r"^[A-Za-z]+\d+")
+LINK_RE = re.compile(r"(?:refs/heads/|/tree/)([A-Za-z0-9._/-]+)")
+SWEEP_STATES = ("Live", "Dropped")
 
 
 class GhError(Exception):
@@ -137,6 +162,34 @@ def pr_list(repo: str | None, *, head: str | None = None, base: str | None = Non
     return data
 
 
+def open_prs(repo: str | None, *, head: str | None = None, base: str | None = None) -> list[dict]:
+    """The open pull requests with this head or into this base."""
+    args = ["pr", "list", "--state", "open", "--limit", MAX_PRS, "--json", OPEN_FIELDS]
+    args += ["--head", head] if head else ["--base", base]
+    data = gh_json(args, repo)
+    if not isinstance(data, list):
+        raise GhError("gh pr list did not return a list")
+    return [p for p in data if isinstance(p, dict) and p.get("state", "OPEN") == "OPEN"
+            and (head is None or p.get("headRefName", head) == head)
+            and (base is None or p.get("baseRefName", base) == base)]
+
+
+def gh_close(number: int, delete_branch: bool, repo: str | None) -> str | None:
+    """Close one pull request. Never with a comment (D406). None on success, else the error."""
+    gh = forge.which()
+    if gh is None:
+        return "gh is not installed"
+    args = ["pr", "close", str(number)] + (["--delete-branch"] if delete_branch else [])
+    try:
+        proc = forge.run(args + (["--repo", repo] if repo else []), prog=gh, text=True, encoding="utf-8",
+                         errors="replace", timeout=120)
+    except (OSError, subprocess.SubprocessError) as exc:
+        return "could not run gh: %s" % exc
+    if proc.returncode != 0:
+        return "gh pr close failed (%d): %s" % (proc.returncode, (proc.stderr or proc.stdout).strip()[:200])
+    return None
+
+
 # --------------------------------------------------------------------------
 # state
 # --------------------------------------------------------------------------
@@ -174,6 +227,8 @@ class Ctx:
         self.verdicts: dict[str, Verdict] = {}
         self.remote_heads: dict[str, str] | None = {}
         self.result_refs: set[str] = set()
+        self.keep_globs: list[str] = []  # cleanup.keep_branches of .delivery/config.json
+        self.linked: set[str] | None = None  # branches an artifact links to (read once)
 
     def git(self, args: list[str], **kw):
         return dc.run_git(args, cwd=self.root, check=False, **kw)
@@ -398,6 +453,26 @@ def push_delete(ctx: Ctx, ref: str) -> str | None:
     return p.stderr.strip().splitlines()[-1] if p.stderr.strip() else "push failed"
 
 
+def delete_remote(ctx: Ctx, branch: str, row: Row) -> None:
+    """Delete the remote branch, its gate-result ref and its pass records. RuntimeError on failure."""
+    heads = ctx.remote_heads or {}
+    for ref, here in (("refs/heads/" + branch, branch in heads),
+                      (dc.RESULT_REF_PREFIX + branch, branch in ctx.result_refs)):
+        if not here:
+            continue
+        if not ctx.dry:
+            err = push_delete(ctx, ref)
+            if err:
+                raise RuntimeError("could not delete %s: %s" % (ref, err))
+        row.removed.append("remote branch" if ref.startswith("refs/heads/") else "gate-result ref")
+        if ref.startswith("refs/heads/") and not ctx.dry and pass_records is not None:
+            n, perr = pass_records.drop_branch(ctx.root, ctx.remote, pass_records.RECORDS_BRANCH, branch)
+            if n:
+                row.removed.append("%d pass record(s)" % n)
+            if perr:
+                dc.eprint("cleanup: warning: pass records of %s not removed: %s" % (branch, perr))
+
+
 def list_worktrees(ctx: Ctx) -> list[Worktree]:
     out = dc.git(["worktree", "list", "--porcelain"], cwd=ctx.root, check=False)
     trees: list[Worktree] = []
@@ -512,6 +587,193 @@ def fresh_reason(ctx: Ctx, branch: str, since: int, running: set[str]) -> str | 
     if branch in running:
         return "a running agent in the ledger works on it"
     return None
+
+
+# --------------------------------------------------------------------------
+# close and sweep (DL448)
+# --------------------------------------------------------------------------
+
+def read_config(root: Path) -> dict:
+    try:
+        data = json.loads((root / ".delivery" / "config.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def config_keep_branches(root: Path) -> list[str]:
+    """`cleanup.keep_branches` of .delivery/config.json: exact names or `*` globs."""
+    section = read_config(root).get("cleanup")
+    keep = section.get("keep_branches") if isinstance(section, dict) else None
+    return [k for k in keep if isinstance(k, str) and k] if isinstance(keep, list) else []
+
+
+def artifact_links(root: Path) -> set[str]:
+    """Every name (and each of its `/` prefixes) that a file under docs/project/ or
+    .claude/artifacts-publish/ links as `refs/heads/<name>` or `/tree/<name>`."""
+    found: set[str] = set()
+    for rel in ARTIFACT_DIRS:
+        base = root / rel
+        if not base.is_dir():
+            continue
+        for dirpath, _dirs, files in os.walk(base):
+            for name in files:
+                try:
+                    text = (Path(dirpath) / name).read_bytes().decode("utf-8", errors="ignore")
+                except OSError:
+                    continue
+                for m in LINK_RE.finditer(text):
+                    parts = m.group(1).strip("/.").split("/")
+                    for i in range(1, len(parts) + 1):
+                        found.add("/".join(parts[:i]))
+    return found
+
+
+def keep_reason(ctx: Ctx, branch: str) -> str | None:
+    """Why a branch is on the keep list, or None."""
+    if branch in ctx.protected or branch == ctx.default:
+        return "default branch"
+    if branch == "ci-pass-records" or (pass_records is not None and branch == pass_records.RECORDS_BRANCH):
+        return "keep list: pass records"
+    for pat in ctx.keep_globs:
+        if branch == pat or fnmatch.fnmatchcase(branch, pat):
+            return "keep list: %s" % pat
+    if ctx.linked is None:
+        ctx.linked = artifact_links(ctx.root)
+    if branch in ctx.linked:
+        return "keep list: an artifact links to it"
+    return None
+
+
+def task_states(root: Path) -> dict[str, str] | None:
+    """Task ID -> status from the project record; None when it is missing or unreadable."""
+    try:
+        data = json.loads((root / REGISTRY).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    tasks = data.get("tasks") if isinstance(data, dict) else None
+    if not isinstance(tasks, list):
+        return None
+    return {t["id"]: str(t.get("status", "")) for t in tasks
+            if isinstance(t, dict) and isinstance(t.get("id"), str)}
+
+
+def not_on_default(ctx: Ctx, branch: str) -> int | None:
+    """How many files of `branch` (on the remote) differ from the default branch: 0 when its
+    changes are there (no diff, or a squash merge brought every changed path over). None:
+    it cannot be told, which counts as not on the default branch."""
+    d = "refs/remotes/%s/%s" % (ctx.remote, ctx.default)
+    b = "refs/remotes/%s/%s" % (ctx.remote, branch)
+    if dc.rev(d, ctx.root) is None or dc.rev(b, ctx.root) is None:
+        return None
+    if ctx.git(["diff", "--quiet", d, b]).returncode == 0:
+        return 0
+    p = ctx.git(["diff", "--name-only", "-z", "%s...%s" % (d, b)])
+    if p.returncode != 0:
+        return None
+    differ = 0
+    for path in [x for x in p.stdout.split("\0") if x]:
+        ours = ctx.git(["rev-parse", "--verify", "--quiet", "%s:%s" % (b, path)]).stdout.strip()
+        theirs = ctx.git(["rev-parse", "--verify", "--quiet", "%s:%s" % (d, path)]).stdout.strip()
+        if ours != theirs:
+            differ += 1
+    return differ
+
+
+def close_prs(ctx: Ctx, prs: list[dict], rows: list[Row]) -> tuple[dict[str, str], bool]:
+    """Close each pull request with --delete-branch (without it when the head is on the keep
+    list). Returns ({closed head branch: its head sha}, every close worked)."""
+    closed: dict[str, str] = {}
+    ok = True
+    for p in prs:
+        number, headname = p.get("number"), p.get("headRefName") or ""
+        if not isinstance(number, int):
+            continue
+        keep = keep_reason(ctx, headname) if headname else "no head branch"
+        row = Row(headname or "pr-%d" % number)
+        rows.append(row)
+        if ctx.dry:
+            row.status = "would close pr #%d" % number
+            row.detail = "branch kept: %s" % keep if keep else "and delete the branch"
+            if not keep:
+                closed[headname] = p.get("headRefOid") or ""
+            continue
+        err = gh_close(number, not keep, ctx.repo)
+        if err:
+            row.status, row.detail = "kept", "pull request #%d not closed: %s" % (number, err)
+            ok = False
+            continue
+        row.status = "pr #%d closed" % number
+        row.detail = "branch kept: %s" % keep if keep else "branch deleted"
+        if not keep:
+            closed[headname] = p.get("headRefOid") or ""
+    return closed, ok
+
+
+def close_merged_head(ctx: Ctx, head_branch: str, rows: list[Row]) -> dict[str, str]:
+    """Item 1: close the open pull requests into the merged pull request's head branch."""
+    if not head_branch or head_branch in ctx.protected:
+        return {}
+    try:
+        prs = open_prs(ctx.repo, base=head_branch)
+    except GhError as exc:
+        rows.append(Row(head_branch, "kept", "open pull requests into it not read: %s" % exc))
+        return {}
+    closed, _ = close_prs(ctx, prs, rows)
+    return closed
+
+
+def sweep(ctx: Ctx, skip: set[str]) -> list[Row]:
+    """Remove remote branches of Live tasks with no open pull request and of Dropped tasks.
+    Returns the rows it made; a branch in `skip` was settled already."""
+    states = task_states(ctx.root)
+    if states is None:
+        dc.eprint("cleanup: sweep: no project record (%s); nothing swept" % REGISTRY.as_posix())
+        return []
+    made: list[Row] = []
+    for branch in sorted(set(ctx.remote_heads or {}) - skip):
+        if branch in ctx.protected or branch == ctx.default:
+            continue
+        m = TASK_RE.match(branch)
+        status = states.get(m.group(0)) if m else None
+        if status not in SWEEP_STATES:
+            continue  # not ours to judge: no row (a plain run reports it already)
+        why = keep_reason(ctx, branch)
+        if why:
+            made.append(Row(branch, "kept", why))
+            continue
+        try:
+            own = open_prs(ctx.repo, head=branch)
+            into = open_prs(ctx.repo, base=branch)
+        except GhError as exc:
+            made.append(Row(branch, "kept", "cannot classify (%s)" % exc))
+            continue
+        if own and status == "Live":
+            made.append(Row(branch, "kept", "open pull request #%s" % own[0].get("number")))
+            continue
+        if into:
+            n = not_on_default(ctx, branch)
+            if n != 0:
+                made.append(Row(branch, "kept", "%s file(s) not on %s; pull request(s) %s stay"
+                                % ("?" if n is None else n, ctx.default,
+                                   ", ".join("#%s" % p.get("number") for p in into))))
+                continue
+            _, ok = close_prs(ctx, into, made)
+            if not ok:
+                made.append(Row(branch, "kept", "a pull request into it was not closed"))
+                continue
+        if own:  # Dropped: closing its pull request deletes the branch
+            close_prs(ctx, own, made)
+            continue
+        row = Row(branch)
+        made.append(row)
+        try:
+            delete_remote(ctx, branch, row)
+            row.status = "would delete" if ctx.dry else "deleted"
+            row.detail = "task %s" % status
+        except RuntimeError as exc:
+            row.status, row.detail = "failed", str(exc)
+    return made
 
 
 # --------------------------------------------------------------------------
@@ -631,17 +893,16 @@ def build_parser() -> argparse.ArgumentParser:
                     help="with --pr: never append the delivery log, even when the config turns it on")
     ap.add_argument("--keep-fresh-since", type=int, metavar="EPOCH",
                     help="keep a local branch born after EPOCH or with a running agent in the ledger (join passes its start)")
+    ap.add_argument("--sweep", action="store_true",
+                    help="also remove remote branches of Live tasks with no open pull request and of Dropped tasks "
+                         "(--pr N does this too; cleanup.keep_branches in .delivery/config.json keeps names or globs)")
     ap.add_argument("--repo", metavar="OWNER/NAME", help="repository for gh (default: the current one)")
     return ap
 
 
 def config_delivery_log(root: Path) -> bool:
     """`cleanup.delivery_log` of .delivery/config.json; false when missing or unreadable."""
-    try:
-        data = json.loads((root / ".delivery" / "config.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return False
-    section = data.get("cleanup") if isinstance(data, dict) else None
+    section = read_config(root).get("cleanup")
     return isinstance(section, dict) and section.get("delivery_log") is True
 
 
@@ -664,6 +925,7 @@ def main(argv: list[str] | None = None) -> int:
     default = default_branch(root, args.remote)
     ctx = Ctx(root, args.remote, args.repo, default,
               {default} | ({pass_records.RECORDS_BRANCH} if pass_records else set()), args.dry_run)
+    ctx.keep_globs = config_keep_branches(root)
 
     fetch = ["fetch", "--quiet"] + ([] if args.dry_run else ["--prune"]) + [args.remote]
     if ctx.git(fetch).returncode != 0:
@@ -715,6 +977,14 @@ def main(argv: list[str] | None = None) -> int:
     trees = list_worktrees(ctx) if do_local else []
     running = running_agent_branches(root) if args.keep_fresh_since is not None else set()
     rows: list[Row] = []
+    if args.pr is not None and do_remote:
+        # DL448: the drafts into the merged head stay open after a squash merge; close them,
+        # and their head branches are finished with the commit the pull request had
+        for name, sha in close_merged_head(ctx, pr_branch, rows).items():
+            if name and name not in ctx.protected:
+                ctx.verdicts[name] = Verdict(True, "pull request into %s closed" % pr_branch, [sha] if sha else [])
+                if name not in candidates:
+                    candidates.append(name)
     for branch in candidates:
         row = Row(branch)
         rows.append(row)
@@ -746,21 +1016,7 @@ def main(argv: list[str] | None = None) -> int:
         verb = "would delete" if ctx.dry else "deleted"
         try:
             if do_remote:
-                for ref, here in (("refs/heads/" + branch, branch in heads),
-                                  (dc.RESULT_REF_PREFIX + branch, branch in ctx.result_refs)):
-                    if not here:
-                        continue
-                    if not ctx.dry:
-                        err = push_delete(ctx, ref)
-                        if err:
-                            raise RuntimeError("could not delete %s: %s" % (ref, err))
-                    row.removed.append("remote branch" if ref.startswith("refs/heads/") else "gate-result ref")
-                    if ref.startswith("refs/heads/") and not ctx.dry and pass_records is not None:
-                        n, perr = pass_records.drop_branch(ctx.root, ctx.remote, pass_records.RECORDS_BRANCH, branch)
-                        if n:
-                            row.removed.append("%d pass record(s)" % n)
-                        if perr:
-                            dc.eprint("cleanup: warning: pass records of %s not removed: %s" % (branch, perr))
+                delete_remote(ctx, branch, row)
             if do_local and args.keep_fresh_since is not None and branch in local_branches:
                 fresh = fresh_reason(ctx, branch, args.keep_fresh_since, running)
                 if fresh:
@@ -777,6 +1033,12 @@ def main(argv: list[str] | None = None) -> int:
                 row.detail = "already gone"
         except RuntimeError as exc:
             row.status, row.detail = "failed", str(exc)
+
+    if do_remote and (args.pr is not None or args.sweep):
+        settled = {r.branch for r in rows if r.status != "kept"}
+        swept = sweep(ctx, settled)
+        seen = {r.branch for r in swept}  # the sweep's row replaces a plain "kept" row
+        rows = [r for r in rows if not (r.status == "kept" and r.branch in seen)] + swept
 
     if want_log and log_info is not None:
         try:
