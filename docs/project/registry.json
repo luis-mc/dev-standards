@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-04T11:16+00:00",
+  "updated": "2026-12-04T11:21+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -8624,12 +8624,11 @@
       "id": "DL447",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "RELEASE: close stale PRs and branches by itself",
       "detail": "Owner approved 4 Dec (D404-D406): cleanup closes PRs of a merged release, sweeps stale branches, join closes task PRs, doctor check.",
-      "expected": "04 Dec ~11:55",
-      "changed": "2026-12-04T11:15+00:00",
-      "expected_basis": "CI on PR 335 about 25 min from 11:16",
+      "expected": "04 Dec",
+      "changed": "2026-12-04T11:21+00:00",
       "release": 223,
       "phases": [
         {
@@ -8684,11 +8683,11 @@
       "id": "DL448",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Built",
+      "status": "Live",
       "item": "Cleanup: close release PRs, sweep stale branches",
       "detail": "cleanup.py closes open PRs on a merged integration branch with no comment, sweeps Live and Dropped branches, keep list, on-main check.",
       "expected": "04 Dec",
-      "changed": "2026-12-04T11:15+00:00",
+      "changed": "2026-12-04T11:20+00:00",
       "rides": "DL447",
       "ci_runs": {
         "fetched_at": "2026-12-04T11:16+00:00",
@@ -8830,11 +8829,11 @@
       "id": "DL449",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Built",
+      "status": "Live",
       "item": "Join closes task PRs after merging them",
       "detail": "join.py closes each task PR with --delete-branch right after the local merge.",
       "expected": "04 Dec",
-      "changed": "2026-12-04T11:15+00:00",
+      "changed": "2026-12-04T11:21+00:00",
       "rides": "DL447",
       "ci_runs": {
         "fetched_at": "2026-12-04T11:16+00:00",
@@ -8976,11 +8975,11 @@
       "id": "DL450",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Built",
+      "status": "Live",
       "item": "Doctor check, summary flag, Live ledger rows",
       "detail": "doctor counts stale PRs and branches, SessionStart flags them, agent-check closes rows of Live tasks.",
       "expected": "04 Dec",
-      "changed": "2026-12-04T11:15+00:00",
+      "changed": "2026-12-04T11:21+00:00",
       "rides": "DL447",
       "ci_runs": {
         "fetched_at": "2026-12-04T11:16+00:00",
