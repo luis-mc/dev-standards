@@ -1019,6 +1019,45 @@ def stale_agents(root, record=None, led: dict | None = None) -> list:
         return []
 
 
+RECORD_CLOSE = {"live": "task-live", "dropped": "task-dropped"}
+
+
+def close_by_record(led: dict, record: dict | None) -> list:
+    """DL450 (D405): mark each open agent row done whose task the registry shows Live or Dropped:
+    done_by task-live or task-dropped, done_at, needs_check false, event agent.closed_by_record.
+    `record` is {task: status} from the registry; None or empty changes nothing. A row reopened with
+    agent-check --reopen (it carries reopened_at) is left open. Returns the closed rows."""
+    if not record:
+        return []
+    status = {str(k): str(v).lower() for k, v in record.items()}
+    out = []
+    for a in led.get("agents") or []:
+        if not isinstance(a, dict) or not a.get("task") or a.get("state") in _AGENT_DONE or a.get("reopened_at"):
+            continue
+        by = RECORD_CLOSE.get(status.get(str(a["task"])))
+        if not by:
+            continue
+        a["state"], a["done_by"], a["needs_check"], a["done_at"] = "done", by, False, iso()
+        add_event(led, "agent.closed_by_record", str(a["task"]), by)
+        out.append(a)
+    return out
+
+
+def close_by_record_on_disk(root) -> list:
+    """DL450: close_by_record on the ledger file with the registry of `root`. No registry: nothing.
+    Returns [{task, id, done_by}] of the rows it closed."""
+    record = _registry_statuses(root)
+    if not record:
+        return []
+    box = []
+
+    def fn(led):
+        box.extend({"task": str(a.get("task")), "id": a.get("id") or "-", "done_by": a["done_by"]}
+                   for a in close_by_record(led, record))
+    update(root, fn)
+    return box
+
+
 def _run_cmd(argv, root, timeout=25):
     """DL303: stdout of a command, None on any failure. Tests replace this with a fake. A forge argv goes through forge."""
     args = forge.args_of(argv)
@@ -1077,6 +1116,7 @@ def _agent_reopen(root, args) -> int:
             a.pop(k, None)
         a["needs_check"] = False
         a["last_checked"] = iso()
+        a["reopened_at"] = a["last_checked"]   # DL450: close_by_record leaves a reopened row open
         add_event(led, "agent.reopened", str(a.get("task") or a.get("id") or ""), "delivery_ledger")
     update(root, fn)
     print("agent %s is already open" % key if box.get("open") else "agent %s reopened" % key)
@@ -1089,11 +1129,15 @@ def _cmd_agent_check(root, args) -> int:
     box = {}
     if getattr(args, "reopen", None):
         return _agent_reopen(root, args)
-    rows = [a for a in load(root)["agents"] if a.get("state") not in _AGENT_DONE and _agent_matches(a, str(args.agent))]
+    record = _registry_statuses(root)      # DL450: rows of Live or Dropped tasks close first
+    seen = load(root)
+    close_by_record(seen, record)          # in memory only: the write is in fn below
+    rows = [a for a in seen["agents"] if a.get("state") not in _AGENT_DONE and _agent_matches(a, str(args.agent))]
     live_at, source = agent_liveness(root, rows[0], getattr(args, "last_event_at", None)) if rows else (None, "none")
 
     def fn(led):
         key = str(args.agent)
+        close_by_record(led, record)
         rows = [a for a in led["agents"] if a.get("state") not in _AGENT_DONE and _agent_matches(a, key)]
         if not rows:
             if any(a.get("state") in _AGENT_DONE and _agent_matches(a, key) for a in led["agents"]):

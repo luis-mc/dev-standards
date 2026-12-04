@@ -47,14 +47,14 @@ class StaleAgents(unittest.TestCase):
 
     def test_session_summary(self):
         root = make_root()
-        registry(root, [{"id": "T1", "status": "Live"}])
+        registry(root, [{"id": "T1", "status": "Built"}])  # DL450: a Live task's row is closed, not listed
         led = L.empty_ledger()
         led["agents"] = [{"task": "T1", "id": "a1", "state": "running"}]
         lines = S.summary(root, {"check_min": 60}, led, S.H.now())
         text = "\n".join(lines)
         self.assertIn("Needing a check", text)
         self.assertIn("a1", text)
-        self.assertIn("Live", text)
+        self.assertIn("Built", text)
         self.assertIn("agent-done a1 --by session --result", text)
 
     def test_session_summary_silent_without_record(self):
