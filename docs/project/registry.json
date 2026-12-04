@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-04T11:02+00:00",
+  "updated": "2026-12-04T11:15+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -8627,43 +8627,43 @@
       "status": "Running",
       "item": "RELEASE: close stale PRs and branches by itself",
       "detail": "Owner approved 4 Dec (D404-D406): cleanup closes PRs of a merged release, sweeps stale branches, join closes task PRs, doctor check.",
-      "expected": "04 Dec ~12:25",
-      "changed": "2026-12-04T10:59+00:00",
-      "expected_basis": "agents about 30 min from 11:10, then join, CI about 25 min",
+      "expected": "04 Dec ~11:55",
+      "changed": "2026-12-04T11:15+00:00",
+      "expected_basis": "CI on PR 335 about 25 min from 11:16",
       "release": 223,
       "phases": [
         {
           "name": "agents",
-          "start": "2026-12-04T11:10+00:00",
-          "end": "2026-12-04T11:40+00:00"
+          "start": "2026-12-04T11:01+00:00",
+          "end": "2026-12-04T11:15+00:00"
         },
         {
           "name": "join",
-          "start": "2026-12-04T11:40+00:00",
-          "end": "2026-12-04T11:55+00:00"
+          "start": "2026-12-04T11:15+00:00",
+          "end": "2026-12-04T11:25+00:00"
         },
         {
           "name": "ci",
-          "start": "2026-12-04T11:55+00:00",
-          "end": "2026-12-04T12:20+00:00"
+          "start": "2026-12-04T11:25+00:00",
+          "end": "2026-12-04T11:50+00:00"
         },
         {
           "name": "merge",
-          "start": "2026-12-04T12:20+00:00",
-          "end": "2026-12-04T12:25+00:00"
+          "start": "2026-12-04T11:50+00:00",
+          "end": "2026-12-04T11:55+00:00"
         }
-      ]
+      ],
+      "pr": 335
     },
     {
       "id": "DL448",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Built",
       "item": "Cleanup: close release PRs, sweep stale branches",
       "detail": "cleanup.py closes open PRs on a merged integration branch with no comment, sweeps Live and Dropped branches, keep list, on-main check.",
-      "expected": "04 Dec ~11:40",
-      "changed": "2026-12-04T10:59+00:00",
-      "expected_basis": "cloud agent about 30 min from 11:10",
+      "expected": "04 Dec",
+      "changed": "2026-12-04T11:15+00:00",
       "rides": "DL447",
       "ci_runs": {
         "fetched_at": "2026-12-04T11:02+00:00",
@@ -8695,12 +8695,11 @@
       "id": "DL449",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Built",
       "item": "Join closes task PRs after merging them",
       "detail": "join.py closes each task PR with --delete-branch right after the local merge.",
-      "expected": "04 Dec ~11:40",
-      "changed": "2026-12-04T10:59+00:00",
-      "expected_basis": "cloud agent about 30 min from 11:10",
+      "expected": "04 Dec",
+      "changed": "2026-12-04T11:15+00:00",
       "rides": "DL447",
       "ci_runs": {
         "fetched_at": "2026-12-04T11:02+00:00",
@@ -8732,12 +8731,11 @@
       "id": "DL450",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Built",
       "item": "Doctor check, summary flag, Live ledger rows",
       "detail": "doctor counts stale PRs and branches, SessionStart flags them, agent-check closes rows of Live tasks.",
-      "expected": "04 Dec ~11:40",
-      "changed": "2026-12-04T10:59+00:00",
-      "expected_basis": "cloud agent about 30 min from 11:10",
+      "expected": "04 Dec",
+      "changed": "2026-12-04T11:15+00:00",
       "rides": "DL447",
       "ci_runs": {
         "fetched_at": "2026-12-04T11:02+00:00",
