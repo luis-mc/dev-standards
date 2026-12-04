@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-04T10:59+00:00",
+  "updated": "2026-12-04T11:02+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -8664,7 +8664,32 @@
       "expected": "04 Dec ~11:40",
       "changed": "2026-12-04T10:59+00:00",
       "expected_basis": "cloud agent about 30 min from 11:10",
-      "rides": "DL447"
+      "rides": "DL447",
+      "ci_runs": {
+        "fetched_at": "2026-12-04T11:02+00:00",
+        "runs": [
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47321421147",
+            "created": "2026-12-04T11:01:54Z",
+            "updated": "2026-12-04T11:01:55Z",
+            "branch": "DL448-cleanup-close",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47321421122",
+            "created": "2026-12-04T11:01:54Z",
+            "updated": "2026-12-04T11:01:55Z",
+            "branch": "DL448-cleanup-close",
+            "event": "pull_request",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DL449",
@@ -8676,7 +8701,32 @@
       "expected": "04 Dec ~11:40",
       "changed": "2026-12-04T10:59+00:00",
       "expected_basis": "cloud agent about 30 min from 11:10",
-      "rides": "DL447"
+      "rides": "DL447",
+      "ci_runs": {
+        "fetched_at": "2026-12-04T11:02+00:00",
+        "runs": [
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47321420357",
+            "created": "2026-12-04T11:01:53Z",
+            "updated": "2026-12-04T11:01:54Z",
+            "branch": "DL449-join-closes-prs",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47321420312",
+            "created": "2026-12-04T11:01:53Z",
+            "updated": "2026-12-04T11:01:55Z",
+            "branch": "DL449-join-closes-prs",
+            "event": "pull_request",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DL450",
@@ -8688,7 +8738,32 @@
       "expected": "04 Dec ~11:40",
       "changed": "2026-12-04T10:59+00:00",
       "expected_basis": "cloud agent about 30 min from 11:10",
-      "rides": "DL447"
+      "rides": "DL447",
+      "ci_runs": {
+        "fetched_at": "2026-12-04T11:02+00:00",
+        "runs": [
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47321423090",
+            "created": "2026-12-04T11:01:54Z",
+            "updated": "2026-12-04T11:01:55Z",
+            "branch": "DL450-stale-report",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47321423057",
+            "created": "2026-12-04T11:01:54Z",
+            "updated": "2026-12-04T11:01:56Z",
+            "branch": "DL450-stale-report",
+            "event": "pull_request",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DP1",
