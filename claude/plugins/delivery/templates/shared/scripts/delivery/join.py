@@ -25,6 +25,12 @@ fix made after a failed check is not re-gated. gate.json picks the steps ("join"
 false on a step) and may turn the guards off ("join_guards": false). Each step's time is
 printed and written to join-result.json ("quick_check"). --push then pushes INTEGRATION.
 
+DL449: after a successful push (full or partial join), the open pull request of each joined branch is closed
+(`gh pr close`, no comment, the branch kept for cleanup) and listed in join-result.json ("closed_prs").
+A pull request based on the default branch is never closed. A forge failure prints
+`join: could not close PR for <branch>: <reason>` and changes neither the exit code nor the push.
+Without --push nothing is closed.
+
 --ci-gate (or "ci_gate": true in gate.json; DELIVERYSPEC DL-81, DL-83) is the light join of urgent work at code
 push: a branch whose agent's gate is its branch CI run (agent_ci.py) needs no gate result, so it is joined as
 soon as its code is pushed; a branch that does have a gate result is still checked. Without the flag nothing changes.
@@ -83,6 +89,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True  # keep scripts/delivery/ free of __pycache__ (a clean tree is required)
 
 import delivery_common as dc
+import forge  # noqa: E402  the one place that starts the forge program (DS349)
 import gate_verify
 
 # The steps of gate.json the light check runs, by name; a step's own "join": true/false wins.
@@ -101,6 +108,35 @@ def write_join_result(root: Path, joined: list[str], stopped_at: str | None, con
 
 
 DOCS_SUMMARIES_PATH = ".delivery/docs-summaries.md"
+
+
+def close_task_prs(root: Path, joined: list[str], default_branch: str) -> list[dict]:
+    """DL449: close the open pull request of each joined branch, after the push of the integration branch.
+
+    The merge is local, so the host never sees it and the task's draft pull request would stay open. It is closed
+    without a comment (a comment speaks in the owner's name) and without deleting the branch (cleanup does that
+    after the release, DL448). A pull request based on the default branch is the release path and is never closed.
+    A branch with no open pull request is skipped. A forge failure prints one line and changes nothing else.
+    Returns [{"branch", "pr"}] for each closed pull request."""
+    closed: list[dict] = []
+    for branch in joined:
+        try:
+            prs = forge.json(["pr", "list", "--head", branch, "--state", "open", "--json", "number,baseRefName"],
+                             cwd=root, timeout=60) or []
+            for pr in prs:
+                if not isinstance(pr, dict) or pr.get("number") is None:
+                    continue
+                if pr.get("baseRefName") == default_branch:
+                    continue
+                p = forge.run(["pr", "close", str(pr["number"])], cwd=root, text=True, timeout=60)
+                if p.returncode != 0:
+                    raise forge.ForgeError((p.stderr or p.stdout or "exit %d" % p.returncode).strip()[:300])
+                closed.append({"branch": branch, "pr": pr["number"]})
+                print("join: closed pull request #%s of %s" % (pr["number"], branch), flush=True)
+        except (forge.ForgeError, OSError, subprocess.TimeoutExpired) as exc:
+            print("join: could not close PR for %s: %s" % (branch, str(exc).strip().splitlines()[0] if str(exc).strip()
+                                                            else type(exc).__name__), flush=True)
+    return closed
 
 
 def find_docs_script(name: str, home: str | None = None, root: Path | None = None) -> Path | None:
@@ -577,6 +613,9 @@ def finish_partial(root: Path, args, into: str, joined: list[str], conflicting: 
                 return dc.EXIT_FAIL
             extra["pushed"] = True
             dc.ledger_record(root, "train_state", branch=into, state="pushed", by="join.py", create=True)
+            if not getattr(args, "dry_run", False):
+                extra["closed_prs"] = close_task_prs(root, joined, dc.load_gate(root)["default_branch"]
+                                                     if (root / dc.GATE_JSON_PATH).is_file() else "main")
             dc.eprint("join: kept the clean merges (%s) and pushed %s; the other branches are left to do"
                       % (", ".join(joined), into))
         else:
@@ -852,6 +891,9 @@ def main(argv: list[str] | None = None) -> int:
             return dc.EXIT_FAIL
         print("join: pushed %s" % into)
         dc.ledger_record(root, "train_state", branch=into, state="pushed", by="join.py", create=True)
+        if not getattr(args, "dry_run", False):
+            extra["closed_prs"] = close_task_prs(root, joined, cfg["default_branch"])
+            write_join_result(root, joined, None, [], extra=extra)
 
     head = dc.rev("HEAD", root)
     for b in joined:
