@@ -971,14 +971,22 @@ details.status-fold.release-group > summary { color: var(--ink); }
 <div class="layout"><nav aria-label="Contents" class="contents"><button class="contents-toggle" id="contents-toggle" type="button" aria-expanded="true" aria-controls="contents-links"><span class="contents-toggle-icon" aria-hidden="true">&lsaquo;</span><span class="contents-toggle-label">Hide contents</span></button><div class="contents-title">Contents</div><div class="contents-links" id="contents-links"><a href="#s0"><b>0</b>Status and checklist</a><a href="#s1"><b>1</b>What and why</a><a href="#s2"><b>2</b>The plan (rewritten prompt)</a><a href="#s3"><b>3</b>Decisions</a><a href="#s4"><b>4</b>History</a></div><button class="theme-toggle" id="theme-toggle" type="button">Light / dark</button></nav><main>
 <header class="artifact-header"><span class="gen-badge" data-gen-state="update">luismc-docs 2.38.0 <span class="gen-flag gen-update">update: 2.38.2</span></span><div class="artifact-kind">Feature artifact &middot; dev-standards</div><h1>Feature: Delivery speed</h1><p>Each delivery layer does only its share, so a finished change goes live sooner</p><div class="artifact-meta">dev-standards &middot; feature artifact</div></header>
 <section id="s0"><h2><span class="section-number">&sect; 0</span>Status and checklist</h2>
-<p class="last-update">Last update: <time datetime="2026-12-03T19:53+00:00">03 Dec 19:53</time> (Lisbon)</p>
+<p class="last-update">Last update: <time datetime="2026-12-04T11:00+00:00">04 Dec 11:00</time> (Lisbon)</p>
 <p class="full-progress-published">Full Progress published: <a href="https://claude.ai/artifact/Niw1dVxGJczpzPrnyg2arv">04 Dec 01:45</a> (Lisbon)</p>
 <p class="lede">Live: RELEASE-156 (luismc-delivery 1.51.0, 20 Nov): red release runs finish, rerun narrowing for every test job, test guardrails G1-G7. Waiting: DL346-DL348 on the new pool (about 23 Nov); then DL349.</p>
 <div class="at-a-glance">
 <details class="glance-group glance-you" data-glance="you" open><summary><span class="glance-label">Needs you</span><span class="fold-count">0 tasks</span></summary>
 <p class="glance-none">Nothing needs you.</p>
 </details>
-<details class="glance-group glance-live" data-glance="live"><summary><span class="glance-label">Live in the last 24 hours</span><span class="fold-count">15 tasks</span></summary>
+<details class="glance-group glance-running" data-glance="running" open><summary><span class="glance-label">Running now</span><span class="fold-count">4 tasks</span></summary>
+<ul>
+<li data-glance-task="DL448"><span class="task-id">DL448</span>Cleanup: close release PRs, sweep stale branches <span class="glance-expected">04 Dec ~11:40</span><span class="glance-basis">cloud agent about 30 min from 11:10</span></li>
+<li data-glance-task="DL449"><span class="task-id">DL449</span>Join closes task PRs after merging them <span class="glance-expected">04 Dec ~11:40</span><span class="glance-basis">cloud agent about 30 min from 11:10</span></li>
+<li data-glance-task="DL450"><span class="task-id">DL450</span>Doctor check, summary flag, Live ledger rows <span class="glance-expected">04 Dec ~11:40</span><span class="glance-basis">cloud agent about 30 min from 11:10</span></li>
+<li data-glance-task="DL447"><span class="task-id">DL447</span><span class="release-name">RELEASE-223</span>RELEASE: close stale PRs and branches by itself <span class="glance-expected">04 Dec ~12:25</span><span class="glance-basis">agents about 30 min from 11:10, then join, CI about 25 min</span></li>
+</ul>
+</details>
+<details class="glance-group glance-live" data-glance="live"><summary><span class="glance-label">Live in the last 24 hours</span><span class="fold-count">13 tasks</span></summary>
 <ul>
 <li data-glance-task="DL441"><span class="task-id">DL441</span><span class="release-name">RELEASE-222</span>RELEASE: ten peer findings (lost work, join, tracker, env)</li>
 <li data-glance-task="DL444"><span class="task-id">DL444</span>join.py: auto-resolve and final checks</li>
@@ -988,12 +996,20 @@ details.status-fold.release-group > summary { color: var(--ink); }
 <li data-glance-task="DL443"><span class="task-id">DL443</span>Watcher: lost-branch check, NOT READY row</li>
 <li data-glance-task="DL440"><span class="task-id">DL440</span>Study: ten peer findings on lost cloud agent work and join tools</li>
 <li data-glance-task="DL435"><span class="task-id">DL435</span><span class="release-name">RELEASE-221</span>RELEASE: four small fixes (routine rows, visuals, placeholder, offer)</li>
-<li class="glance-more">and 7 more</li>
+<li class="glance-more">and 5 more</li>
 </ul>
 </details>
 </div>
-<div class="status-count-tiles"><div class="status-count-tile status-live"><div class="count">430</div><div class="label">tasks live</div></div><div class="status-count-tile status-dropped"><div class="count">16</div><div class="label">tasks dropped</div></div></div>
+<div class="status-count-tiles"><div class="status-count-tile status-live"><div class="count">430</div><div class="label">tasks live</div></div><div class="status-count-tile status-running"><div class="count">4</div><div class="label">tasks running</div></div><div class="status-count-tile status-dropped"><div class="count">16</div><div class="label">tasks dropped</div></div></div>
 <p class="note">Key: <span class="status-chip status-live">Live</span> · <span class="status-chip status-built">Built</span> · <span class="status-chip status-running">Running</span> · <span class="status-chip status-needs-you">Needs you</span> · <span class="status-chip status-waiting">Waiting</span> · <span class="status-chip status-to-do">To do</span> · <span class="status-chip status-on-hold">On hold</span> · <span class="status-chip status-failed">Failed</span> · <span class="status-chip status-dropped">Dropped</span>. Times are Lisbon time; each estimate names what sets it.</p>
+<details class="status-fold" data-group="now" open><summary><strong>Running now and next</strong><span class="fold-count">4 tasks</span></summary>
+<div class="table-scroll"><table class="status-checklist"><colgroup><col class="col-status"><col class="col-item"><col class="col-detail"><col class="col-expected"></colgroup><thead><tr><th>Status</th><th>Item</th><th>Detail</th><th>Expected (Lisbon)</th></tr></thead><tbody>
+<tr data-task="DL448"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL448</span>Cleanup: close release PRs, sweep stale branches<span class="release-line"><span class="release-name">RELEASE-223</span></span></td><td>cleanup.py closes open PRs on a merged integration branch with no comment, sweeps Live and Dropped branches, keep list, on-main check.</td><td>04 Dec ~11:40<span class="expected-basis">cloud agent about 30 min from 11:10</span></td></tr>
+<tr data-task="DL449"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL449</span>Join closes task PRs after merging them<span class="release-line"><span class="release-name">RELEASE-223</span></span></td><td>join.py closes each task PR with --delete-branch right after the local merge.</td><td>04 Dec ~11:40<span class="expected-basis">cloud agent about 30 min from 11:10</span></td></tr>
+<tr data-task="DL450"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL450</span>Doctor check, summary flag, Live ledger rows<span class="release-line"><span class="release-name">RELEASE-223</span></span></td><td>doctor counts stale PRs and branches, SessionStart flags them, agent-check closes rows of Live tasks.</td><td>04 Dec ~11:40<span class="expected-basis">cloud agent about 30 min from 11:10</span></td></tr>
+<tr data-task="DL447"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL447</span><span class="release-name">RELEASE-223</span>RELEASE: close stale PRs and branches by itself</td><td>Owner approved 4 Dec (D404-D406): cleanup closes PRs of a merged release, sweeps stale branches, join closes task PRs, doctor check.</td><td>04 Dec ~12:25<span class="expected-basis">agents about 30 min from 11:10, then join, CI about 25 min</span></td></tr>
+</tbody></table></div>
+</details>
 <details class="status-fold" data-group="built"><summary><strong>Live or built</strong><span class="fold-count">446 tasks</span></summary>
 <div class="table-scroll"><table class="status-checklist"><colgroup><col class="col-status"><col class="col-item"><col class="col-detail"><col class="col-expected"></colgroup><thead><tr><th>Status</th><th>Item</th><th>Detail</th><th>Expected (Lisbon)</th></tr></thead><tbody>
 <tr data-task="DL441"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL441</span><span class="release-name">RELEASE-222</span>RELEASE: ten peer findings (lost work, join, tracker, env)</td><td>Owner approved all ten on 3 Dec (D399-D403): brief step zero, lost-branch check, NOT READY row, join.py, tracker, fast_guards, doctor pins.</td><td>03 Dec</td></tr>
@@ -1477,6 +1493,59 @@ details.status-fold.release-group > summary { color: var(--ink); }
 </section>
 <section id="s3"><h2><span class="section-number">&sect; 3</span>Decisions</h2>
 <div class="decision-list">
+<article class="decision decision-decided" data-decision="D406">
+<h3 class="decision-head"><span class="decision-id">D406</span> <span class="decision-question">Which extras of the cleanup request to build?</span></h3>
+<p class="decision-meta">Asked 04 Dec · Decided 04 Dec · Task DL447</p>
+<div class="decision-options">
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Close PRs of Dropped tasks (Recommended)</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">The sweep also closes Dropped tasks</p>
+</div>
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Doctor check and summary flag (Recommended)</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 04 Dec</span></div>
+<p class="decision-summary">Doctor counts stale PRs and branches; SessionStart flags them</p>
+<blockquote class="decision-words">&ldquo;Close at the join (Recommended), Close PRs of Dropped tasks (Recommended), Doctor check and summary flag (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Close at the join (Recommended)</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">join.py closes each task PR after the merge</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D405">
+<h3 class="decision-head"><span class="decision-id">D405</span> <span class="decision-question">Sweep stale branches (keep list) and close ledger rows of Live tasks?</span></h3>
+<p class="decision-meta">Asked 04 Dec · Decided 04 Dec · Task DL447</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">(a) Branch sweep with keep list (Recommended)</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 04 Dec</span></div>
+<p class="decision-summary">Delete branches of Live or Dropped tasks; Dropped PRs closed too</p>
+<blockquote class="decision-words">&ldquo;(a) Branch sweep with keep list (Recommended), (b) Close ledger rows of Live tasks (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">(b) Close ledger rows of Live tasks (Recommended)</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">agent-check closes rows whose task is Live</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D404">
+<h3 class="decision-head"><span class="decision-id">D404</span> <span class="decision-question">Close the task PRs of a merged release in the delivery plugin, and close each task PR at the join?</span></h3>
+<p class="decision-meta">Asked 04 Dec · Decided 04 Dec · Task DL447</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Yes, in the merge step (Recommended)</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 04 Dec</span></div>
+<p class="decision-summary">cleanup.py closes open PRs on a merged integration branch with no comment</p>
+<blockquote class="decision-words">&ldquo;Yes, in the merge step (Recommended); extras: Close at the join (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Only report, never close</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">cleanup.py lists them; the owner closes by hand</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Not now</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Leave it</p>
+</div>
+</div>
+</article>
 <article class="decision decision-decided" data-decision="D403">
 <h3 class="decision-head"><span class="decision-id">D403</span> <span class="decision-question">Build the fast_guards environment error and the doctor check that agent_setup.sh pins equal CI&#x27;s?</span></h3>
 <p class="decision-meta">Asked 03 Dec · Decided 03 Dec · Task DL440</p>

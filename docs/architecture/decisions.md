@@ -370,6 +370,9 @@ Feature decisions come from each feature's `decisions.json` (and the Decisions t
 | delivery-speed | D401 | Build join.py auto-resolve of generated-file conflicts and the final strip, rebuild and strict check? | Yes, both parts | decided | 2026-12-03 |
 | delivery-speed | D402 | Which tracker findings to build (Built until installed, error hints, brief IDs from the registry)? | All three tracker findings | decided | 2026-12-03 |
 | delivery-speed | D403 | Build the fast_guards environment error and the doctor check that agent_setup.sh pins equal CI's? | Both | decided | 2026-12-03 |
+| delivery-speed | D404 | Close the task PRs of a merged release in the delivery plugin, and close each task PR at the join? | Yes, in the merge step (Recommended) | decided | 2026-12-04 |
+| delivery-speed | D405 | Sweep stale branches (keep list) and close ledger rows of Live tasks? | (a) Branch sweep with keep list (Recommended) | decided | 2026-12-04 |
+| delivery-speed | D406 | Which extras of the cleanup request to build? | Doctor check and summary flag (Recommended) | decided | 2026-12-04 |
 | delivery-speed | D41 | Runner pool: Docker inside jobs? | Refuse it | decided | 2026-11-04 |
 | delivery-speed | D42 | Runner pool: where do the pool's files live? | Plugin folder on the PC | decided | 2026-11-04 |
 | delivery-speed | D43 | Runner pool: how are Windows jobs handled? | Services per repo, PC slots | decided | 2026-11-04 |

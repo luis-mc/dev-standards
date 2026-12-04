@@ -9081,6 +9081,74 @@
       "chosen": "Both",
       "decided": "2026-12-03",
       "owner_words": "Both (Recommended)"
+    },
+    {
+      "id": "D404",
+      "question": "Close the task PRs of a merged release in the delivery plugin, and close each task PR at the join?",
+      "asked": "2026-12-04",
+      "status": "decided",
+      "task": "DL447",
+      "options": [
+        {
+          "label": "Yes, in the merge step (Recommended)",
+          "summary": "cleanup.py closes open PRs on a merged integration branch with no comment"
+        },
+        {
+          "label": "Only report, never close",
+          "summary": "cleanup.py lists them; the owner closes by hand"
+        },
+        {
+          "label": "Not now",
+          "summary": "Leave it"
+        }
+      ],
+      "chosen": "Yes, in the merge step (Recommended)",
+      "decided": "2026-12-04",
+      "owner_words": "Yes, in the merge step (Recommended); extras: Close at the join (Recommended)"
+    },
+    {
+      "id": "D405",
+      "question": "Sweep stale branches (keep list) and close ledger rows of Live tasks?",
+      "asked": "2026-12-04",
+      "status": "decided",
+      "task": "DL447",
+      "options": [
+        {
+          "label": "(a) Branch sweep with keep list (Recommended)",
+          "summary": "Delete branches of Live or Dropped tasks; Dropped PRs closed too"
+        },
+        {
+          "label": "(b) Close ledger rows of Live tasks (Recommended)",
+          "summary": "agent-check closes rows whose task is Live"
+        }
+      ],
+      "chosen": "(a) Branch sweep with keep list (Recommended)",
+      "decided": "2026-12-04",
+      "owner_words": "(a) Branch sweep with keep list (Recommended), (b) Close ledger rows of Live tasks (Recommended)"
+    },
+    {
+      "id": "D406",
+      "question": "Which extras of the cleanup request to build?",
+      "asked": "2026-12-04",
+      "status": "decided",
+      "task": "DL447",
+      "options": [
+        {
+          "label": "Close PRs of Dropped tasks (Recommended)",
+          "summary": "The sweep also closes Dropped tasks"
+        },
+        {
+          "label": "Doctor check and summary flag (Recommended)",
+          "summary": "Doctor counts stale PRs and branches; SessionStart flags them"
+        },
+        {
+          "label": "Close at the join (Recommended)",
+          "summary": "join.py closes each task PR after the merge"
+        }
+      ],
+      "chosen": "Doctor check and summary flag (Recommended)",
+      "decided": "2026-12-04",
+      "owner_words": "Close at the join (Recommended), Close PRs of Dropped tasks (Recommended), Doctor check and summary flag (Recommended)"
     }
   ]
 }
