@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-06T22:32+00:00",
+  "updated": "2026-12-06T22:33+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -9530,7 +9530,32 @@
         }
       ],
       "started": "2026-12-06T22:25+00:00",
-      "pr": 340
+      "pr": 340,
+      "ci_runs": {
+        "fetched_at": "2026-12-06T22:33+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "running",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47710677250",
+            "created": "2026-12-06T22:32:05Z",
+            "updated": "2026-12-06T22:32:22Z",
+            "branch": "DL454-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47710677218",
+            "created": "2026-12-06T22:32:05Z",
+            "updated": "2026-12-06T22:32:19Z",
+            "branch": "DL454-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          }
+        ]
+      }
     },
     {
       "id": "DL455",
@@ -9539,10 +9564,125 @@
       "status": "Built",
       "item": "CI guards: draft and same-tree doctor check",
       "detail": "Doctor check fails on a workflow with a pull_request trigger and no draft guard, or a push-to-main workflow with no same-tree gate; publish allowlist key in config.",
-      "expected": "07 Dec ~00:05",
+      "expected": "06 Dec ~23:10",
       "changed": "2026-12-06T22:32+00:00",
       "rides": "DL454",
-      "started": "2026-12-06T22:25+00:00"
+      "started": "2026-12-06T22:25+00:00",
+      "ci_runs": {
+        "fetched_at": "2026-12-06T22:33+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47709255184",
+            "created": "2026-12-06T22:18:15Z",
+            "updated": "2026-12-06T22:18:16Z",
+            "branch": "DL455-ci-guards",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47709255171",
+            "created": "2026-12-06T22:18:15Z",
+            "updated": "2026-12-06T22:18:16Z",
+            "branch": "DL455-ci-guards",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "failed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47709260427",
+            "created": "2026-12-06T22:18:18Z",
+            "updated": "2026-12-06T22:25:03Z",
+            "branch": "DL455-ci-guards",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47709301458",
+            "created": "2026-12-06T22:18:42Z",
+            "updated": "2026-12-06T22:18:43Z",
+            "branch": "DL455-ci-guards",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47709301421",
+            "created": "2026-12-06T22:18:42Z",
+            "updated": "2026-12-06T22:18:43Z",
+            "branch": "DL455-ci-guards",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47709994300",
+            "created": "2026-12-06T22:25:22Z",
+            "updated": "2026-12-06T22:30:29Z",
+            "branch": "DL455-ci-guards",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47710000218",
+            "created": "2026-12-06T22:25:26Z",
+            "updated": "2026-12-06T22:25:30Z",
+            "branch": "DL455-ci-guards",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47710000200",
+            "created": "2026-12-06T22:25:26Z",
+            "updated": "2026-12-06T22:25:27Z",
+            "branch": "DL455-ci-guards",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47710543955",
+            "created": "2026-12-06T22:30:49Z",
+            "updated": "2026-12-06T22:30:50Z",
+            "branch": "DL455-ci-guards",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47710543477",
+            "created": "2026-12-06T22:30:49Z",
+            "updated": "2026-12-06T22:30:50Z",
+            "branch": "DL455-ci-guards",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "Train cleanup",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47710689428",
+            "created": "2026-12-06T22:32:11Z",
+            "updated": "2026-12-06T22:32:12Z",
+            "branch": "DL455-ci-guards",
+            "event": "pull_request",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DP1",
