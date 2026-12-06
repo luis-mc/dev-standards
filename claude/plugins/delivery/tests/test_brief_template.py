@@ -70,5 +70,13 @@ class TemplateEtaTests(unittest.TestCase):
         self.assertEqual(b["total_min"], 30.0)
 
 
+class DocsBeforePushTests(unittest.TestCase):
+    """DL452: the last step before every push rebuilds the docs index, then runs the strict docs check."""
+
+    def test_order_is_build_then_strict_check(self):
+        text = TEMPLATE.read_text(encoding="utf-8")
+        self.assertIn("the last step before every push is `docs_index.py build`, then `docs_check.py --strict`", text)
+
+
 if __name__ == "__main__":
     unittest.main()
