@@ -375,6 +375,7 @@ Feature decisions come from each feature's `decisions.json` (and the Decisions t
 | delivery-speed | D406 | Which extras of the cleanup request to build? | Doctor check and summary flag (Recommended) | decided | 2026-12-04 |
 | delivery-speed | D407 | How to fix stale generated docs that turn task-branch CI red (peer finding)? | (c) + guard check (Recommended) | decided | 2026-12-06 |
 | delivery-speed | D408 | Build the same-tree CI skip after a squash merge (peer request)? | Yes, build it (Recommended) | decided | 2026-12-06 |
+| delivery-speed | D409 | Enforce in code that draft PRs run no CI and every push-to-main workflow has the same-tree gate, with a doctor check? | Yes, build it (Recommended) | decided | 2026-12-06 |
 | delivery-speed | D41 | Runner pool: Docker inside jobs? | Refuse it | decided | 2026-11-04 |
 | delivery-speed | D42 | Runner pool: where do the pool's files live? | Plugin folder on the PC | decided | 2026-11-04 |
 | delivery-speed | D43 | Runner pool: how are Windows jobs handled? | Services per repo, PC slots | decided | 2026-11-04 |

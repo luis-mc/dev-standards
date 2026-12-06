@@ -9201,6 +9201,30 @@
       "chosen": "Yes, build it (Recommended)",
       "decided": "2026-12-06",
       "owner_words": "Yes, build it (Recommended)"
+    },
+    {
+      "id": "D409",
+      "question": "Enforce in code that draft PRs run no CI and every push-to-main workflow has the same-tree gate, with a doctor check?",
+      "asked": "2026-12-06",
+      "status": "decided",
+      "task": "DL455",
+      "options": [
+        {
+          "label": "Yes, build it (Recommended)",
+          "summary": "Doctor check lists workflows lacking the draft guard or same-tree gate; publish allowlist in config"
+        },
+        {
+          "label": "Build, and fold the skip checks into one",
+          "summary": "Same, plus merge same_tree_pass.py into ci_skip_check.py"
+        },
+        {
+          "label": "Not now",
+          "summary": "Leave it; the peer keeps its own version"
+        }
+      ],
+      "chosen": "Yes, build it (Recommended)",
+      "decided": "2026-12-06",
+      "owner_words": "Yes, build it (Recommended)"
     }
   ]
 }

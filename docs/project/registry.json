@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-06T21:45+00:00",
+  "updated": "2026-12-06T22:12+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -9502,6 +9502,54 @@
       }
     },
     {
+      "id": "DL454",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Running",
+      "item": "RELEASE: CI guards",
+      "detail": "Release carrying the CI guard doctor check",
+      "expected": "06 Dec ~23:25",
+      "changed": "2026-12-06T22:12+00:00",
+      "expected_basis": "agent 12 min, CI 30, watcher merge",
+      "release": 225,
+      "phases": [
+        {
+          "name": "agents",
+          "start": "2026-12-06T22:25+00:00",
+          "end": "2026-12-06T22:40+00:00"
+        },
+        {
+          "name": "join",
+          "start": "2026-12-06T22:40+00:00",
+          "end": "2026-12-06T22:50+00:00"
+        },
+        {
+          "name": "ci",
+          "start": "2026-12-06T22:50+00:00",
+          "end": "2026-12-06T23:20+00:00"
+        },
+        {
+          "name": "merge",
+          "start": "2026-12-06T23:20+00:00",
+          "end": "2026-12-06T23:25+00:00"
+        }
+      ],
+      "started": "2026-12-06T22:25+00:00"
+    },
+    {
+      "id": "DL455",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Running",
+      "item": "CI guards: draft and same-tree doctor check",
+      "detail": "Doctor check fails on a workflow with a pull_request trigger and no draft guard, or a push-to-main workflow with no same-tree gate; publish allowlist key in config.",
+      "expected": "07 Dec ~22:40",
+      "changed": "2026-12-06T22:12+00:00",
+      "expected_basis": "cloud agent ~12 min, brief at 22:25",
+      "rides": "DL454",
+      "started": "2026-12-06T22:25+00:00"
+    },
+    {
       "id": "DP1",
       "owner": "delivery-plugin-review",
       "app": "luismc-delivery",
@@ -15654,11 +15702,11 @@
       "status": "Waiting",
       "item": "Study: design-system parts proposed by a project",
       "detail": "All 12 new parts are candidates, with generic names (sender, 30 Nov). Owner D390: wait for their build, then study and propose. Files: temp folder named in the message.",
-      "expected": "07 Dec ~03:00",
-      "changed": "2026-12-06T21:45+00:00",
-      "expected_basis": "sender's message not yet in; recheck hourly",
+      "expected": "06 Dec ~23:30",
+      "changed": "2026-12-06T22:12+00:00",
+      "expected_basis": "peer merge expected 23:20, then it messages",
       "no_release": "study; plugin change only after owner approval",
-      "waits_on": "owner"
+      "waits_on": "work"
     },
     {
       "id": "DS347",
