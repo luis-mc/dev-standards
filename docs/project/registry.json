@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-06T14:26+00:00",
+  "updated": "2026-12-06T14:28+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -9084,32 +9084,33 @@
       "status": "Running",
       "item": "RELEASE: stale generated docs and same-tree CI skip",
       "detail": "Release for the stale-index fix and the same-tree CI skip, asked by a peer and approved by the owner.",
-      "expected": "06 Dec ~16:05",
-      "changed": "2026-12-06T14:26+00:00",
+      "expected": "06 Dec ~15:35",
+      "changed": "2026-12-06T14:28+00:00",
       "release": 224,
       "phases": [
         {
           "name": "agents",
-          "start": "2026-12-06T14:40+00:00",
-          "end": "2026-12-06T15:10+00:00"
+          "start": "2026-12-06T14:28+00:00",
+          "end": "2026-12-06T14:45+00:00"
         },
         {
           "name": "join",
-          "start": "2026-12-06T15:10+00:00",
-          "end": "2026-12-06T15:25+00:00"
+          "start": "2026-12-06T14:45+00:00",
+          "end": "2026-12-06T14:55+00:00"
         },
         {
           "name": "ci",
-          "start": "2026-12-06T15:25+00:00",
-          "end": "2026-12-06T15:55+00:00"
+          "start": "2026-12-06T14:55+00:00",
+          "end": "2026-12-06T15:25+00:00"
         },
         {
           "name": "merge",
-          "start": "2026-12-06T15:55+00:00",
-          "end": "2026-12-06T16:05+00:00"
+          "start": "2026-12-06T15:25+00:00",
+          "end": "2026-12-06T15:35+00:00"
         }
       ],
-      "started": "2026-12-06T14:30+00:00"
+      "started": "2026-12-06T14:30+00:00",
+      "expected_basis": "agents 12 min p75; CI 5-30 min after join"
     },
     {
       "id": "DL452",
@@ -9118,9 +9119,9 @@
       "status": "Running",
       "item": "Docs index rebuilt by note and decision writers, stale check in push guard",
       "detail": "docs_fold note and edit-content rebuild the docs index; fast_guards fails a push with stale generated docs.",
-      "expected": "06 Dec ~15:10",
-      "changed": "2026-12-06T14:26+00:00",
-      "expected_basis": "cloud agent 25-30 min after launch 14:40",
+      "expected": "06 Dec ~14:45",
+      "changed": "2026-12-06T14:28+00:00",
+      "expected_basis": "cloud agent median 10 min, p75 12, launched 14:28",
       "rides": "DL451",
       "started": "2026-12-06T14:35+00:00"
     },
@@ -9131,9 +9132,9 @@
       "status": "Running",
       "item": "Skip CI on default branch when merge tree equals passed PR head tree",
       "detail": "Workflow job and script in the delivery templates; fail closed; tests and doctor check.",
-      "expected": "06 Dec ~15:10",
-      "changed": "2026-12-06T14:26+00:00",
-      "expected_basis": "cloud agent 25-30 min after launch 14:40",
+      "expected": "06 Dec ~14:45",
+      "changed": "2026-12-06T14:28+00:00",
+      "expected_basis": "cloud agent median 10 min, p75 12, launched 14:28",
       "rides": "DL451",
       "started": "2026-12-06T14:35+00:00"
     },
