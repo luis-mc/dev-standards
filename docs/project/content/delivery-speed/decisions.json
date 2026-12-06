@@ -9149,6 +9149,58 @@
       "chosen": "Doctor check and summary flag (Recommended)",
       "decided": "2026-12-04",
       "owner_words": "Close at the join (Recommended), Close PRs of Dropped tasks (Recommended), Doctor check and summary flag (Recommended)"
+    },
+    {
+      "id": "D407",
+      "question": "How to fix stale generated docs that turn task-branch CI red (peer finding)?",
+      "asked": "2026-12-06",
+      "status": "decided",
+      "task": "DL452",
+      "options": [
+        {
+          "label": "(c) + guard check (Recommended)",
+          "summary": "Note and decision writers rebuild the index; the push guard fails stale generated files"
+        },
+        {
+          "label": "(c) only",
+          "summary": "Only the writers rebuild the index"
+        },
+        {
+          "label": "Guard check only",
+          "summary": "Only the pre-push stale check"
+        },
+        {
+          "label": "Do nothing here",
+          "summary": "Leave it to the peer's own repo hook"
+        }
+      ],
+      "chosen": "(c) + guard check (Recommended)",
+      "decided": "2026-12-06",
+      "owner_words": "(c) + guard check (Recommended)"
+    },
+    {
+      "id": "D408",
+      "question": "Build the same-tree CI skip after a squash merge (peer request)?",
+      "asked": "2026-12-06",
+      "status": "decided",
+      "task": "DL453",
+      "options": [
+        {
+          "label": "Yes, build it (Recommended)",
+          "summary": "Workflow job and script in luismc-delivery, fail closed"
+        },
+        {
+          "label": "Yes, but a later release",
+          "summary": "Own task and release after the stale-index fix"
+        },
+        {
+          "label": "No",
+          "summary": "Stays in the peer's own repo"
+        }
+      ],
+      "chosen": "Yes, build it (Recommended)",
+      "decided": "2026-12-06",
+      "owner_words": "Yes, build it (Recommended)"
     }
   ]
 }
