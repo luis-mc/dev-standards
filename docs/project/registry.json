@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-06T14:46+00:00",
+  "updated": "2026-12-06T14:47+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -9126,7 +9126,7 @@
       "rides": "DL451",
       "started": "2026-12-06T14:35+00:00",
       "ci_runs": {
-        "fetched_at": "2026-12-06T14:37+00:00",
+        "fetched_at": "2026-12-06T14:47+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -9230,10 +9230,10 @@
           },
           {
             "name": "spec-lint",
-            "state": "running",
+            "state": "failed",
             "url": "https://github.com/luis-mc/dev-standards/actions/runs/47661546276",
             "created": "2026-12-06T14:33:24Z",
-            "updated": "2026-12-06T14:36:40Z",
+            "updated": "2026-12-06T14:38:37Z",
             "branch": "DL452-docs-index-fresh",
             "event": "workflow_dispatch",
             "kind": "branch"
@@ -9257,6 +9257,36 @@
             "branch": "DL452-docs-index-fresh",
             "event": "pull_request",
             "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47662399670",
+            "created": "2026-12-06T14:41:59Z",
+            "updated": "2026-12-06T14:42:01Z",
+            "branch": "DL452-docs-index-fresh",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47662399661",
+            "created": "2026-12-06T14:41:59Z",
+            "updated": "2026-12-06T14:42:00Z",
+            "branch": "DL452-docs-index-fresh",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "running",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47662399143",
+            "created": "2026-12-06T14:41:59Z",
+            "updated": "2026-12-06T14:45:50Z",
+            "branch": "DL452-docs-index-fresh",
+            "event": "workflow_dispatch",
+            "kind": "branch"
           }
         ]
       }
@@ -9273,7 +9303,7 @@
       "rides": "DL451",
       "started": "2026-12-06T14:35+00:00",
       "ci_runs": {
-        "fetched_at": "2026-12-06T14:37+00:00",
+        "fetched_at": "2026-12-06T14:47+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -9357,10 +9387,10 @@
           },
           {
             "name": "spec-lint",
-            "state": "running",
+            "state": "passed",
             "url": "https://github.com/luis-mc/dev-standards/actions/runs/47661604907",
             "created": "2026-12-06T14:34:00Z",
-            "updated": "2026-12-06T14:34:15Z",
+            "updated": "2026-12-06T14:37:44Z",
             "branch": "DL453-same-tree-skip",
             "event": "workflow_dispatch",
             "kind": "branch"
@@ -9401,6 +9431,26 @@
             "url": "https://github.com/luis-mc/dev-standards/actions/runs/47661643205",
             "created": "2026-12-06T14:34:23Z",
             "updated": "2026-12-06T14:34:24Z",
+            "branch": "DL453-same-tree-skip",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47662024741",
+            "created": "2026-12-06T14:38:13Z",
+            "updated": "2026-12-06T14:38:14Z",
+            "branch": "DL453-same-tree-skip",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47662024710",
+            "created": "2026-12-06T14:38:13Z",
+            "updated": "2026-12-06T14:38:14Z",
             "branch": "DL453-same-tree-skip",
             "event": "pull_request",
             "kind": "branch"
