@@ -132,6 +132,8 @@ flowchart LR
 
 **R5.31** — `fast_guards.py` runs the guard `docs-index-fresh` on the pushed tree when the push changes a `docs/` file (DL452, D407). It runs the docs plugin's `docs_index.py check`, found the way the join finds docs scripts, and fails when `docs_index.py build` would change a generated doc. The failure names `docs_index.py build` and the stale files. It writes nothing. It skips with one line when the push changes no `docs/` file, the project has no `docs/docs.json`, or the docs plugin is not installed. The agent brief template makes `docs_index.py build`, then `docs_check.py --strict`, the last step before every push.
 
+**R5.33** — A push to the default branch skips CI when the squash merge has the same tree as the pull-request head and every workflow run on that head passed (D408, task DL453). The first step of the `decide` job runs `same_tree_pass.py`: it finds the merged pull request with `gh api repos/<repo>/commits/<sha>/pulls`, compares `<sha>^{tree}` with the head's tree, and requires every run on the head sha to be completed with `success`, with this workflow's `pull_request` run among them. Then it prints `same tree as PR #N at <sha>`, `decide` outputs `skip=true`, and the other jobs are skipped by their `if:`, so the required checks report green. A different tree, no pull request, more than one and none merged as this commit, a run that is not green or missing, a `gh` error or any doubt runs the full CI. The step is `continue-on-error`; a crash leaves `ci_skip_check.py` to decide. `delivery_doctor.py` fails (`same-tree`) when an installed `ci.yml` with `decide` lacks the step or the script. Contract: `CONTRACT.md` (`same_tree_pass.py`).
+
 ## 6. Non-functional requirements
 
 **R6.1** — Every script is Python standard library only and exits 0 pass, 1 failed, 2 usage, 3 join conflict, 4 timed out. `ci_watch.py` and `join.py` also exit 5 (the delivery feature's R5.56 and R5.57).
@@ -172,6 +174,7 @@ The scripts live in `luismc-delivery` (`templates/shared/scripts/delivery/`). It
 | R5.28 | `claude/plugins/delivery/tests/test_ds235d_os_steps.py` |
 | R5.29, R5.30 | `claude/plugins/delivery/tests/test_ds235d_release_optout.py` |
 | R5.31 | `claude/plugins/delivery/tests/test_dl452_docs_index_guard.py`, `claude/plugins/delivery/tests/test_brief_template.py` |
+| R5.33 | `claude/plugins/delivery/tests/test_delivery_ci.py` (`same_tree_*`, `workflow_checker_detects_each_defect`), `claude/plugins/delivery/tests/test_doctor.py` |
 
 ## 10. Decisions
 
