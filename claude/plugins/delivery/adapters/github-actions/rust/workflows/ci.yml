@@ -75,15 +75,27 @@ jobs:
       pull-requests: read
       actions: read
     outputs:
-      skip: ${{ steps.check.outputs.skip }}
+      skip: ${{ steps.same.outputs.passed == 'true' && 'true' || steps.check.outputs.skip }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           # The pull-request head commit must be present to compare trees.
           fetch-depth: 0
 
+      # DL453 (D408): a squash merge whose tree equals the pull-request head, with every run on that
+      # head green, passes here and the jobs below are skipped (a skipped job reports green). Any doubt
+      # or error leaves `passed` unset and the next step decides. continue-on-error keeps a crash of
+      # this step from failing `decide`.
+      - name: Same tree as a green pull-request head?
+        id: same
+        continue-on-error: true
+        run: python3 scripts/delivery/same_tree_pass.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+
       - name: Has this tree already passed?
         id: check
+        if: ${{ steps.same.outputs.passed != 'true' }}
         run: python3 scripts/delivery/ci_skip_check.py
         env:
           GH_TOKEN: ${{ github.token }}

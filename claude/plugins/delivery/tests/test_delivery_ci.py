@@ -1367,6 +1367,36 @@ def split_steps(block: str) -> list[str]:
     return [p for p in parts[1:]]
 
 
+SAME_TREE_SKIP_OUTPUT = "${{ steps.same.outputs.passed == 'true' && 'true' || steps.check.outputs.skip }}"
+
+
+def same_tree_problems(decide: str) -> list[str]:
+    """DL453: the decide job runs same_tree_pass.py first, fail closed, then ci_skip_check.py only when it did not pass."""
+    problems: list[str] = []
+    steps = split_steps(decide)
+    same = [i for i, st in enumerate(steps) if "python3 scripts/delivery/same_tree_pass.py" in st]
+    chk = [i for i, st in enumerate(steps) if "python3 scripts/delivery/ci_skip_check.py" in st]
+    if len(same) != 1:
+        return ["decide must run scripts/delivery/same_tree_pass.py once"]
+    st = steps[same[0]]
+    if not re.search(r"^        id: same\s*$", st, re.M):
+        problems.append("the same_tree_pass step must have id: same")
+    if not re.search(r"^        continue-on-error: true\s*$", st, re.M):
+        problems.append("the same_tree_pass step must be continue-on-error: true (a crash must not fail decide)")
+    if "GH_TOKEN: ${{ github.token }}" not in st:
+        problems.append("the same_tree_pass step needs GH_TOKEN: ${{ github.token }}")
+    if re.search(r"^        if:", st, re.M):
+        problems.append("the same_tree_pass step must not have an if:")
+    if chk:
+        if chk[0] < same[0]:
+            problems.append("same_tree_pass must run before ci_skip_check")
+        if not re.search(r"^        if: \$\{\{ steps\.same\.outputs\.passed != 'true' \}\}\s*$", steps[chk[0]], re.M):
+            problems.append("the ci_skip_check step must run when same_tree_pass did not pass")
+        if "GH_TOKEN: ${{ github.token }}" not in steps[chk[0]]:
+            problems.append("the ci_skip_check step needs GH_TOKEN: ${{ github.token }}")
+    return problems
+
+
 def check_workflow(track: str, text: str) -> list[str]:
     """Return the problems found in one ci.yml (empty when it conforms)."""
     problems: list[str] = []
@@ -1391,10 +1421,11 @@ def check_workflow(track: str, text: str) -> list[str]:
             problems.append("decide must run scripts/delivery/ci_skip_check.py")
         if "GH_TOKEN: ${{ github.token }}" not in d:
             problems.append("decide needs GH_TOKEN: ${{ github.token }}")
+        problems += same_tree_problems(d)
         for perm in ("contents: read", "pull-requests: read", "actions: read"):
             if not re.search(rf"^      {re.escape(perm)}\s*$", d, re.M):
                 problems.append(f"decide permissions lack {perm}")
-        if not re.search(r"^      skip: \$\{\{ steps\.\w+\.outputs\.skip \}\}\s*$", d, re.M):
+        if not re.search(r"^      skip: " + re.escape(SAME_TREE_SKIP_OUTPUT) + r"\s*$", d, re.M):
             problems.append("decide must output skip")
 
     # every other job
@@ -1682,6 +1713,22 @@ def workflow_checker_detects_each_defect():
          lambda t: mutate(t, cond_line, "    if: ${{ !github.event.pull_request.draft }}\n", 1)),
         ("ts", ts, "decide job name", lambda t: mutate(t, "decide: skip a tree already tested", "decide")),
         ("ts", ts, "decide job missing", lambda t: mutate(t, "  decide:\n", "  decidex:\n")),
+        ("ts", ts, "same_tree_pass.py once",
+         lambda t: mutate(t, "python3 scripts/delivery/same_tree_pass.py", "true")),
+        ("go", go, "continue-on-error: true (a crash",
+         lambda t: mutate(t, "        id: same\n        continue-on-error: true\n", "        id: same\n")),
+        ("rust", read(TEMPLATES.parent / "adapters/github-actions/rust/workflows/ci.yml"), "id: same",
+         lambda t: mutate(t, "        id: same\n", "        id: same2\n")),
+        ("dotnet", read(TEMPLATES.parent / "adapters/github-actions/dotnet/workflows/ci.yml"),
+         "ci_skip_check step must run when same_tree_pass did not pass",
+         lambda t: mutate(t, "        if: ${{ steps.same.outputs.passed != 'true' }}\n", "")),
+        ("ts", ts, "decide must output skip",
+         lambda t: mutate(t, "steps.same.outputs.passed == 'true' && 'true' || ", "")),
+        ("go", go, "same_tree_pass step needs GH_TOKEN",
+         lambda t: mutate(t, "same_tree_pass.py\n        env:\n          GH_TOKEN: ${{ github.token }}\n",
+                          "same_tree_pass.py\n")),
+        ("ts", ts, "same_tree_pass step must not have an if",
+         lambda t: mutate(t, "        id: same\n", "        id: same\n        if: ${{ false }}\n")),
         ("ts", ts, "decide must run only on push",
          lambda t: mutate(t, "if: ${{ github.event_name == 'push' }}", "if: ${{ true }}")),
         ("go", go, "decide checkout must use fetch-depth",
