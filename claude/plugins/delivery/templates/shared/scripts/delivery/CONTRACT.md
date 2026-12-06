@@ -1125,6 +1125,19 @@ is not configured and writes `"gate": "not configured"` to `join-result.json`.
 - `fast_guards.py` runs it after the gate steps and the project's always-on guards, every push, no matter which
   files changed. In `warn` mode it never fails the run; in `block` mode a break fails it.
 
+### DL452 — Docs index guard (D407)
+
+- `fast_guards.py` runs the guard `docs-index-fresh` after the test guardrails, on the pushed tree (the
+  `run_in_push_worktree` worktree, or the checkout itself when the pushed commit is checked out).
+- It runs only when a changed file is under `docs/`. It skips with one printed line when no file is, when the tree has
+  no `docs/docs.json`, or when no luismc-docs `docs_index.py` is found. The script is found as the join finds docs
+  scripts (`join.find_docs_script`): `$LUISMC_DOCS_WORK`, the tree's own `claude/plugins/docs/scripts/`, the plugin
+  cache, the marketplace checkout.
+- It runs `docs_index.py check --root <tree>`, which only reads. Exit 1 with stale files fails the push with
+  `FAIL always-on guard docs-index-fresh: generated docs are stale: <files>. Run docs_index.py build ...`. Any other
+  failure of the check prints `not run` and does not block.
+- It never writes to the real working tree or the pushed tree.
+
 ## Declared stack (DL406, DELIVERYSPEC R5.66)
 
 - `stack.py` (stdlib only, importable by the other scripts) reads the optional `stack` block of `.delivery/config.json`: `e2e`, `unit`, `build` (arrays of tool names), `package_manager` (string), `e2e_spec_globs`, `test_globs` (arrays of globs). Any other field is a fault.
