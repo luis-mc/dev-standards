@@ -134,6 +134,8 @@ flowchart LR
 
 **R5.33** — A push to the default branch skips CI when the squash merge has the same tree as the pull-request head and every workflow run on that head passed (D408, task DL453). The first step of the `decide` job runs `same_tree_pass.py`: it finds the merged pull request with `gh api repos/<repo>/commits/<sha>/pulls`, compares `<sha>^{tree}` with the head's tree, and requires every run on the head sha to be completed with `success`, with this workflow's `pull_request` run among them. Then it prints `same tree as PR #N at <sha>`, `decide` outputs `skip=true`, and the other jobs are skipped by their `if:`, so the required checks report green. A different tree, no pull request, more than one and none merged as this commit, a run that is not green or missing, a `gh` error or any doubt runs the full CI. The step is `continue-on-error`; a crash leaves `ci_skip_check.py` to decide. `delivery_doctor.py` fails (`same-tree`) when an installed `ci.yml` with `decide` lacks the step or the script. Contract: `CONTRACT.md` (`same_tree_pass.py`).
 
+**R5.34** — Every CI workflow skips draft pull requests and gates pushes to the default branch (D409, task DL455). A workflow with a `pull_request` trigger has a draft guard on each job: a job-level `if` with `!github.event.pull_request.draft` or `github.event.pull_request.draft == false`, or a `needs` on a guarded gate job. A workflow with a `push` trigger that reaches the default branch runs `same_tree_pass.py` or `ci_skip_check.py`, unless `ci.same_tree_allow` in `.delivery/config.json` lists it (publish workflows; default `package.yml`, `release.yml`). `ci.draft_guard_allow` lists pull-request workflows that may run on drafts. `delivery_doctor.py` check `workflow-guards` fails with one line per workflow and the fix; with no `.github/workflows` it is skipped with the reason. The workflows the plugin installs pass. Contract: `CONTRACT.md` (`### DL455`), DELIVERYSPEC DL-134.
+
 ## 6. Non-functional requirements
 
 **R6.1** — Every script is Python standard library only and exits 0 pass, 1 failed, 2 usage, 3 join conflict, 4 timed out. `ci_watch.py` and `join.py` also exit 5 (the delivery feature's R5.56 and R5.57).
@@ -175,6 +177,7 @@ The scripts live in `luismc-delivery` (`templates/shared/scripts/delivery/`). It
 | R5.29, R5.30 | `claude/plugins/delivery/tests/test_ds235d_release_optout.py` |
 | R5.31 | `claude/plugins/delivery/tests/test_dl452_docs_index_guard.py`, `claude/plugins/delivery/tests/test_brief_template.py` |
 | R5.33 | `claude/plugins/delivery/tests/test_delivery_ci.py` (`same_tree_*`, `workflow_checker_detects_each_defect`), `claude/plugins/delivery/tests/test_doctor.py` |
+| R5.34 | `claude/plugins/delivery/tests/test_dl455_workflow_guards.py`, `claude/plugins/delivery/tests/test_doctor.py` |
 
 ## 10. Decisions
 

@@ -33,6 +33,14 @@ Seven checks (an eighth, `rust`, appears only on the rust track: see below), eac
   same-tree (DL453, D408) when a workflow in .github/workflows runs scripts/delivery/ci_skip_check.py (the decide job):
            FAILS unless that workflow also runs scripts/delivery/same_tree_pass.py and the script exists. No such
            workflow: no row.
+  workflow-guards (DL455, D409) scans .github/workflows/*.yml|yaml with a small text parser. FAILS, one line per
+           workflow with the fix, when a `pull_request` trigger reaches a job with no draft guard (a job-level `if` with
+           `!github.event.pull_request.draft` or `... == false`, an `if` that admits only other events, or a `needs` on a
+           guarded job without always()/cancelled()/failure() in its `if`, or an `if` that compares a guarded
+           job's output to a non-empty value), or when a `push` that reaches the default
+           branch has no step that runs same_tree_pass.py or ci_skip_check.py. ci.draft_guard_allow and
+           ci.same_tree_allow (default package.yml, release.yml) list exempt files. A pull_request trigger with only
+           `types: [closed]` is exempt. No .github/workflows: ok, skipped with the reason.
   ci-filters (DL-116) WARNS (never fails) when a workflow in watcher.ci_workflows has a pull-request `paths` or `paths-ignore` filter (ci_areas_check.py).
   affected-targets (DL-125) WARNS (never fails) for each tracked path that maps to no lifecycle target and is not in `no_target` (affected_targets.py).
   plugins  (DL173) `plugins.compat`: the highest installed version of each luismc-* plugin, read from the Claude plugin cache
@@ -891,6 +899,200 @@ def check_same_tree(root, cfg):
     return True, detail, [_item("ci.same-tree", "ok", detail)]
 
 
+# --- DL455 (D409): workflow guards ---------------------------------------------------------------------
+
+DRAFT_GUARD_RE = re.compile(r"!\s*github\.event\.pull_request\.draft\b|github\.event\.pull_request\.draft\s*==\s*false\b"
+                            r"|\bfalse\s*==\s*github\.event\.pull_request\.draft\b")
+EVENT_ONLY_RE = re.compile(r"github\.event_name\s*==\s*['\"]([A-Za-z_]+)['\"]")
+STATUS_FN_RE = re.compile(r"\b(always|cancelled|failure)\s*\(")
+NEEDS_OUTPUT_EQ_RE = re.compile(r"needs\.([A-Za-z0-9_-]+)\.outputs\.[A-Za-z0-9_-]+\s*==\s*'[^']+'")
+GATE_RE = re.compile(r"\b(same_tree_pass|ci_skip_check)\.py\b")
+
+
+def _code(line):
+    return line.split("#", 1)[0].rstrip() if not line.lstrip().startswith("#") else ""
+
+
+def _indent(line):
+    return len(line) - len(line.lstrip())
+
+
+def _block(lines, i, indent):
+    """The lines after lines[i] that are indented deeper than `indent` (blank and comment lines kept)."""
+    out = []
+    for nxt in lines[i + 1:]:
+        if _code(nxt).strip() and _indent(nxt) <= indent:
+            break
+        out.append(nxt)
+    return out
+
+
+def _flow_list(value):
+    v = value.strip().strip("'\"")
+    if v.startswith("[") and v.endswith("]"):
+        return [x.strip().strip("'\"") for x in v[1:-1].split(",") if x.strip()]
+    return [v] if v else []
+
+
+def _key_list(body, key):
+    """The values of `key:` in a block (flow list, scalar or block list); None when the key is absent."""
+    for i, line in enumerate(body):
+        m = re.match(r"^(\s*)%s\s*:(.*)$" % re.escape(key), _code(line))
+        if not m:
+            continue
+        if m.group(2).strip():
+            return _flow_list(m.group(2))
+        return [re.sub(r"^\s*-\s*", "", _code(x)).strip().strip("'\"") for x in _block(body, i, len(m.group(1)))
+                if _code(x).strip().startswith("-")]
+    return None
+
+
+def workflow_triggers(text):
+    """{trigger: body lines} of the top-level `on:` key (a scalar or list form gives empty bodies)."""
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        m = re.match(r"^[\"']?on[\"']?\s*:(.*)$", _code(line))
+        if not m:
+            continue
+        if m.group(1).strip():
+            return {t: [] for t in _flow_list(m.group(1).strip().strip("{}").replace(":", ""))}
+        out, cur = {}, None
+        body = _block(lines, i, 0)
+        top = min((_indent(x) for x in body if _code(x).strip()), default=0)
+        for j, b in enumerate(body):
+            c = _code(b)
+            if not c.strip():
+                continue
+            if _indent(b) == top:
+                k = re.match(r"^\s*-?\s*([A-Za-z_]+)\s*:?", c)
+                cur = k.group(1) if k else None
+                if cur:
+                    out[cur] = []
+            elif cur:
+                out[cur].append(b)
+        return out
+    return {}
+
+
+def workflow_job_map(text):
+    """{job id: {"if": text, "needs": [ids]}} of the top-level `jobs:` key."""
+    lines = text.splitlines()
+    start = next((i for i, l in enumerate(lines) if re.match(r"^jobs\s*:", _code(l))), None)
+    if start is None:
+        return {}
+    body = _block(lines, start, 0)
+    top = min((_indent(x) for x in body if _code(x).strip()), default=2)
+    jobs, cur, cur_body = {}, None, []
+
+    def close():
+        if cur is None:
+            return
+        child = min((_indent(x) for x in cur_body if _code(x).strip()), default=top + 2)
+        cond = ""
+        for k, ln in enumerate(cur_body):
+            m = re.match(r"^\s*if\s*:(.*)$", _code(ln))
+            if m and _indent(ln) == child:
+                cond = m.group(1).strip()
+                if cond in ("", ">", ">-", "|", "|-"):
+                    cond = " ".join(_code(x).strip() for x in _block(cur_body, k, child))
+                break
+        own = [x for x in cur_body if _indent(x) == child or not _code(x).strip() or _indent(x) > child]
+        needs = _key_list([x for x in own if _indent(x) >= child], "needs") or []
+        jobs[cur] = {"if": cond, "needs": needs}
+
+    for ln in body:
+        c = _code(ln)
+        if c.strip() and _indent(ln) == top:
+            close()
+            m = re.match(r"^\s*([A-Za-z0-9_-]+)\s*:", c)
+            cur, cur_body = (m.group(1) if m else None), []
+        elif cur is not None:
+            cur_body.append(ln)
+    close()
+    return jobs
+
+
+def _job_skips_drafts(jobs, name, seen=None):
+    seen = set() if seen is None else seen
+    if name in seen or name not in jobs:
+        return False
+    seen.add(name)
+    cond = jobs[name]["if"]
+    if DRAFT_GUARD_RE.search(cond):
+        return True
+    ev = EVENT_ONLY_RE.findall(cond)
+    if ev and "||" not in cond and all(e != "pull_request" for e in ev):
+        return True
+    if "||" not in cond:
+        for dep in NEEDS_OUTPUT_EQ_RE.findall(cond):
+            if dep in jobs[name]["needs"] and _job_skips_drafts(jobs, dep, set(seen)):
+                return True    # a skipped job has empty outputs, so `== 'value'` is false on a draft
+    if STATUS_FN_RE.search(cond):
+        return False
+    return any(_job_skips_drafts(jobs, n, set(seen)) for n in jobs[name]["needs"])
+
+
+def _default_branches(cfg):
+    b = cfg.get("default_branch") if isinstance(cfg, dict) else None
+    return [b] if isinstance(b, str) and b.strip() else ["main", "master"]
+
+
+def _push_hits(body, defaults):
+    import fnmatch
+    branches, ignore, tags = _key_list(body, "branches"), _key_list(body, "branches-ignore"), _key_list(body, "tags")
+    if branches is not None:
+        return any(fnmatch.fnmatchcase(d, p) for d in defaults for p in branches if not p.startswith("!"))
+    if ignore is not None:
+        return not all(any(fnmatch.fnmatchcase(d, p) for p in ignore) for d in defaults)
+    return tags is None
+
+
+def workflow_guard_findings(text, name, cfg):
+    """DL455 (D409): one line per broken rule of one workflow file, each with its fix."""
+    out = []
+    trig = workflow_triggers(text)
+    if "pull_request" in trig and name not in C.draft_guard_allow(cfg):
+        types = _key_list(trig["pull_request"], "types")
+        if not (types and set(types) <= {"closed"}):
+            jobs = workflow_job_map(text)
+            bad = [j for j in jobs if not _job_skips_drafts(jobs, j)]
+            if bad:
+                out.append("%s: pull_request trigger runs on drafts (jobs without a draft guard: %s). Fix: add "
+                           "`if: ${{ !github.event.pull_request.draft }}` to each job, or make them need a guarded "
+                           "gate job, or list %s in ci.draft_guard_allow" % (name, ", ".join(bad), name))
+    defaults = _default_branches(cfg)
+    if "push" in trig and _push_hits(trig["push"], defaults) and name not in C.same_tree_allow(cfg):
+        if not any(GATE_RE.search(_code(l)) for l in text.splitlines()):
+            out.append("%s: push to %s runs without the same-tree gate. Fix: add a decide job that runs "
+                       "python3 scripts/delivery/same_tree_pass.py (see the ci.yml template), or list %s in "
+                       "ci.same_tree_allow if it publishes" % (name, defaults[0], name))
+    return out
+
+
+def check_workflow_guards(root, cfg):
+    """DL455 (D409): FAIL when a pull_request workflow runs on drafts, or a push to the default branch runs without
+    the same-tree gate and the file is not in ci.same_tree_allow. No .github/workflows: ok, skipped with the reason."""
+    wf = os.path.join(root, ".github", "workflows")
+    if not os.path.isdir(wf):
+        detail = "skipped: no .github/workflows folder"
+        return True, detail, [_item("ci.workflow-guards", "ok", detail)]
+    found, seen = [], 0
+    for n in sorted(os.listdir(wf)):
+        if not n.endswith((".yml", ".yaml")):
+            continue
+        try:
+            with open(os.path.join(wf, n), encoding="utf-8") as f:
+                text = f.read()
+        except OSError:
+            continue
+        seen += 1
+        found += workflow_guard_findings(text, n, cfg)
+    if found:
+        return False, "; ".join(found), [_item("ci.workflow-guards", "fail", f) for f in found]
+    detail = "%d workflow(s): drafts skipped, pushes to the default branch gated" % seen
+    return True, detail, [_item("ci.workflow-guards", "ok", detail)]
+
+
 def check_ci_filters(root, cfg):
     """DL-116 (DS261): WARN, never fail, when a workflow the watcher requires has a pull-request path filter."""
     import importlib.util
@@ -1272,7 +1474,7 @@ def check_stale_prs_branches(root, cfg):
 
 CHECKS = (("config", check_config), ("gh", check_gh), ("tz", check_tz), ("tz-match", check_tz_match), ("hooks", check_hooks), ("ledger", check_ledger),
           ("ci", check_ci), ("rust", check_rust),
-          ("scripts", check_scripts), ("same-tree", check_same_tree), ("fail-fast", check_fail_fast), ("ci-filters", check_ci_filters), ("unmapped", check_unmapped), ("affected-targets", check_affected_targets), ("plugins", check_plugins),
+          ("scripts", check_scripts), ("same-tree", check_same_tree), ("workflow-guards", check_workflow_guards), ("fail-fast", check_fail_fast), ("ci-filters", check_ci_filters), ("unmapped", check_unmapped), ("affected-targets", check_affected_targets), ("plugins", check_plugins),
           ("gate-steps", check_gate_steps), ("stack", check_stack), ("agent-setup-pins", check_agent_setup_pins),
           ("stale-prs-branches", check_stale_prs_branches))
 
