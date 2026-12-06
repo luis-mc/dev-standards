@@ -971,17 +971,21 @@ details.status-fold.release-group > summary { color: var(--ink); }
 <div class="layout"><nav aria-label="Contents" class="contents"><button class="contents-toggle" id="contents-toggle" type="button" aria-expanded="true" aria-controls="contents-links"><span class="contents-toggle-icon" aria-hidden="true">&lsaquo;</span><span class="contents-toggle-label">Hide contents</span></button><div class="contents-title">Contents</div><div class="contents-links" id="contents-links"><a href="#s0"><b>0</b>Status and checklist</a><a href="#s1"><b>1</b>What and why</a><a href="#s2"><b>2</b>The plan (rewritten prompt)</a><a href="#s3"><b>3</b>Decisions</a><a href="#s4"><b>4</b>History</a></div><button class="theme-toggle" id="theme-toggle" type="button">Light / dark</button></nav><main>
 <header class="artifact-header"><span class="gen-badge" data-gen-state="update">luismc-docs 2.38.0 <span class="gen-flag gen-update">update: 2.39.0</span></span><div class="artifact-kind">Feature artifact &middot; dev-standards</div><h1>Feature: Delivery speed</h1><p>Each delivery layer does only its share, so a finished change goes live sooner</p><div class="artifact-meta">dev-standards &middot; feature artifact</div></header>
 <section id="s0"><h2><span class="section-number">&sect; 0</span>Status and checklist</h2>
-<p class="last-update">Last update: <time datetime="2026-12-06T22:12+00:00">06 Dec 22:12</time> (Lisbon)</p>
+<p class="last-update">Last update: <time datetime="2026-12-06T22:32+00:00">06 Dec 22:32</time> (Lisbon)</p>
 <p class="full-progress-published">Full Progress published: <a href="https://claude.ai/artifact/Niw1dVxGJczpzPrnyg2arv">06 Dec 22:14</a> (Lisbon)</p>
 <p class="lede">Live: RELEASE-156 (luismc-delivery 1.51.0, 20 Nov): red release runs finish, rerun narrowing for every test job, test guardrails G1-G7. Waiting: DL346-DL348 on the new pool (about 23 Nov); then DL349.</p>
 <div class="at-a-glance">
 <details class="glance-group glance-you" data-glance="you" open><summary><span class="glance-label">Needs you</span><span class="fold-count">0 tasks</span></summary>
 <p class="glance-none">Nothing needs you.</p>
 </details>
-<details class="glance-group glance-running" data-glance="running" open><summary><span class="glance-label">Running now</span><span class="fold-count">2 tasks</span></summary>
+<details class="glance-group glance-running" data-glance="running" open><summary><span class="glance-label">Running now</span><span class="fold-count">1 task</span></summary>
 <ul>
-<li data-glance-task="DL454"><span class="task-id">DL454</span><span class="release-name">RELEASE-225</span>RELEASE: CI guards <span class="glance-expected">06 Dec ~23:25</span><span class="glance-basis">agent 12 min, CI 30, watcher merge</span></li>
-<li data-glance-task="DL455"><span class="task-id">DL455</span>CI guards: draft and same-tree doctor check <span class="glance-expected">07 Dec ~22:40</span><span class="glance-basis">cloud agent ~12 min, brief at 22:25</span></li>
+<li data-glance-task="DL454"><span class="task-id">DL454</span><span class="release-name">RELEASE-225</span>RELEASE: CI guards <span class="glance-expected">06 Dec ~23:10</span><span class="glance-basis">PR 340 ready 22:35; CI 30 min</span></li>
+</ul>
+</details>
+<details class="glance-group glance-built" data-glance="built"><summary><span class="glance-label">Built, not released</span><span class="fold-count">1 task</span></summary>
+<ul>
+<li data-glance-task="DL455"><span class="task-id">DL455</span>CI guards: draft and same-tree doctor check</li>
 </ul>
 </details>
 <details class="glance-group glance-live" data-glance="live"><summary><span class="glance-label">Live in the last 24 hours</span><span class="fold-count">3 tasks</span></summary>
@@ -992,16 +996,16 @@ details.status-fold.release-group > summary { color: var(--ink); }
 </ul>
 </details>
 </div>
-<div class="status-count-tiles"><div class="status-count-tile status-live"><div class="count">437</div><div class="label">tasks live</div></div><div class="status-count-tile status-running"><div class="count">2</div><div class="label">tasks running</div></div><div class="status-count-tile status-dropped"><div class="count">16</div><div class="label">tasks dropped</div></div></div>
+<div class="status-count-tiles"><div class="status-count-tile status-live"><div class="count">437</div><div class="label">tasks live</div></div><div class="status-count-tile status-built"><div class="count">1</div><div class="label">task built</div></div><div class="status-count-tile status-running"><div class="count">1</div><div class="label">task running</div></div><div class="status-count-tile status-dropped"><div class="count">16</div><div class="label">tasks dropped</div></div></div>
 <p class="note">Key: <span class="status-chip status-live">Live</span> · <span class="status-chip status-built">Built</span> · <span class="status-chip status-running">Running</span> · <span class="status-chip status-needs-you">Needs you</span> · <span class="status-chip status-waiting">Waiting</span> · <span class="status-chip status-to-do">To do</span> · <span class="status-chip status-on-hold">On hold</span> · <span class="status-chip status-failed">Failed</span> · <span class="status-chip status-dropped">Dropped</span>. Times are Lisbon time; each estimate names what sets it.</p>
-<details class="status-fold" data-group="now" open><summary><strong>Running now and next</strong><span class="fold-count">2 tasks</span></summary>
+<details class="status-fold" data-group="now" open><summary><strong>Running now and next</strong><span class="fold-count">1 task</span></summary>
 <div class="table-scroll"><table class="status-checklist"><colgroup><col class="col-status"><col class="col-item"><col class="col-detail"><col class="col-expected"></colgroup><thead><tr><th>Status</th><th>Item</th><th>Detail</th><th>Expected (Lisbon)</th></tr></thead><tbody>
-<tr data-task="DL454"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL454</span><span class="release-name">RELEASE-225</span>RELEASE: CI guards</td><td>Release carrying the CI guard doctor check</td><td>06 Dec ~23:25<span class="expected-basis">agent 12 min, CI 30, watcher merge</span></td></tr>
-<tr data-task="DL455"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL455</span>CI guards: draft and same-tree doctor check<span class="release-line"><span class="release-name">RELEASE-225</span></span></td><td>Doctor check fails on a workflow with a pull_request trigger and no draft guard, or a push-to-main workflow with no same-tree gate; publish allowlist key in config.</td><td>07 Dec ~22:40<span class="expected-basis">cloud agent ~12 min, brief at 22:25</span></td></tr>
+<tr data-task="DL454"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL454</span><span class="release-name">RELEASE-225</span>RELEASE: CI guards</td><td>Release carrying the CI guard doctor check</td><td>06 Dec ~23:10<span class="expected-basis">PR 340 ready 22:35; CI 30 min</span></td></tr>
 </tbody></table></div>
 </details>
-<details class="status-fold" data-group="built"><summary><strong>Live or built</strong><span class="fold-count">453 tasks</span></summary>
+<details class="status-fold" data-group="built"><summary><strong>Live or built</strong><span class="fold-count">1 built, 453 live</span></summary>
 <div class="table-scroll"><table class="status-checklist"><colgroup><col class="col-status"><col class="col-item"><col class="col-detail"><col class="col-expected"></colgroup><thead><tr><th>Status</th><th>Item</th><th>Detail</th><th>Expected (Lisbon)</th></tr></thead><tbody>
+<tr data-task="DL455"><td><span class="status-chip status-built">Built</span></td><td><span class="task-id">DL455</span>CI guards: draft and same-tree doctor check<span class="release-line"><span class="release-name">RELEASE-225</span></span></td><td>Doctor check fails on a workflow with a pull_request trigger and no draft guard, or a push-to-main workflow with no same-tree gate; publish allowlist key in config.</td><td>07 Dec ~00:05</td></tr>
 <tr data-task="DL451"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL451</span><span class="release-name">RELEASE-224</span>RELEASE: stale generated docs and same-tree CI skip</td><td>Release for the stale-index fix and the same-tree CI skip, asked by a peer and approved by the owner.</td><td>06 Dec</td></tr>
 <tr data-task="DL452"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL452</span>Docs index rebuilt by note and decision writers, stale check in push guard<span class="release-line"><span class="release-name">RELEASE-224</span></span></td><td>docs_fold note and edit-content rebuild the docs index; fast_guards fails a push with stale generated docs.</td><td>06 Dec</td></tr>
 <tr data-task="DL453"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL453</span>Skip CI on default branch when merge tree equals passed PR head tree<span class="release-line"><span class="release-name">RELEASE-224</span></span></td><td>Workflow job and script in the delivery templates; fail closed; tests and doctor check.</td><td>06 Dec</td></tr>
