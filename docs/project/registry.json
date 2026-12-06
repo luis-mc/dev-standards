@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-06T14:47+00:00",
+  "updated": "2026-12-06T14:54+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -9081,48 +9081,47 @@
       "id": "DL451",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Waiting",
+      "status": "Running",
       "item": "RELEASE: stale generated docs and same-tree CI skip",
       "detail": "Release for the stale-index fix and the same-tree CI skip, asked by a peer and approved by the owner.",
-      "expected": "06 Dec ~15:45",
-      "changed": "2026-12-06T14:46+00:00",
+      "expected": "06 Dec ~15:35",
+      "changed": "2026-12-06T14:54+00:00",
       "release": 224,
       "phases": [
         {
           "name": "agents",
           "start": "2026-12-06T14:28+00:00",
-          "end": "2026-12-06T15:05+00:00"
+          "end": "2026-12-06T14:51+00:00"
         },
         {
           "name": "join",
-          "start": "2026-12-06T15:05+00:00",
-          "end": "2026-12-06T15:15+00:00"
+          "start": "2026-12-06T14:51+00:00",
+          "end": "2026-12-06T14:59+00:00"
         },
         {
           "name": "ci",
-          "start": "2026-12-06T15:15+00:00",
-          "end": "2026-12-06T15:35+00:00"
+          "start": "2026-12-06T14:59+00:00",
+          "end": "2026-12-06T15:29+00:00"
         },
         {
           "name": "merge",
-          "start": "2026-12-06T15:35+00:00",
-          "end": "2026-12-06T15:45+00:00"
+          "start": "2026-12-06T15:29+00:00",
+          "end": "2026-12-06T15:35+00:00"
         }
       ],
       "started": "2026-12-06T14:30+00:00",
-      "expected_basis": "DL452 branch CI first; then join and release CI",
-      "waits_on": "work"
+      "expected_basis": "PR 338 ready 14:57; CI 5-30 min then watcher merge",
+      "pr": 338
     },
     {
       "id": "DL452",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Built",
       "item": "Docs index rebuilt by note and decision writers, stale check in push guard",
       "detail": "docs_fold note and edit-content rebuild the docs index; fast_guards fails a push with stale generated docs.",
-      "expected": "06 Dec ~15:05",
-      "changed": "2026-12-06T14:46+00:00",
-      "expected_basis": "branch CI started 14:36; 5-30 min",
+      "expected": "06 Dec",
+      "changed": "2026-12-06T14:54+00:00",
       "rides": "DL451",
       "started": "2026-12-06T14:35+00:00",
       "ci_runs": {
