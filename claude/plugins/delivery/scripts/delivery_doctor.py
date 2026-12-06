@@ -30,6 +30,9 @@ Seven checks (an eighth, `rust`, appears only on the rust track: see below), eac
   scripts  (DL188) `ci.scripts-current`: scripts/delivery files that are older than, or missing from, the plugin's templates
            (the same plan `delivery_ci_install.py update` makes; a file in ci-install.json "keep" is ok). WARNS, never fails.
            With `ci.wait_min` set, the CI line shows that wait (10 when unset). Cached tools are found in the ci_tool cache.
+  same-tree (DL453, D408) when a workflow in .github/workflows runs scripts/delivery/ci_skip_check.py (the decide job):
+           FAILS unless that workflow also runs scripts/delivery/same_tree_pass.py and the script exists. No such
+           workflow: no row.
   ci-filters (DL-116) WARNS (never fails) when a workflow in watcher.ci_workflows has a pull-request `paths` or `paths-ignore` filter (ci_areas_check.py).
   affected-targets (DL-125) WARNS (never fails) for each tracked path that maps to no lifecycle target and is not in `no_target` (affected_targets.py).
   plugins  (DL173) `plugins.compat`: the highest installed version of each luismc-* plugin, read from the Claude plugin cache
@@ -857,6 +860,37 @@ def check_fail_fast(root, cfg):
         [_item("ci.fail_fast", "warn", "; ".join(found))]
 
 
+def check_same_tree(root, cfg):
+    """DL453 (D408): an installed delivery CI workflow (one whose decide job runs ci_skip_check.py) must also run
+    same_tree_pass.py, and scripts/delivery/same_tree_pass.py must exist. No such workflow: no row."""
+    wf = os.path.join(root, ".github", "workflows")
+    if not os.path.isdir(wf):
+        return None
+    problems, seen = [], []
+    for n in sorted(os.listdir(wf)):
+        if not n.endswith((".yml", ".yaml")):
+            continue
+        try:
+            with open(os.path.join(wf, n), encoding="utf-8") as f:
+                text = f.read()
+        except OSError:
+            continue
+        if "scripts/delivery/ci_skip_check.py" not in text:
+            continue
+        seen.append(n)
+        if "python3 scripts/delivery/same_tree_pass.py" not in text:
+            problems.append("%s: the decide job does not run scripts/delivery/same_tree_pass.py" % n)
+    if not seen:
+        return None
+    if not os.path.isfile(os.path.join(root, "scripts", "delivery", "same_tree_pass.py")):
+        problems.append("scripts/delivery/same_tree_pass.py is missing")
+    if problems:
+        detail = "; ".join(problems) + ". Fix: python3 <plugin>/scripts/delivery_ci_install.py update --track <track>"
+        return False, detail, [_item("ci.same-tree", "fail", detail)]
+    detail = "%s run same_tree_pass.py first in decide" % ", ".join(seen)
+    return True, detail, [_item("ci.same-tree", "ok", detail)]
+
+
 def check_ci_filters(root, cfg):
     """DL-116 (DS261): WARN, never fail, when a workflow the watcher requires has a pull-request path filter."""
     import importlib.util
@@ -1238,7 +1272,7 @@ def check_stale_prs_branches(root, cfg):
 
 CHECKS = (("config", check_config), ("gh", check_gh), ("tz", check_tz), ("tz-match", check_tz_match), ("hooks", check_hooks), ("ledger", check_ledger),
           ("ci", check_ci), ("rust", check_rust),
-          ("scripts", check_scripts), ("fail-fast", check_fail_fast), ("ci-filters", check_ci_filters), ("unmapped", check_unmapped), ("affected-targets", check_affected_targets), ("plugins", check_plugins),
+          ("scripts", check_scripts), ("same-tree", check_same_tree), ("fail-fast", check_fail_fast), ("ci-filters", check_ci_filters), ("unmapped", check_unmapped), ("affected-targets", check_affected_targets), ("plugins", check_plugins),
           ("gate-steps", check_gate_steps), ("stack", check_stack), ("agent-setup-pins", check_agent_setup_pins),
           ("stale-prs-branches", check_stale_prs_branches))
 
