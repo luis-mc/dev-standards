@@ -1160,6 +1160,19 @@ is not configured and writes `"gate": "not configured"` to `join-result.json`.
 - `fast_guards.py` runs it after the gate steps and the project's always-on guards, every push, no matter which
   files changed. In `warn` mode it never fails the run; in `block` mode a break fails it.
 
+### DL455 — Workflow guards (D409, DELIVERYSPEC DL-134)
+
+- `delivery_doctor.py` check `workflow-guards` reads every `.github/workflows/*.yml|yaml` with a small text parser.
+- A `pull_request` trigger FAILS when a job can run on a draft. A job is guarded by an `if` with
+  `!github.event.pull_request.draft` or `github.event.pull_request.draft == false`, an `if` that admits only other
+  events, or a `needs` on a guarded job (without `always()`, `cancelled()` or `failure()` in its `if`). A trigger
+  with only `types: [closed]` is exempt.
+- A `push` trigger that reaches the default branch FAILS unless a step runs `same_tree_pass.py` or
+  `ci_skip_check.py`, or `ci.same_tree_allow` lists the file (default `package.yml`, `release.yml`).
+- `ci.draft_guard_allow` lists pull-request workflows that may run on drafts. A non-list value is a config error.
+- Each finding is one line with the fix. No `.github/workflows`: ok, skipped with the reason.
+- The workflows the plugin installs pass.
+
 ### DL452 — Docs index guard (D407)
 
 - `fast_guards.py` runs the guard `docs-index-fresh` after the test guardrails, on the pushed tree (the
