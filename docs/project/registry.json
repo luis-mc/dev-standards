@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-06T14:55+00:00",
+  "updated": "2026-12-06T15:46+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -9081,11 +9081,11 @@
       "id": "DL451",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "RELEASE: stale generated docs and same-tree CI skip",
       "detail": "Release for the stale-index fix and the same-tree CI skip, asked by a peer and approved by the owner.",
-      "expected": "06 Dec ~15:35",
-      "changed": "2026-12-06T14:54+00:00",
+      "expected": "06 Dec",
+      "changed": "2026-12-06T15:46+00:00",
       "release": 224,
       "phases": [
         {
@@ -9110,7 +9110,6 @@
         }
       ],
       "started": "2026-12-06T14:30+00:00",
-      "expected_basis": "PR 338 ready 14:57; CI 5-30 min then watcher merge",
       "pr": 338,
       "ci_runs": {
         "fetched_at": "2026-12-06T14:55+00:00",
@@ -9142,11 +9141,11 @@
       "id": "DL452",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Built",
+      "status": "Live",
       "item": "Docs index rebuilt by note and decision writers, stale check in push guard",
       "detail": "docs_fold note and edit-content rebuild the docs index; fast_guards fails a push with stale generated docs.",
       "expected": "06 Dec",
-      "changed": "2026-12-06T14:54+00:00",
+      "changed": "2026-12-06T15:46+00:00",
       "rides": "DL451",
       "started": "2026-12-06T14:35+00:00",
       "ci_runs": {
@@ -9339,11 +9338,11 @@
       "id": "DL453",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Built",
+      "status": "Live",
       "item": "Skip CI on default branch when merge tree equals passed PR head tree",
       "detail": "Workflow job and script in the delivery templates; fail closed; tests and doctor check.",
       "expected": "06 Dec",
-      "changed": "2026-12-06T14:45+00:00",
+      "changed": "2026-12-06T15:46+00:00",
       "rides": "DL451",
       "started": "2026-12-06T14:35+00:00",
       "ci_runs": {
