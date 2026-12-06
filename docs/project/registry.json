@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-06T22:33+00:00",
+  "updated": "2026-12-06T22:37+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -9505,12 +9505,11 @@
       "id": "DL454",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "RELEASE: CI guards",
       "detail": "Release carrying the CI guard doctor check",
-      "expected": "06 Dec ~23:10",
-      "changed": "2026-12-06T22:32+00:00",
-      "expected_basis": "PR 340 ready 22:35; CI 30 min",
+      "expected": "06 Dec",
+      "changed": "2026-12-06T22:37+00:00",
       "release": 225,
       "phases": [
         {
@@ -9561,11 +9560,11 @@
       "id": "DL455",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Built",
+      "status": "Live",
       "item": "CI guards: draft and same-tree doctor check",
       "detail": "Doctor check fails on a workflow with a pull_request trigger and no draft guard, or a push-to-main workflow with no same-tree gate; publish allowlist key in config.",
-      "expected": "06 Dec ~23:10",
-      "changed": "2026-12-06T22:32+00:00",
+      "expected": "06 Dec",
+      "changed": "2026-12-06T22:37+00:00",
       "rides": "DL454",
       "started": "2026-12-06T22:25+00:00",
       "ci_runs": {
