@@ -90,6 +90,28 @@ def ignore_workflows(cfg) -> list:
     return [x.strip() for x in v if isinstance(x, str) and x.strip()] if isinstance(v, list) else []
 
 
+WORKFLOW_GUARD_DEFAULTS = {"same_tree_allow": ["package.yml", "release.yml"], "draft_guard_allow": []}
+
+
+def _name_list(cfg, key):
+    v = _section(cfg, "ci").get(key)
+    if v is None:
+        return list(WORKFLOW_GUARD_DEFAULTS[key])
+    return [x.strip() for x in v if isinstance(x, str) and x.strip()] if isinstance(v, list) else list(WORKFLOW_GUARD_DEFAULTS[key])
+
+
+def same_tree_allow(cfg) -> list:
+    """DL455 (D409) ci.same_tree_allow: workflow file names that run on a push to the default branch without the
+    same-tree gate (publish workflows: release, image build). Default ["package.yml", "release.yml"]."""
+    return _name_list(cfg, "same_tree_allow")
+
+
+def draft_guard_allow(cfg) -> list:
+    """DL455 (D409) ci.draft_guard_allow: workflow file names with a pull_request trigger that may run on drafts.
+    Default empty."""
+    return _name_list(cfg, "draft_guard_allow")
+
+
 def release_fold(cfg) -> dict:
     """DL-133 (D362): `watcher.release_fold` (default false) turns on the release fold after a merge.
     `watcher.release_fold_commands` (list of strings) are the fold commands; unset, the default is
@@ -374,6 +396,10 @@ def validate_config(cfg, schema=None):
             load_tz(cfg["tz"])
         except ValueError as exc:
             errors.append("tz: %s" % exc)
+    ci = _section(cfg, "ci")
+    for key in WORKFLOW_GUARD_DEFAULTS:
+        if key in ci and not (isinstance(ci[key], list) and all(isinstance(x, str) and x.strip() for x in ci[key])):
+            errors.append("ci.%s: expected a list of workflow file names, for example [\"release.yml\"]" % key)
     for sect in ("watcher",):
         w = _section(cfg, sect)
         if any(isinstance(w.get(k), str) and "--auto" in w[k] for k in ("merge_method", "merge_flag")):
