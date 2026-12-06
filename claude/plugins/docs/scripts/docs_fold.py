@@ -1011,6 +1011,35 @@ def verify_doc(path: Path) -> None:
     print(f"last_verified set to {D.today()}")
 
 
+INDEX_HINT = "run docs_index.py build"
+
+
+def refresh_index(root: Path, only_if_stale: bool = False) -> tuple[int, str]:
+    """DL452: run the docs index build in this working tree, so a writer never leaves a generated file stale.
+
+    Returns (0, line) when the index was rebuilt or is already fresh, (1, error) when the build failed,
+    and (2, note) when no rebuild is possible here: the project has no docs/docs.json, or docs_index.py
+    cannot be loaded beside this script. With only_if_stale it builds only when a generated file would
+    change. It never commits or pushes."""
+    if not D.has_config(root):
+        return 2, f"docs index not rebuilt: this project has no {D.CONFIG_REL}"
+    try:
+        import docs_index as I
+    except Exception as exc:  # a broken install: the writer keeps its change
+        return 2, f"docs index not rebuilt: docs_index.py cannot be loaded ({type(exc).__name__}: {exc}); {INDEX_HINT}"
+    try:
+        stale = I.stale_generated(root)
+        if only_if_stale and not stale:
+            return 0, "docs index: generated files are fresh"
+        I.build(root)
+        left = I.stale_generated(root)
+    except Exception as exc:
+        return 1, f"docs index build failed: {type(exc).__name__}: {exc}"
+    if left:
+        return 1, "docs index build failed: still stale: " + ", ".join(left)
+    return 0, "docs index rebuilt (docs_index.py build)" + (": " + ", ".join(stale) if stale else "")
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -1076,7 +1105,9 @@ def main(argv=None) -> int:
         dest.write_text("\n".join(fm), encoding="utf-8")
         print("wrote", D.posix(dest.relative_to(root)))
         verify_doc(root / doc)
-        return 0
+        code, line = refresh_index(root)  # DL452: a note never leaves a generated file stale
+        print(line, file=sys.stderr if code == 1 else sys.stdout)
+        return 1 if code == 1 else 0
 
     if a.cmd == "pending":
         found = find_notes(root)

@@ -123,6 +123,30 @@ class DoctorTests(unittest.TestCase):
         self.assertFalse(res["ledger"]["ok"])
         self.assertIn("not writable", res["ledger"]["detail"])
 
+    def test_same_tree_check_needs_the_step_and_the_script(self):
+        # DL453: an installed ci.yml with the decide job must run same_tree_pass.py, and the script must exist.
+        plugin = Path(D.PLUGIN)
+        good = (plugin / "adapters/github-actions/go/workflows/ci.yml").read_text(encoding="utf-8")
+        root = make_root({})
+        self.assertIsNone(D.check_same_tree(str(root), {}), "no workflows: no row")
+        (root / ".github" / "workflows").mkdir(parents=True)
+        (root / ".github" / "workflows" / "other.yml").write_text("on: push\n")
+        self.assertIsNone(D.check_same_tree(str(root), {}), "no delivery CI workflow: no row")
+        (root / ".github" / "workflows" / "ci.yml").write_text(good, encoding="utf-8")
+        ok, detail, _ = D.check_same_tree(str(root), {})
+        self.assertFalse(ok)
+        self.assertIn("same_tree_pass.py is missing", detail)
+        (root / "scripts" / "delivery").mkdir(parents=True, exist_ok=True)
+        (root / "scripts" / "delivery" / "same_tree_pass.py").write_text("")
+        ok, detail, _ = D.check_same_tree(str(root), {})
+        self.assertTrue(ok, detail)
+        (root / ".github" / "workflows" / "ci.yml").write_text(
+            good.replace("python3 scripts/delivery/same_tree_pass.py", "true"), encoding="utf-8")
+        ok, detail, _ = D.check_same_tree(str(root), {})
+        self.assertFalse(ok)
+        self.assertIn("does not run scripts/delivery/same_tree_pass.py", detail)
+        self.assertIn("same-tree", dict(D.CHECKS))
+
     def test_cli_exit_codes_and_output(self):
         root = enabled_root({"tz": "Mars/Base"})
         buf = io.StringIO()

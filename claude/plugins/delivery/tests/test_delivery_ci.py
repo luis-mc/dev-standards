@@ -48,6 +48,7 @@ TEMPLATES = ROOT / "claude/plugins/delivery/templates"
 DELIVERY = TEMPLATES / "shared/scripts/delivery"
 CI_WATCH = DELIVERY / "ci_watch.py"
 CI_SKIP = DELIVERY / "ci_skip_check.py"
+SAME_TREE = DELIVERY / "same_tree_pass.py"
 REACH = DELIVERY / "reach_check.py"
 TOOLS_PIN = DELIVERY / "tools_pin.py"
 AGENT_SETUP = DELIVERY / "agent_setup.sh"
@@ -935,6 +936,141 @@ def skip_fetches_a_head_commit_that_is_missing_locally():
 
 
 # ---------------------------------------------------------------------------
+# same_tree_pass (DL453): every path except "same tree, every run green" runs the full CI
+# ---------------------------------------------------------------------------
+
+def same_fixture(sha: str, head: str, *, pulls="default", runs="default", jobs="default") -> dict:
+    api = {}
+    api[f"repos/{REPO}/commits/{sha}/pulls"] = (
+        [{"number": 7, "merged_at": "2026-10-10T00:00:00Z", "merge_commit_sha": sha, "head": {"sha": head}}]
+        if pulls == "default" else pulls)
+    if runs == "default":
+        runs = [{"id": 100, "name": "CI", "path": ".github/workflows/ci.yml", "event": "pull_request",
+                 "head_sha": head, "status": "completed", "conclusion": "success"},
+                {"id": 101, "name": "Docs", "path": ".github/workflows/docs.yml", "event": "pull_request",
+                 "head_sha": head, "status": "completed", "conclusion": "success"}]
+    api[f"repos/{REPO}/actions/runs?head_sha={head}&per_page=100"] = (
+        {"total_count": len(runs), "workflow_runs": runs} if isinstance(runs, list) else runs)
+    api[f"repos/{REPO}/actions/runs/100/jobs?per_page=100"] = (
+        {"jobs": [{"conclusion": "skipped"}, {"conclusion": "success"}]} if jobs == "default" else jobs)
+    return {"api": api}
+
+
+def same_run(sb: Sandbox, repo: Path, sha: str, fx: dict, *, env_extra=None):
+    sb.write_fixture(fx)
+    out_file = sb.dir / "github_output"
+    out_file.write_text("", encoding="utf-8")
+    env = {"GITHUB_SHA": sha, "GITHUB_REPOSITORY": REPO, "GITHUB_WORKFLOW_REF": WF_REF,
+           "GITHUB_OUTPUT": str(out_file)}
+    env.update(env_extra or {})
+    rc, out, err = sb.run(SAME_TREE, [], env_extra=env, cwd=repo)
+    parsed = dict(line.split("=", 1) for line in out_file.read_text(encoding="utf-8").splitlines() if "=" in line)
+    check(rc == 0, f"same_tree_pass must always exit 0, got {rc}\n{out}\n{err}")
+    return out, err, parsed
+
+
+def expect_full_ci(sb, repo, sha, fx, why, **kw):
+    out, err, got = same_run(sb, repo, sha, fx, **kw)
+    check(got.get("passed") == "false", f"{why}: wanted passed=false (full CI), got {got}\n{out}\n{err}")
+    check("same tree as PR" not in out, f"{why}: the pass line must not print\n{out}")
+    return got
+
+
+def with_run(fx_runs: list, rid: int, **change) -> list:
+    return [dict(r, **change) if r["id"] == rid else r for r in fx_runs]
+
+
+@test
+def same_tree_passes_when_tree_matches_and_every_run_is_green():
+    sb = Sandbox()
+    try:
+        r = make_repo(sb.dir)
+        out, err, got = same_run(sb, r["repo"], r["squash"], same_fixture(r["squash"], r["head"]))
+        check(got.get("passed") == "true", f"wanted passed=true, got {got}\n{out}\n{err}")
+        line = f"same tree as PR #7 at {r['head']}"
+        check(got.get("reason") == line and line in out, f"wanted the line {line!r}: {got} {out}")
+    finally:
+        sb.close()
+
+
+@test
+def same_tree_full_ci_on_every_doubt():
+    sb = Sandbox()
+    try:
+        r = make_repo(sb.dir)
+        sq, other, head = r["squash"], r["other"], r["head"]
+        base_runs = same_fixture(sq, head)["api"][f"repos/{REPO}/actions/runs?head_sha={head}&per_page=100"]["workflow_runs"]
+        expect_full_ci(sb, r["repo"], other, same_fixture(other, head), "tree differs")
+        expect_full_ci(sb, r["repo"], sq, same_fixture(sq, head, pulls=[]), "no pull request")
+        expect_full_ci(sb, r["repo"], sq, same_fixture(sq, head, pulls=[
+            {"number": 7, "merged_at": "x", "merge_commit_sha": "b" * 40, "head": {"sha": head}},
+            {"number": 8, "merged_at": "x", "merge_commit_sha": "c" * 40, "head": {"sha": head}}]),
+            "two pull requests, none merged as this commit")
+        expect_full_ci(sb, r["repo"], sq, same_fixture(sq, head, pulls=[
+            {"number": 7, "merged_at": None, "head": {"sha": head}}]), "pull request not merged")
+        expect_full_ci(sb, r["repo"], sq, same_fixture(sq, head, runs=with_run(base_runs, 101, conclusion="failure")),
+                       "another workflow's run failed")
+        expect_full_ci(sb, r["repo"], sq, same_fixture(sq, head, runs=with_run(base_runs, 101, conclusion="cancelled")),
+                       "a run was cancelled")
+        expect_full_ci(sb, r["repo"], sq, same_fixture(sq, head, runs=with_run(base_runs, 101, conclusion="skipped")),
+                       "a run was skipped")
+        expect_full_ci(sb, r["repo"], sq, same_fixture(sq, head, runs=with_run(base_runs, 100, status="in_progress",
+                                                                                conclusion=None)),
+                       "a run is still in progress")
+        expect_full_ci(sb, r["repo"], sq, same_fixture(sq, head, runs=[x for x in base_runs if x["id"] != 100]),
+                       "this workflow's run is missing")
+        expect_full_ci(sb, r["repo"], sq, same_fixture(sq, head, runs=[]), "no run at all")
+        expect_full_ci(sb, r["repo"], sq, same_fixture(sq, head, runs={"total_count": 3, "workflow_runs": base_runs}),
+                       "a run is missing from the listing")
+        expect_full_ci(sb, r["repo"], sq, same_fixture(sq, head, jobs={"jobs": [{"conclusion": "skipped"}]}),
+                       "this workflow's run ran no job")
+        expect_full_ci(sb, r["repo"], sq, same_fixture(sq, head, pulls={"__error": "HTTP 502: bad gateway"}),
+                       "gh error on the pull request lookup")
+        expect_full_ci(sb, r["repo"], sq, same_fixture(sq, head, runs={"__error": "HTTP 403: rate limited"}),
+                       "gh error on the run list")
+        expect_full_ci(sb, r["repo"], sq, same_fixture(sq, head), "gh missing",
+                       env_extra={"DELIVERY_FORGE_BIN": "gh-not-installed-dl453"})
+        expect_full_ci(sb, r["repo"], sq, same_fixture(sq, head), "environment incomplete",
+                       env_extra={"GITHUB_WORKFLOW_REF": ""})
+    finally:
+        sb.close()
+
+
+@test
+def same_tree_full_ci_detects_each_defect():
+    """The tests above can fail: break same_tree_pass.py in ways that pass a bad merge, expect a test to notice."""
+    global SAME_TREE
+    src = read(SAME_TREE)
+    mutants = [
+        ('    if not sha_tree or sha_tree != head_tree:\n', '    if False:\n'),
+        ('if r.get("status") != "completed" or r.get("conclusion") != "success":', 'if False:'),
+        ('    if not own:\n', '    if False:\n'),
+        ('    if data.get("total_count") != len(runs):\n', '    if False:\n'),
+        ('        passed, reason = False, str(exc)\n', '        passed, reason = True, str(exc)\n'),
+        ('    if len(exact) == 1:\n        return exact[0]\n', '    if merged:\n        return merged[0]\n'),
+    ]
+    keep = SAME_TREE
+    for old, new in mutants:
+        check(old in src, f"mutation target not found: {old!r}")
+        with tempfile.TemporaryDirectory() as d:
+            for sib in ("ci_skip_check.py", "forge.py"):
+                shutil.copy(DELIVERY / sib, Path(d) / sib)
+            path = Path(d) / "same_tree_pass.py"
+            path.write_text(src.replace(old, new, 1), encoding="utf-8")
+            SAME_TREE = path
+            try:
+                caught = False
+                try:
+                    same_tree_passes_when_tree_matches_and_every_run_is_green()
+                    same_tree_full_ci_on_every_doubt()
+                except AssertionError:
+                    caught = True
+                check(caught, f"no test noticed the mutant {old.strip()!r} -> {new.strip()!r}")
+            finally:
+                SAME_TREE = keep
+
+
+# ---------------------------------------------------------------------------
 # ci_skip_check: a merge that differs only in push paths-ignore paths (DS39)
 # ---------------------------------------------------------------------------
 
@@ -1367,6 +1503,36 @@ def split_steps(block: str) -> list[str]:
     return [p for p in parts[1:]]
 
 
+SAME_TREE_SKIP_OUTPUT = "${{ steps.same.outputs.passed == 'true' && 'true' || steps.check.outputs.skip }}"
+
+
+def same_tree_problems(decide: str) -> list[str]:
+    """DL453: the decide job runs same_tree_pass.py first, fail closed, then ci_skip_check.py only when it did not pass."""
+    problems: list[str] = []
+    steps = split_steps(decide)
+    same = [i for i, st in enumerate(steps) if "python3 scripts/delivery/same_tree_pass.py" in st]
+    chk = [i for i, st in enumerate(steps) if "python3 scripts/delivery/ci_skip_check.py" in st]
+    if len(same) != 1:
+        return ["decide must run scripts/delivery/same_tree_pass.py once"]
+    st = steps[same[0]]
+    if not re.search(r"^        id: same\s*$", st, re.M):
+        problems.append("the same_tree_pass step must have id: same")
+    if not re.search(r"^        continue-on-error: true\s*$", st, re.M):
+        problems.append("the same_tree_pass step must be continue-on-error: true (a crash must not fail decide)")
+    if "GH_TOKEN: ${{ github.token }}" not in st:
+        problems.append("the same_tree_pass step needs GH_TOKEN: ${{ github.token }}")
+    if re.search(r"^        if:", st, re.M):
+        problems.append("the same_tree_pass step must not have an if:")
+    if chk:
+        if chk[0] < same[0]:
+            problems.append("same_tree_pass must run before ci_skip_check")
+        if not re.search(r"^        if: \$\{\{ steps\.same\.outputs\.passed != 'true' \}\}\s*$", steps[chk[0]], re.M):
+            problems.append("the ci_skip_check step must run when same_tree_pass did not pass")
+        if "GH_TOKEN: ${{ github.token }}" not in steps[chk[0]]:
+            problems.append("the ci_skip_check step needs GH_TOKEN: ${{ github.token }}")
+    return problems
+
+
 def check_workflow(track: str, text: str) -> list[str]:
     """Return the problems found in one ci.yml (empty when it conforms)."""
     problems: list[str] = []
@@ -1391,10 +1557,11 @@ def check_workflow(track: str, text: str) -> list[str]:
             problems.append("decide must run scripts/delivery/ci_skip_check.py")
         if "GH_TOKEN: ${{ github.token }}" not in d:
             problems.append("decide needs GH_TOKEN: ${{ github.token }}")
+        problems += same_tree_problems(d)
         for perm in ("contents: read", "pull-requests: read", "actions: read"):
             if not re.search(rf"^      {re.escape(perm)}\s*$", d, re.M):
                 problems.append(f"decide permissions lack {perm}")
-        if not re.search(r"^      skip: \$\{\{ steps\.\w+\.outputs\.skip \}\}\s*$", d, re.M):
+        if not re.search(r"^      skip: " + re.escape(SAME_TREE_SKIP_OUTPUT) + r"\s*$", d, re.M):
             problems.append("decide must output skip")
 
     # every other job
@@ -1682,6 +1849,22 @@ def workflow_checker_detects_each_defect():
          lambda t: mutate(t, cond_line, "    if: ${{ !github.event.pull_request.draft }}\n", 1)),
         ("ts", ts, "decide job name", lambda t: mutate(t, "decide: skip a tree already tested", "decide")),
         ("ts", ts, "decide job missing", lambda t: mutate(t, "  decide:\n", "  decidex:\n")),
+        ("ts", ts, "same_tree_pass.py once",
+         lambda t: mutate(t, "python3 scripts/delivery/same_tree_pass.py", "true")),
+        ("go", go, "continue-on-error: true (a crash",
+         lambda t: mutate(t, "        id: same\n        continue-on-error: true\n", "        id: same\n")),
+        ("rust", read(TEMPLATES.parent / "adapters/github-actions/rust/workflows/ci.yml"), "id: same",
+         lambda t: mutate(t, "        id: same\n", "        id: same2\n")),
+        ("dotnet", read(TEMPLATES.parent / "adapters/github-actions/dotnet/workflows/ci.yml"),
+         "ci_skip_check step must run when same_tree_pass did not pass",
+         lambda t: mutate(t, "        if: ${{ steps.same.outputs.passed != 'true' }}\n", "")),
+        ("ts", ts, "decide must output skip",
+         lambda t: mutate(t, "steps.same.outputs.passed == 'true' && 'true' || ", "")),
+        ("go", go, "same_tree_pass step needs GH_TOKEN",
+         lambda t: mutate(t, "same_tree_pass.py\n        env:\n          GH_TOKEN: ${{ github.token }}\n",
+                          "same_tree_pass.py\n")),
+        ("ts", ts, "same_tree_pass step must not have an if",
+         lambda t: mutate(t, "        id: same\n", "        id: same\n        if: ${{ false }}\n")),
         ("ts", ts, "decide must run only on push",
          lambda t: mutate(t, "if: ${{ github.event_name == 'push' }}", "if: ${{ true }}")),
         ("go", go, "decide checkout must use fetch-depth",

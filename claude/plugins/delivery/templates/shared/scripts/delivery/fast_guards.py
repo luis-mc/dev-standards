@@ -18,7 +18,10 @@ too old (exit 127, "command not found", "not recognized as an internal or extern
 command", "built with go1.N", "requires go >= ") also gets an
 "ENVIRONMENT: <tool> is missing or too old" line with the command that installs it
 (DL446). The exit code stays 1: a missing tool never passes, on any branch, and a
-missing secret scanner is always an error. A push that
+missing secret scanner is always an error. When the push changes a docs/ file, the
+docs-index-fresh guard (DL452) runs `docs_index.py check` of the luismc-docs plugin on
+the pushed tree and fails when `docs_index.py build` would change a generated doc; it
+writes nothing, and it skips with one line when the project has no docs plugin. A push that
 changes only docs, markdown, config or .delivery/ files (gate.json "inert_paths" plus those) skips the
 typecheck and lint steps (DL425); a push with code runs them. Never writes or
 publishes a gate result; the pre-push hook calls it once per pushed ref.
@@ -396,6 +399,58 @@ def run_test_guardrails(work: Path) -> bool:
     return True
 
 
+DOCS_INDEX_GUARD = "docs-index-fresh"
+
+
+def find_docs_index(work: Path) -> Path | None:
+    """docs_index.py of the luismc-docs plugin, found the way the join finds it (join.find_docs_script):
+    $LUISMC_DOCS_WORK, the pushed tree's own docs plugin, the plugin cache, the marketplace checkout."""
+    try:
+        from join import find_docs_script
+    except Exception:  # an install without join.py: no docs plugin to find
+        return None
+    return find_docs_script("docs_index.py", root=work)
+
+
+def run_docs_index_guard(work: Path, files: list[str], timeout_seconds: float = 300) -> bool:
+    """DL452: fail the push when `docs_index.py build` would change a generated doc of the pushed tree
+    `work`. It runs `docs_index.py check`, which only reads, so neither the pushed tree nor the real working
+    tree is written. Skipped (one printed reason) when the push touches no docs/ file, or the project has no
+    docs plugin or no docs/docs.json. A check that cannot run is reported and never blocks."""
+    name = DOCS_INDEX_GUARD
+    if not any(f.startswith("docs/") for f in files):
+        print("always-on guard %s: skipped, the push changes no docs/ file" % name, flush=True)
+        return True
+    if not (work / "docs" / "docs.json").is_file():
+        print("always-on guard %s: skipped, the project has no docs/docs.json" % name, flush=True)
+        return True
+    script = find_docs_index(work)
+    if script is None:
+        print("always-on guard %s: skipped, the luismc-docs docs_index.py is not installed" % name, flush=True)
+        return True
+    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+    try:
+        p = subprocess.run([sys.executable, "-B", str(script), "check", "--root", str(work)], cwd=str(work),
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", env=env,
+                           timeout=timeout_seconds)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        print("always-on guard %s: not run, %s" % (name, e), flush=True)
+        return True
+    if p.returncode == 0:
+        print("always-on guard %s: pass" % name, flush=True)
+        return True
+    stale = [ln.split(":", 1)[1].split("(")[0].strip() for ln in p.stdout.splitlines()
+             if ln.startswith("stale generated file:")]
+    if p.returncode != 1 or not stale:
+        tail = (p.stderr or p.stdout).strip().splitlines()[-1:] or ["exit %d" % p.returncode]
+        print("always-on guard %s: not run, docs_index.py check failed: %s" % (name, tail[0]), flush=True)
+        return True
+    print("FAIL always-on guard %s: generated docs are stale: %s. Run docs_index.py build "
+          "(python3 %s build), commit the generated files, then push again"
+          % (name, ", ".join(stale), dc.posix(script)), flush=True)
+    return False
+
+
 def _run_steps(root: Path, steps: list[dict], ctx, args: argparse.Namespace) -> int:
     print("fast_guards: head %s, base %s, limit %g min per step" % (ctx.head[:10], ctx.base[:10], args.timeout_minutes))
     entries, _ = dc.execute_steps(
@@ -413,6 +468,8 @@ def _run_steps(root: Path, steps: list[dict], ctx, args: argparse.Namespace) -> 
     guards = ctx.cfg.get("always_on_guards") or []
     guards_ok = run_always_on_guards(root, guards, ctx, args) if guards else True
     guards_ok = run_test_guardrails(ctx.root) and guards_ok
+    guards_ok = run_docs_index_guard(ctx.root, getattr(ctx, "files", None) or [],
+                                     args.timeout_minutes * 60) and guards_ok
     if dc.overall_pass(entries):
         return dc.EXIT_OK if guards_ok else dc.EXIT_FAIL
     if not any(e["outcome"] != "skip" for e in entries):

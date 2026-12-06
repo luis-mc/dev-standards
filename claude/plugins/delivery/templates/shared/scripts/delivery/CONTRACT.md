@@ -32,6 +32,7 @@ hook, language guard tests). tech-stack-setup and claude-setup carry no CI or de
 | `routines/ci-fallback-watch.json` | `templates/shared/routines/` (template of the hourly safety-net routine; never created by a script) | ci |
 | `scripts/delivery/train_freeze.py` | same (called by the `pre-push` hook) | gate |
 | `scripts/delivery/ci_skip_check.py` | same | ci |
+| `scripts/delivery/same_tree_pass.py` | same (DL453: first step of `decide`; imports `ci_skip_check.py`) | ci |
 | `scripts/delivery/reach_check.py` | same | ci |
 | `scripts/delivery/cleanup.py` | same | cleanup |
 | `scripts/delivery/artifact_prune.py` | same | ci |
@@ -554,6 +555,37 @@ Query parameters go as `gh api --method GET -f key=value` fields. If
 (failing open means running the suite).
 
 ```
+same_tree_pass.py
+```
+DL453 (D408). The first step of the `decide` job on a default-branch push. Reads
+`GITHUB_SHA`, `GITHUB_REPOSITORY`, `GITHUB_WORKFLOW_REF`. What it checks:
+- `gh api repos/<repo>/commits/<sha>/pulls` finds the merged pull request. One
+  merged pull request is used when its `merge_commit_sha` is `GITHUB_SHA` (or not
+  given). With more than one, only the one merged as `GITHUB_SHA` is used.
+- `git rev-parse <sha>^{tree}` equals the tree of the pull-request head
+  (fetched from `refs/pull/<N>/head` when it is not local). A squash merge made
+  with `gh pr merge --squash --match-head-commit` has that tree unless the
+  default branch moved first.
+- Every workflow run on the head sha (`actions/runs?head_sha=<head>`) is
+  `completed` with conclusion `success`: none failed, cancelled, skipped or still
+  running. The listing is complete (`total_count` equals the runs read), and it
+  holds a `pull_request` run of this workflow file with at least one passed job
+  and no failed job.
+
+All hold: writes `passed=true` and `reason=same tree as PR #N at <head sha>` to
+`$GITHUB_OUTPUT` and prints `same tree as PR #N at <head sha>`. The `decide`
+output `skip` is then true, the `ci_skip_check.py` step does not run, and every
+other job is skipped by its `if:`, so the required check names report green.
+
+Fail closed: anything else is `passed=false` and the full CI runs. That covers a
+different tree, no pull request, more than one and none merged as this commit, a
+run that is not green, a missing run, a `gh` or `git` error, `gh` not installed,
+missing environment and any unexpected error. The step is `continue-on-error`,
+so a crash leaves `passed` unset and `ci_skip_check.py` decides as before.
+Always exits 0. `pass_records.py` is not used. The doctor check `same-tree`
+fails when an installed `ci.yml` with `decide` lacks this step or the script.
+
+```
 reach_check.py URL [URL ...] [--timeout 10]
 ```
 GETs each URL from wherever it runs (an agent sandbox) and prints a table of
@@ -571,7 +603,10 @@ then runs `gate.json`'s `setup` commands. Idempotent.
 
 - New first job `decide` (name: `decide: skip a tree already tested`), only on
   `push` to the default branch: checkout with `fetch-depth: 0`, run
-  `python3 scripts/delivery/ci_skip_check.py`, output `skip`.
+  `python3 scripts/delivery/same_tree_pass.py` (step `id: same`,
+  `continue-on-error: true`), then `python3 scripts/delivery/ci_skip_check.py`
+  (step `id: check`, `if: ${{ steps.same.outputs.passed != 'true' }}`), output
+  `skip: ${{ steps.same.outputs.passed == 'true' && 'true' || steps.check.outputs.skip }}` (DL453).
 - Every other job: `needs: decide` and
   `if: ${{ !cancelled() && needs.decide.outputs.skip != 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}`.
   A skipped or failed `decide` therefore runs the suite.
@@ -746,7 +781,7 @@ workflow watch (0, 1, 4).
   against throwaway git repositories with a local bare remote and a `gate.json`
   whose steps are small Python commands. Every trust-rule branch and every exit
   code is exercised.
-- `claude/plugins/delivery/tests/test_delivery_ci.py` — ci_watch and ci_skip_check with a stub `gh` on
+- `claude/plugins/delivery/tests/test_delivery_ci.py` — ci_watch, ci_skip_check and same_tree_pass with a stub `gh` on
   `PATH`, reach_check against a local HTTP server, and a structural check of the
   four `ci.yml` files (decide job, job conditions, e2e not advisory).
 - `claude/plugins/project-setup/tests/test_model_profiles.py` — every SKILL.md's `model` and `effort` match
@@ -1124,6 +1159,19 @@ is not configured and writes `"gate": "not configured"` to `join-result.json`.
   `ci.jobs.<id>.test_timeout_s.{unit,integration,e2e}` (G1; lowers a limit, a higher value is a break).
 - `fast_guards.py` runs it after the gate steps and the project's always-on guards, every push, no matter which
   files changed. In `warn` mode it never fails the run; in `block` mode a break fails it.
+
+### DL452 — Docs index guard (D407)
+
+- `fast_guards.py` runs the guard `docs-index-fresh` after the test guardrails, on the pushed tree (the
+  `run_in_push_worktree` worktree, or the checkout itself when the pushed commit is checked out).
+- It runs only when a changed file is under `docs/`. It skips with one printed line when no file is, when the tree has
+  no `docs/docs.json`, or when no luismc-docs `docs_index.py` is found. The script is found as the join finds docs
+  scripts (`join.find_docs_script`): `$LUISMC_DOCS_WORK`, the tree's own `claude/plugins/docs/scripts/`, the plugin
+  cache, the marketplace checkout.
+- It runs `docs_index.py check --root <tree>`, which only reads. Exit 1 with stale files fails the push with
+  `FAIL always-on guard docs-index-fresh: generated docs are stale: <files>. Run docs_index.py build ...`. Any other
+  failure of the check prints `not run` and does not block.
+- It never writes to the real working tree or the pushed tree.
 
 ## Declared stack (DL406, DELIVERYSPEC R5.66)
 

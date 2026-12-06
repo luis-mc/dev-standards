@@ -2328,7 +2328,7 @@ def sc_join_same_tree(t: T, shared: Path) -> None:
     box.clear_log()
     r = join(box, "--into", "integ", "feat/a")
     t.eq("a base that moved on after the branch was gated: the gate runs",
-         (r.code, box.ran() != [], "skipped" in r.out), (0, True, False))
+         (r.code, box.ran() != [], "gate on the joined head skipped" in r.out), (0, True, False))
 
     # integration moved: the joined tree is not the branch's, whatever its result says
     box = integ_box(shared)
@@ -2339,7 +2339,7 @@ def sc_join_same_tree(t: T, shared: Path) -> None:
     box.clear_log()
     r = join(box, "--into", "integ", "feat/a")
     t.eq("the integration branch added work: the gate runs",
-         (r.code, box.ran() != [], "skipped" in r.out), (0, True, False))
+         (r.code, box.ran() != [], "gate on the joined head skipped" in r.out), (0, True, False))
 
     # two branches: the joined tree equals neither
     box = integ_box(shared)
@@ -2348,7 +2348,7 @@ def sc_join_same_tree(t: T, shared: Path) -> None:
     box.clear_log()
     r = join(box, "--into", "integ", "feat/a", "feat/b")
     t.eq("two branches joined: the gate runs",
-         (r.code, box.ran() != [], "skipped" in r.out), (0, True, False))
+         (r.code, box.ran() != [], "gate on the joined head skipped" in r.out), (0, True, False))
 
     # a failing result is refused before anything can be skipped
     box = integ_box(shared)
