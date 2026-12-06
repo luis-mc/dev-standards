@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-06T14:54+00:00",
+  "updated": "2026-12-06T14:55+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -9111,7 +9111,32 @@
       ],
       "started": "2026-12-06T14:30+00:00",
       "expected_basis": "PR 338 ready 14:57; CI 5-30 min then watcher merge",
-      "pr": 338
+      "pr": 338,
+      "ci_runs": {
+        "fetched_at": "2026-12-06T14:55+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "running",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47663577643",
+            "created": "2026-12-06T14:53:53Z",
+            "updated": "2026-12-06T14:54:08Z",
+            "branch": "DL451-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47663577626",
+            "created": "2026-12-06T14:53:53Z",
+            "updated": "2026-12-06T14:54:12Z",
+            "branch": "DL451-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          }
+        ]
+      }
     },
     {
       "id": "DL452",
@@ -9125,7 +9150,7 @@
       "rides": "DL451",
       "started": "2026-12-06T14:35+00:00",
       "ci_runs": {
-        "fetched_at": "2026-12-06T14:47+00:00",
+        "fetched_at": "2026-12-06T14:55+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -9279,12 +9304,32 @@
           },
           {
             "name": "spec-lint",
-            "state": "running",
+            "state": "passed",
             "url": "https://github.com/luis-mc/dev-standards/actions/runs/47662399143",
             "created": "2026-12-06T14:41:59Z",
-            "updated": "2026-12-06T14:45:50Z",
+            "updated": "2026-12-06T14:49:57Z",
             "branch": "DL452-docs-index-fresh",
             "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47663230089",
+            "created": "2026-12-06T14:50:21Z",
+            "updated": "2026-12-06T14:50:22Z",
+            "branch": "DL452-docs-index-fresh",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/47663230040",
+            "created": "2026-12-06T14:50:21Z",
+            "updated": "2026-12-06T14:50:27Z",
+            "branch": "DL452-docs-index-fresh",
+            "event": "pull_request",
             "kind": "branch"
           }
         ]
@@ -9302,7 +9347,7 @@
       "rides": "DL451",
       "started": "2026-12-06T14:35+00:00",
       "ci_runs": {
-        "fetched_at": "2026-12-06T14:47+00:00",
+        "fetched_at": "2026-12-06T14:55+00:00",
         "runs": [
           {
             "name": "spec-lint",
