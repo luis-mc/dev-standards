@@ -1394,7 +1394,38 @@ def run_change(ctx, apply, new_ok=False):
         result['changed'] = snapshot(ctx) != before
         if H is not None and result['changed'] and result.get('command') != 'mark-published':
             H.stamp_settle(ctx.root, 'write', current_instant())       # R9.13
+        if result['changed']:
+            refresh_docs_index(ctx, result)                            # DL452
         return result
+
+
+INDEX_STALE_NOTE = 'run docs_index.py build: '
+INDEX_FAILED = []      # DL452: a failed docs index build; main() prints it and exits 1 (the change stays written)
+
+
+def refresh_docs_index(ctx, result):
+    """DL452: after a change that wrote files, rebuild the docs index when a generated file
+    (docs/architecture/decisions.md and the others docs_index.py writes) would change, in this working tree.
+    The rebuild replaces the "run docs_index.py build" note; that note stays only when no rebuild is possible
+    here (no docs/docs.json, or docs_index.py cannot be loaded), with the reason. A failed build keeps the
+    change and makes the command exit 1. Nothing is committed or pushed."""
+    try:
+        import docs_fold as DF
+    except Exception as ex:      # pragma: no cover - broken install
+        code, line = 2, 'docs index not rebuilt: docs_fold.py cannot be loaded (%s)' % ex
+    else:
+        code, line = DF.refresh_index(ctx.root, only_if_stale=True)
+    notes = list(result.get('notes') or [])
+    stale = [n for n in notes if n.startswith(INDEX_STALE_NOTE)]
+    if code == 2:
+        result['notes'] = [n + ' (%s)' % line if n in stale else n for n in notes]
+        return
+    result['notes'] = [n for n in notes if n not in stale]
+    result['docs_index'] = line
+    if code == 1:
+        INDEX_FAILED.append(line)
+    elif line != 'docs index: generated files are fresh':
+        result['notes'].append(line)
 
 
 def shipped_rule_copy(path):
@@ -4375,7 +4406,12 @@ def main(argv=None):
     try:
         if R is None and args.command != 'queue':
             raise Fail(2, 'render_artifacts.py cannot be imported: %s' % _RENDER_ERROR)
-        return args.func(args) or 0
+        code = args.func(args) or 0
+        if INDEX_FAILED:        # DL452: the change is written; the generated docs are not
+            for line in INDEX_FAILED:
+                print('project_artifacts: %s; the change is kept, run docs_index.py build' % line, file=sys.stderr)
+            return code or 1
+        return code
     except Fail as e:
         if getattr(args, 'json_out', False):
             print(json.dumps({'ok': False, 'exit': e.code, 'error': e.msg,

@@ -14,7 +14,7 @@ code:
   - claude/plugins/delivery/templates/rust/scripts/delivery/*.py
   - claude/plugins/delivery/references/release-asset-names.md
   - claude/plugins/delivery/tests/test_delivery_*.py
-last_verified: 2026-11-29
+last_verified: 2026-12-06
 artifact: feature-delivery-speed.html
 ---
 # Delivery speed
@@ -130,6 +130,8 @@ flowchart LR
 
 **R5.30** — Implements DL-113 in `lifecycle_optout.py` and the session hook (LC-27).
 
+**R5.31** — `fast_guards.py` runs the guard `docs-index-fresh` on the pushed tree when the push changes a `docs/` file (DL452, D407). It runs the docs plugin's `docs_index.py check`, found the way the join finds docs scripts, and fails when `docs_index.py build` would change a generated doc. The failure names `docs_index.py build` and the stale files. It writes nothing. It skips with one line when the push changes no `docs/` file, the project has no `docs/docs.json`, or the docs plugin is not installed. The agent brief template makes `docs_index.py build`, then `docs_check.py --strict`, the last step before every push.
+
 ## 6. Non-functional requirements
 
 **R6.1** — Every script is Python standard library only and exits 0 pass, 1 failed, 2 usage, 3 join conflict, 4 timed out. `ci_watch.py` and `join.py` also exit 5 (the delivery feature's R5.56 and R5.57).
@@ -169,6 +171,7 @@ The scripts live in `luismc-delivery` (`templates/shared/scripts/delivery/`). It
 | R5.26, R5.27 | `claude/plugins/delivery/tests/test_ds235c_conformance.py` |
 | R5.28 | `claude/plugins/delivery/tests/test_ds235d_os_steps.py` |
 | R5.29, R5.30 | `claude/plugins/delivery/tests/test_ds235d_release_optout.py` |
+| R5.31 | `claude/plugins/delivery/tests/test_dl452_docs_index_guard.py`, `claude/plugins/delivery/tests/test_brief_template.py` |
 
 ## 10. Decisions
 

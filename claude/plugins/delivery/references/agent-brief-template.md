@@ -20,6 +20,8 @@ eta: setup <m> + work <m> + checks <m> = <total> min
 
 STEP ZERO (mandatory, before any work): set up the toolchain with the project's setup script (`scripts/delivery/agent_setup.sh` when the project has it). Cut the branch from origin/main, push it, and open the draft PR. Push after every step. After 2 failed pushes, stop and report the exact error text. If a pre-push check fails because of the sandbox tools (not the code), say so in the report instead of retrying.
 
+Docs before every push (DL452): the last step before every push is `docs_index.py build`, then `docs_check.py --strict` (both from the docs plugin's scripts). Commit the generated files they change. The pre-push guard `docs-index-fresh` blocks a push whose generated docs are stale.
+
 <What to build, the files, the constraints.>
 
 E2E: if this branch changes UI code, run the e2e specs of the screens you change (`scripts/delivery/branch_gate.py --e2e-only`, at most 2 workers on a PC) before CODE DONE, and never push an e2e fix you have not run; if it changes no UI, write "no UI change" in your report.
