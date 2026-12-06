@@ -48,6 +48,7 @@ TEMPLATES = ROOT / "claude/plugins/delivery/templates"
 DELIVERY = TEMPLATES / "shared/scripts/delivery"
 CI_WATCH = DELIVERY / "ci_watch.py"
 CI_SKIP = DELIVERY / "ci_skip_check.py"
+SAME_TREE = DELIVERY / "same_tree_pass.py"
 REACH = DELIVERY / "reach_check.py"
 TOOLS_PIN = DELIVERY / "tools_pin.py"
 AGENT_SETUP = DELIVERY / "agent_setup.sh"
@@ -932,6 +933,141 @@ def skip_fetches_a_head_commit_that_is_missing_locally():
         check(o.get("skip") == "false", f"unfetchable head must not skip: {o}")
     finally:
         sb.close()
+
+
+# ---------------------------------------------------------------------------
+# same_tree_pass (DL453): every path except "same tree, every run green" runs the full CI
+# ---------------------------------------------------------------------------
+
+def same_fixture(sha: str, head: str, *, pulls="default", runs="default", jobs="default") -> dict:
+    api = {}
+    api[f"repos/{REPO}/commits/{sha}/pulls"] = (
+        [{"number": 7, "merged_at": "2026-10-10T00:00:00Z", "merge_commit_sha": sha, "head": {"sha": head}}]
+        if pulls == "default" else pulls)
+    if runs == "default":
+        runs = [{"id": 100, "name": "CI", "path": ".github/workflows/ci.yml", "event": "pull_request",
+                 "head_sha": head, "status": "completed", "conclusion": "success"},
+                {"id": 101, "name": "Docs", "path": ".github/workflows/docs.yml", "event": "pull_request",
+                 "head_sha": head, "status": "completed", "conclusion": "success"}]
+    api[f"repos/{REPO}/actions/runs?head_sha={head}&per_page=100"] = (
+        {"total_count": len(runs), "workflow_runs": runs} if isinstance(runs, list) else runs)
+    api[f"repos/{REPO}/actions/runs/100/jobs?per_page=100"] = (
+        {"jobs": [{"conclusion": "skipped"}, {"conclusion": "success"}]} if jobs == "default" else jobs)
+    return {"api": api}
+
+
+def same_run(sb: Sandbox, repo: Path, sha: str, fx: dict, *, env_extra=None):
+    sb.write_fixture(fx)
+    out_file = sb.dir / "github_output"
+    out_file.write_text("", encoding="utf-8")
+    env = {"GITHUB_SHA": sha, "GITHUB_REPOSITORY": REPO, "GITHUB_WORKFLOW_REF": WF_REF,
+           "GITHUB_OUTPUT": str(out_file)}
+    env.update(env_extra or {})
+    rc, out, err = sb.run(SAME_TREE, [], env_extra=env, cwd=repo)
+    parsed = dict(line.split("=", 1) for line in out_file.read_text(encoding="utf-8").splitlines() if "=" in line)
+    check(rc == 0, f"same_tree_pass must always exit 0, got {rc}\n{out}\n{err}")
+    return out, err, parsed
+
+
+def expect_full_ci(sb, repo, sha, fx, why, **kw):
+    out, err, got = same_run(sb, repo, sha, fx, **kw)
+    check(got.get("passed") == "false", f"{why}: wanted passed=false (full CI), got {got}\n{out}\n{err}")
+    check("same tree as PR" not in out, f"{why}: the pass line must not print\n{out}")
+    return got
+
+
+def with_run(fx_runs: list, rid: int, **change) -> list:
+    return [dict(r, **change) if r["id"] == rid else r for r in fx_runs]
+
+
+@test
+def same_tree_passes_when_tree_matches_and_every_run_is_green():
+    sb = Sandbox()
+    try:
+        r = make_repo(sb.dir)
+        out, err, got = same_run(sb, r["repo"], r["squash"], same_fixture(r["squash"], r["head"]))
+        check(got.get("passed") == "true", f"wanted passed=true, got {got}\n{out}\n{err}")
+        line = f"same tree as PR #7 at {r['head']}"
+        check(got.get("reason") == line and line in out, f"wanted the line {line!r}: {got} {out}")
+    finally:
+        sb.close()
+
+
+@test
+def same_tree_full_ci_on_every_doubt():
+    sb = Sandbox()
+    try:
+        r = make_repo(sb.dir)
+        sq, other, head = r["squash"], r["other"], r["head"]
+        base_runs = same_fixture(sq, head)["api"][f"repos/{REPO}/actions/runs?head_sha={head}&per_page=100"]["workflow_runs"]
+        expect_full_ci(sb, r["repo"], other, same_fixture(other, head), "tree differs")
+        expect_full_ci(sb, r["repo"], sq, same_fixture(sq, head, pulls=[]), "no pull request")
+        expect_full_ci(sb, r["repo"], sq, same_fixture(sq, head, pulls=[
+            {"number": 7, "merged_at": "x", "merge_commit_sha": "b" * 40, "head": {"sha": head}},
+            {"number": 8, "merged_at": "x", "merge_commit_sha": "c" * 40, "head": {"sha": head}}]),
+            "two pull requests, none merged as this commit")
+        expect_full_ci(sb, r["repo"], sq, same_fixture(sq, head, pulls=[
+            {"number": 7, "merged_at": None, "head": {"sha": head}}]), "pull request not merged")
+        expect_full_ci(sb, r["repo"], sq, same_fixture(sq, head, runs=with_run(base_runs, 101, conclusion="failure")),
+                       "another workflow's run failed")
+        expect_full_ci(sb, r["repo"], sq, same_fixture(sq, head, runs=with_run(base_runs, 101, conclusion="cancelled")),
+                       "a run was cancelled")
+        expect_full_ci(sb, r["repo"], sq, same_fixture(sq, head, runs=with_run(base_runs, 101, conclusion="skipped")),
+                       "a run was skipped")
+        expect_full_ci(sb, r["repo"], sq, same_fixture(sq, head, runs=with_run(base_runs, 100, status="in_progress",
+                                                                                conclusion=None)),
+                       "a run is still in progress")
+        expect_full_ci(sb, r["repo"], sq, same_fixture(sq, head, runs=[x for x in base_runs if x["id"] != 100]),
+                       "this workflow's run is missing")
+        expect_full_ci(sb, r["repo"], sq, same_fixture(sq, head, runs=[]), "no run at all")
+        expect_full_ci(sb, r["repo"], sq, same_fixture(sq, head, runs={"total_count": 3, "workflow_runs": base_runs}),
+                       "a run is missing from the listing")
+        expect_full_ci(sb, r["repo"], sq, same_fixture(sq, head, jobs={"jobs": [{"conclusion": "skipped"}]}),
+                       "this workflow's run ran no job")
+        expect_full_ci(sb, r["repo"], sq, same_fixture(sq, head, pulls={"__error": "HTTP 502: bad gateway"}),
+                       "gh error on the pull request lookup")
+        expect_full_ci(sb, r["repo"], sq, same_fixture(sq, head, runs={"__error": "HTTP 403: rate limited"}),
+                       "gh error on the run list")
+        expect_full_ci(sb, r["repo"], sq, same_fixture(sq, head), "gh missing",
+                       env_extra={"DELIVERY_FORGE_BIN": "gh-not-installed-dl453"})
+        expect_full_ci(sb, r["repo"], sq, same_fixture(sq, head), "environment incomplete",
+                       env_extra={"GITHUB_WORKFLOW_REF": ""})
+    finally:
+        sb.close()
+
+
+@test
+def same_tree_full_ci_detects_each_defect():
+    """The tests above can fail: break same_tree_pass.py in ways that pass a bad merge, expect a test to notice."""
+    global SAME_TREE
+    src = read(SAME_TREE)
+    mutants = [
+        ('    if not sha_tree or sha_tree != head_tree:\n', '    if False:\n'),
+        ('if r.get("status") != "completed" or r.get("conclusion") != "success":', 'if False:'),
+        ('    if not own:\n', '    if False:\n'),
+        ('    if data.get("total_count") != len(runs):\n', '    if False:\n'),
+        ('        passed, reason = False, str(exc)\n', '        passed, reason = True, str(exc)\n'),
+        ('    if len(exact) == 1:\n        return exact[0]\n', '    if merged:\n        return merged[0]\n'),
+    ]
+    keep = SAME_TREE
+    for old, new in mutants:
+        check(old in src, f"mutation target not found: {old!r}")
+        with tempfile.TemporaryDirectory() as d:
+            for sib in ("ci_skip_check.py", "forge.py"):
+                shutil.copy(DELIVERY / sib, Path(d) / sib)
+            path = Path(d) / "same_tree_pass.py"
+            path.write_text(src.replace(old, new, 1), encoding="utf-8")
+            SAME_TREE = path
+            try:
+                caught = False
+                try:
+                    same_tree_passes_when_tree_matches_and_every_run_is_green()
+                    same_tree_full_ci_on_every_doubt()
+                except AssertionError:
+                    caught = True
+                check(caught, f"no test noticed the mutant {old.strip()!r} -> {new.strip()!r}")
+            finally:
+                SAME_TREE = keep
 
 
 # ---------------------------------------------------------------------------
