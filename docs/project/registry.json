@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-06T22:37+00:00",
+  "updated": "2026-12-06T22:56+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -15833,14 +15833,14 @@
       "id": "DS346",
       "owner": "project",
       "app": "",
-      "status": "Waiting",
+      "status": "Needs you",
       "item": "Study: design-system parts proposed by a project",
       "detail": "All 12 new parts are candidates, with generic names (sender, 30 Nov). Owner D390: wait for their build, then study and propose. Files: temp folder named in the message.",
-      "expected": "06 Dec ~23:30",
-      "changed": "2026-12-06T22:12+00:00",
-      "expected_basis": "peer merge expected 23:20, then it messages",
+      "expected": "07 Dec ~09:00",
+      "changed": "2026-12-06T22:56+00:00",
+      "expected_basis": "proposal ready; waits on owner choice",
       "no_release": "study; plugin change only after owner approval",
-      "waits_on": "work"
+      "started": "2026-12-06T23:00+00:00"
     },
     {
       "id": "DS347",
