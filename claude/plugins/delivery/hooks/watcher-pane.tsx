@@ -53,12 +53,12 @@ export const register: Register = on => {
     }
     void poll()
     $.clock.every(EVERY_MS, () => void poll())
-    void $.ui.open({ id: PANE, title: 'Watcher' })
+    void $.ui.open({ id: PANE, title: 'Watcher', columns: 50, rows: 8 })
     return next(e)
   })
 
   on('command.run', { command: 'watcher' }, async $ => {
-    await $.ui.open({ id: PANE, title: 'Watcher' })
+    await $.ui.open({ id: PANE, title: 'Watcher', columns: 50, rows: 8 })
     return { text: 'Watcher pane opened.' }
   })
 
