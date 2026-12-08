@@ -950,7 +950,7 @@ def session_start_summary_catchup_and_watcher_prompt():
     ctx = r[1]['hookSpecificOutput']['additionalContext']
     assert r[1]['hookSpecificOutput']['hookEventName'] == 'SessionStart'
     for needle in ('RELEASE-29', '1 running', 'DV1', 'app installing', 'published 75 min ago',
-                   'merged at', 'cleanup.py --pr 412', 'hourly check-in', 'delivery_watch.py'):
+                   'merged at', 'cleanup.py --pr 412', 'delivery_wake.py', 'no cron', 'delivery_watch.py'):
         assert needle in ctx, (needle, ctx)
     p.close()
 
