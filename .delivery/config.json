@@ -10,7 +10,8 @@
       "python claude/plugins/delivery/templates/shared/scripts/delivery/change_notes.py fold --config tools/change-notes.json",
       "python claude/plugins/docs/scripts/docs_fold.py fold --release {release}",
       "python claude/plugins/docs/scripts/docs_index.py build"
-    ]
+    ],
+    "auto_close": true
   },
   "caps": {
     "cloud": 50,
