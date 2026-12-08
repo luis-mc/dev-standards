@@ -297,7 +297,7 @@ use: { launchOptions: { executablePath: process.env.E2E_CHROMIUM_PATH || undefin
 - **CI.** Every run on the head of a ready pull request, or of a draft pull request of an active task, finished green or red (a cancelled run is held for a re-run, so it waits).
 - **Ledger events.** New events whose kind is in `wake.kinds`.
 
-A task branch speaks only for its own task, because it inherits other tasks' reports from its base. A shared branch, such as a notes branch, speaks for the tasks whose report files its push changed. Each line is told once (`.delivery/state/wake.json`). The first run records past work silently. When no `delivery_watch` is alive for the root, the wake runs one watcher pass per tick (`--no-takeover` turns this off). Tests: `tests/test_wake.py`, against real temporary git repositories.
+A task branch speaks only for its own task, because it inherits other tasks' reports from its base. A `-integration` branch is a release join, not an agent, so its CI speaks for it. QUIET counts from the tick that saw the push, never from the commit date, which a join or rebase keeps old. A shared branch, such as a notes branch, speaks for the tasks whose report files its push changed. Each line is told once (`.delivery/state/wake.json`). The first run records past work silently. When no `delivery_watch` is alive for the root, the wake runs one watcher pass per tick (`--no-takeover` turns this off). Tests: `tests/test_wake.py`, against real temporary git repositories.
 
 ## 6. Non-functional requirements
 

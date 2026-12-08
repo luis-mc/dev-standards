@@ -191,6 +191,25 @@ class WakeTest(unittest.TestCase):
         self.clock[0] += timedelta(minutes=25)
         self.assertEqual(self.wake(quiet_min=20), [])        # once per head
 
+    def test_an_integration_branch_is_a_join_not_an_agent(self):
+        self.running("T14")
+        self.wake()
+        self.push("T14-integration", {"docs/work/T14/report.md": "Status: READY\n"}, msg="join")
+        self.assertEqual(self.wake(), [])
+        self.clock[0] += timedelta(hours=2)
+        self.assertEqual(self.wake(), [])
+
+    def test_quiet_counts_from_the_push_not_an_old_commit_date(self):
+        self.running("T15")
+        self.wake()
+        self.clock[0] += timedelta(hours=3)      # the commit below is dated hours before the wake sees its push
+        sha = self.push("T15-a", {"a.txt": "1"})
+        self.assertEqual(self.wake(quiet_min=20), [])
+        self.clock[0] += timedelta(minutes=25)
+        news = self.wake(quiet_min=20)
+        self.assertEqual(len(news), 1)
+        self.assertIn("QUIET T15 T15-a %s: no push for 25 min" % sha[:9], news[0])
+
     def test_no_quiet_for_an_inactive_task(self):
         self.push("T9-a", {"a.txt": "1"})
         self.clock[0] += timedelta(hours=2)

@@ -288,11 +288,15 @@ class Wake:
                    timeout=300)
         for b, sha in moved.items():
             m = TASK_RE.match(b)
-            if m and not b.endswith("-integration"):
+            if b.endswith("-integration"):
+                known[b] = sha                  # a release join, not an agent: its CI speaks for it
+                continue
+            if m:
                 tasks = {m.group(1)}            # a task branch speaks for its own task only (it inherits others' reports)
             else:
                 tasks = self.touched_tasks(b, known.get(b), sha)
-            when = self.commit_time(sha)
+            # The push happened since the last tick; a joined or rebased head can carry an old commit date.
+            when = self.commit_time(sha) if self.first else None
             for t in tasks:
                 key = "%s@%s" % (t, b)
                 self.state["pushed_at"][key] = iso(when or self.now())
