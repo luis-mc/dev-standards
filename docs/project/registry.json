@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-08T08:36+00:00",
+  "updated": "2026-12-08T09:09+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -9690,9 +9690,9 @@
       "status": "Running",
       "item": "RELEASE: agent wake script",
       "detail": "Release carrying delivery_wake.py",
-      "expected": "08 Dec ~09:20",
-      "changed": "2026-12-08T08:36+00:00",
-      "expected_basis": "PR 341 ready 08:45; CI 30 min",
+      "expected": "08 Dec ~09:50",
+      "changed": "2026-12-08T09:08+00:00",
+      "expected_basis": "fix pushed 09:08; CI rerun 30 min",
       "release": 226,
       "phases": [
         {
@@ -9703,35 +9703,45 @@
         {
           "name": "ci",
           "start": "2026-12-08T08:45+00:00",
+          "end": "2026-12-08T09:10+00:00"
+        },
+        {
+          "name": "fix",
+          "start": "2026-12-08T09:10+00:00",
           "end": "2026-12-08T09:15+00:00"
         },
         {
-          "name": "merge",
+          "name": "ci",
           "start": "2026-12-08T09:15+00:00",
-          "end": "2026-12-08T09:20+00:00"
+          "end": "2026-12-08T09:45+00:00"
+        },
+        {
+          "name": "merge",
+          "start": "2026-12-08T09:45+00:00",
+          "end": "2026-12-08T09:50+00:00"
         }
       ],
       "started": "2026-12-08T08:35+00:00",
       "pr": 341,
       "ci_runs": {
-        "fetched_at": "2026-12-08T08:36+00:00",
+        "fetched_at": "2026-12-08T09:09+00:00",
         "runs": [
           {
-            "name": "spec-lint",
+            "name": "secret-scan",
             "state": "running",
-            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48021080154",
-            "created": "2026-12-08T08:35:46Z",
-            "updated": "2026-12-08T08:36:05Z",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48026399477",
+            "created": "2026-12-08T09:08:50Z",
+            "updated": "2026-12-08T09:08:54Z",
             "branch": "DL456-integration",
             "event": "pull_request",
             "kind": "pr"
           },
           {
-            "name": "secret-scan",
-            "state": "passed",
-            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48021080210",
-            "created": "2026-12-08T08:35:46Z",
-            "updated": "2026-12-08T08:36:07Z",
+            "name": "spec-lint",
+            "state": "running",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48026399473",
+            "created": "2026-12-08T09:08:50Z",
+            "updated": "2026-12-08T09:09:06Z",
             "branch": "DL456-integration",
             "event": "pull_request",
             "kind": "pr"
