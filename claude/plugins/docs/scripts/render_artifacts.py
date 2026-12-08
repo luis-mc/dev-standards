@@ -822,6 +822,8 @@ def load_content(record_dir: str, key: str, plugin_dir: str = PLUGIN_DIR) -> dic
     for name in sorted(os.listdir(folder)):
         if name in ('meta.json', 'history.json', 'decisions.json') or (name == 'assets' and os.path.isdir(os.path.join(folder, name))):
             continue
+        if name.startswith('.') and os.path.isdir(os.path.join(folder, name)):
+            continue      # DL476: a tool's own dot-folder (.claude/) is not content
         match = SECTION_FILE_RE.match(name)
         if not name.endswith('.html'):
             problems.append('content/%s/%s: not a content file (sections are NN-slug.html)' % (key, name))
