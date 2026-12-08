@@ -139,7 +139,7 @@ def summary(root, cfg, ledger, at):
     lines = []
     by_state = {}
     for t in ledger['trains']:
-        if t.get('state') not in H.TERMINAL_TRAIN:
+        if t.get('state') not in H.TERMINAL_TRAIN and t.get('state') != 'closed':   # DL467: a closed train is no news
             by_state.setdefault(t.get('state') or '?', []).append(H.release_name(t))
     lines.append('Trains: ' + ('; '.join('%s: %s' % (s, ', '.join(n)) for s, n in sorted(by_state.items())) or 'none open'))
     closed = []

@@ -1,6 +1,6 @@
 ---
 name: spec-new
-description: Interview the user and write a normative spec before implementation, for standards, services, migrations, components or refactors; feature specs go to feature-spec-new. Use when the user wants to plan, design or spec out work, says "I want to build X" or "write a spec for", or a spec needs revising.
+description: Interview the user and write a normative spec before implementation; feature specs go to feature-spec-new.
 model: opus
 effort: medium
 ---

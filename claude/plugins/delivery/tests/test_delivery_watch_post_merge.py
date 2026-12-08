@@ -71,6 +71,58 @@ def smoke_failure_stops():
     assert w.after_merge(TRAIN) is False and len(w.sh.calls) == 2
 
 
+def closer(cfg, trains, fail=()):
+    """A watcher over a ledger with `trains`, with cleanup.py present (DL467)."""
+    import json
+    w = watcher(cfg, fail)
+    (Path(w.root) / "scripts" / "delivery").mkdir(parents=True)
+    (Path(w.root) / "scripts" / "delivery" / "cleanup.py").write_text("")
+    (Path(w.root) / ".delivery" / "ledger.json").write_text(json.dumps({"schema": 1, "trains": trains, "events": []}))
+    return w
+
+
+MERGED = {"id": "T9", "pr": 7, "state": "merged", "merged_at": "2026-12-08T10:00:00Z", "smoke": {"state": None}}
+
+
+@test
+def auto_close_is_off_by_default():
+    w = closer({}, [dict(MERGED)])
+    w.pass_close()
+    assert not w.sh.calls, w.sh.calls
+
+
+@test
+def auto_close_runs_cleanup_cleaned_and_smoke_for_a_merged_train():
+    w = closer({"watcher": {"auto_close": True}}, [dict(MERGED)])
+    w.pass_close()
+    cmds = [" ".join(c[1:]).replace('\\', "/") for c in w.sh.calls]
+    assert len(cmds) == 3, cmds
+    assert cmds[0].endswith("cleanup.py --pr 7"), cmds
+    assert cmds[1].endswith("delivery_ledger.py cleaned --pr 7"), cmds
+    assert cmds[2].endswith("delivery_ledger.py smoke --pr 7"), cmds
+
+
+@test
+def auto_close_skips_what_is_done():
+    done = dict(MERGED, state="cleaned", cleaned_at="2026-12-08T10:05:00Z", smoke={"state": "pass"})
+    w = closer({"watcher": {"auto_close": True}}, [done])
+    w.pass_close()
+    assert not w.sh.calls, w.sh.calls
+    pending = dict(MERGED, id="T10", state="live", smoke={"state": "pass"})
+    w = closer({"watcher": {"auto_close": True}}, [pending])
+    w.pass_close()
+    assert len(w.sh.calls) == 2, w.sh.calls          # cleanup and cleaned; the smoke is recorded
+
+
+@test
+def auto_close_waits_for_the_smoke_and_reports_a_stuck_one_once():
+    w = closer({"watcher": {"auto_close": True}}, [dict(MERGED, state="cleaned", cleaned_at="x")], fail=("smoke",))
+    for _ in range(W.Watcher.CLOSE_MAX_TRIES + 5):
+        w.pass_close()
+    assert w.events.count("close.failed") == 1, w.events
+    assert len(w.sh.calls) == W.Watcher.CLOSE_MAX_TRIES + 5      # it keeps trying; one event only
+
+
 def main():
     bad = 0
     for fn in TESTS:

@@ -1,6 +1,6 @@
 ---
 name: task-add
-description: Add a task to a project's artifacts: an ID, a status and an owner (a feature or the project). Use before starting tracked work, when the user says "add a task" or "track this", names new work for a feature, or a branch needs a task ID. Never edit the task registry by hand.
+description: Add a task (ID, status, owner) to the project record before starting tracked work. Never edit the registry by hand.
 model: haiku
 effort: medium
 ---

@@ -272,6 +272,15 @@
           "default": "auto",
           "description": "DL-03: auto: the watcher merges a green PR. manual: the owner merges and the watcher never does. In both modes the hooks refuse a session's gh pr merge (DS303)."
         },
+        "auto_close": {
+          "type": "boolean",
+          "default": false,
+          "description": "DL467: after a merge the watcher runs cleanup.py --pr N and records it (delivery_ledger.py cleaned), and records the production smoke (delivery_ledger.py smoke) once its run has finished, so the session spends no turn on DL-14 and DL-18. The cleanup script keeps any worktree with work in it."
+        },
+        "cleanup_script": {
+          "type": "string",
+          "description": "DL467: the path of cleanup.py for auto_close, from the repository root. Unset: scripts/delivery/cleanup.py."
+        },
         "release_fold": {
           "type": "boolean",
           "default": false,

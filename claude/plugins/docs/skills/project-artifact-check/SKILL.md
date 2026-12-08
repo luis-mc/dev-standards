@@ -1,6 +1,6 @@
 ---
 name: project-artifact-check
-description: Check a project's artifacts and record against ARTIFACTSPEC and explain each finding with its requirement ID. Use when asked whether the artifacts are right or up to date, after a change to the record or the plugin, before a release, or when an artifact looks out of step with the registry.
+description: Check a project's artifacts and record against ARTIFACTSPEC, with requirement IDs. Use when asked if they are up to date.
 model: haiku
 effort: medium
 ---

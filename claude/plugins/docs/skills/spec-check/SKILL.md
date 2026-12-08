@@ -1,6 +1,6 @@
 ---
 name: spec-check
-description: Validate a spec's numbering and cross-references: duplicate or out-of-order headings and IDs, gaps, malformed IDs and dangling section or R references, also into other specs. Use after writing, revising, renumbering, splitting or merging a spec, or when asked to check, lint or verify one.
+description: Validate a spec's numbering and cross-references. Use after writing, revising or renumbering a spec.
 model: haiku
 effort: medium
 ---
