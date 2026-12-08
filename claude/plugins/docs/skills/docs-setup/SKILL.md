@@ -1,6 +1,6 @@
 ---
 name: docs-setup
-description: Lay out or migrate a repository's docs to DOCSPEC: docs/overview, AGENTS.md, docs/docs.json and the record in docs/project. Use to set up, standardise, restructure or migrate docs, or move docs/specs or docs/guides into the layout. Dry run by default; moves with git mv.
+description: Lay out or migrate a repo's docs to DOCSPEC (docs/overview, AGENTS.md, docs.json, record). Dry run by default.
 model: sonnet
 effort: medium
 ---

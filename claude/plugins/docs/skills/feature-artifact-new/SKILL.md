@@ -1,6 +1,6 @@
 ---
 name: feature-artifact-new
-description: Create a feature artifact: the standalone HTML file feature-<slug>.html in the record folder, with a status checklist and history, never published. Use when a feature starts and needs tracking, or when asked for a feature artifact or page. Also promotes its decided content into the feature spec.
+description: Create a feature artifact (feature-<slug>.html in the record, never published), or promote its decided content into the spec.
 model: opus
 effort: medium
 ---

@@ -1,6 +1,6 @@
 ---
 name: task-status-update
-description: Change a task's status in a project's artifacts, then publish Full Progress once at the end of the turn. Use when work starts, finishes, fails, waits or is blocked, when a pull request or CI changes, when a deploy goes live, when a hook reports pending events, or when asked to mark or move a task.
+description: Change a task's status in the record. Use when work starts, finishes, fails, waits or goes live.
 model: haiku
 effort: medium
 ---

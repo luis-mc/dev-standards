@@ -11,7 +11,7 @@ code:
   - claude/plugins/docs/skills/spec-new/**
   - claude/plugins/docs/skills/spec-check/**
   - claude/plugins/docs/tests/test_spec_check.py
-last_verified: 2026-11-29
+last_verified: 2026-12-08
 ---
 # Spec authoring and checking (luismc-docs)
 

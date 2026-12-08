@@ -1,6 +1,6 @@
 ---
 name: docs-check
-description: Check a project's docs against DOCSPEC and the code: layout, front matter, links, Source lines, the code-to-doc map, generated files, docs/work, the design system and freshness. Use before finishing a task that changed behaviour, before a pull request, or when asked whether the docs are true.
+description: Check a project's docs against DOCSPEC and the code. Use before finishing a behaviour change or a pull request.
 model: haiku
 effort: medium
 ---

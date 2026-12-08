@@ -1,6 +1,6 @@
 ---
 name: feature-spec-new
-description: Write or revise a feature spec, docs/features/<feature>/spec.md, from the template: front matter, requirement IDs, a Mermaid flow and the test table. Use to document or spec a feature, add a feature folder, or turn a feature artifact's decided work into a spec. The only skill that writes feature specs.
+description: Write or revise docs/features/<feature>/spec.md from the template. The only skill that writes feature specs.
 model: opus
 effort: medium
 ---
