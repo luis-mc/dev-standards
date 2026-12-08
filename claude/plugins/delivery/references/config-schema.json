@@ -238,6 +238,16 @@
         }
       }
     },
+    "wake": {
+      "type": "object",
+      "description": "delivery_wake.py (DS353): watches agents and CI with no model and wakes the session only on a change.",
+      "properties": {
+        "every_s": {"type": "integer", "minimum": 30, "default": 300, "description": "Seconds between checks."},
+        "quiet_min": {"type": "number", "minimum": 1, "default": 20, "description": "Minutes with no push after a push that count as an agent's end."},
+        "kinds": {"type": "array", "items": {"type": "string"}, "description": "Ledger event kinds that wake the session."},
+        "ignore_branches": {"type": "array", "items": {"type": "string"}, "description": "Branch globs never read (default dependabot/*, renovate/*, gh-pages)."}
+      }
+    },
     "watcher": {
       "type": "object",
       "description": "What delivery_watch.py is allowed to do (0.2.0). All default true, which is 0.1.0 behaviour.",

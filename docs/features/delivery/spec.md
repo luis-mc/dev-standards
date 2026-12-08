@@ -20,7 +20,7 @@ code:
   - claude/plugins/delivery/tests/test_delivery_*.py
   - claude/plugins/delivery/tests/*.py
   - claude/plugins/delivery/tests/test_delivery_cloud.py
-last_verified: 2026-12-06
+last_verified: 2026-12-08
 ---
 # Delivery guard rails
 
@@ -287,6 +287,17 @@ use: { launchOptions: { executablePath: process.env.E2E_CHROMIUM_PATH || undefin
 **R5.99** — The watcher is the only merger (DS303, DL-03). `hook_pre_tool.py` denies `gh pr merge` in every session, in both merge modes: `--auto` under DL-05, every other merge under DL-03, with a message that names the mode. With `checks_off: ["DL-03"]` the DL-06 head check runs instead. In `manual` mode Q-4 does not count a green PR as an action to take before a question, and the Stop hook does not block on it: it says one warning line, "DL-03 green, waiting for the owner to merge", once per session for the same PRs. In `auto` mode the Stop line and the Q-4 denial say the watcher merges it and name `delivery_watch.py`, never `gh pr merge`. Tests: `claude/plugins/delivery/tests/test_dp16_merge_mode.py`.
 
 **R5.100** — Rule keys match DELIVERYSPEC (DS303). The Running-but-idle line is keyed `DL-124` (it was `DL-123`, so `checks_off: ["DL-124"]` did nothing). The cloud-first deny is keyed `DL-39` (the old key `D4` still switches it off). The postponed-routine warning is keyed `DL-35`. The delivery Stop hook no longer checks past-due Expected times: DL-63 is merged into ARTIFACTSPEC R8.19, which the docs plugin's end-of-turn hook enforces. `claude/plugins/delivery/tests/test_rule_ids.py` fails when a delivery script cites a DL or Q ID that DELIVERYSPEC lacks, when a hook key is a retired row, when the Today column and the hook keys differ, or when the counts line is stale (`--fix` rewrites it). `claude/plugins/delivery/tests/test_rule_tags.py` accepts three-digit IDs and reads the Q-n rows of the section 1 table. Tests: `claude/plugins/delivery/tests/test_rule_ids.py`, `claude/plugins/delivery/tests/test_rule_tags.py`, `claude/plugins/delivery/tests/test_dl171_hook_rules.py`.
+
+**R5.101** — Zero-token wake (DS353). `delivery_wake.py` runs in the session's background (run_in_background), checks every `wake.every_s` seconds (default 300) with git and gh only, and exits with one line per change, so the session wakes once per change and creates no cron or loop for check-ins. It reports, for every active agent (an open ledger row, or a task Running in the project record):
+- **Verdict.** A READY or NOT READY in a `docs/work/<TASK>` report on a pushed branch, read from the first 8 lines or the last line ("in progress" and similar forms are not verdicts). If no report has a verdict, the report the branch later removed is read. If that has none either, the head commit's subject is read.
+- **FINISHED.** The head commit deletes the agent's own `docs/work/<TASK>` files. Agents do this as their last step.
+- **QUIET.** A push, then nothing for `wake.quiet_min` minutes (default 20), with no verdict for that head.
+- **NO PUSH.** A launched agent whose task has no branch on origin twice that long after its start.
+- **Local agents.** A local row's log: a final verdict line, or a quiet log.
+- **CI.** Every run on the head of a ready pull request, or of a draft pull request of an active task, finished green or red.
+- **Ledger events.** New events whose kind is in `wake.kinds`.
+
+A task branch speaks only for its own task, because it inherits other tasks' reports from its base. A shared branch, such as a notes branch, speaks for the tasks whose report files its push changed. Each line is told once (`.delivery/state/wake.json`). The first run records past work silently. When no `delivery_watch` is alive for the root, the wake runs one watcher pass per tick (`--no-takeover` turns this off). Tests: `tests/test_wake.py`, against real temporary git repositories.
 
 ## 6. Non-functional requirements
 
