@@ -84,7 +84,7 @@ Network calls:
 
 ## Watching agents with no tokens
 
-`scripts/delivery_wake.py` is the one watcher. It checks every 5 minutes with git and gh, writes `.delivery/state/wake-status.txt` and `wake-status.log` after each check, and shows a desktop notification when there is news (`wake.notify: false` turns it off). It cannot read a cloud run, so for an open cloud agent with no verdict it prints `CHECK RUN` (every `wake.cloud_check_min`, default 12) and the session reads the run once. The status line segment and the Watcher side pane (`/watcher`, 50 columns, Escape closes) only read the status file: they run no checks and use no model tokens.
+`scripts/delivery_wake.py` is the one watcher. It checks every 5 minutes with git and gh, writes `.delivery/state/wake-status.txt` and `wake-status.log` after each check,. It cannot read a cloud run, so for an open cloud agent with no verdict it prints `CHECK RUN` (every `wake.cloud_check_min`, default 12) and the session reads the run once. The status line segment and the Watcher side pane (`/delivery-watcher` toggles it, 50 columns, Escape closes) only read the status file: they run no checks and use no model tokens.
 
 ## Machine limits
 
