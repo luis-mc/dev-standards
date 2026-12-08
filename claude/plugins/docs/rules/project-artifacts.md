@@ -4,10 +4,10 @@
 - Change status only with `set-task-status`. <!-- check: claude/plugins/docs/scripts/project_artifacts.py#cmd_set_task_status -->
 - Publish Full Progress once, at the end of the turn, never mid-turn: `pending --json --refresh`, publish the path it prints, then `mark-published`; feature artifacts are files in the repo and are never published. <!-- check: claude/plugins/docs/scripts/hook_stop_artifacts.py#build_reason -->
 - The plugin writes the record in the working tree and never commits or pushes it; the project commits when it chooses. <!-- advice -->
-- Every activity is a task before it starts, whoever does it (agent work and your own: specs, reviews, joins, tests, releases, cleanup). <!-- advice -->
+- Every activity is a task before it starts, whoever does it: work given to agents and the session's own (contracts, specs, reviews, joins, test runs, releases, deploys, cleanup). <!-- advice -->
 - Before ending a turn that leaves work running in the background, its task is Running. <!-- check: claude/plugins/docs/scripts/hook_stop_artifacts.py#build_background_reason -->
 - When the owner chooses between options, record every option and the chosen one in the feature's `decisions.json` in the same turn; an unchosen option is an open decision. <!-- advice -->
-- Delete old claude.ai feature pages only with the owner's confirmation: ask when pending lists retired pages, delete each confirmed one with the Artifact tool, then run mark-deleted. <!-- check: claude/plugins/docs/scripts/hook_stop_artifacts.py#retired_message -->
+- Old claude.ai pages of feature artifacts are deleted only with the owner's confirmation: when pending lists retired pages, ask the owner, delete each confirmed one with the Artifact tool, then run mark-deleted. <!-- check: claude/plugins/docs/scripts/hook_stop_artifacts.py#retired_message -->
 - When you give an Expected time, give its basis too (what it waits on and how long). <!-- advice -->
 - A release's Expected is the end of its last phase (`--phase`); name any risk with `--risk` instead of padding it. <!-- advice -->
 - Every Running or Built task rides a release (`--rides`); `--release` gives a release its RELEASE-n number. <!-- check: claude/plugins/docs/scripts/project_artifacts.py#release_problems -->
