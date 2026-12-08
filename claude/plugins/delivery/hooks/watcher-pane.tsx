@@ -23,6 +23,7 @@ const LEDGER = '.delivery/ledger.json'
 const CLOUD = '.delivery/state/cloud-results.json'
 const CLOUD_EVERY_MS = 300000
 const ACTIVE = ['queued', 'running', 'pushed', 'stalled']
+const QUIET_MS = 1200000 // 20 min with no run event and no verdict: the run stopped
 
 type CloudResult = { task: string; session: string; at: string; worker: string; verdict: string; text: string }
 
@@ -117,6 +118,10 @@ export const register: Register = on => {
           if (had && had.session === run.session && had.at === run.at) continue
           const log = textOf(await $.tool.call({ tool: 'RemoteTrigger', action: 'get_run_log', session_id: run.session } as never))
           const fin = finalResult(log)
+          // A cloud agent ends a turn while it waits on its own background job (a gate, a build) and goes on later:
+          // that turn's result is not its end. Without READY / NOT READY, tell only after QUIET_MS with no new event.
+          const quietFor = (await $.clock.now()) - Date.parse(run.at)
+          if (!fin.verdict && !(quietFor >= QUIET_MS)) continue
           known[a.id] = { task: a.task ?? '', session: run.session, at: run.at, worker: run.worker, ...fin }
           changed = true
         }
