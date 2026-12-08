@@ -12,9 +12,9 @@
     "title": "Full Progress: dev-standards",
     "url": "https://claude.ai/artifact/Niw1dVxGJczpzPrnyg2arv",
     "file": "full-progress-dev-standards.html",
-    "published_sha256": "5dbc685306ff32962b8bd473f1169ff1e113ea254999b80a738b439131119067",
-    "published_at": "2026-12-07T22:45+00:00",
-    "published_fingerprint": "d6472641cb7b3532429ab5562ff7e5962905c2c0eeb93ea5aa2f0446b458d43e"
+    "published_sha256": "651e627688466587968ee6494f3968663acefea8e33418b315af9a64519dcfdf",
+    "published_at": "2026-12-08T08:36+00:00",
+    "published_fingerprint": "a1654ff836e27157f46502d23c0b2d7445e34f4c38b7668c371ba8e70f397188"
   },
   "feature_artifacts": [
     {
@@ -25,7 +25,7 @@
       "apps": [
         "luismc-project-setup"
       ],
-      "updated": "2026-12-07T08:44+00:00"
+      "updated": "2026-12-08T08:36+00:00"
     },
     {
       "key": "delivery-speed",
@@ -48,7 +48,7 @@
         "luismc-transcript-folds",
         "luismc-project-setup"
       ],
-      "updated": "2026-12-07T08:44+00:00"
+      "updated": "2026-12-08T08:36+00:00"
     }
   ],
   "project_prefixes": [

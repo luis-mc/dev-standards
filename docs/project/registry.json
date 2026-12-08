@@ -9712,7 +9712,32 @@
         }
       ],
       "started": "2026-12-08T08:35+00:00",
-      "pr": 341
+      "pr": 341,
+      "ci_runs": {
+        "fetched_at": "2026-12-08T08:36+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "running",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48021080154",
+            "created": "2026-12-08T08:35:46Z",
+            "updated": "2026-12-08T08:36:05Z",
+            "branch": "DL456-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48021080210",
+            "created": "2026-12-08T08:35:46Z",
+            "updated": "2026-12-08T08:36:07Z",
+            "branch": "DL456-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          }
+        ]
+      }
     },
     {
       "id": "DP1",
