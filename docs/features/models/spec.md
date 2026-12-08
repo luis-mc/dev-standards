@@ -15,7 +15,7 @@ code:
   - claude/plugins/project-setup/skills/claude-setup/assets/.claude/agents/Explore.md
   - claude/plugins/agents/agents/*.md
   - claude/plugins/project-setup/tests/test_model_profiles.py
-last_verified: 2026-11-29
+last_verified: 2026-12-08
 artifact: feature-model-and-effort-profiles.html
 ---
 # Model and effort profiles

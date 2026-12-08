@@ -2051,7 +2051,7 @@ delivery watcher, merges are caught up at session start (R8.5).
   `--refresh`, `pending` lists an unchanged Full Progress only when the hourly
   fail-safe (R9.8) or a release change (R9.9) asks for it. Verified by
   `test_unchanged_copy_is_not_asked_for_outside_the_hourly_failsafe` and
-  `test_hourly_failsafe_fires_at_60_minutes`.
+  `test_daily_failsafe_fires_after_24_hours`.
 
 ---
 
