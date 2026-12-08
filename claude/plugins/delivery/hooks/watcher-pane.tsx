@@ -17,6 +17,7 @@ const LOG = '.delivery/state/wake-status.log'
 const KEEP = 100 // checks kept: about 8 hours at one check per 5 minutes; the pane draws what its height holds
 const EVERY_MS = 15000
 const PANE_BG = '#141414' // darker than the chat, so the pane reads as its own column
+// Each check starts with ▶ and each news line under it with •, so a wrapped line reads as one item.
 const OK_GREEN = '#13a10e' // the terminal's own green (Windows Terminal Campbell ANSI 32), as the status line draws it
 
 const LEDGER = '.delivery/ledger.json'
@@ -160,7 +161,7 @@ export const register: Register = on => {
     const list: WakeEntry[] = []
     for (let i = all.length - 1; i >= 0; i--) {
       const one = all[i]!
-      const need = rowsOf(one.line, 0) + one.news.reduce((n, t) => n + rowsOf(t, 2), 0)
+      const need = rowsOf(one.line, 2) + one.news.reduce((n, t) => n + rowsOf(t, 4), 0)
       if (list.length > 0 && need > room) break
       room -= need
       list.unshift(one)
@@ -171,9 +172,9 @@ export const register: Register = on => {
         {all.length === 0 && err === '' && <Text dimColor>No checks yet.</Text>}
         {list.map(one => (
           <Box flexDirection="column">
-            <Text color={one.line.includes(' news: ') ? 'yellow' : OK_GREEN}>{one.line}</Text>
+            <Text color={one.line.includes(' news: ') ? 'yellow' : OK_GREEN}>{'▶ '}{one.line}</Text>
             {one.news.map(n => (
-              <Text dimColor>  {n}</Text>
+              <Text dimColor>{'  • '}{n}</Text>
             ))}
           </Box>
         ))}
