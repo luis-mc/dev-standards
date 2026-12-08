@@ -457,8 +457,7 @@ class Wake:
             return []
         interval = float(self.cfg.get("watch_interval") or self.cfg.get("watcher_interval_s") or DW.DEFAULT_INTERVAL)
         if DW.live_peer(L.load(self.root), max(interval, self.every)):
-            self.state["told"].pop("takeover", None)
-            return []
+            return []   # the pass below writes a heartbeat too, so "live" can be our own pass: no reset here
         log = self.root / ".delivery" / "state" / "wake-watch.log"
         try:
             log.parent.mkdir(parents=True, exist_ok=True)
@@ -495,11 +494,12 @@ def main(argv=None) -> int:
         w.save()
         return 0
     while True:
-        news = [] if args.no_takeover else w.takeover()
-        news += w.tick()
+        # The takeover line is information: it rides with real news and never ends the wait by itself.
+        info = [] if args.no_takeover else w.takeover()
+        news = w.tick()
         w.save()
-        if news:
-            print("\n".join(news), flush=True)
+        if news or any(x.startswith("WATCHER pass failed") for x in info):
+            print("\n".join(info + news), flush=True)
             if not args.forever:
                 return 0
         if args.once:
