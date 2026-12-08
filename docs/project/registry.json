@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-08T09:14+00:00",
+  "updated": "2026-12-08T17:45+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -9747,6 +9747,105 @@
           }
         ]
       }
+    },
+    {
+      "id": "DL457",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Running",
+      "item": "Release: wake run check",
+      "detail": "RELEASE-227: luismc-delivery patch, wake signal for cloud runs",
+      "expected": "08 Dec ~18:40",
+      "changed": "2026-12-08T17:45+00:00",
+      "expected_basis": "build 25 min, ready-PR CI 30 min",
+      "release": 227,
+      "phases": [
+        {
+          "name": "agents",
+          "start": "2026-12-08T17:30+00:00",
+          "end": "2026-12-08T17:55+00:00"
+        },
+        {
+          "name": "join",
+          "start": "2026-12-08T17:55+00:00",
+          "end": "2026-12-08T18:05+00:00"
+        },
+        {
+          "name": "ci",
+          "start": "2026-12-08T18:05+00:00",
+          "end": "2026-12-08T18:35+00:00"
+        },
+        {
+          "name": "merge",
+          "start": "2026-12-08T18:35+00:00",
+          "end": "2026-12-08T18:40+00:00"
+        }
+      ],
+      "started": "2026-12-08T17:30+00:00",
+      "pr": 342,
+      "ci_runs": {
+        "fetched_at": "2026-12-08T17:45+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "running",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48121704970",
+            "created": "2026-12-08T17:43:31Z",
+            "updated": "2026-12-08T17:43:48Z",
+            "branch": "DL457-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48121705001",
+            "created": "2026-12-08T17:43:31Z",
+            "updated": "2026-12-08T17:43:51Z",
+            "branch": "DL457-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          }
+        ]
+      }
+    },
+    {
+      "id": "DL458",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Running",
+      "item": "Wake: cloud run check and shared-branch agents",
+      "detail": "delivery_wake.py: CHECK RUN signal for cloud rows, no false NO PUSH, shared-branch agents by row",
+      "expected": "08 Dec ~17:55",
+      "changed": "2026-12-08T17:27+00:00",
+      "expected_basis": "build and tests 25 min",
+      "rides": "DL457",
+      "started": "2026-12-08T17:31+00:00"
+    },
+    {
+      "id": "DL459",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Running",
+      "item": "Join: peer wake status, Watcher pane, corner window",
+      "detail": "Review and join the peer's wake-status branch (status file, pop-up, status line, pane, corner window)",
+      "expected": "08 Dec ~18:10",
+      "changed": "2026-12-08T17:36+00:00",
+      "expected_basis": "review and join 20 min",
+      "rides": "DL457",
+      "started": "2026-12-08T17:50+00:00"
+    },
+    {
+      "id": "DL460",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Waiting",
+      "item": "Token plan: no model turn when nothing changed",
+      "detail": "Script does the hourly work; Stop hook never forces no-news turns; one-call status",
+      "expected": "08 Dec ~20:00",
+      "changed": "2026-12-08T17:36+00:00",
+      "expected_basis": "after RELEASE-227 merges",
+      "waits_on": "work"
     },
     {
       "id": "DP1",

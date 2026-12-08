@@ -9249,6 +9249,78 @@
       "chosen": "Yes, build it (Recommended)",
       "decided": "2026-12-08",
       "owner_words": "Yes, build it (Recommended)"
+    },
+    {
+      "id": "D411",
+      "question": "Fix the wake script so a cloud agent's final result and shared-branch agents wake the session?",
+      "asked": "2026-12-08",
+      "status": "decided",
+      "task": "DL458",
+      "options": [
+        {
+          "label": "Yes, build it (Recommended)",
+          "summary": "CHECK RUN signal, shared-branch rows, no false NO PUSH"
+        },
+        {
+          "label": "Only the run-result signal",
+          "summary": "Skip shared-branch watching"
+        },
+        {
+          "label": "Not now",
+          "summary": "Record as open item"
+        }
+      ],
+      "chosen": "Yes, build it (Recommended)",
+      "decided": "2026-12-08",
+      "owner_words": "Yes, build it (Recommended)"
+    },
+    {
+      "id": "D412",
+      "question": "Build the token plan: no hourly model turn, no forced no-news turns, publish only on change?",
+      "asked": "2026-12-08",
+      "status": "decided",
+      "task": "DL460",
+      "options": [
+        {
+          "label": "Yes, build it (Recommended)",
+          "summary": "Script does hourly work; Stop hook never forces on no change; one-call status"
+        },
+        {
+          "label": "Only the Stop hook and hourly check-in",
+          "summary": "Leave cloud-run handling to the wake fix"
+        },
+        {
+          "label": "Not now",
+          "summary": "Keep as a written report"
+        }
+      ],
+      "chosen": "Yes, build it (Recommended)",
+      "decided": "2026-12-08",
+      "owner_words": "Yes, build it (Recommended)"
+    },
+    {
+      "id": "D413",
+      "question": "Review and ship the peer's wake-status branch and Watcher pane?",
+      "asked": "2026-12-08",
+      "status": "decided",
+      "task": "DL459",
+      "options": [
+        {
+          "label": "Review (a) and ship it with RELEASE-227",
+          "summary": "Join status file, pop-up and status line; mod later"
+        },
+        {
+          "label": "Ship (a) and the mod (b)",
+          "summary": "Join both in RELEASE-227 or the next"
+        },
+        {
+          "label": "Not now",
+          "summary": "Ship only the wake fix"
+        }
+      ],
+      "chosen": "Ship (a) and the mod (b)",
+      "decided": "2026-12-08",
+      "owner_words": "Ship (a) and the mod (b)"
     }
   ]
 }
