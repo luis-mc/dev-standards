@@ -11,6 +11,7 @@ const LOG = '.delivery/state/wake-status.log'
 const KEEP = 300
 const EVERY_MS = 15000
 const PANE_BG = '#141414' // darker than the chat, so the pane reads as its own column
+const OK_GREEN = '#a6f4a6' // a light green for checks with no news
 
 const entries = atom({ plugin: 'luismc-delivery', key: 'entries' } as const, [], { shape: 'entries-1' })
 const error = atom({ plugin: 'luismc-delivery', key: 'error' } as const, '')
@@ -85,7 +86,7 @@ export const register: Register = on => {
         {all.length === 0 && err === '' && <Text dimColor>No checks yet.</Text>}
         {list.map(one => (
           <Box flexDirection="column">
-            <Text color={one.line.includes(' news: ') ? 'yellow' : 'green'}>{one.line}</Text>
+            <Text color={one.line.includes(' news: ') ? 'yellow' : OK_GREEN}>{one.line}</Text>
             {one.news.map(n => (
               <Text dimColor>  {n}</Text>
             ))}
