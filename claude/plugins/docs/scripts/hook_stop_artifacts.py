@@ -458,6 +458,12 @@ def publisher_alive(root, now=None):
         return False
 
 
+def progress_branch_on(manifest):
+    """DL476 (R5.45): True when the manifest sets progress_branch.enabled to true."""
+    cfg = manifest.get('progress_branch') if isinstance(manifest, dict) else None
+    return isinstance(cfg, dict) and cfg.get('enabled') is True
+
+
 def main():
     if hooks_off():
         return 0
@@ -482,11 +488,12 @@ def main():
     artifacts = only_full_progress(artifacts)
     queue = merge_queue(root, queue, manifest)
     quiet_publish = publisher_alive(root)      # DL463: the publisher module publishes Full Progress, not the model
-    if quiet_publish:
+    progress_on = progress_branch_on(manifest)      # DL476 R5.45: Full Progress goes to the progress branch, not claude.ai
+    if quiet_publish or progress_on:
         artifacts = []
     try:
         stale, overdue = freshness(root, manifest, artifacts)
-        if quiet_publish:
+        if quiet_publish or progress_on:
             stale = []
     except Exception as exc:
         warn('hourly and overdue checks skipped (%s: %s)' % (type(exc).__name__, exc))

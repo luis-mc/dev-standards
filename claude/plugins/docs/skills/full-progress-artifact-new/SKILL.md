@@ -1,6 +1,6 @@
 ---
 name: full-progress-artifact-new
-description: Create the project's one Full Progress claude.ai artifact, listing every feature and task with its status.
+description: Create the project's one Full Progress page (every feature and task with its status), publish it to claude.ai, or set up the progress branch (md + html, no model).
 model: sonnet
 effort: medium
 ---
@@ -129,6 +129,21 @@ exits 0:
    returned. It records the hash of the render, not of the publish copy.
 6. If there is no Artifact tool, say what is still unpublished and stop. The
    end-of-turn hook then reminds you.
+
+## Progress branch (no claude.ai, no model)
+
+Instead of a claude.ai artifact, a script can write Full Progress as `full-progress.md` (read on GitHub) and
+`full-progress.html` (open it from a local clone; it reloads itself) on an orphan git branch `progress`. It
+works for private repositories and needs no GitHub Pages. To set it up:
+
+1. Set `"progress_branch": {"enabled": true}` in the record's `manifest.json` (optional `branch`, `clone_dir`;
+   defaults `progress` and `../<repo>-progress`). This is the one manifest edit you make by hand.
+2. Run `progress-branch --push`. It makes the worktree of the orphan branch, writes the files, commits there
+   (never on the project's branch) and pushes only that branch.
+3. From then on the delivery wake script runs it when the record changes. The Stop hook no longer asks for a
+   claude.ai publish, and `pending` lists nothing. Set `enabled` back to `false` to return to claude.ai.
+
+This is the only place where the plugin writes git, and only in that worktree (feature spec R5.43).
 
 ## Old claude.ai pages
 

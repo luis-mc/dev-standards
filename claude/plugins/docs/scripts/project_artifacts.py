@@ -63,6 +63,13 @@ except ImportError:
     CL = None
 
 try:
+    import progress_md as PM
+    import progress_branch as PB
+except ImportError as _e:
+    PM = PB = None
+    _PROGRESS_ERROR = str(_e)
+
+try:
     import render_artifacts as R
 except ImportError as _e:
     R = None
@@ -3938,7 +3945,7 @@ def cmd_pending(args):
     arts, deferred, settling = [], [], []
     if rec is not None:
         for key, kind, e in rec.artifacts():
-            if kind != 'full-progress':
+            if kind != 'full-progress' or progress_enabled(rec.manifest):      # artifacts R5.45: the progress branch replaces the claude.ai publish
                 continue
             p = rec.dir / str(e.get('file', ''))
             copy_path = None
@@ -4025,6 +4032,58 @@ def cmd_pending(args):
             print('retired %s "%s" %s: ask the owner to confirm, delete it with the Artifact tool (action: delete), '
                   'then run mark-deleted %s --url %s' % (e['key'], e['title'], e['url'], e['key'], e['url']))
     return 1 if (arts or queue) else 0     # retired pages never change the exit code (R4.22)
+
+
+PROGRESS_BRANCH = 'progress'
+
+
+def progress_settings(manifest, root):
+    """R5.45: the manifest key progress_branch {enabled, branch, clone_dir}. Defaults: off, `progress`, `../<repo>-progress`."""
+    cfg = manifest.get('progress_branch') if isinstance(manifest, dict) else None
+    cfg = cfg if isinstance(cfg, dict) else {}
+    name = Path(root).name
+    clone = str(cfg.get('clone_dir') or '..' + '/' + name + '-progress')
+    clone = clone if os.path.isabs(clone) else os.path.normpath(os.path.join(str(root), clone))
+    return {'enabled': cfg.get('enabled') is True, 'branch': str(cfg.get('branch') or PROGRESS_BRANCH),
+            'clone_dir': clone}
+
+
+def progress_enabled(manifest):
+    return progress_settings(manifest, '.')['enabled']
+
+
+def repo_slug(root):
+    """owner/name of the origin remote on github.com, else None."""
+    url = git_out(root, 'config', '--get', 'remote.origin.url') or ''
+    m = re.search(r'github\.com[:/]+([^/\s]+)/([^/\s]+?)(?:\.git)?/?$', url)
+    return '%s/%s' % (m.group(1), m.group(2)) if m else None
+
+
+def cmd_progress_branch(args):
+    """R5.42: write Full Progress as full-progress.md and full-progress.html on the orphan progress branch.
+    Commits only there (a separate worktree), only when the data changed; --push pushes that branch. No model."""
+    if PM is None or PB is None:
+        raise Fail(2, 'progress_md.py or progress_branch.py cannot be imported: %s' % _PROGRESS_ERROR)
+    ctx, rec = load_for_read(args)
+    cfg = progress_settings(rec.manifest, ctx.root)
+    try:
+        render_changed(ctx)
+    except Fail as fl:
+        warn('progress-branch could not render first (%s)' % fl.msg)
+    ctx, rec = load_for_read(args)
+    fp = rec.manifest.get('full_progress_artifact') or {}
+    page = rec.dir / str(fp.get('file', ''))
+    if not page.is_file():
+        raise Fail(1, 'the Full Progress page is not rendered yet; run render')
+    html = page.read_text(encoding='utf-8')
+    md = PM.build(rec.registry, repo_slug(ctx.root), name=str(rec.manifest.get('project') or ctx.root.name))
+    try:
+        res = PB.write(str(ctx.root), md, html, cfg['clone_dir'], cfg['branch'], push=bool(getattr(args, 'push_branch', False)))
+    except (RuntimeError, OSError, subprocess.SubprocessError) as e:
+        raise Fail(1, 'progress-branch: %s' % e)
+    emit(args, res, ['progress-branch %s %s%s -> %s' % (res['state'], res['version'], ' (pushed)' if res['pushed'] else '',
+                                                        res['clone_dir'])])
+    return 0
 
 
 def cmd_worktree(args):
@@ -4347,6 +4406,10 @@ def build_parser():
     s = sub.add_parser('pending', parents=[j], help='Full Progress to publish (with its publish copy) and queued events; exit 1 when any')
     s.add_argument('--refresh', action='store_true', help='list Full Progress even when unchanged (the hourly publish, R9.8)')
     s.set_defaults(func=cmd_pending)
+
+    s = sub.add_parser('progress-branch', parents=[j], help='write Full Progress as full-progress.md and .html on the orphan progress branch (own worktree; commits only there); no model')
+    s.add_argument('--push', dest='push_branch', action='store_true', help='push the progress branch after a change')
+    s.set_defaults(func=cmd_progress_branch)
 
     s = sub.add_parser('mark-published', parents=[w], help='record the URL and the hash of the committed render of Full Progress')
     s.add_argument('key')

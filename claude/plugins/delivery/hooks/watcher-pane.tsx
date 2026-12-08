@@ -28,6 +28,9 @@ const QUIET_MS = 1200000 // 20 min with no run event and no verdict: the run sto
 
 type CloudResult = { task: string; session: string; at: string; worker: string; verdict: string; text: string }
 
+/** News that needs the owner now: a red CI, a failed pass, an agent that ended with no push, a NOT READY verdict. */
+const isBad = (t: string) => /CI red|red:|FAILED|failed|NOT READY|no push|train\.red/i.test(t)
+
 /** The text a tool call answered, whatever shape its result has. */
 function textOf(r: unknown): string {
   const o = (r ?? {}) as { text?: unknown; result?: unknown }
@@ -182,9 +185,9 @@ export const register: Register = on => {
         {all.length === 0 && err === '' && <Text dimColor>No checks yet.</Text>}
         {list.map(one => (
           <Box flexDirection="column">
-            <Text color={one.line.includes(' news: ') ? 'yellow' : OK_GREEN}>{'▶ '}{shown(one)}</Text>
+            <Text color={one.news.some(isBad) ? 'red' : one.line.includes(' news: ') ? 'yellow' : OK_GREEN}>{'▶ '}{shown(one)}</Text>
             {one.news.map(n => (
-              <Text dimColor>{'  • '}{n}</Text>
+              <Text color={isBad(n) ? 'red' : undefined} dimColor={!isBad(n)}>{'  • '}{n}</Text>
             ))}
           </Box>
         ))}

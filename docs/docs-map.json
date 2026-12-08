@@ -112,6 +112,12 @@
     "claude/plugins/docs/scripts/pr_links.py": [
       "docs/features/artifacts/spec.md"
     ],
+    "claude/plugins/docs/scripts/progress_branch.py": [
+      "docs/features/artifacts/spec.md"
+    ],
+    "claude/plugins/docs/scripts/progress_md.py": [
+      "docs/features/artifacts/spec.md"
+    ],
     "claude/plugins/docs/scripts/project_artifacts.py": [
       "docs/features/artifacts/spec.md"
     ],
@@ -180,6 +186,9 @@
     ],
     "claude/plugins/docs/tests/test_ds_enforcement.py": [
       "docs/features/docs/spec.md"
+    ],
+    "claude/plugins/docs/tests/test_progress_branch.py": [
+      "docs/features/artifacts/spec.md"
     ],
     "claude/plugins/docs/tests/test_project_artifacts.py": [
       "docs/features/artifacts/spec.md"

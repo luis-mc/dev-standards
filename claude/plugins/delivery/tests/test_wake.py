@@ -339,6 +339,43 @@ class WakeTest(unittest.TestCase):
         news = self.wake(quiet_min=20)
         self.assertTrue(news and news[0].startswith("NO PUSH T22"), news)
 
+    # -- DL476: the progress branch is written by script, with no model --
+    def _progress_project(self, enabled):
+        rec = self.root / "docs" / "project"
+        rec.mkdir(parents=True)
+        (rec / "registry.json").write_text('{"tasks": []}')
+        (rec / "manifest.json").write_text(json.dumps({"progress_branch": {"enabled": enabled}}))
+        script = self.root / "scripts" / "project_artifacts.py"
+        script.parent.mkdir(parents=True)
+        calls = self.root / "calls.txt"
+        script.write_text("import sys" + chr(10) + "open(%r, 'a').write(' '.join(sys.argv[1:]) + chr(10))" % str(calls))
+        return rec, script, calls
+
+    def test_progress_branch_runs_when_the_record_changes_and_is_quiet(self):
+        rec, script, calls = self._progress_project(True)
+        w = DW.Wake(self.root, sh=self.sh, now=lambda: self.clock[0], cfg={})
+        self.assertEqual(w.progress_branch_sync(), [])
+        self.assertEqual(calls.read_text().split(chr(10))[:-1], ["progress-branch --push"])
+        self.assertEqual(w.progress_branch_sync(), [])                      # same record: no second run
+        self.assertEqual(len(calls.read_text().split(chr(10))[:-1]), 1)
+        (rec / "registry.json").write_text('{"tasks": [{"id": "T1"}]}')
+        self.assertEqual(w.progress_branch_sync(), [])
+        self.assertEqual(len(calls.read_text().split(chr(10))[:-1]), 2)
+
+    def test_progress_branch_is_off_unless_enabled(self):
+        _rec, _script, calls = self._progress_project(False)
+        w = DW.Wake(self.root, sh=self.sh, now=lambda: self.clock[0], cfg={})
+        self.assertEqual(w.progress_branch_sync(), [])
+        self.assertFalse(calls.exists())
+
+    def test_progress_branch_failure_is_told_once(self):
+        _rec, script, _calls = self._progress_project(True)
+        script.write_text(chr(10).join(["import sys", "print('boom')", "sys.exit(1)"]))
+        w = DW.Wake(self.root, sh=self.sh, now=lambda: self.clock[0], cfg={})
+        self.assertEqual(w.progress_branch_sync(), ["PROGRESS BRANCH not written: boom"])
+        self.clock[0] += timedelta(minutes=11)
+        self.assertEqual(w.progress_branch_sync(), [])                      # the same failure is not told again
+
     # -- DL460: no model for overdue rows and status --
     def test_overdue_sweep_runs_the_record_script_and_tells_what_moved(self):
         (self.root / "docs" / "project").mkdir(parents=True)

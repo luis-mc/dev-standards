@@ -19,6 +19,9 @@ code:
   - claude/plugins/docs/scripts/plan_rows_check.py
   - claude/plugins/docs/scripts/hook_post_tool_use.py
   - claude/plugins/docs/scripts/hook_stop_artifacts.py
+  - claude/plugins/docs/scripts/progress_md.py
+  - claude/plugins/docs/scripts/progress_branch.py
+  - claude/plugins/docs/tests/test_progress_branch.py
   - claude/plugins/docs/tests/test_artifacts_dp7.py
   - claude/plugins/docs/tests/test_artifacts_dl429.py
   - claude/plugins/docs/tests/test_artifacts_ds258.py
@@ -225,6 +228,18 @@ flowchart LR
 
 **R5.41** — Implements ARTIFACTSPEC R5.70 (DS295). Proof: `claude/plugins/docs/tests/test_ds295_live_ci.py`.
 
+**R5.42** — `project_artifacts.py progress-branch` writes Full Progress as `full-progress.md` (GitHub Markdown, from `progress_md.py`) and `full-progress.html` (the rendered record page) side by side on an orphan git branch, with `full-progress.version.js` and a README. It runs with no model and no tokens, for any project, private repositories too (no GitHub Pages). Feature pages stay HTML files on feature branches and are never copied to this branch. Proof: `claude/plugins/docs/tests/test_progress_branch.py`.
+
+**R5.43** — The command commits only inside a separate worktree of the progress branch (`manifest.progress_branch.clone_dir`, default `../<repo>-progress`; branch default `progress`; made with `git worktree add --orphan`). It never touches the project's own working tree, index or branch. This is the one place where the "plugins never write git" rule (ARTIFACTSPEC R4.13) is relaxed. `--push` pushes only that branch and never forces. Proof: `claude/plugins/docs/tests/test_progress_branch.py`.
+
+**R5.44** — The data version is a hash of both files with clock stamps removed. A run whose version equals the stored one commits nothing; a changed record commits once. The HTML carries a small script: every 20 seconds it loads `full-progress.version.js` through a `<script>` tag (this works on `file://`) and reloads when the version differs, keeping the scroll position and the open sections. Proof: `claude/plugins/docs/tests/test_progress_branch.py`.
+
+**R5.45** — Opt-in switch: `progress_branch.enabled` in `manifest.json`, default `false`. When `true`, `pending` lists no Full Progress, the Stop hook asks for no publish (and no stale or hourly publish), and so the claude.ai publisher module publishes nothing. When `false`, everything works as before. To switch: set `"progress_branch": {"enabled": true}` in the manifest, then run `progress-branch --push` once. Proof: `claude/plugins/docs/tests/test_progress_branch.py`.
+
+**R5.46** — `claude/plugins/delivery/scripts/delivery_wake.py` runs `progress-branch --push` when the record fingerprint (registry and manifest bytes) changes and `progress_branch.enabled` is `true`, with no model turn. It is quiet unless the command fails; one failure is told once. Proof: `claude/plugins/delivery/tests/test_wake.py`.
+
+**R5.47** — `pending --refresh` and the content loader ignore dot-folders (such as a stray `.claude/`) inside a feature's content folder. Proof: `claude/plugins/docs/tests/test_progress_branch.py`.
+
 ## 6. Non-functional requirements
 
 **R6.1** — Implements ARTIFACTSPEC R4.13 (read-only git and `gh` calls only).
@@ -357,6 +372,7 @@ Source: claude/plugins/docs/scripts/hook_session_start_artifacts.py
 | Path | Holds |
 |---|---|
 | `scripts/project_artifacts.py` | The commands |
+| `scripts/progress_md.py`, `scripts/progress_branch.py` | Full Progress as Markdown, and its write to the orphan progress branch (R5.42 to R5.45) |
 | `scripts/render_artifacts.py` | The renderer, including the CI runs section |
 | `scripts/artifact_queue.py` | The shared queue |
 | `scripts/hook_*.py`, `hooks/hooks.json` | The four hooks |
