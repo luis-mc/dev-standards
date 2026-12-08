@@ -4,7 +4,7 @@ title: Project artifacts
 apps: [luismc-docs]
 topics: [artifacts]
 status: live
-version: 0.28.2
+version: 0.29.0
 owner: agents
 type: reference
 code:
@@ -373,6 +373,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.29.0 | 2026-12-08 | RELEASE-229 | R5.20: set-task-status --release none removes a release number; --merge-into merges a release into another and moves its riders. | DL465 |
 | 0.28.2 | 2026-11-29 | RELEASE-218 | Rows that restated ARTIFACTSPEC now cite its ID and hold no rule text (D359, D382). The rules only this spec stated moved into ARTIFACTSPEC. | DS342 |
 | 0.28.1 | 2026-11-29 | RELEASE-217 | The CI runs example chip reads Runner pool (D367); rows that restate ARTIFACTSPEC cite it and hold no rule text (D359). | DS338 |
 | 0.28.0 | 2026-11-29 | RELEASE-216 | ARTIFACTSPEC R5.67: repository-wide decisions live in content/project/decisions.json, written by export-content and edit-content project; decision IDs are one series across the record (D358). | DS333 |
@@ -392,6 +393,5 @@ Written by the release fold. Do not edit by hand.
 | 0.22.0 | 2026-11-26 | RELEASE-191 | Full Progress section 0 shows full-width status badges and a generated What is happening list instead of the At a glance lines, tiles and lede (R5.31 to R5.33). | DL429 |
 | 0.21.0 | 2026-11-26 | RELEASE-189 | The release tree and table show whenever any release is open (R5.30). Touches claude/plugins/docs/.claude-plugin/plugin.json. | DL428 |
 | 0.20.0 | 2026-11-26 | RELEASE-187 | A release takes its PR and waits-on from the delivery ledger and git when unset (R5.29). | DL420 |
-| 0.19.0 | 2026-11-26 | RELEASE-183 | The Full Progress timeline draws a release tree: a PR carries its releases, dashed arrows show a release waiting on a release, and a table lists them. New release fields --pr, --release-start, --release-waits-on (R5.26 to R5.28). | DS256 |
 
 Older rows are in [history.md](history.md).
