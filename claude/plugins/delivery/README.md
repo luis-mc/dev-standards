@@ -82,6 +82,10 @@ Network calls:
 | `delivery_config.py validate` | checks `.delivery/config.json` against `references/config-schema.json` |
 | `delivery_doctor.py` | self-check: config valid, gh signed in, tz loads, hooks registered, ledger writable |
 
+## Watching agents with no tokens
+
+`scripts/delivery_wake.py` is the one watcher. It checks every 5 minutes with git and gh, writes `.delivery/state/wake-status.txt` and `wake-status.log` after each check,. It cannot read a cloud run, so for an open cloud agent with no verdict it prints `CHECK RUN` (every `wake.cloud_check_min`, default 12) and the session reads the run once. The status line segment and the Watcher side pane (`/delivery-watcher` toggles it, 50 columns, Escape closes) only read the status file: they run no checks and use no model tokens.
+
 ## Machine limits
 
 The plugin no longer owns machine limits, runner hooks or CI slots. Another project owns them. The plugin keeps tasks, trains, when a CI run starts, how finished CI is detected, merge, the watcher and the Stop hook.

@@ -88,6 +88,19 @@ class WakeTest(unittest.TestCase):
         w.save()
         return news
 
+    # -- what the owner sees --
+    def test_status_file_lists_agents_and_news(self):
+        self.running("T7")
+        w = DW.Wake(self.root, sh=self.sh, now=lambda: self.clock[0], cfg={"wake": {}})
+        w.tick()
+        line = w.write_status([])
+        self.assertIn(" ok | 1 agents: T7", line)
+        self.assertEqual((self.root / ".delivery/state/wake-status.txt").read_text().strip(), line)
+        line = w.write_status(["VERDICT T7 READY"])
+        self.assertIn("1 news: VERDICT T7 READY", line)
+        log = (self.root / ".delivery/state/wake-status.log").read_text()
+        self.assertIn("  VERDICT T7 READY", log)
+
     # -- verdicts --
     def test_report_status_line_ready_is_told_once(self):
         self.running("T1")
@@ -240,15 +253,67 @@ class WakeTest(unittest.TestCase):
         self.clock[0] += timedelta(hours=2)
         self.assertEqual(self.wake(), [])
 
-    def test_cloud_agent_that_never_pushed(self):
+    def test_cloud_agent_that_never_pushed_wakes_the_session_to_read_its_run(self):
         start = self.clock[0]
         self.ledger({"agents": [{"task": "T10", "id": "trig_1", "where": "cloud", "state": "running",
                                  "started": DW.iso(start)}], "events": []})
         self.wake()
+        self.clock[0] = start + timedelta(minutes=13)
+        news = self.wake()
+        self.assertEqual(len(news), 1)
+        self.assertTrue(news[0].startswith("CHECK RUN T10 trig_1"), news)
+        self.assertIn("no push", news[0])
+        self.assertEqual(self.wake(), [])                   # once per step
+        self.clock[0] = start + timedelta(minutes=45)
+        news = self.wake()
+        self.assertEqual(len(news), 1)                      # the next step; never a false NO PUSH
+        self.assertTrue(news[0].startswith("CHECK RUN T10"))
+
+    def test_check_run_stops_after_four_lines_and_when_the_row_closes(self):
+        start = self.clock[0]
+        row = {"task": "T10", "id": "trig_1", "where": "cloud", "state": "running", "started": DW.iso(start)}
+        self.ledger({"agents": [row], "events": []})
+        self.wake()
+        told = 0
+        for i in range(1, 9):
+            self.clock[0] = start + timedelta(minutes=12 * i + 1)
+            told += len(self.wake())
+        self.assertEqual(told, 4)
+        row["state"] = "done"
+        self.ledger({"agents": [row], "events": []})
+        self.clock[0] = start + timedelta(minutes=300)
+        self.assertEqual(self.wake(), [])
+
+    def test_a_verdict_already_told_ends_check_run(self):
+        start = self.clock[0]
+        self.ledger({"agents": [{"task": "T10", "id": "trig_1", "where": "cloud", "state": "running",
+                                 "started": DW.iso(start)}], "events": []})
+        self.wake()
+        self.push("T10-a", {"docs/work/T10/report.md": "Status: READY\n"})
+        self.assertEqual(len(self.wake()), 1)
+        self.clock[0] = start + timedelta(minutes=13)
+        self.assertEqual([n for n in self.wake() if n.startswith("CHECK RUN")], [])
+
+    def test_agent_on_a_shared_branch_is_watched_by_its_row(self):
+        start = self.clock[0]
+        self.push("T20-integration", {"x.txt": "a\n"}, msg="join")
+        self.ledger({"agents": [{"task": "T21", "id": "trig_2", "where": "cloud", "state": "running",
+                                 "branch": "T20-integration", "started": DW.iso(start)}], "events": []})
+        self.wake()
+        self.push("T20-integration", {"docs/work/T21/report.md": "Status: NOT READY\n"}, msg="join fix")
+        news = self.wake()
+        self.assertTrue(any(n.startswith("NOT READY T21 T20-integration") for n in news), news)
+        self.clock[0] = start + timedelta(minutes=90)
+        self.assertFalse(any(n.startswith("NO PUSH") for n in self.wake()))
+
+    def test_a_local_agent_without_a_log_is_still_no_push(self):
+        start = self.clock[0]
+        self.ledger({"agents": [{"task": "T22", "id": "loc_1", "where": "local", "state": "running",
+                                 "started": DW.iso(start)}], "events": []})
+        self.wake()
         self.clock[0] = start + timedelta(minutes=45)
         news = self.wake(quiet_min=20)
-        self.assertEqual(len(news), 1)
-        self.assertTrue(news[0].startswith("NO PUSH T10"))
+        self.assertTrue(news and news[0].startswith("NO PUSH T22"), news)
 
     # -- local agents --
     def test_local_log_verdict_and_quiet(self):
@@ -310,7 +375,6 @@ class VerdictTest(unittest.TestCase):
         self.assertEqual(DW.verdict_of("Status: NOT READY, work in progress")[0], None)
         self.assertEqual(DW.verdict_of("Status: fix done"), (None, "Status: fix done"))
         self.assertEqual(DW.verdict_of("a\n" * 30 + "READY: all good")[0], "READY")
-
 
 if __name__ == "__main__":
     unittest.main()
