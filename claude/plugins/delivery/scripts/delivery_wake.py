@@ -16,6 +16,13 @@ What it catches, for any project with a .delivery/ folder:
              told for that head. Cloud agents often end without writing a verdict in a file; the quiet branch
              is the sign they ended. The line carries the report's first status line, if any.
   no push    an active agent row (ledger) whose task has no branch on origin --quiet-min x 2 after its start.
+  check run  an open cloud agent row (trigger id) with no verdict told: one CHECK RUN line per `wake.cloud_check_min`
+             (default 12), up to 4. A cloud run can end with READY or NOT READY only in its final result, with no
+             push and no report file. This script has no model and no cloud call, so it cannot read the run: it wakes
+             the session, which reads the run once (RemoteTrigger list_runs) and records it. It replaces a false
+             NO PUSH for such a row.
+  shared     an agent row whose `branch` is a shared branch (no `<task>-` name, for example a join agent working
+             on an integration branch): a push there speaks for the row's task, and the row is never NO PUSH.
   local      a local agent row with a log_path: a final READY / NOT READY line, or a quiet log.
   CI         every workflow run on the head of an open, non-draft pull request finished: green or red, once
              per head.
@@ -53,6 +60,8 @@ import forge  # noqa: E402  the one place that starts the forge program (DS349)
 
 DEFAULT_EVERY_S = 300
 DEFAULT_QUIET_MIN = 20
+DEFAULT_CLOUD_CHECK_MIN = 12      # the p75 of a cloud agent run; DL458
+CLOUD_CHECK_MAX = 4
 ENDED_RECORD = ("Built", "Live", "Dropped")
 ACTIVE = ("queued", "running", "pushed", "stalled")
 DEFAULT_KINDS = ("agent.needs_you", "agent.stalled", "agent.lost", "agent.head_mismatch", "train.green",
@@ -144,6 +153,7 @@ class Wake:
         w = self.cfg.get("wake") if isinstance(self.cfg.get("wake"), dict) else {}
         self.every = int(w.get("every_s") or DEFAULT_EVERY_S)
         self.quiet_min = float(w.get("quiet_min") or DEFAULT_QUIET_MIN)
+        self.cloud_check_min = float(w.get("cloud_check_min") or DEFAULT_CLOUD_CHECK_MIN)
         self.kinds = tuple(w.get("kinds") or DEFAULT_KINDS)
         self.ignore = tuple(w.get("ignore_branches") or DEFAULT_IGNORE)
         self.state_path = self.root / ".delivery" / "state" / "wake.json"
@@ -181,6 +191,21 @@ class Wake:
                 out.setdefault(str(x["id"]), {"rows": []})
             elif isinstance(x, dict) and x.get("status") in ENDED_RECORD and str(x.get("id")) in out:
                 del out[str(x["id"])]          # the record says it ended; an open ledger row is stale
+        return out
+
+    def shared_branches(self, act):
+        """{branch: [tasks]} for active agent rows that work on a branch with no `<task>-` name (DL458).
+
+        A join agent that works straight on a shared integration branch has no task branch. Its row names
+        the branch, so a push there speaks for its task."""
+        out = {}
+        for t, info in act.items():
+            for a in info["rows"]:
+                b = a.get("branch")
+                if b and not (b == t or b.startswith(t + "-")):
+                    out.setdefault(str(b), [])
+                    if t not in out[str(b)]:
+                        out[str(b)].append(t)
         return out
 
     # -- origin --
@@ -293,6 +318,7 @@ class Wake:
         if heads is not None:
             news += self.branches(heads, act)
             news += self.no_push(heads, act)
+            news += self.cloud_runs(heads, act)
         news += self.local_logs(act)
         news += self.ci(act)
         news += self.events(led)
@@ -303,16 +329,19 @@ class Wake:
     def branches(self, heads, act):
         news = []
         known = self.state["heads"]
+        shared = self.shared_branches(act)
         moved = {b: s for b, s in heads.items() if known.get(b) != s}
         if moved:
             self.g("fetch", "--quiet", "origin", *["+refs/heads/%s:refs/remotes/origin/%s" % (b, b) for b in moved],
                    timeout=300)
         for b, sha in moved.items():
             m = TASK_RE.match(b)
-            if b.endswith("-integration"):
+            if b.endswith("-integration") and b not in shared:
                 known[b] = sha                  # a release join, not an agent: its CI speaks for it
                 continue
-            if m:
+            if b in shared:
+                tasks = set(shared[b]) | self.touched_tasks(b, known.get(b), sha)   # watched by its row (DL458)
+            elif m:
                 tasks = {m.group(1)}            # a task branch speaks for its own task only (it inherits others' reports)
             else:
                 tasks = self.touched_tasks(b, known.get(b), sha)
@@ -338,7 +367,7 @@ class Wake:
         now = self.now()
         for key, at in list(self.state["pushed_at"].items()):
             t, _, b = key.partition("@")
-            if b not in heads or b.endswith("-integration"):   # a join is watched by its CI, never QUIET
+            if b not in heads or (b.endswith("-integration") and b not in shared):   # a join is watched by its CI, never QUIET
                 del self.state["pushed_at"][key]
                 continue
             if t not in act:
@@ -364,11 +393,48 @@ class Wake:
             for a in info["rows"]:
                 if a.get("where") == "local" and a.get("log_path"):
                     continue
+                if a.get("branch") in heads:
+                    continue                    # it works on a shared branch that exists (DL458)
+                if self.is_cloud_run(a):
+                    continue                    # cloud_runs() tells the session to read the run (DL458)
                 started = parse_iso(a.get("started"))
                 if started and (now - started).total_seconds() >= 2 * self.quiet_min * 60 and \
                         self.told("nopush:" + str(a.get("id") or t), "1"):
                     news.append("NO PUSH %s (%s %s): no branch %s-* on origin %d min after start" % (
                         t, a.get("where") or "agent", a.get("id") or "", t, (now - started).total_seconds() // 60))
+        return news
+
+    @staticmethod
+    def is_cloud_run(a):
+        return a.get("where") == "cloud" and bool(a.get("trigger_id") or a.get("id"))
+
+    def cloud_runs(self, heads, act):
+        """DL458: a cloud agent's end can sit only in its run (the final result), with no push and no report.
+
+        This script cannot read a run (no model, no cloud call). So it tells the session when to: one line per
+        cloud_check_min after the start, while the agent row is open and no verdict was told for its task."""
+        news = []
+        now = self.now()
+        for t, info in act.items():
+            if any((self.state["verdict"].get(k) or [None, None])[1] for k in self.state["verdict"]
+                   if k.startswith(t + "@") and not k.endswith(":line")):
+                continue
+            for a in info["rows"]:
+                if not self.is_cloud_run(a):
+                    continue
+                started = parse_iso(a.get("started"))
+                if not started:
+                    continue
+                n = int((now - started).total_seconds() // 60 // self.cloud_check_min)
+                ident = str(a.get("trigger_id") or a.get("id"))
+                if n < 1 or n > CLOUD_CHECK_MAX or not self.told("cloudrun:" + ident, str(n)):
+                    continue
+                pushed = a.get("branch") in heads or any(b == t or b.startswith(t + "-") for b in heads)
+                news.append("CHECK RUN %s %s: %d min since start, no verdict seen, %s. Read the run (RemoteTrigger "
+                            "list_runs or get_run_log): its final result may say READY or NOT READY; then "
+                            "delivery_ledger.py agent-done --result" % (
+                                t, ident, (now - started).total_seconds() // 60,
+                                "a push exists" if pushed else "no push"))
         return news
 
     def local_logs(self, act):

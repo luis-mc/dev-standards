@@ -631,3 +631,5 @@ Written by the release fold. Do not edit by hand.
 | 0.47.0 | 2026-11-25 | RELEASE-178 | R5.72: long_pole_globs and update_state_files leave the config schema and the shipped config; old files warn and are ignored. | DP3 |
 
 Older rows are in [history.md](history.md).
+
+**R5.102** — Cloud runs and shared branches in the wake (DL458). A cloud agent can end with READY or NOT READY only in its final run result, with no push and no report file. `delivery_wake.py` has no model and no cloud call, so it cannot read a run. For an open cloud row with no verdict told it prints one `CHECK RUN <task> <id>` line every `wake.cloud_check_min` minutes (default 12, up to 4); the session then reads the run once (RemoteTrigger list_runs) and records the result with `agent-done --result`. A cloud row never gets a false NO PUSH. A row whose `branch` is a shared branch with no `<task>-` name (a join agent on an integration branch) is watched by that row: a push there speaks for its task, and it is never NO PUSH.

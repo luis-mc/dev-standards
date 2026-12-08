@@ -244,6 +244,7 @@
       "properties": {
         "every_s": {"type": "integer", "minimum": 30, "default": 300, "description": "Seconds between checks."},
         "quiet_min": {"type": "number", "minimum": 1, "default": 20, "description": "Minutes with no push after a push that count as an agent's end."},
+        "cloud_check_min": {"type": "number", "minimum": 1, "default": 12, "description": "Minutes between CHECK RUN lines for an open cloud agent with no verdict yet (up to 4)."},
         "kinds": {"type": "array", "items": {"type": "string"}, "description": "Ledger event kinds that wake the session."},
         "ignore_branches": {"type": "array", "items": {"type": "string"}, "description": "Branch globs never read (default dependabot/*, renovate/*, gh-pages)."}
       }
