@@ -6,6 +6,11 @@ runs: it uses git, gh and local files only. It prints one line per piece of news
 once per change and needs no cron or loop of its own.
 
     delivery_wake.py [--root DIR] [--every SECONDS] [--quiet-min N] [--forever] [--seed] [--once] [--no-takeover]
+    delivery_wake.py --writer                       one writer per repo: runs forever, keeps the pane files fresh
+    delivery_wake.py --read-events --session ID     print the wake events this session has not read, advance its mark
+    delivery_wake.py --catchup --session ID         the last 10 wake events for a session with no mark, set the mark
+    delivery_wake.py --wake --session ID            background wait: exits with the events as soon as there are any
+    delivery_wake.py claim --seq N --session ID     exit 0 if this session handles event N, 1 (and who) if not
 
 What it catches, for any project with a .delivery/ folder:
   verdict    a branch push that adds or changes a report under docs/work/ (docs/work/<TASK>/*.md or
@@ -160,6 +165,15 @@ def verdict_of(text: str):
 
 
 SHORT_MAX = 50   # the status line's summary (wake-status-short.txt)
+PANE_EVERY_S = 300          # an unchanged status adds a pane line only this often
+LOCK_STALE_X = 3            # a writer lock older than this many check intervals is stale
+WAKE_POLL_S = 20
+WAKE_MAX_S = 6 * 3600
+READ_MAX = 20
+CATCHUP_N = 10
+EVENT_KINDS = ("verdict", "ci_red", "ci_green", "no_push", "quiet", "needs_you", "merged", "other")
+NO_WAKE_KINDS = ("merged", "other")
+OWNER_BASIS_RE = re.compile(r"\b(owner|you|your)\b", re.I)
 
 
 class Wake:
@@ -407,18 +421,34 @@ class Wake:
                     t, b, sha[:9], (now - pushed).total_seconds() // 60, line))
         return news
 
+    @staticmethod
+    def branch_of_task(task, heads, rows=()):
+        """True when origin has a branch for the task: its own name or `<task>-...` (any case), or the ledger row's
+        own branch field (with an origin/ or refs/heads/ prefix dropped)."""
+        t = str(task).lower()
+        for b in heads:
+            low = b.lower()
+            if low == t or (low.startswith(t) and not low[len(t)].isalnum()):
+                return True
+        for a in rows:
+            b = str(a.get("branch") or "")
+            for pre in ("refs/heads/", "refs/remotes/origin/", "origin/"):
+                if b.startswith(pre):
+                    b = b[len(pre):]
+            if b and b in heads:
+                return True
+        return False
+
     def no_push(self, heads, act):
         news = []
         now = self.now()
         for t, info in act.items():
-            if any(b == t or b.startswith(t + "-") for b in heads) or any("@" in k and k.startswith(t + "@")
-                                                                          for k in self.state["pushed_at"]):
+            if self.branch_of_task(t, heads, info["rows"]) or any("@" in k and k.startswith(t + "@")
+                                                                  for k in self.state["pushed_at"]):
                 continue
             for a in info["rows"]:
                 if a.get("where") == "local" and a.get("log_path"):
                     continue
-                if a.get("branch") in heads:
-                    continue                    # it works on a shared branch that exists (DL458)
                 if self.is_cloud_run(a):
                     continue                    # cloud_runs() tells the session to read the run (DL458)
                 started = parse_iso(a.get("started"))
@@ -686,6 +716,15 @@ class Wake:
                                                        if isinstance(v, dict)]
         return {str(x["id"]): x for x in items if isinstance(x, dict) and x.get("id")}
 
+    def waiting_on_you(self):
+        """Task ids that wait on the owner: status Needs you, or Waiting with a basis that names the owner."""
+        out = []
+        for tid, x in sorted(self.record_tasks().items()):
+            st = x.get("status")
+            if st == "Needs you" or (st == "Waiting" and OWNER_BASIS_RE.search(str(x.get("expected_basis") or ""))):
+                out.append(tid)
+        return out
+
     def status_text(self, news):
         """One line: time, news or ok, the agents at work (age, where, release), the releases and their phase.
 
@@ -744,19 +783,37 @@ class Wake:
                 tasks.append(task)
         head = "%s %s" % (hm(now), ("%d news: %s" % (len(news), news[0])) if news else "ok")
         cut = lambda xs: "; ".join(xs[:5]) + (" +%d" % (len(xs) - 5) if len(xs) > 5 else "")   # noqa: E731
+        waiting = self.waiting_on_you()
         parts = [head, ("agent%s: %s" % ("" if len(agents) == 1 else "s", cut(agents))) if agents else "no agents"]
         if releases:
             parts.append("release%s: %s" % ("" if len(releases) == 1 else "s", cut(releases)))
         if tasks:
             parts.append("task%s: %s" % ("" if len(tasks) == 1 else "s", cut(tasks)))
+        if waiting:
+            parts.append("waiting on you: %s" % ", ".join(waiting))
         # The status line's summary, at most SHORT_MAX characters: time, ok or news count, each release's phase.
         brief = "%s %s" % (hm(now), ("%d news" % len(news)) if news else "ok")
         rest = "; ".join(short) or ("%d agent%s" % (len(agents), "" if len(agents) == 1 else "s") if agents else "idle")
-        brief = "%s | %s" % (brief, rest)
+        if waiting:
+            ids = ", ".join(waiting)
+            for label in ("waiting on you: ", "you: "):
+                tail = " | " + label + ids
+                if len(brief) + len(tail) <= SHORT_MAX:
+                    break
+            else:
+                tail = " | you: " + ids
+            room = SHORT_MAX - len(brief) - len(tail) - 3
+            if room >= 6:
+                brief = "%s | %s" % (brief, rest if len(rest) <= room else rest[:room - 1] + "…")
+            brief = brief + tail
+        else:
+            brief = "%s | %s" % (brief, rest)
         self.short_line = brief if len(brief) <= SHORT_MAX else brief[:SHORT_MAX - 1] + "…"
         return " | ".join(parts)
 
-    def write_status(self, news):
+    def write_status(self, news, throttle=False):
+        """Write the status files. With throttle, the log gets a new line only when the status changed (the time
+        aside), news came, or PANE_EVERY_S passed since the last log line."""
         line = self.status_text(news)
         try:
             self.status_path.parent.mkdir(parents=True, exist_ok=True)
@@ -765,6 +822,12 @@ class Wake:
             os.replace(tmp, self.status_path)
             short = self.status_path.with_name("wake-status-short.txt")
             short.write_text(getattr(self, "short_line", line[:SHORT_MAX]) + "\n", encoding="utf-8")
+            sig = line.partition(" ")[2]
+            last = parse_iso(self.state.get("pane_at"))
+            if throttle and not news and sig == self.state.get("pane_sig") and last and \
+                    (self.now() - last).total_seconds() < PANE_EVERY_S:
+                return line
+            self.state["pane_sig"], self.state["pane_at"] = sig, iso(self.now())
             log = self.status_path.with_suffix(".log")
             old = log.read_text(encoding="utf-8").splitlines()[-499:] if log.exists() else []
             log.write_text("\n".join(old + [line] + ["  " + n for n in news]) + "\n", encoding="utf-8")
@@ -807,7 +870,320 @@ class Wake:
         return ["WATCHER no live delivery_watch; delivery_wake runs its passes"] if self.told("takeover", "on") else []
 
 
+# -- one writer, events, marks, claims (DL477) --
+def state_dir(root) -> Path:
+    return Path(root) / ".delivery" / "state"
+
+
+def pid_alive(pid) -> bool:
+    if not isinstance(pid, int) or pid <= 0:
+        return False
+    if os.name == "nt":
+        import ctypes
+        k = ctypes.windll.kernel32
+        h = k.OpenProcess(0x1000, False, pid)
+        if not h:
+            return ctypes.GetLastError() == 5
+        code = ctypes.c_ulong()
+        k.GetExitCodeProcess(h, ctypes.byref(code))
+        k.CloseHandle(h)
+        return code.value == 259
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except OSError:
+        return True
+    return True
+
+
+def write_json_atomic(path, data):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name("%s.%d.tmp" % (path.name, os.getpid()))
+    tmp.write_text(json.dumps(data, indent=1, sort_keys=True), encoding="utf-8")
+    os.replace(tmp, path)
+
+
+@contextlib.contextmanager
+def guard(path, wait_s=5.0):
+    """A short exclusive section: a file created with O_EXCL. A guard older than 10 seconds is dead and removed."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    end = time.time() + wait_s
+    while True:
+        try:
+            fd = os.open(str(path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.close(fd)
+            break
+        except FileExistsError:
+            try:
+                if time.time() - path.stat().st_mtime > 10:
+                    os.remove(str(path))
+                    continue
+            except OSError:
+                pass
+            if time.time() > end:
+                raise TimeoutError(str(path))
+            time.sleep(0.02)
+    try:
+        yield
+    finally:
+        with contextlib.suppress(OSError):
+            os.remove(str(path))
+
+
+def lock_live(lock, every, now=None, own_pid=None) -> bool:
+    """True when the lock record names a running process and was refreshed within LOCK_STALE_X x every."""
+    if not isinstance(lock, dict):
+        return False
+    at = parse_iso(lock.get("at"))
+    if not at or ((now or utcnow()) - at).total_seconds() > LOCK_STALE_X * every:
+        return False
+    return pid_alive(lock.get("pid"))
+
+
+def writer_live(root, every=DEFAULT_EVERY_S) -> bool:
+    return lock_live(load_json(state_dir(root) / "writer.lock", None), every)
+
+
+def take_lock(root, every, version="", pid=None, now=None) -> bool:
+    """Take the writer lock. False when another live writer holds it; a stale lock is taken over."""
+    pid = pid or os.getpid()
+    path = state_dir(root) / "writer.lock"
+    try:
+        with guard(str(path) + ".guard"):
+            cur = load_json(path, None)
+            if cur and cur.get("pid") != pid and lock_live(cur, every, now):
+                return False
+            write_json_atomic(path, {"pid": pid, "at": iso(now or utcnow()), "version": version})
+            return True
+    except (TimeoutError, OSError):
+        return False
+
+
+def drop_lock(root, pid=None):
+    path = state_dir(root) / "writer.lock"
+    cur = load_json(path, None)
+    if isinstance(cur, dict) and cur.get("pid") == (pid or os.getpid()):
+        with contextlib.suppress(OSError):
+            os.remove(str(path))
+
+
+def classify(text):
+    """(kind, wake) of one news line."""
+    t = text.strip()
+    if t.startswith(("READY", "NOT READY", "FINISHED", "CLOUD")):
+        kind = "verdict"
+    elif t.startswith("CI red"):
+        kind = "ci_red"
+    elif t.startswith("CI "):
+        kind = "ci_green"
+    elif t.startswith("NO PUSH"):
+        kind = "no_push"
+    elif t.startswith("QUIET"):
+        kind = "quiet"
+    elif t.startswith(("CHECK RUN", "OVERDUE")):
+        kind = "needs_you"
+    elif t.startswith("EVENT "):
+        ev = t.split(" ", 2)[1]
+        if ev in ("agent.needs_you", "agent.stalled", "agent.lost", "agent.head_mismatch", "merge.failed",
+                  "push.failed", "post_merge.failed", "install.failed"):
+            kind = "needs_you"
+        elif ev == "train.red":
+            kind = "ci_red"
+        elif ev == "train.green":
+            kind = "ci_green"
+        elif ev == "train.merged":
+            kind = "merged"
+        else:
+            kind = "other"
+    else:
+        kind = "other"
+    return kind, kind not in NO_WAKE_KINDS
+
+
+def read_events(root):
+    out = []
+    try:
+        with open(state_dir(root) / "events.jsonl", encoding="utf-8") as f:
+            for line in f:
+                try:
+                    e = json.loads(line)
+                except ValueError:
+                    continue
+                if isinstance(e, dict) and isinstance(e.get("seq"), int):
+                    out.append(e)
+    except OSError:
+        pass
+    return out
+
+
+def last_seq(root) -> int:
+    """The last seq in events.jsonl, read from the end of the file."""
+    path = state_dir(root) / "events.jsonl"
+    try:
+        with open(path, "rb") as f:
+            size = f.seek(0, 2)
+            f.seek(max(0, size - 8192))
+            lines = f.read().decode("utf-8", errors="replace").splitlines()
+    except OSError:
+        return 0
+    for line in reversed(lines):
+        try:
+            return int(json.loads(line)["seq"])
+        except (ValueError, KeyError, TypeError):
+            continue
+    return 0
+
+
+def append_events(root, news, now=None) -> int:
+    """Append one line per news item, seq +1 each. Only the writer calls this. Returns how many were written."""
+    if not news:
+        return 0
+    path = state_dir(root) / "events.jsonl"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    seq = last_seq(root)
+    lines = []
+    for text in news:
+        seq += 1
+        kind, wake = classify(text)
+        lines.append(json.dumps({"seq": seq, "at": iso(now or utcnow()), "kind": kind, "wake": wake,
+                                 "text": text}, ensure_ascii=False))
+    with open(path, "a", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+    return len(lines)
+
+
+def safe_id(session) -> str:
+    return re.sub(r"[^A-Za-z0-9_.-]", "_", str(session or "default"))[:80]
+
+
+def mark_path(root, session) -> Path:
+    return state_dir(root) / "marks" / ("%s.json" % safe_id(session))
+
+
+def get_mark(root, session):
+    m = load_json(mark_path(root, session), None)
+    return m.get("seq") if isinstance(m, dict) and isinstance(m.get("seq"), int) else None
+
+
+def set_mark(root, session, seq):
+    write_json_atomic(mark_path(root, session), {"seq": seq})
+
+
+def pending_events(root, session, limit=READ_MAX):
+    mark = get_mark(root, session) or 0
+    return [e for e in read_events(root) if e["seq"] > mark and e.get("wake")][:limit]
+
+
+def do_read_events(root, session) -> list:
+    """The wake events after the session's mark (up to 20, oldest first); the mark advances."""
+    evs = pending_events(root, session)
+    if evs:
+        set_mark(root, session, evs[-1]["seq"])
+    return evs
+
+
+def do_catchup(root, session) -> list:
+    """The last 10 wake events for a session with no mark yet; sets the mark to the newest event."""
+    allv = read_events(root)
+    evs = [e for e in allv if e.get("wake")][-CATCHUP_N:]
+    set_mark(root, session, allv[-1]["seq"] if allv else 0)
+    return evs
+
+
+def claim(root, seq, session):
+    """(True, holder) when this session holds the claim for event seq now; (False, holder) when another does."""
+    path = state_dir(root) / "claims.json"
+    with guard(str(path) + ".lock"):
+        data = load_json(path, {})
+        if not isinstance(data, dict):
+            data = {}
+        cur = data.get(str(seq))
+        if isinstance(cur, dict) and cur.get("by") and cur["by"] != session:
+            return False, cur["by"]
+        if not cur:
+            data[str(seq)] = {"by": session, "at": iso(utcnow())}
+            write_json_atomic(path, data)
+        return True, session
+
+
+def print_events(evs):
+    for e in evs:
+        print(json.dumps(e, ensure_ascii=False), flush=True)
+
+
+def wake_loop(root, session, poll=WAKE_POLL_S, max_s=WAKE_MAX_S) -> int:
+    """Background wait, no model: a heartbeat file every poll seconds; exit with the events as soon as there are any."""
+    hb = state_dir(root) / ("wake-heartbeat-%s" % safe_id(session))
+    end = time.time() + max_s
+    while True:
+        try:
+            hb.parent.mkdir(parents=True, exist_ok=True)
+            hb.write_text(iso(utcnow()) + "\n", encoding="utf-8")
+        except OSError:
+            pass
+        evs = do_read_events(root, session)
+        if evs:
+            print_events(evs)
+            return 0
+        if time.time() >= end:
+            return 0
+        time.sleep(poll)
+
+
+def writer_cycle(w, args) -> list:
+    info = [] if args.no_takeover else w.takeover()
+    news = w.tick()
+    w.save()
+    append_events(w.root, info + news, w.now())
+    w.write_status(news, throttle=True)
+    w.save()
+    return news
+
+
+def run_writer(w, args) -> int:
+    try:
+        import delivery_ledger as _L
+        version = _L.plugin_version()
+    except Exception:   # noqa: BLE001
+        version = ""
+    if not take_lock(w.root, w.every, version):
+        return 0                                  # a live writer holds this repo: quiet exit
+    try:
+        while True:
+            writer_cycle(w, args)
+            if args.once:
+                return 0
+            time.sleep(max(1, w.every))
+            if not take_lock(w.root, w.every, version):
+                return 0                          # lost the lock: another writer took over
+    finally:
+        drop_lock(w.root)
+
+
+def claim_main(argv) -> int:
+    ap = argparse.ArgumentParser(prog="delivery_wake.py claim")
+    ap.add_argument("--root")
+    ap.add_argument("--seq", type=int, required=True)
+    ap.add_argument("--session", required=True)
+    a = ap.parse_args(argv)
+    root = Path(a.root) if a.root else find_root()
+    if root is None:
+        print("delivery_wake: no .delivery/ folder found", file=sys.stderr)
+        return 2
+    ok, by = claim(root, a.seq, a.session)
+    if not ok:
+        print("event %d is held by %s" % (a.seq, by))
+        return 1
+    return 0
+
+
 def main(argv=None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] == "claim":
+        return claim_main(argv[1:])
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--root", help="repository root (default: nearest with .delivery/)")
     ap.add_argument("--every", type=int, help="seconds between checks (default wake.every_s, else 300)")
@@ -817,11 +1193,26 @@ def main(argv=None) -> int:
     ap.add_argument("--once", action="store_true", help="one check, print, exit")
     ap.add_argument("--seed", action="store_true", help="record what is on origin now, print nothing, exit")
     ap.add_argument("--no-takeover", action="store_true", help="never run a watcher pass")
+    ap.add_argument("--writer", action="store_true", help="the one writer of the pane files and events (runs forever)")
+    ap.add_argument("--read-events", action="store_true", help="print this session's unread wake events")
+    ap.add_argument("--catchup", action="store_true", help="print the last 10 wake events, set the session's mark")
+    ap.add_argument("--wake", action="store_true", help="wait in the background until there are events to read")
+    ap.add_argument("--session", help="the session id (for --read-events, --catchup, --wake)")
+    ap.add_argument("--poll", type=float, default=WAKE_POLL_S, help=argparse.SUPPRESS)
+    ap.add_argument("--max-s", type=float, default=WAKE_MAX_S, help=argparse.SUPPRESS)
     args = ap.parse_args(argv)
     root = Path(args.root) if args.root else find_root()
     if root is None:
         print("delivery_wake: no .delivery/ folder found", file=sys.stderr)
         return 2
+    if args.read_events or args.catchup or args.wake:
+        if not args.session:
+            print("delivery_wake: --session ID is required", file=sys.stderr)
+            return 2
+        if args.wake:
+            return wake_loop(root, args.session, args.poll, args.max_s)
+        print_events(do_catchup(root, args.session) if args.catchup else do_read_events(root, args.session))
+        return 0
     w = Wake(root)
     if args.every:
         w.every = args.every
@@ -834,6 +1225,24 @@ def main(argv=None) -> int:
         w.first = True
         w.tick()
         w.save()
+        return 0
+    if args.writer:
+        return run_writer(w, args)
+    if args.once:
+        got = take_lock(root, w.every, "")             # the same lock, for this one cycle
+        try:
+            info = [] if args.no_takeover else w.takeover()
+            news = w.tick()
+            w.save()
+            if got:
+                append_events(root, info + news, w.now())
+            w.write_status(news)
+            w.save()
+            if news or any(x.startswith("WATCHER pass failed") for x in info):
+                print("\n".join(info + news), flush=True)
+        finally:
+            if got:
+                drop_lock(root)
         return 0
     while True:
         # The takeover line is information: it rides with real news and never ends the wait by itself.
