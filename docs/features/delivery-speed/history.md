@@ -4,6 +4,7 @@ The oldest rows of the Versions table of [spec.md](spec.md), newest first. The r
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.14.3 | 2026-11-22 | RELEASE-165 | Workflow templates read the per-job variable CRSP_<JOB> first (DL399). | DL399 |
 | 0.14.2 | 2026-11-22 | RELEASE-164 | The workflow templates read CRSP_RUNS_ON_LINUX before CI_RUNS_ON (DL394); the pool-check workflow and the template tests follow. | DL394 |
 | 0.14.1 | 2026-11-22 | RELEASE-163 | The e2e step widens to the full suite only on an explicit --full; other widening leaves it to the changed UI files and specs. | DL389 |
 | 0.14.0 | 2026-11-21 | RELEASE-161 | Release assets are named <Product>-<version>-<os>-<arch>.<ext>; the release check requires it per target (DL-96, LC-32). Updaters look for the new name first and the older name second for one transition release. | DL385 |

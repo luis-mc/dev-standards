@@ -4,7 +4,7 @@ title: Project artifacts
 apps: [luismc-docs]
 topics: [artifacts]
 status: live
-version: 0.31.1
+version: 0.32.0
 owner: agents
 type: reference
 code:
@@ -398,6 +398,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.32.0 | 2026-12-08 | RELEASE-236 | R5.50: install is a release phase after merge, for the time between merge, tag and self-update. | DL481 |
 | 0.31.1 | 2026-12-08 | RELEASE-235 | R5.48, R5.49: the publisher module pushes the progress branch with no model when progress_branch.enabled is true; its log and heartbeat paths use the repo root. | DL479 |
 | 0.31.0 | 2026-12-08 | T-2026-12-08-09 | R5.42 to R5.47: Full Progress as full-progress.md and full-progress.html on an orphan progress branch (progress-branch command, opt-in progress_branch.enabled); pending --refresh ignores dot-folders. | DL476 |
 | 0.30.3 | 2026-12-08 | RELEASE-233 | Shorter static session text (DL475); rules keep their meaning. | DL475 |
@@ -417,6 +418,5 @@ Written by the release fold. Do not edit by hand.
 | 0.25.2 | 2026-11-27 | RELEASE-208 | Full Progress and feature pages use 90% of the previous font sizes (docs R5.18). | DS289 |
 | 0.25.1 | 2026-11-27 | RELEASE-206 | open_local also skips when CLAUDE_ARTIFACTS_NO_OPEN is set; the artifact tests set it, so local test runs no longer open browser tabs (R5.9a). | DS283 |
 | 0.25.0 | 2026-11-26 | RELEASE-203 | A Running or Waiting release must have phases or a --no-phases reason; a release with no phases is an outline diamond marked no phases (R5.37, R5.38). | DS278 |
-| 0.24.0 | 2026-11-26 | RELEASE-201 | Full Progress links every pull request number to its page, opening in a new window; new optional manifest setting pr_links (R5.35, R5.36). | DS272 |
 
 Older rows are in [history.md](history.md).
