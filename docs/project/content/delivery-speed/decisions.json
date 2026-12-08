@@ -9405,6 +9405,262 @@
       "chosen": "Build them",
       "decided": "2026-12-08",
       "owner_words": "build the remaining token plan items"
+    },
+    {
+      "id": "D418",
+      "question": "Carry the peer's fourth Watcher pane commit and the command-register try/catch?",
+      "asked": "2026-12-08",
+      "status": "decided",
+      "task": "DL471",
+      "options": [
+        {
+          "label": "Yes, RELEASE-232",
+          "summary": "A later release"
+        },
+        {
+          "label": "Add to RELEASE-231",
+          "summary": "Fold into PR 348"
+        },
+        {
+          "label": "Not now",
+          "summary": "Leave with the peer"
+        }
+      ],
+      "chosen": "Add to RELEASE-231",
+      "decided": "2026-12-08",
+      "owner_words": "Add to RELEASE-231"
+    },
+    {
+      "id": "D419",
+      "question": "DS346: which design-system parts to adopt?",
+      "asked": "2026-12-08",
+      "status": "decided",
+      "task": "DS346",
+      "options": [
+        {
+          "label": "13 generic, spec only",
+          "summary": "Spec entries, neutral names, no code"
+        },
+        {
+          "label": "13 generic with code",
+          "summary": "Plus React code"
+        },
+        {
+          "label": "None",
+          "summary": "Keep as is"
+        }
+      ],
+      "chosen": "13 generic, spec only",
+      "decided": "2026-12-08",
+      "owner_words": "13 generic, spec only (Recommended)"
+    },
+    {
+      "id": "D420",
+      "question": "Same-tree gate or allowlist for plugin-smoke, secret-scan and template-build?",
+      "asked": "2026-12-08",
+      "status": "decided",
+      "task": "DS347",
+      "options": [
+        {
+          "label": "Same-tree gate",
+          "summary": "Skip a run whose tree was proven green"
+        },
+        {
+          "label": "Allowlist of paths",
+          "summary": "Run only when listed paths change"
+        },
+        {
+          "label": "Leave as is",
+          "summary": "Run every time"
+        }
+      ],
+      "chosen": "Same-tree gate",
+      "decided": "2026-12-08",
+      "owner_words": "Same-tree gate (Recommended)"
+    },
+    {
+      "id": "D421",
+      "question": "Build the Full Progress progress branch (md and html written by script, no artifact)?",
+      "asked": "2026-12-08",
+      "status": "decided",
+      "task": "DL476",
+      "options": [
+        {
+          "label": "Yes, build it",
+          "summary": "Port the crsp prototype; keep the artifact publisher until it works"
+        },
+        {
+          "label": "Yes, and remove the artifact publisher",
+          "summary": "Same release removes the claude.ai publisher"
+        },
+        {
+          "label": "No, keep the artifact",
+          "summary": "Leave as is"
+        }
+      ],
+      "chosen": "Yes, build it",
+      "decided": "2026-12-08",
+      "owner_words": "Yes, build it (Recommended)"
+    },
+    {
+      "id": "D422",
+      "question": "Build token plan items 1, 5 and 6 as RELEASE-233?",
+      "asked": "2026-12-08",
+      "status": "decided",
+      "task": "DL475",
+      "options": [
+        {
+          "label": "Yes, RELEASE-233",
+          "summary": "Wording checks as warnings, shorter static text, no hourly check-ins"
+        },
+        {
+          "label": "Fold into the progress branch release",
+          "summary": "One larger release"
+        },
+        {
+          "label": "Not now",
+          "summary": "Report only"
+        }
+      ],
+      "chosen": "Yes, RELEASE-233",
+      "decided": "2026-12-08",
+      "owner_words": "Yes, RELEASE-233 (Recommended)"
+    },
+    {
+      "id": "D423",
+      "question": "Which events wake a session (start a model turn) in the wake split?",
+      "asked": "2026-12-08",
+      "status": "decided",
+      "task": "DL477",
+      "options": [
+        {
+          "label": "Decisions only",
+          "summary": "Verdict, red CI, no push, quiet agent, needs you"
+        },
+        {
+          "label": "Decisions plus green CI",
+          "summary": "Same, and each green CI"
+        },
+        {
+          "label": "Everything as today",
+          "summary": "Every event wakes"
+        }
+      ],
+      "chosen": "Decisions plus green CI",
+      "decided": "2026-12-08",
+      "owner_words": "Decisions plus green CI"
+    },
+    {
+      "id": "D424",
+      "question": "Which release does DL477 ride?",
+      "asked": "2026-12-08",
+      "status": "decided",
+      "task": "DL477",
+      "options": [
+        {
+          "label": "Its own next release",
+          "summary": "A new release after 234"
+        },
+        {
+          "label": "Add to RELEASE-234",
+          "summary": "One fewer release, 234 grows and its CI starts over"
+        }
+      ],
+      "chosen": "Add to RELEASE-234",
+      "decided": "2026-12-08",
+      "owner_words": "Add to RELEASE-234"
+    },
+    {
+      "id": "D425",
+      "question": "How do two sessions on one repo avoid acting twice on a decision event?",
+      "asked": "2026-12-08",
+      "status": "decided",
+      "task": "DL477",
+      "options": [
+        {
+          "label": "Handled-by claim in the ledger",
+          "summary": "First to act writes a claim; the other stays quiet"
+        },
+        {
+          "label": "Only the writer's session acts",
+          "summary": "Simpler, the other session cannot act"
+        },
+        {
+          "label": "No guard",
+          "summary": "Both may act"
+        }
+      ],
+      "chosen": "Handled-by claim in the ledger",
+      "decided": "2026-12-08",
+      "owner_words": "Handled-by claim in the ledger (Recommended)"
+    },
+    {
+      "id": "D426",
+      "question": "Test the pane module running the checks before the rest of DL477?",
+      "asked": "2026-12-08",
+      "status": "decided",
+      "task": "DL477",
+      "options": [
+        {
+          "label": "Yes, test first",
+          "summary": "Small test with the pane open; fall back to Monitor plus hooks if the pane freezes"
+        },
+        {
+          "label": "No, build it all",
+          "summary": "Learn from the first real run"
+        }
+      ],
+      "chosen": "Yes, test first",
+      "decided": "2026-12-08",
+      "owner_words": "Yes, test first (Recommended)"
+    },
+    {
+      "id": "D427",
+      "question": "Continue DL477 to the spec requirements and then build?",
+      "asked": "2026-12-08",
+      "status": "decided",
+      "task": "DL477",
+      "options": [
+        {
+          "label": "Continue to spec, then build",
+          "summary": "Spec first, then agents; own release after 235"
+        },
+        {
+          "label": "Spec only for now",
+          "summary": "Requirements, build later"
+        },
+        {
+          "label": "Hold",
+          "summary": "Leave Waiting"
+        }
+      ],
+      "chosen": "Continue to spec, then build",
+      "decided": "2026-12-08",
+      "owner_words": "Continue to spec, then build (Recommended)"
+    },
+    {
+      "id": "D428",
+      "question": "Build DL480 and DL481 (pool session asks 3 to 6)?",
+      "asked": "2026-12-08",
+      "status": "decided",
+      "task": "DL480",
+      "options": [
+        {
+          "label": "Build both as one release",
+          "summary": "Two agents on different files, one join and PR"
+        },
+        {
+          "label": "Build DL480 only",
+          "summary": "Squash-merge fix only"
+        },
+        {
+          "label": "Hold",
+          "summary": "Leave To do"
+        }
+      ],
+      "chosen": "Build both as one release",
+      "decided": "2026-12-08",
+      "owner_words": "Build both as one release (Recommended)"
     }
   ]
 }
