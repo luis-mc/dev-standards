@@ -33,7 +33,7 @@ export const register: Register = on => {
     } catch {
       return next(e)
     }
-    await $.command.register({ name: 'watcher', description: "Open or close the delivery watcher's pane" })
+    await $.command.register({ name: 'delivery-watcher', description: "Open or close the delivery watcher's pane" })
     let lastSeen = ''
     const poll = async () => {
       try {
@@ -58,14 +58,14 @@ export const register: Register = on => {
     return next(e)
   })
 
-  on('command.run', { command: 'watcher' }, async $ => {
+  on('command.run', { command: 'delivery-watcher' }, async $ => {
     const open = (await $.ui.panes()).some(p => p.id === PANE)
     if (open) {
       await $.ui.close({ id: PANE })
-      return { text: 'Watcher pane closed. /watcher opens it again.' }
+      return { text: 'Watcher pane closed. /delivery-watcher opens it again.' }
     }
     void $.ui.open({ id: PANE, title: 'Watcher', columns: 50, closeOnEscape: true, backgroundColor: PANE_BG })
-    return { text: 'Watcher pane opened. /watcher or Escape at an empty prompt closes it.' }
+    return { text: 'Watcher pane opened. /delivery-watcher or Escape at an empty prompt closes it.' }
   })
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
