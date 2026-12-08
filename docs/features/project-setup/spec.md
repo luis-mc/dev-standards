@@ -4,7 +4,7 @@ title: Project setup (luismc-project-setup)
 apps: [luismc-project-setup]
 topics: [stack, auth, delivery, models, testing, ci]
 status: live
-version: 0.22.3
+version: 0.22.4
 owner: agents
 type: reference
 code:
@@ -219,6 +219,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.22.4 | 2026-12-08 | RELEASE-233 | The model profiles list the new delivery questions skill (mechanical). | DL475 |
 | 0.22.3 | 2026-12-08 | RELEASE-228 | statusline.sh: shows the short watcher status (wake-status-short.txt) when it exists. | DL462 |
 | 0.22.2 | 2026-12-08 | RELEASE-227 | statusline.sh asset: segment 5 shows the delivery watcher's latest check. | DL459 |
 | 0.22.1 | 2026-11-29 | RELEASE-217 | R5.3, R5.10 and R6.2 and the CHOICE design bullet cite their home (STACKSPEC §18, §2.1, §0.2; models R5.1, R5.2) instead of restating it. No rule changes. | DS339 |
@@ -238,6 +239,5 @@ Written by the release fold. Do not edit by hand.
 | 0.14.1 | 2026-11-24 | RELEASE-171 | Mechanical skills move to the haiku model profile; claude-setup asks overwrite, merge or keep for a differing rules file and copies the delivery guide. Plugin: claude/plugins/project-setup/.claude-plugin/plugin.json. | MP10 |
 | 0.14.0 | 2026-11-24 | RELEASE-169 | claude-setup template: model sonnet, auto-compact window 150000; rule files at project level only; Token cost note. Touches claude/plugins/project-setup/.claude-plugin/plugin.json. | MP8 |
 | 0.13.3 | 2026-11-20 | RELEASE-155 | DL374: red release run finishes (DL-97), no fail-fast on release PR CI (DL-98); detail in delivery-speed R5.18, R5.19. | DL374 |
-| 0.13.2 | 2026-11-19 | RELEASE-151 | Tech-stack invariants note that release assets carry the version in the file name (DL-96). | DL371 |
 
 Older rows are in [history.md](history.md).
