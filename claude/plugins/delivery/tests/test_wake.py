@@ -150,6 +150,19 @@ class WakeTest(unittest.TestCase):
         self.push("T12-a", {}, msg="move work files", delete=["docs/work/T12"])
         self.assertEqual(self.wake(), [])
 
+    def test_ready_in_the_pull_request_body_beats_a_stale_in_progress_report(self):
+        self.running("T14")
+        self.wake()
+        self.push("T14-a", {"docs/work/T14/report.md": "Status: IN PROGRESS. Ported; parity next\n"})
+        self.assertEqual(self.wake(), [])
+        sha = self.push("T14-a", {}, msg="remove the work notes", delete=["docs/work/T14"])
+        self.sh.prs = [{"number": 7, "headRefName": "T14-a", "headRefOid": sha, "isDraft": True,
+                        "body": "# T14 report\n\nStatus: READY. All ported, parity list below.\n"}]
+        news = self.wake()
+        self.assertEqual(len(news), 1, news)
+        self.assertTrue(news[0].startswith("READY T14"), news)
+        self.assertIn("pull request", news[0])
+
     def test_a_task_the_record_ended_is_not_watched(self):
         reg = self.root / "docs" / "project"
         reg.mkdir(parents=True, exist_ok=True)

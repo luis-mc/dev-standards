@@ -212,7 +212,7 @@ class Wake:
                     tasks.add(m.group(1))
         return tasks
 
-    def report(self, task, sha):
+    def report(self, task, sha, branch=None):
         """(verdict, line) for the task at sha, from, in order: its report files at sha; the last version of a
         report the branch removed again (agents often delete docs/work before the pull request); the subject
         of the head commit. READY/NOT READY beats a plain status line."""
@@ -230,11 +230,31 @@ class Wake:
             # deletes docs/work/<task> is a finish even when no report says READY.
             if gone == sha and self.deletes_own_work(task, sha) and not IN_PROGRESS_RE.search(line or ""):
                 return "FINISHED", "removed its work files at the head; last status: %s" % (line or "none")
+        # The pull request body: agents often write READY there after their last report commit.
+        if branch:
+            v3, line3 = self.pr_verdict(branch, sha)
+            if v3:
+                return v3, "pull request: " + line3
         rc, subj = self.g("log", "-1", "--format=%s", sha)
         m = VERDICT_RE.search(subj) if rc == 0 else None
         if m and not IN_PROGRESS_RE.search(subj) and SUBJECT_VERDICT_RE.search(subj):
             return m.group(1), "commit: " + subj.strip()
         return None, line
+
+    def pr_verdict(self, branch, sha):
+        """Verdict from the body of the pull request whose head is this branch at sha."""
+        rc, out = self.sh.run(["gh", "pr", "list", "--head", branch, "--state", "all", "--limit", "5", "--json",
+                               "body,headRefOid"], cwd=str(self.root), timeout=60)
+        try:
+            prs = json.loads(out or "[]") if rc == 0 else []
+        except ValueError:
+            prs = []
+        for p in prs:
+            if p.get("headRefOid") == sha:
+                v, line = verdict_of(p.get("body") or "")
+                if v:
+                    return v, line
+        return None, ""
 
     def deletes_own_work(self, task, sha):
         rc, out = self.g("show", "--name-only", "--diff-filter=D", "--format=", sha, "--", "docs/work")
@@ -300,7 +320,7 @@ class Wake:
             for t in tasks:
                 key = "%s@%s" % (t, b)
                 self.state["pushed_at"][key] = iso(when or self.now())
-                v, line = self.report(t, sha)
+                v, line = self.report(t, sha, b)
                 if self.first and t not in act:
                     self.state["verdict"][key] = [sha, v]          # seed: past work is not news
                     continue
