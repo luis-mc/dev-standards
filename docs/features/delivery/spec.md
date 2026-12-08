@@ -4,7 +4,7 @@ title: Delivery guard rails
 apps: [luismc-delivery, luismc-project-setup]
 topics: [delivery, hooks, ci]
 status: live
-version: 0.62.1
+version: 0.62.2
 owner: agents
 type: reference
 code:
@@ -609,6 +609,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.62.2 | 2026-12-08 | RELEASE-232 | Watcher pane: no repeated news in the check line, word-wrapped row count, and a taken command name no longer stops the readers. | DL471 |
 | 0.62.1 | 2026-12-08 | RELEASE-230 | Watcher.auto_close: the watcher runs cleanup and records the cleanup and the smoke of a merged PR, so DL-14 and DL-18 need no session turn. Off by default. | DL467 |
 | 0.62.0 | 2026-12-08 | RELEASE-228 | R5.104: delivery_wake.py sweeps overdue tasks itself and has --status (one line); no hourly check-in turn.<br>R5.105: the pane reads cloud agent results with no model; CLOUD lines; clearer status line and short form; no wake for the session's own agent-done. | DL460, DL462 |
 | 0.61.0 | 2026-12-08 | RELEASE-227 | R5.102: delivery_wake.py prints CHECK RUN for an open cloud agent with no verdict (every 12 min, up to 4) instead of a false NO PUSH, and watches an agent on a shared branch by its ledger row.<br>R5.103: delivery_wake.py writes a status line and log after every check; the status line and a Watcher side pane show the last checks (peer work DS353). | DL458, DL459 |
@@ -628,7 +629,6 @@ Written by the release fold. Do not edit by hand.
 | 0.53.0 | 2026-11-26 | RELEASE-195 | R5.74: CI skips work by area with changed_areas.py, a job-level if and an always-run aggregate job; ci_areas_check.py fails a required workflow with a pull-request path filter.<br>R5.75: a base image is keyed on its inputs and reused by digest only when main built it (image_reuse.py, image-reuse.yml).<br>R5.76: a lane result can come from a default-branch pass record with the same inputs key (to-result); copy-to-main puts a pull request's records on main. | DS261, DS262, DS263 |
 | 0.52.0 | 2026-11-26 | RELEASE-192 | Cancel the old run to lift the train freeze (R5.36c), docs and config pushes skip typecheck and lint (R5.36d), gate result read from other worktrees (R5.36e). | DL424 |
 | 0.51.0 | 2026-11-26 | RELEASE-187 | New config key deploy.serial (default false): releases deploy one after another. | DL420 |
-| 0.50.0 | 2026-11-26 | RELEASE-186 | R6.4: .delivery/ is git-ignored except config.json, which is committed. Touches claude/plugins/delivery/.claude-plugin/plugin.json. | DL419 |
 
 Older rows are in [history.md](history.md).
 
