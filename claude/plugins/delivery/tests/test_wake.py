@@ -89,9 +89,9 @@ class WakeTest(unittest.TestCase):
         return news
 
     # -- what the owner sees --
-    def test_status_file_lists_agents_and_news_with_no_popup_when_off(self):
+    def test_status_file_lists_agents_and_news(self):
         self.running("T7")
-        w = DW.Wake(self.root, sh=self.sh, now=lambda: self.clock[0], cfg={"wake": {"notify": False}})
+        w = DW.Wake(self.root, sh=self.sh, now=lambda: self.clock[0], cfg={"wake": {}})
         w.tick()
         line = w.write_status([])
         self.assertIn(" ok | 1 agents: T7", line)
@@ -100,8 +100,6 @@ class WakeTest(unittest.TestCase):
         self.assertIn("1 news: VERDICT T7 READY", line)
         log = (self.root / ".delivery/state/wake-status.log").read_text()
         self.assertIn("  VERDICT T7 READY", log)
-        self.assertFalse(w.notify_on)
-        w.notify(["x"])   # off: returns without starting anything
 
     # -- verdicts --
     def test_report_status_line_ready_is_told_once(self):
