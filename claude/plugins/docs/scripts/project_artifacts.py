@@ -598,9 +598,11 @@ def next_release_number(tasks):
 
 
 def release_arg(text):
-    """`--release N`: a positive whole number."""
+    """`--release N`: a positive whole number; `--release none` removes the number (DL465)."""
+    if str(text).strip().lower() == 'none':
+        return 'none'
     if not re.fullmatch(r'[1-9]\d{0,8}', str(text).strip()):
-        raise argparse.ArgumentTypeError('--release takes no value or a positive whole number, not "%s"' % text)
+        raise argparse.ArgumentTypeError('--release takes no value, a positive whole number or none, not "%s"' % text)
     return int(text)
 
 
@@ -2207,7 +2209,27 @@ def apply_release_fields(task, by_id, args, now_dt, root=None, expected_given=Tr
     elif no_release is not None:
         task.pop('no_release', None)
     rel = getattr(args, 'release', None)
-    if isinstance(rel, int) and rel is not True:
+    merge_into = getattr(args, 'merge_into', None)
+    if merge_into is not None:
+        if rel is not None:
+            raise Fail(1, '--merge-into removes the release number; it cannot be given with --release')
+        rel = 'none'
+        target = by_id.get(resolve_rides(merge_into.strip(), by_id))
+        if target is None or not is_release(target) or target is task:
+            raise Fail(1, '--merge-into %s: name another release task (its ID or RELEASE-n)' % merge_into)
+        if not is_release(task):
+            raise Fail(1, '%s is not a release; --merge-into merges a release into another' % task.get('id'))
+        for x in by_id.values():                  # every rider moves over (DL465)
+            if x is not task and x.get('rides') == task.get('id'):
+                x['rides'] = target.get('id')
+                x['changed'] = task.get('changed', x.get('changed'))
+        task['rides'] = target.get('id')
+        task['merged_into'] = target.get('id')
+    if rel == 'none':
+        # DL465: the task stops being a release: no number, and no phases, risk, PR, start or waits (they belong to a release)
+        for key in ('release', 'phases', 'risk', 'pr', 'release_start', 'release_waits_on'):
+            task.pop(key, None)
+    elif isinstance(rel, int) and rel is not True:
         # R5.45: an explicit number; it sets the number of a task, or corrects a stored one
         for x in by_id.values():
             if x is not task and release_number(x) == rel:
@@ -4269,7 +4291,7 @@ def build_parser():
     s.add_argument('--basis', help='what sets the estimate; "" clears it (open statuses only)')
     s.add_argument('--history')
     s.add_argument('--release', nargs='?', const=True, type=release_arg, metavar='N',
-                   help='this task is a release; it gets the next number, RELEASE-n, or N when given (which also corrects a stored number) (R5.40, R5.45)')
+                   help='this task is a release; it gets the next number, RELEASE-n, or N when given (which also corrects a stored number); none removes the number and the release fields (R5.40, R5.45, DL465)')
     s.add_argument('--phase', action='append', metavar='NAME=HH:MM-HH:MM',
                    help='a release phase (agents, join, ci, fix, merge), repeatable; "" clears them')
     s.add_argument('--risk', metavar='LABEL=MINUTES', help='the named risk of a release, for example "+1 fix round=10"; "" clears it')
@@ -4281,6 +4303,7 @@ def build_parser():
     s.add_argument('--no-phases', metavar='REASON', help='the release has no phases, at least two words, at most 80 characters; only with Running or Waiting (R5.41a)')
     s.add_argument('--waits-on', metavar='owner|work', help='who a Waiting or On hold task waits on: owner (it shows under Needs you) or work (other work, the default); "" clears it (R5.34a)')
     s.add_argument('--started', metavar='"DD Mon ~HH:MM"|HH:MM', help='when work on the task began, in the project time zone; it is where an open task\'s bar starts on the timeline and must be before Expected; "" clears it (R5.48)')
+    s.add_argument('--merge-into', metavar='ID', help='this release was merged into another: its number goes, its riders move to that release (task ID or RELEASE-n) and it rides it itself (DL465)')
     s.add_argument('--into', metavar='ID', help='with Dropped: the task that took the work, its task ID or RELEASE-n; required for a release (R5.49)')
     s.add_argument('--reason', help='with Dropped: why, at most 80 characters; needed when --into is not given (R5.49)')
     s.add_argument('--type', dest='task_type', choices=sorted(H.DEFAULT_ETA_MINUTES) if H is not None else None,
