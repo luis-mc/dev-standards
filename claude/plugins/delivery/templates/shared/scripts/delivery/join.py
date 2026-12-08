@@ -44,7 +44,10 @@ plugin it says so and goes on.
 
 DL128: when a branch to join already contains an older head of another branch in the same call (stacked), the
 join stops that branch with "B is stacked on an older A; prefer B's side for files B rewrote" (git merge-base
---is-ancestor), unless B alone carries A (A's head is already in B). DL129: `--into X` with X missing on the remote
+--is-ancestor), unless B alone carries A (A's head is already in B). DL480: a branch built on the head of a squash-merged PR (refs/pull/N/head, fetched when missing) is carried with
+`git rebase --onto <integration> $(git merge-base branch pr-head)`: only its own commits join, and one line says so; if
+it cannot decide it merges as before. With --create, a worktree with pnpm-lock.yaml and no node_modules prints that
+`pnpm install --frozen-lockfile` is needed; `.delivery/config.json` `join_pnpm_install: true` runs it. DL129: `--into X` with X missing on the remote
 stops with the exact command to create it; `--create` pushes origin/<default> as X and goes on. DL135: a failed
 light check whose output has an api-mock "unhandled API call" teardown error is reported as a join-interaction
 failure. DL140, DL444: the last steps of a join are docs/work strip, docs_index.py build, the next-version gallery
@@ -78,6 +81,7 @@ from __future__ import annotations
 
 import argparse
 import glob
+import json
 import os
 import re
 import shutil
@@ -638,6 +642,82 @@ def finish_partial(root: Path, args, into: str, joined: list[str], conflicting: 
     return dc.EXIT_CONFLICT if conflicting else EXIT_PARTIAL
 
 
+def merged_pr_head(root: Path, remote: str, branch_ref: str, base_ref: str, limit: int = 40) -> tuple[str, str] | None:
+    """DL480: (pr_number, head sha) of a squash-merged PR whose head branch_ref is built on, or None.
+    The numbers come from the (#N) and 'Merge pull request #N' subjects on base_ref; refs/pull/N/head is fetched when missing."""
+    log = dc.run_git(["log", "-n", str(limit), "--format=%s", base_ref], cwd=root, check=False).stdout
+    seen: list[str] = []
+    for m in re.finditer(r"\(#(\d+)\)|Merge pull request #(\d+)", log):
+        n = m.group(1) or m.group(2)
+        if n not in seen:
+            seen.append(n)
+    for n in seen:
+        ref = "refs/remotes/%s/pull/%s/head" % (remote, n)
+        if dc.rev(ref, root) is None:
+            dc.run_git(["fetch", "--quiet", remote, "+refs/pull/%s/head:%s" % (n, ref)], cwd=root, check=False)
+        head = dc.rev(ref, root)
+        if head is None:
+            continue
+        under = lambda a, b: dc.run_git(["merge-base", "--is-ancestor", a, b], cwd=root, check=False).returncode == 0  # noqa: E731
+        if under(head, branch_ref) and not under(head, base_ref) and not under(branch_ref, base_ref) and head != dc.rev(branch_ref, root):
+            return n, head
+    return None
+
+
+def carry_own_commits(root: Path, remote: str, branch: str, onto: str, into: str) -> str | None:
+    """DL480: when branch is built on a squash-merged PR head, rebase only its own commits onto `onto`.
+    Returns the new tip sha, or None to merge as before (nothing to do, or it could not decide)."""
+    branch_ref = "%s/%s" % (remote, branch)
+    try:
+        found = merged_pr_head(root, remote, branch_ref, onto)
+        if found is None:
+            return None
+        number, head = found
+        base = dc.run_git(["merge-base", branch_ref, head], cwd=root, check=False).stdout.strip()
+        if not base:
+            return None
+        if dc.run_git(["checkout", "--quiet", "--detach", branch_ref], cwd=root, check=False).returncode != 0:
+            return None
+        done = dc.run_git(["rebase", "--onto", onto, base], cwd=root, check=False, env=dc.git_env())
+        tip = dc.rev("HEAD", root) if done.returncode == 0 else None
+        if done.returncode != 0:
+            dc.run_git(["rebase", "--abort"], cwd=root, check=False)
+        dc.run_git(["checkout", "--quiet", into], cwd=root, check=False)
+        if tip is None:
+            return None
+        count = dc.run_git(["rev-list", "--count", "%s..%s" % (onto, tip)], cwd=root, check=False).stdout.strip()
+        print("join: %s is built on the merged head of PR #%s; carried its %s own commit(s) onto %s" % (branch, number, count, onto[:10]), flush=True)
+        return tip
+    except (OSError, dc.DeliveryError) as exc:
+        dc.eprint("join: could not carry %s past a merged PR (%s); merging it as it is" % (branch, exc))
+        dc.run_git(["rebase", "--abort"], cwd=root, check=False)
+        dc.run_git(["checkout", "--quiet", into], cwd=root, check=False)
+        return None
+
+
+def install_note(root: Path) -> str | None:
+    """DL480: a fresh worktree has no node_modules, so pre-push fails first. Say so up front, or run the install
+    when .delivery/config.json sets "join_pnpm_install": true (default false). Returns the line printed."""
+    if not (root / "pnpm-lock.yaml").is_file() or (root / "node_modules").exists():
+        return None
+    allowed = False
+    try:
+        allowed = json.loads((root / ".delivery" / "config.json").read_text(encoding="utf-8")).get("join_pnpm_install") is True
+    except (OSError, ValueError, AttributeError):
+        pass
+    if not allowed:
+        line = ("join: node_modules is missing here; run `pnpm install --frozen-lockfile` before pre-push "
+                "(or set join_pnpm_install to true in .delivery/config.json)")
+        print(line, flush=True)
+        return line
+    print("join: node_modules is missing; running pnpm install --frozen-lockfile (join_pnpm_install)", flush=True)
+    pnpm = shutil.which("pnpm")
+    done = subprocess.run([pnpm, "install", "--frozen-lockfile"], cwd=root).returncode if pnpm else 127
+    line = "join: pnpm install --frozen-lockfile %s" % ("done" if done == 0 else "failed (exit %d); run it by hand before pre-push" % done)
+    print(line, flush=True)
+    return line
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="join.py", description=__doc__.split("\n\n")[0])
     ap.add_argument("--into", default=None, metavar="INTEGRATION",
@@ -719,6 +799,8 @@ def main(argv: list[str] | None = None) -> int:
                 "Push or rebase local %s first." % (into, integ_ref, integ_ref, into))
     dc.git(["checkout", "--quiet", "-B", into, start_ref], cwd=root)
     print("join: %s at %s" % (into, dc.rev("HEAD", root)[:10]))
+    if args.create:
+        install_note(root)  # DL480
 
     ci_gate = args.ci_gate or bool(cfg.get("ci_gate"))
     join_start = dc.rev("HEAD", root)
@@ -748,9 +830,10 @@ def main(argv: list[str] | None = None) -> int:
         older = stacked_on_older(root, remote, branch, args.branches, join_start)  # DL272: only a hint; the merge decides
         older_name = older[0] if older is not None else None
 
+        carried = carry_own_commits(root, remote, branch, dc.rev("HEAD", root), into)  # DL480
         print("join: merging %s" % branch, flush=True)
         merge = dc.run_git(
-            ["merge", "--no-ff", "-m", "Join %s" % branch, "%s/%s" % (remote, branch)],
+            ["merge", "--no-ff", "-m", "Join %s" % branch, carried or "%s/%s" % (remote, branch)],
             cwd=root,
             check=False,
             env=dc.git_env(),

@@ -178,6 +178,11 @@
       "type": "number",
       "minimum": 0
     },
+    "join_pnpm_install": {
+      "type": "boolean",
+      "default": false,
+      "description": "DL480: when join.py --create runs in a worktree that has pnpm-lock.yaml and no node_modules, run `pnpm install --frozen-lockfile` there. Default off: join only prints that it is needed."
+    },
     "join_push_min": {
       "type": "number",
       "minimum": 0
