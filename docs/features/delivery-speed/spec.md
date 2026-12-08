@@ -4,7 +4,7 @@ title: Delivery speed
 apps: [luismc-delivery, luismc-project-setup]
 topics: [delivery, ci]
 status: live
-version: 0.21.3
+version: 0.21.4
 owner: agents
 type: explanation
 code:
@@ -222,6 +222,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.21.4 | 2026-12-08 | RELEASE-228 | Token plan: quiet hours cost no model turn (daily fail-safe, script overdue sweep, --status, publisher module, cloud reader). | DL460 |
 | 0.21.3 | 2026-12-08 | RELEASE-229 | Tracker: a release merged into another no longer needs the registry edited by hand. | DL465 |
 | 0.21.2 | 2026-12-08 | RELEASE-227 | Wake: a cloud run's result is read by the session on a CHECK RUN line; shared-branch agents are watched by their row.<br>Wake status file, status line segment and Watcher pane join the delivery plugin. | DL458, DL459 |
 | 0.21.1 | 2026-11-29 | RELEASE-217 | R5.17 to R5.19, R5.21 and R5.26 to R5.30 cite their DL rows and keep only this repository's detail (D359). R5.18 drops the clause about the removed cancel_joined_runs.py. | DS337 |
@@ -241,6 +242,5 @@ Written by the release fold. Do not edit by hand.
 | 0.14.3 | 2026-11-22 | RELEASE-165 | Workflow templates read the per-job variable CRSP_<JOB> first (DL399). | DL399 |
 | 0.14.2 | 2026-11-22 | RELEASE-164 | The workflow templates read CRSP_RUNS_ON_LINUX before CI_RUNS_ON (DL394); the pool-check workflow and the template tests follow. | DL394 |
 | 0.14.1 | 2026-11-22 | RELEASE-163 | The e2e step widens to the full suite only on an explicit --full; other widening leaves it to the changed UI files and specs. | DL389 |
-| 0.14.0 | 2026-11-21 | RELEASE-161 | Release assets are named <Product>-<version>-<os>-<arch>.<ext>; the release check requires it per target (DL-96, LC-32). Updaters look for the new name first and the older name second for one transition release. | DL385 |
 
 Older rows are in [history.md](history.md).

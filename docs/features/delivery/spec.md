@@ -4,7 +4,7 @@ title: Delivery guard rails
 apps: [luismc-delivery, luismc-project-setup]
 topics: [delivery, hooks, ci]
 status: live
-version: 0.61.0
+version: 0.62.0
 owner: agents
 type: reference
 code:
@@ -609,6 +609,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.62.0 | 2026-12-08 | RELEASE-228 | R5.104: delivery_wake.py sweeps overdue tasks itself and has --status (one line); no hourly check-in turn.<br>R5.105: the pane reads cloud agent results with no model; CLOUD lines; clearer status line and short form; no wake for the session's own agent-done. | DL460, DL462 |
 | 0.61.0 | 2026-12-08 | RELEASE-227 | R5.102: delivery_wake.py prints CHECK RUN for an open cloud agent with no verdict (every 12 min, up to 4) instead of a false NO PUSH, and watches an agent on a shared branch by its ledger row.<br>R5.103: delivery_wake.py writes a status line and log after every check; the status line and a Watcher side pane show the last checks (peer work DS353). | DL458, DL459 |
 | 0.60.2 | 2026-12-04 | RELEASE-223 | cleanup.py closes the open pull requests into a merged release's head with gh pr close --delete-branch and no comment, and a new --sweep (also run by --pr N) removes remote branches of Live tasks with no open pull request and of Dropped tasks; it keeps the default branch, ci-pass-records, cleanup.keep_branches and artifact-linked branches, and keeps pull requests into a branch whose files are not on the default branch.<br>The join closes the open pull request of each joined task branch after it pushes the integration branch. It passes no comment and keeps the branch. It never closes a pull request based on the default branch. A forge failure prints one line and changes neither the exit code nor the push. join-result.json lists the closed pull requests under closed_prs.<br>delivery_doctor.py has a stale-prs-branches check: it WARNS with the count of open PRs and branches whose task is Live or Dropped in the registry, and names cleanup.py --sweep; no gh or no registry skips it. The SessionStart summary flags the same counts, cached 60 min in .delivery/stale-cache.json. agent-check and the summary close open agent rows of Live or Dropped tasks (done_by task-live or task-dropped, event agent.closed_by_record); a reopened row stays open. Plugin: claude/plugins/delivery/.claude-plugin/plugin.json. | DL448, DL449, DL450 |
 | 0.60.1 | 2026-11-29 | RELEASE-217 | R5.36c to R5.36e, R5.74 to R5.83 and R5.85 to R5.89 cite their DL rows and keep only this repository's detail (D359). Option 4 is stated once in R13.30 to R13.36 and R13.41, R13.43, R13.44; R13.40, R13.42, R13.45 and R13.51 to R13.56 point there. | DS337 |
@@ -628,7 +629,6 @@ Written by the release fold. Do not edit by hand.
 | 0.51.0 | 2026-11-26 | RELEASE-187 | New config key deploy.serial (default false): releases deploy one after another. | DL420 |
 | 0.50.0 | 2026-11-26 | RELEASE-186 | R6.4: .delivery/ is git-ignored except config.json, which is committed. Touches claude/plugins/delivery/.claude-plugin/plugin.json. | DL419 |
 | 0.49.0 | 2026-11-25 | RELEASE-181 | Pass reuse by git tree (R13.36): a shard with tree true keys on the git tree hash; branch_gate.py skips the gate when the same tree already passed, and writes the record after a full pass. (section 13) | DP9 |
-| 0.48.0 | 2026-11-25 | RELEASE-179 | R5.73: /delivery-onboard writes warn-mode config and ledger for a project with none; asks the merge mode, no default. | DP10 |
 
 Older rows are in [history.md](history.md).
 
