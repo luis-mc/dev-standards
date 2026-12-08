@@ -10,6 +10,7 @@ const PANE = 'delivery-watcher'
 const LOG = '.delivery/state/wake-status.log'
 const KEEP = 300
 const EVERY_MS = 15000
+const PANE_BG = '#141414' // darker than the chat, so the pane reads as its own column
 
 const entries = atom({ plugin: 'luismc-delivery', key: 'entries' } as const, [], { shape: 'entries-1' })
 const error = atom({ plugin: 'luismc-delivery', key: 'error' } as const, '')
@@ -53,7 +54,7 @@ export const register: Register = on => {
     }
     void poll()
     $.clock.every(EVERY_MS, () => void poll())
-    void $.ui.open({ id: PANE, title: 'Watcher', columns: 50, closeOnEscape: true })
+    void $.ui.open({ id: PANE, title: 'Watcher', columns: 50, closeOnEscape: true, backgroundColor: PANE_BG })
     return next(e)
   })
 
@@ -63,7 +64,7 @@ export const register: Register = on => {
       await $.ui.close({ id: PANE })
       return { text: 'Watcher pane closed. /watcher opens it again.' }
     }
-    void $.ui.open({ id: PANE, title: 'Watcher', columns: 50, closeOnEscape: true })
+    void $.ui.open({ id: PANE, title: 'Watcher', columns: 50, closeOnEscape: true, backgroundColor: PANE_BG })
     return { text: 'Watcher pane opened. /watcher or Escape at an empty prompt closes it.' }
   })
 
