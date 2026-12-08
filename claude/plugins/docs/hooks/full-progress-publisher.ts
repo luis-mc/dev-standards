@@ -25,6 +25,9 @@ function textOf(r: unknown): string {
 }
 
 let busy = false
+// The registry's last seen time. A publish writes the registry itself (mark-published), so after one it is read again
+// and the write is not taken for a change.
+let seen = 0
 let script = ''
 let python = ''
 
@@ -61,6 +64,15 @@ async function py($: EngineInterface, args: string[]) {
   throw new Error('no python on PATH')
 }
 
+async function registryTime($: EngineInterface): Promise<number> {
+  try {
+    const { mtimeMs } = (await $.fs.stat(REGISTRY)) as { mtimeMs?: number }
+    return Number(mtimeMs ?? 0)
+  } catch {
+    return 0
+  }
+}
+
 async function publish($: EngineInterface, why: string) {
   if (busy || !script) return
   busy = true
@@ -93,6 +105,7 @@ async function publish($: EngineInterface, why: string) {
         return
       }
       const m = await py($, ['mark-published', 'full-progress', '--url', fp.url])
+      seen = await registryTime($)
       await log($, `${why}: published ${fp.url} (${fp.reason ?? 'changed'}); mark-published exit ${m.exitCode}`)
       return
     }
@@ -120,7 +133,6 @@ export const register: Register = on => {
     void publish($, 'start')
     $.clock.every(EVERY_MS, () => void publish($, 'timer'))
     // A record change publishes within about a minute: the registry's time is checked every 30 s.
-    let seen = 0
     const beat = async () => {
       try {
         await $.fs.write(ALIVE, String(await $.clock.now()))
@@ -132,10 +144,10 @@ export const register: Register = on => {
     $.clock.every(WATCH_MS, async () => {
       void beat()
       try {
-        const { mtimeMs } = (await $.fs.stat(REGISTRY)) as { mtimeMs?: number }
-        const t = Number(mtimeMs ?? 0)
-        if (seen !== 0 && t !== seen) void publish($, 'change')
+        const t = await registryTime($)
+        const moved = seen !== 0 && t !== seen
         seen = t
+        if (moved && !busy) void publish($, 'change')
       } catch {
         // no registry: the timer still publishes
       }
