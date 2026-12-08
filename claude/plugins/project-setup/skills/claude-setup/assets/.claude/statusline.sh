@@ -7,6 +7,9 @@
 #   2. Context window usage % (+ tokens) - traffic-light (green/yellow/red)
 #   3. Rate-limit usage (5h/7d)          - magenta, traffic-light per window if possible
 #   4. Output style name                 - blue
+#   5. Delivery watcher's last check     - green "ok", yellow on news, red when
+#      stale (from .delivery/state/wake-status.txt, written by delivery_wake.py
+#      with no model, so it costs no tokens)
 #
 # Segments are separated with a dim " | ". Any segment whose data is not
 # present in the input JSON is silently omitted so the line never breaks.
@@ -134,6 +137,21 @@ style_block=$(get_block "output_style")
 output_style=$(get_str "$style_block" "name")
 if [ -n "$output_style" ]; then
   segments+=("${BLUE}${output_style}${RESET}")
+fi
+
+# --- 5. Delivery watcher's last check ---------------------------------------
+wake_dir="${CLAUDE_PROJECT_DIR:-$(pwd)}"
+wake_file="$wake_dir/.delivery/state/wake-status.txt"
+if [ -f "$wake_file" ]; then
+  wake_line=$(head -c 160 "$wake_file" | head -1)
+  wake_age=$(( $(date +%s) - $(date -r "$wake_file" +%s 2>/dev/null || echo 0) ))
+  if [ "$wake_age" -gt 900 ]; then
+    segments+=("${RED}watcher stopped $((wake_age / 60))m ago${RESET}")
+  elif printf '%s' "$wake_line" | grep -q ' news: '; then
+    segments+=("${YELLOW}${wake_line}${RESET}")
+  else
+    segments+=("${GREEN}${wake_line}${RESET}")
+  fi
 fi
 
 # --- Join segments with dim separator ----------------------------------------

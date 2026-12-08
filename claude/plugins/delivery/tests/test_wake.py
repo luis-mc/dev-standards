@@ -88,6 +88,21 @@ class WakeTest(unittest.TestCase):
         w.save()
         return news
 
+    # -- what the owner sees --
+    def test_status_file_lists_agents_and_news_with_no_popup_when_off(self):
+        self.running("T7")
+        w = DW.Wake(self.root, sh=self.sh, now=lambda: self.clock[0], cfg={"wake": {"notify": False}})
+        w.tick()
+        line = w.write_status([])
+        self.assertIn(" ok | 1 agents: T7", line)
+        self.assertEqual((self.root / ".delivery/state/wake-status.txt").read_text().strip(), line)
+        line = w.write_status(["VERDICT T7 READY"])
+        self.assertIn("1 news: VERDICT T7 READY", line)
+        log = (self.root / ".delivery/state/wake-status.log").read_text()
+        self.assertIn("  VERDICT T7 READY", log)
+        self.assertFalse(w.notify_on)
+        w.notify(["x"])   # off: returns without starting anything
+
     # -- verdicts --
     def test_report_status_line_ready_is_told_once(self):
         self.running("T1")
@@ -362,7 +377,6 @@ class VerdictTest(unittest.TestCase):
         self.assertEqual(DW.verdict_of("Status: NOT READY, work in progress")[0], None)
         self.assertEqual(DW.verdict_of("Status: fix done"), (None, "Status: fix done"))
         self.assertEqual(DW.verdict_of("a\n" * 30 + "READY: all good")[0], "READY")
-
 
 if __name__ == "__main__":
     unittest.main()

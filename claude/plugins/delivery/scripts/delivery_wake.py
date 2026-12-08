@@ -39,6 +39,13 @@ The timer is `wake.every_s` in .delivery/config.json, default 300 (5 minutes). S
 .delivery/state/wake.json, so each piece of news is told once. The first run with no state records what
 is already on origin and reports only active work. It never pushes, merges or edits a branch itself; only the
 takeover watcher pass does what delivery_watch is configured to do. Standard library only.
+
+What the owner sees, with no model and no tokens:
+  status     after every check it writes one line to .delivery/state/wake-status.txt ("17:35 ok 3 agents:
+             CRSP776 12m, ... | CI 1") and appends it to wake-status.log. The project's status line shows it, and
+             `tail -f .delivery/state/wake-status.log` in a second terminal follows it.
+  pop-up     each piece of news also shows a desktop notification (Windows toast, notify-send, osascript).
+             `wake.notify: false` in .delivery/config.json, or --no-notify, turns it off.
 """
 from __future__ import annotations
 
@@ -162,6 +169,9 @@ class Wake:
         for k in ("heads", "told", "pushed_at", "verdict"):
             self.state.setdefault(k, {})
         self.git = ["git", "-c", "maintenance.auto=false", "-c", "gc.auto=0"]
+        self.notify_on = w.get("notify", True) is not False
+        self.status_path = self.root / ".delivery" / "state" / "wake-status.txt"
+        self._act = {}
 
     def now(self):
         return self._now() if callable(self._now) else (self._now or utcnow())
@@ -314,6 +324,7 @@ class Wake:
         news = []
         led = self.ledger()
         act = self.active(led)
+        self._act = act
         heads = self.heads()
         if heads is not None:
             news += self.branches(heads, act)
@@ -521,6 +532,68 @@ class Wake:
         self.state["event_cursor"], self.state["event_seen"] = cur, sorted(seen)
         return news
 
+    # -- what the owner sees, with no model --
+    def status_text(self, news):
+        """One line: the check time, the active agents with their age, and the news count or 'ok'."""
+        now = self.now()
+        tz = self.cfg.get("tz")
+        try:
+            from zoneinfo import ZoneInfo
+            local = now.astimezone(ZoneInfo(tz)) if tz else now
+        except Exception:   # noqa: BLE001 - unknown zone: show UTC
+            local = now
+        parts = []
+        for task in sorted(self._act):
+            starts = [parse_iso(r.get("started")) for r in self._act[task].get("rows") or []]
+            starts = [x for x in starts if x]
+            parts.append("%s %dm" % (task, (now - max(starts)).total_seconds() // 60) if starts else task)
+        shown = ", ".join(parts[:5]) + (" +%d" % (len(parts) - 5) if len(parts) > 5 else "")
+        head = "%s %s" % (local.strftime("%H:%M"), ("%d news: %s" % (len(news), news[0])) if news else "ok")
+        return "%s | %d agents%s" % (head, len(parts), (": " + shown) if shown else "")
+
+    def write_status(self, news):
+        line = self.status_text(news)
+        try:
+            self.status_path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = self.status_path.with_suffix(".tmp")
+            tmp.write_text(line + "\n", encoding="utf-8")
+            os.replace(tmp, self.status_path)
+            log = self.status_path.with_suffix(".log")
+            old = log.read_text(encoding="utf-8").splitlines()[-499:] if log.exists() else []
+            log.write_text("\n".join(old + [line] + ["  " + n for n in news]) + "\n", encoding="utf-8")
+        except OSError:
+            pass
+        return line
+
+    def notify(self, news):
+        """A desktop pop-up per batch of news. Fire and forget; never fails the wake."""
+        if not self.notify_on or not news:
+            return
+        title = "Delivery: %d news" % len(news) if len(news) > 1 else "Delivery"
+        body = "\n".join(news[:4])[:300]
+        try:
+            if os.name == "nt":
+                q = lambda t: t.replace("'", "''")   # noqa: E731 - PowerShell single-quote escape
+                ps = ("[Windows.UI.Notifications.ToastNotificationManager,Windows.UI.Notifications,ContentType=WindowsRuntime]>$null;"
+                      "$x=[Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent("
+                      "[Windows.UI.Notifications.ToastTemplateType]::ToastText02);"
+                      "$t=$x.GetElementsByTagName('text');"
+                      "$t.Item(0).AppendChild($x.CreateTextNode('%s'))>$null;"
+                      "$t.Item(1).AppendChild($x.CreateTextNode('%s'))>$null;"
+                      "[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier("
+                      "'{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\\WindowsPowerShell\\v1.0\\powershell.exe')"
+                      ".Show([Windows.UI.Notifications.ToastNotification]::new($x))") % (q(title), q(body))
+                subprocess.Popen(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps],
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **NO_WINDOW)
+            elif sys.platform == "darwin":
+                subprocess.Popen(["osascript", "-e", 'display notification %s with title %s'
+                                  % (json.dumps(body), json.dumps(title))],
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            else:
+                subprocess.Popen(["notify-send", title, body], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except OSError:
+            pass
+
     def told(self, key, value) -> bool:
         """True the first time key gets this value (so the line is printed once)."""
         if self.state["told"].get(key) == value:
@@ -565,6 +638,7 @@ def main(argv=None) -> int:
     ap.add_argument("--once", action="store_true", help="one check, print, exit")
     ap.add_argument("--seed", action="store_true", help="record what is on origin now, print nothing, exit")
     ap.add_argument("--no-takeover", action="store_true", help="never run a watcher pass")
+    ap.add_argument("--no-notify", action="store_true", help="no desktop pop-up for news")
     args = ap.parse_args(argv)
     root = Path(args.root) if args.root else find_root()
     if root is None:
@@ -575,6 +649,8 @@ def main(argv=None) -> int:
         w.every = args.every
     if args.quiet_min:
         w.quiet_min = args.quiet_min
+    if args.no_notify:
+        w.notify_on = False
     if args.seed:
         w.first = True
         w.tick()
@@ -585,6 +661,9 @@ def main(argv=None) -> int:
         info = [] if args.no_takeover else w.takeover()
         news = w.tick()
         w.save()
+        if not args.seed:
+            w.write_status(news)
+            w.notify(news)
         if news or any(x.startswith("WATCHER pass failed") for x in info):
             print("\n".join(info + news), flush=True)
             if not args.forever:
