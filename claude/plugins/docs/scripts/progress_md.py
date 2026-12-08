@@ -5,6 +5,7 @@ links) or None. Standard library only. Written to the orphan progress branch by 
 """
 import datetime as dt
 import json
+import os
 import re
 from collections import Counter, defaultdict
 from urllib.parse import quote
@@ -61,6 +62,17 @@ def title_of(x):
     return re.sub(r"^RELEASE-\d+:\s*", "", x.get("item", ""))
 
 
+def plugin_stamp():
+    """The plugin that wrote the page, like luismc-docs 2.41.2, read from its own plugin.json; or empty."""
+    try:
+        here = os.path.dirname(os.path.abspath(__file__))
+        with open(os.path.join(here, os.pardir, ".claude-plugin", "plugin.json"), encoding="utf-8") as f:
+            d = json.load(f)
+        return "%s %s" % (d["name"], d["version"])
+    except (OSError, ValueError, KeyError):
+        return ""
+
+
 def build(reg, repo=None, now=None, name=None):
     tasks = [t for t in reg.get("tasks", []) if isinstance(t, dict)]
     now = now or dt.datetime.now(dt.timezone.utc)
@@ -110,7 +122,7 @@ def build(reg, repo=None, now=None, name=None):
     label = name or (repo.split("/")[-1] if repo else reg.get("project") or "project")
 
     out.append("# Full Progress")
-    out.append(f"**{label}** · updated {now:%d %b %Y, %H:%M} UTC · generated from `docs/project/registry.json`\n")
+    out.append(f"**{label}** · updated {now:%d %b %Y, %H:%M} UTC · generated from `docs/project/registry.json`" + (" by " + plugin_stamp() if plugin_stamp() else "") + "\n")
     shown = [k for k in ORDER if c[k]]
     if shown:
         table(shown, [[f"**{c[k]}**" for k in shown]], [":-:"] * len(shown))
