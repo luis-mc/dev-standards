@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-08T23:19+00:00",
+  "updated": "2026-12-08T23:28+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -10645,7 +10645,7 @@
       "started": "2026-12-08T23:12+00:00",
       "pr": 353,
       "ci_runs": {
-        "fetched_at": "2026-12-08T23:19+00:00",
+        "fetched_at": "2026-12-08T23:28+00:00",
         "runs": [
           {
             "name": "secret-scan",
@@ -10659,10 +10659,10 @@
           },
           {
             "name": "spec-lint",
-            "state": "running",
+            "state": "failed",
             "url": "https://github.com/luis-mc/dev-standards/actions/runs/48185400426",
             "created": "2026-12-08T23:18:35Z",
-            "updated": "2026-12-08T23:18:56Z",
+            "updated": "2026-12-08T23:23:00Z",
             "branch": "DL482-integration",
             "event": "pull_request",
             "kind": "pr"
@@ -10692,7 +10692,42 @@
           "start": "2026-12-08T23:52+00:00",
           "end": "2026-12-08T23:57+00:00"
         }
-      ]
+      ],
+      "ci_runs": {
+        "fetched_at": "2026-12-08T23:28+00:00",
+        "runs": [
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48185608329",
+            "created": "2026-12-08T23:19:51Z",
+            "updated": "2026-12-08T23:20:13Z",
+            "branch": "DL483-integration",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48185608235",
+            "created": "2026-12-08T23:19:51Z",
+            "updated": "2026-12-08T23:20:15Z",
+            "branch": "DL483-integration",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "Train cleanup",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48185802464",
+            "created": "2026-12-08T23:20:59Z",
+            "updated": "2026-12-08T23:21:15Z",
+            "branch": "DL483-integration",
+            "event": "pull_request",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DP1",

@@ -244,6 +244,8 @@ flowchart LR
 
 **R5.49** — The publisher module resolves its log, heartbeat, manifest and registry paths against the repo root (git's top level, else the nearest parent with `docs/project/registry.json` or `.git`), so a session whose working folder is a subfolder makes no stray `.claude/` folder there. Proof: `claude/plugins/docs/tests/test_progress_branch.py`.
 
+**R5.50** — `install` is a release phase (DL481), for the time between merge, tag and self-update. It is the last phase name, after `merge`. `set-task-status --phase` takes `install=HH:MM-HH:MM` and the numbered repeat form (`install2`). The release timeline draws it as its own bar, and its legend and bar titles name it `install`. A release's Expected is the end of its last phase, so it is the end of `install` when one is given. Proof: `claude/plugins/docs/tests/test_dl481_install_phase.py`.
+
 ## 6. Non-functional requirements
 
 **R6.1** — Implements ARTIFACTSPEC R4.13 (read-only git and `gh` calls only).
@@ -329,6 +331,7 @@ flowchart TB
 | R5.39 | `test_fetch_parses_gh_json_and_stores_ci_runs`, `test_states`, `test_failed_fetch_keeps_the_old_runs`, `test_raising_runner_keeps_the_old_runs`, `test_no_gh_skips_the_fetch`, `test_live_and_dropped_tasks_are_not_fetched` in `claude/plugins/docs/tests/test_ds295_live_ci.py` |
 | R5.40 | `test_release_row_shows_name_status_link_and_time` in `claude/plugins/docs/tests/test_ds295_live_ci.py` |
 | R5.41 | `test_task_row_shows_pr_link_and_runs`, `test_branch_task_without_pr_takes_runs_of_its_branch` in `claude/plugins/docs/tests/test_ds295_live_ci.py` |
+| R5.50 | `test_phase_flag_accepts_install_and_numbered_form`, `test_expected_is_the_end_of_install`, `test_timeline_labels_and_legend_name_install` in `claude/plugins/docs/tests/test_dl481_install_phase.py` |
 | R6.1 | `test_writing_commands_change_files_and_leave_git_alone`, `test_only_read_only_git_is_run` in `claude/plugins/docs/tests/test_project_artifacts.py`; `hooks_never_write_record`, `start_runs_no_git_write` in `claude/plugins/docs/tests/test_project_artifacts_hooks.py` |
 | R6.3 | `after_finishes_in_under_two_seconds`, `stop_does_nothing_without_a_manifest` in `claude/plugins/docs/tests/test_project_artifacts_hooks.py` |
 | R6.4 | `stop_fails_open_when_pending_cannot_be_read`, `stop_lets_go_after_three_unchanged_blocks_with_a_system_message` in `claude/plugins/docs/tests/test_project_artifacts_hooks.py` |

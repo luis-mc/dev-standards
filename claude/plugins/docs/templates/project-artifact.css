@@ -807,6 +807,7 @@ details.status-fold > summary strong { min-width: 0; }
 .release-timeline .rt-bar.ci { fill: var(--live); }
 .release-timeline .rt-bar.fix { fill: var(--failed); }
 .release-timeline .rt-bar.merge { fill: var(--ink); }
+.release-timeline .rt-bar.install { fill: var(--ink-muted); }
 .release-timeline .rt-risk { fill: var(--rule-strong); opacity: .55; }
 .release-timeline .rt-worst { fill: var(--paper); stroke: var(--ink-muted); stroke-width: 1.5; }
 .release-timeline .rt-expected { fill: var(--ink); }
@@ -830,6 +831,7 @@ details.status-fold > summary strong { min-width: 0; }
 .rt-swatch.ci { background: var(--live); }
 .rt-swatch.fix { background: var(--failed); }
 .rt-swatch.merge { background: var(--ink); }
+.rt-swatch.install { background: var(--ink-muted); }
 .state-chips { display: flex; flex-wrap: wrap; gap: 4px; }
 
 /* Release names and the checklist grouped by release (R5.45, R5.46) */
