@@ -66,6 +66,16 @@
         "hooks": [
           {
             "type": "command",
+            "command": "if command -v python3 2>/dev/null | grep -qv WindowsApps; then python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/hook_prompt_notes.py\"; else python \"${CLAUDE_PLUGIN_ROOT}/scripts/hook_prompt_notes.py\"; fi",
+            "shell": "bash",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
             "command": "if command -v python3 2>/dev/null | grep -qv WindowsApps; then python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/hook_design_edit.py\"; else python \"${CLAUDE_PLUGIN_ROOT}/scripts/hook_design_edit.py\"; fi",
             "shell": "bash",
             "timeout": 10

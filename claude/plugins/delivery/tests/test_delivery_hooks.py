@@ -143,6 +143,15 @@ def expect_pass(r):
     assert r[0] == 0 and r[1] is None, r
 
 
+def expect_note(proj, tag, text='', **kw):
+    """DL475: DL-31, DL-64 and DL-124 never block; the next prompt shows one short line, once."""
+    r = proj.stop(text, **kw)
+    expect_pass(r)
+    n = proj.run('hook_prompt_notes.py', {})
+    assert n[0] == 0 and n[1] and tag in n[1]['systemMessage'], (tag, n)
+    assert proj.run('hook_prompt_notes.py', {})[1] is None
+
+
 # --- opt-in and switches -------------------------------------------------------------------
 
 @test
@@ -343,10 +352,10 @@ def dl63_open_registry_row_with_past_expected():
 @test
 def dl31_tomorrow_and_next_round():
     p = Project(ledger())
-    expect_block(p, 'DL-31', 'The rest lands tomorrow.')
+    expect_note(p, 'DL-31', 'The rest lands tomorrow.')
     p.close()
     p = Project(ledger())
-    expect_block(p, 'DL-31', 'Picking this up next round.')
+    expect_note(p, 'DL-31', 'Picking this up next round.')
     p.close()
     p = Project(ledger())
     expect_pass(p.stop('Smoke test ready at 01:40 (past midnight), 25 min after the CI run starts.'))
@@ -356,10 +365,10 @@ def dl31_tomorrow_and_next_round():
 @test
 def dl31_eta_needs_clock_time_and_dependency():
     p = Project(ledger())
-    expect_block(p, 'DL-31', 'The agent should be done in about 20 minutes.')
+    expect_note(p, 'DL-31', 'The agent should be done in about 20 minutes.')
     p.close()
     p = Project(ledger())
-    expect_block(p, 'DL-31', 'ETA 16:40.')
+    expect_note(p, 'DL-31', 'ETA 16:40.')
     p.close()
     p = Project(ledger())
     expect_pass(p.stop('Ready at 16:40, 25 min after the CI run started at 16:15.'))
@@ -371,25 +380,25 @@ def dv396_stop_hook_false_alarms():
     p = Project(ledger())
     expect_pass(p.stop('| `trains` | the releases, with their PR and state |'))
     expect_pass(p.stop('- **I** add the rows the hooks miss, like the ETA for DV395.'))
-    expect_block(p, 'DL-64', 'The trains are green.')
-    expect_block(p, 'DL-31', 'ETA ~20 min')
-    expect_block(p, 'DL-64', 'Pushed `release/29` for review.')
+    expect_note(p, 'DL-64', 'The trains are green.')
+    expect_note(p, 'DL-31', 'ETA ~20 min')
+    expect_note(p, 'DL-64', 'Pushed `release/29` for review.')
     p.close()
 
 
 @test
 def dl64_train_labels_instead_of_release_n():
     p = Project(ledger(trains=[train(state='cleaned', merged_at=iso(9), cleaned_at=iso(8), smoke={'state': 'ok'})]))
-    expect_block(p, 'DL-64', 'Pushed release/29 for review.')
+    expect_note(p, 'DL-64', 'Pushed release/29 for review.')
     p.close()
     p = Project(ledger())
-    expect_block(p, 'DL-64', 'Train T-2026-10-14-01 is green.')
+    expect_note(p, 'DL-64', 'Train T-2026-10-14-01 is green.')
     p.close()
     p = Project(ledger())
     expect_pass(p.stop('RELEASE-29 is green.'))
     p.close()
     p = Project(ledger(), {'train_label_re': r'\bbatch-\d+\b'})
-    expect_block(p, 'DL-64', 'batch-3 is out.')
+    expect_note(p, 'DL-64', 'batch-3 is out.')
     p.close()
 
 
@@ -415,7 +424,8 @@ def transcript_path_is_read():
                  {'type': 'text', 'text': 'Back tomorrow.'}]}}]
     p.write('t.jsonl', '\n'.join(json.dumps(l) for l in lines))
     r = p.run('hook_stop.py', {'transcript_path': os.path.join(p.dir, 't.jsonl')})
-    assert blocked(r) and 'DL-31' in reason(r), r
+    expect_pass(r)
+    assert 'DL-31' in p.run('hook_prompt_notes.py', {})[1]['systemMessage'], r
     p.close()
 
 
@@ -950,7 +960,7 @@ def session_start_summary_catchup_and_watcher_prompt():
     ctx = r[1]['hookSpecificOutput']['additionalContext']
     assert r[1]['hookSpecificOutput']['hookEventName'] == 'SessionStart'
     for needle in ('RELEASE-29', '1 running', 'DV1', 'app installing', 'published 75 min ago',
-                   'merged at', 'cleanup.py --pr 412', 'delivery_wake.py', 'no cron', 'delivery_watch.py'):
+                   'merged at', 'cleanup.py --pr 412', 'delivery_wake.py', 'No cron', 'delivery_watch.py'):
         assert needle in ctx, (needle, ctx)
     p.close()
 
@@ -960,7 +970,7 @@ def session_start_fresh_watcher_no_prompt_and_no_gh():
     p = Project(ledger())
     r = p.run('hook_session_start.py', {}, {'DELIVERY_GH': os.path.join(p.dir, 'missing.py')})
     ctx = r[1]['hookSpecificOutput']['additionalContext']
-    assert 'start delivery_watch.py' not in ctx and 'Trains: none open' in ctx, ctx
+    assert 'start delivery_watch.py' not in ctx and 'Trains:' not in ctx and 'Installs:' not in ctx, ctx
     p.close()
 
 

@@ -10,9 +10,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 RULE = """luismc-docs (DOCSPEC): docs live in docs/ by reader question; start at docs/README.md.
-- A behaviour change updates its feature spec in the same branch and adds a change note (docs_fold.py note). Never edit a version table. No doc needed: `Docs: none, <reason>` in the commit message.
+- A behaviour change updates its feature spec in the same branch and adds a change note (docs_fold.py note). Never edit a version table. No doc needed: `Docs: none, <reason>` in the commit.
 - UX rules live only in docs/design-system/; check every UI change against CORE-1 to CORE-7 (top of ux-rules.md).
-- Agent briefs and reports go in docs/work/ on your branch only, never into a PR for the default branch. Standing rules go in AGENTS.md.
+- Agent briefs and reports go in docs/work/ on your branch only, never in a PR for the default branch.
 - Never hand-edit generated files (docs/index.html, llms.txt, features/index.md, architecture/decisions.md, docs-map.json, reference/): run docs_index.py build.
 - Before finishing run docs_check.py. Scripts: ${CLAUDE_PLUGIN_ROOT}/scripts/."""
 

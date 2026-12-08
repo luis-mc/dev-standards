@@ -141,7 +141,8 @@ def summary(root, cfg, ledger, at):
     for t in ledger['trains']:
         if t.get('state') not in H.TERMINAL_TRAIN and t.get('state') != 'closed':   # DL467: a closed train is no news
             by_state.setdefault(t.get('state') or '?', []).append(H.release_name(t))
-    lines.append('Trains: ' + ('; '.join('%s: %s' % (s, ', '.join(n)) for s, n in sorted(by_state.items())) or 'none open'))
+    if by_state:
+        lines.append('Trains: ' + '; '.join('%s: %s' % (s, ', '.join(n)) for s, n in sorted(by_state.items())))
     closed = []
     try:
         import delivery_ledger as L  # noqa: E402
@@ -159,9 +160,10 @@ def summary(root, cfg, ledger, at):
         age = H.minutes_since(a.get('last_checked') or a.get('started'), at)
         if (due is not None and due <= at) or (age is not None and age > cfg['check_min']):
             overdue.append(str(a.get('task') or a.get('id')))
-    lines.append('Agents: %d running (%d cloud, %d local); needing a check: %s'
-                 % (len(running), len(H.running_agents(ledger, 'cloud')), len(H.running_agents(ledger, 'local')),
-                    ', '.join(overdue) or 'none'))
+    if running:
+        lines.append('Agents: %d running (%d cloud, %d local)%s'
+                     % (len(running), len(H.running_agents(ledger, 'cloud')), len(H.running_agents(ledger, 'local')),
+                        '; needing a check: ' + ', '.join(overdue) if overdue else ''))
     installing = [i.get('product') for i in ledger['installs'] if i.get('state') == 'installing']
     try:
         import delivery_ledger as L  # noqa: E402
@@ -178,10 +180,12 @@ def summary(root, cfg, ledger, at):
     flag = stale_flag_line(root, at)
     if flag:
         lines.append(flag)
-    lines.append('Installs: ' + (', '.join('%s installing' % p for p in installing) or 'none running'))
+    if installing:      # DL475: a line that says nothing is dropped
+        lines.append('Installs: ' + ', '.join('%s installing' % p for p in installing))
     fp = [p for p in ledger['publishes'] if p.get('artifact') == 'full-progress']
     age = H.minutes_since(fp[0].get('last_at'), at) if fp else None
-    lines.append('Full Progress: ' + ('never published' if age is None else 'published %d min ago' % age))
+    if age is not None and age > 60:
+        lines.append('Full Progress: published %d min ago' % age)
     off = _lifecycle_off_line(cfg, root)
     if off:
         lines.append(off)
@@ -320,19 +324,18 @@ def main():
     cfg = H.load_config(root)
     ledger = H.load_ledger(root)
     at = H.now()
-    parts = ['luismc-delivery: delivery ledger summary (' + at.strftime('%Y-%m-%d %H:%M UTC') + ')']
-    parts += ['- ' + l for l in summary(root, cfg, ledger, at)]
+    parts = []
+    parts += ['- ' + l for l in summary(root, cfg, ledger, at)[:4]]     # DL475: at most 4 lines
+    if parts:
+        parts.insert(0, 'luismc-delivery: ledger summary')
     catch = merged_catchup(root, ledger)
     if catch:
         parts.append('Catch-up (merged on GitHub, open in the ledger):')
         parts += ['- ' + c for c in catch]
     wake = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'delivery_wake.py')
-    parts.append('Watch agents and CI with no model: start `python3 "%s"` with run_in_background now, and again after '
-                 'each wake. It checks every 5 minutes (wake.every_s) and exits with one line per change: a verdict, '
-                 'a quiet branch, an agent with no push, CI on a pull request, a ledger event. Create no cron or loop '
-                 'for check-ins and no hourly check-in turns. For status, run `python3 "%s" --status` (one line) instead of reading '
-                 'the ledger and Full Progress by hand. Publish Full Progress only when a wake line or the Stop hook '
-                 'says it changed.' % (wake, wake))
+    parts.append('Watch with no model: run `python3 "%s"` in the background now and after each wake (one line per '
+                 'change). Status: `python3 "%s" --status`. No cron, loop or check-in turns. Publish Full Progress only '
+                 'when a wake line or the Stop hook says it changed.' % (wake, wake))
     try:
         H.C.load_tz(cfg.get('tz') or 'UTC')
     except ValueError as exc:
