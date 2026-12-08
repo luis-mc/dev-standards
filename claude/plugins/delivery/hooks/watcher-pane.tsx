@@ -17,12 +17,14 @@ const LOG = '.delivery/state/wake-status.log'
 const KEEP = 100 // checks kept: about 8 hours at one check per 5 minutes; the pane draws what its height holds
 const EVERY_MS = 15000
 const PANE_BG = '#141414' // darker than the chat, so the pane reads as its own column
+// Each check starts with ▶ and each news line under it with •, so a wrapped line reads as one item.
 const OK_GREEN = '#13a10e' // the terminal's own green (Windows Terminal Campbell ANSI 32), as the status line draws it
 
 const LEDGER = '.delivery/ledger.json'
 const CLOUD = '.delivery/state/cloud-results.json'
 const CLOUD_EVERY_MS = 300000
 const ACTIVE = ['queued', 'running', 'pushed', 'stalled']
+const QUIET_MS = 1200000 // 20 min with no run event and no verdict: the run stopped
 
 type CloudResult = { task: string; session: string; at: string; worker: string; verdict: string; text: string }
 
@@ -117,6 +119,10 @@ export const register: Register = on => {
           if (had && had.session === run.session && had.at === run.at) continue
           const log = textOf(await $.tool.call({ tool: 'RemoteTrigger', action: 'get_run_log', session_id: run.session } as never))
           const fin = finalResult(log)
+          // A cloud agent ends a turn while it waits on its own background job (a gate, a build) and goes on later:
+          // that turn's result is not its end. Without READY / NOT READY, tell only after QUIET_MS with no new event.
+          const quietFor = (await $.clock.now()) - Date.parse(run.at)
+          if (!fin.verdict && !(quietFor >= QUIET_MS)) continue
           known[a.id] = { task: a.task ?? '', session: run.session, at: run.at, worker: run.worker, ...fin }
           changed = true
         }
@@ -147,12 +153,18 @@ export const register: Register = on => {
     const { Box, Text } = $.ui.resolve(e)
     const all = await read($, entries)
     const err = await read($, error)
-    // Newest at the bottom; fill the pane's height, counting each news line as a row.
-    let room = Math.max(1, (e.viewport?.rows ?? 24) - 2)
+    // Newest at the bottom; fill the pane's height. A line longer than the pane wraps, so it counts as the rows it
+    // takes; viewport.rows is the whole screen, so keep a few rows for the title and the prompt. Never cut the newest.
+    const width = Math.max(10, (e.viewport?.columns ?? 50) - 2)
+    const rowsOf = (t: string, indent: number) => Math.max(1, Math.ceil((t.length + indent) / width))
+    let room = Math.max(4, (e.viewport?.rows ?? 24) - 6)
     const list: WakeEntry[] = []
-    for (let i = all.length - 1; i >= 0 && room > 0; i--) {
-      room -= 1 + all[i]!.news.length
-      list.unshift(all[i]!)
+    for (let i = all.length - 1; i >= 0; i--) {
+      const one = all[i]!
+      const need = rowsOf(one.line, 2) + one.news.reduce((n, t) => n + rowsOf(t, 4), 0)
+      if (list.length > 0 && need > room) break
+      room -= need
+      list.unshift(one)
     }
     return (
       <Box flexDirection="column">
@@ -160,9 +172,9 @@ export const register: Register = on => {
         {all.length === 0 && err === '' && <Text dimColor>No checks yet.</Text>}
         {list.map(one => (
           <Box flexDirection="column">
-            <Text color={one.line.includes(' news: ') ? 'yellow' : OK_GREEN}>{one.line}</Text>
+            <Text color={one.line.includes(' news: ') ? 'yellow' : OK_GREEN}>{'▶ '}{one.line}</Text>
             {one.news.map(n => (
-              <Text dimColor>  {n}</Text>
+              <Text dimColor>{'  • '}{n}</Text>
             ))}
           </Box>
         ))}

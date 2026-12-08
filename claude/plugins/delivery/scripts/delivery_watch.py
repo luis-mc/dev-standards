@@ -1309,6 +1309,54 @@ class Watcher:
             self.mut(fn)
 
     # -- other CI runs --
+    CLOSE_STATES = ("merged", "live", "cleaned")
+    CLOSE_MAX_TRIES = 20
+
+    def cleanup_script(self):
+        """The project's cleanup.py (watcher.cleanup_script, else the delivery scripts folder), or None."""
+        w = self.cfg.get("watcher") if isinstance(self.cfg.get("watcher"), dict) else {}
+        for p in (w.get("cleanup_script"), "scripts/delivery/cleanup.py",
+                  "claude/plugins/delivery/templates/shared/scripts/delivery/cleanup.py"):
+            if p and (Path(self.root) / p).is_file():
+                return Path(self.root) / p
+        return None
+
+    def pass_close(self) -> None:
+        """DL467: record a merged train's cleanup (DL-14) and smoke (DL-18) from the watcher, so the Stop hook has
+        nothing to block on and the session spends no turn on it. Opt in with `watcher.auto_close`. The cleanup
+        script keeps any worktree with work in it; the ledger's own commands check the facts before they record."""
+        w = self.cfg.get("watcher") if isinstance(self.cfg.get("watcher"), dict) else {}
+        if not w.get("auto_close"):
+            return
+        tries = self.__dict__.setdefault("_close_tries", {})
+        ledger_script = str(Path(L.__file__).resolve())
+        for train in L.load(self.root).get("trains", []):
+            pr = train.get("pr")
+            if not isinstance(pr, int) or train.get("state") not in self.CLOSE_STATES or not train.get("merged_at"):
+                continue
+            tid = train.get("id")
+            if not (train.get("state") == "cleaned" or train.get("cleaned_at")):
+                script = self.cleanup_script()
+                key = (tid, "clean")
+                if script is not None and tries.get(key, 0) < 3:
+                    tries[key] = tries.get(key, 0) + 1
+                    self.act([sys.executable, str(script), "--pr", str(pr)])
+                    rc, out, err = self.act([sys.executable, ledger_script, "cleaned", "--pr", str(pr)])
+                    if rc == 0:
+                        self.out("train %s: cleanup recorded by the watcher (PR %s)" % (tid, pr))
+                    elif tries[key] >= 3:
+                        self.mut(lambda led: L.add_event(led, "close.failed", "%s cleanup: %s" % (
+                            tid, (err or out).strip()[:120]), "delivery_watch"))
+            if (train.get("smoke") or {}).get("state") is None:
+                key = (tid, "smoke")
+                tries[key] = tries.get(key, 0) + 1
+                rc, out, err = self.act([sys.executable, ledger_script, "smoke", "--pr", str(pr)])
+                if rc == 0:
+                    self.out("train %s: smoke recorded by the watcher (PR %s)" % (tid, pr))
+                elif tries[key] == self.CLOSE_MAX_TRIES:
+                    self.mut(lambda led: L.add_event(led, "close.failed", "%s smoke: %s" % (
+                        tid, (err or out).strip()[:120]), "delivery_watch"))
+
     def pass_other_runs(self) -> None:
         led = L.load(self.root)
         train_branches = {t["branch"] for t in led["trains"]}
@@ -1393,8 +1441,8 @@ class Watcher:
 
     def run_once(self, started: str | None = None) -> list[list[str]]:
         self.actions = []
-        for step in (self.pass_agents, self.pass_checks, self.pass_trains, self.pass_other_runs, self.pass_installs,
-                     self.pass_ci_runs):
+        for step in (self.pass_agents, self.pass_checks, self.pass_trains, self.pass_close, self.pass_other_runs,
+                     self.pass_installs, self.pass_ci_runs):
             try:
                 step()
             except Exception as exc:  # noqa: BLE001 - one failing pass never stops the others
