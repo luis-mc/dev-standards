@@ -38,7 +38,7 @@ code:
   - claude/plugins/docs/tests/test_render_artifacts.py
   - claude/plugins/delivery/tests/test_artifact_prune.py
   - claude/plugins/docs/tests/test_artifacts_ar*.py
-last_verified: 2026-12-06
+last_verified: 2026-12-08
 ---
 # Project artifacts
 
@@ -174,6 +174,8 @@ flowchart LR
 **R5.37a** — Implements ARTIFACTSPEC R5.37 (DL251).
 
 **R5.18** — Implements ARTIFACTSPEC R9.12 (AR70).
+
+**R5.20** — A release can lose its number or be merged into another (DL465). `set-task-status <id> <status> --release none` removes the release number and the release-only fields (phases, risk, PR, start, waits); it is refused while another task still rides it. `--merge-into <release>` (a task ID or RELEASE-n) is for a release merged into another: the number and the release-only fields go, every task that rode it now rides the target, and the merged release rides the target itself, with `merged_into` recording it. It is refused for a task that is not a release, a target that is not a release, the same task, and when `--release` is also given.
 
 **R5.19** — Implements ARTIFACTSPEC R6.15 (AR70).
 

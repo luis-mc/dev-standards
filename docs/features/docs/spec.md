@@ -10,7 +10,7 @@ type: reference
 code:
   - claude/plugins/docs/**
   - claude/plugins/docs/tests/test_ds_enforcement.py
-last_verified: 2026-12-06
+last_verified: 2026-12-08
 ---
 # Documentation standard plugin (luismc-docs)
 
