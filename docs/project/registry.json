@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-08T09:09+00:00",
+  "updated": "2026-12-08T09:14+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -9687,12 +9687,11 @@
       "id": "DL456",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "RELEASE: agent wake script",
       "detail": "Release carrying delivery_wake.py",
-      "expected": "08 Dec ~09:50",
-      "changed": "2026-12-08T09:08+00:00",
-      "expected_basis": "fix pushed 09:08; CI rerun 30 min",
+      "expected": "08 Dec",
+      "changed": "2026-12-08T09:14+00:00",
       "release": 226,
       "phases": [
         {
@@ -16452,11 +16451,11 @@
       "id": "DS353",
       "owner": "project",
       "app": "",
-      "status": "Built",
+      "status": "Live",
       "item": "Agent wake script (from a peer)",
       "detail": "delivery_wake.py: zero-token watcher with own timer; owner D410 approved; code written by the peer session on a task branch.",
-      "expected": "08 Dec ~09:30",
-      "changed": "2026-12-08T08:36+00:00",
+      "expected": "08 Dec",
+      "changed": "2026-12-08T09:14+00:00",
       "rides": "DL456",
       "started": "2026-12-08T08:35+00:00"
     },
