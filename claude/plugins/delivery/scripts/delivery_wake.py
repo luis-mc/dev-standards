@@ -337,7 +337,7 @@ class Wake:
         now = self.now()
         for key, at in list(self.state["pushed_at"].items()):
             t, _, b = key.partition("@")
-            if b not in heads:
+            if b not in heads or b.endswith("-integration"):   # a join is watched by its CI, never QUIET
                 del self.state["pushed_at"][key]
                 continue
             if t not in act:

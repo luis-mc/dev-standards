@@ -212,6 +212,18 @@ class WakeTest(unittest.TestCase):
         self.clock[0] += timedelta(hours=2)
         self.assertEqual(self.wake(), [])
 
+    def test_an_old_state_entry_for_an_integration_branch_is_never_quiet(self):
+        self.running("T16")
+        self.wake()
+        self.push("T16-integration", {"a.txt": "1"}, msg="join")
+        self.wake()
+        st = self.root / ".delivery" / "state" / "wake.json"
+        d = json.loads(st.read_text())
+        d["pushed_at"]["T16@T16-integration"] = DW.iso(self.clock[0])   # written by an older wake
+        st.write_text(json.dumps(d))
+        self.clock[0] += timedelta(hours=3)
+        self.assertEqual(self.wake(), [])
+
     def test_quiet_counts_from_the_push_not_an_old_commit_date(self):
         self.running("T15")
         self.wake()
