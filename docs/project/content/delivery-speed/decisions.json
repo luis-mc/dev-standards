@@ -9361,6 +9361,30 @@
       "chosen": "Yes, fold it in (Recommended)",
       "decided": "2026-12-08",
       "owner_words": "Yes, fold it in (Recommended)"
+    },
+    {
+      "id": "D416",
+      "question": "Fix the luismc-docs tracker gap: remove a release number and merge one release into another?",
+      "asked": "2026-12-08",
+      "status": "decided",
+      "task": "DL465",
+      "options": [
+        {
+          "label": "Build both (Recommended)",
+          "summary": "--release none and merge-into, tests, spec, notes"
+        },
+        {
+          "label": "Only --release none",
+          "summary": "Smaller fix; merges by hand with --rides"
+        },
+        {
+          "label": "Not now",
+          "summary": "Open item; registry edited by hand"
+        }
+      ],
+      "chosen": "Build both (Recommended)",
+      "decided": "2026-12-08",
+      "owner_words": "Build both (Recommended)"
     }
   ]
 }
