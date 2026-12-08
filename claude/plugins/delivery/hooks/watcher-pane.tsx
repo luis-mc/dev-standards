@@ -152,12 +152,18 @@ export const register: Register = on => {
     const { Box, Text } = $.ui.resolve(e)
     const all = await read($, entries)
     const err = await read($, error)
-    // Newest at the bottom; fill the pane's height, counting each news line as a row.
-    let room = Math.max(1, (e.viewport?.rows ?? 24) - 2)
+    // Newest at the bottom; fill the pane's height. A line longer than the pane wraps, so it counts as the rows it
+    // takes; viewport.rows is the whole screen, so keep a few rows for the title and the prompt. Never cut the newest.
+    const width = Math.max(10, (e.viewport?.columns ?? 50) - 2)
+    const rowsOf = (t: string, indent: number) => Math.max(1, Math.ceil((t.length + indent) / width))
+    let room = Math.max(4, (e.viewport?.rows ?? 24) - 6)
     const list: WakeEntry[] = []
-    for (let i = all.length - 1; i >= 0 && room > 0; i--) {
-      room -= 1 + all[i]!.news.length
-      list.unshift(all[i]!)
+    for (let i = all.length - 1; i >= 0; i--) {
+      const one = all[i]!
+      const need = rowsOf(one.line, 0) + one.news.reduce((n, t) => n + rowsOf(t, 2), 0)
+      if (list.length > 0 && need > room) break
+      room -= need
+      list.unshift(one)
     }
     return (
       <Box flexDirection="column">
