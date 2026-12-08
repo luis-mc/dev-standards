@@ -49,6 +49,7 @@ from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import forge  # noqa: E402  the one place that starts the forge program (DS349)
 
 DEFAULT_EVERY_S = 300
 DEFAULT_QUIET_MIN = 20
@@ -243,8 +244,8 @@ class Wake:
 
     def pr_verdict(self, branch, sha):
         """Verdict from the body of the pull request whose head is this branch at sha."""
-        rc, out = self.sh.run(["gh", "pr", "list", "--head", branch, "--state", "all", "--limit", "5", "--json",
-                               "body,headRefOid"], cwd=str(self.root), timeout=60)
+        rc, out = self.sh.run(forge.command(["pr", "list", "--head", branch, "--state", "all", "--limit", "5", "--json",
+                                           "body,headRefOid"]), cwd=str(self.root), timeout=60)
         try:
             prs = json.loads(out or "[]") if rc == 0 else []
         except ValueError:
@@ -397,8 +398,8 @@ class Wake:
         return news
 
     def ci(self, act=()):
-        rc, out = self.sh.run(["gh", "pr", "list", "--state", "open", "--limit", "100", "--json",
-                               "number,headRefName,headRefOid,isDraft"], cwd=str(self.root), timeout=60)
+        rc, out = self.sh.run(forge.command(["pr", "list", "--state", "open", "--limit", "100", "--json",
+                                           "number,headRefName,headRefOid,isDraft"]), cwd=str(self.root), timeout=60)
         try:
             prs = json.loads(out or "[]") if rc == 0 else []
         except ValueError:
@@ -408,8 +409,8 @@ class Wake:
             sha = p.get("headRefOid") or ""
             if self.state["told"].get("ci:%s" % p["number"], "").startswith(sha + ":"):
                 continue
-            rc, out = self.sh.run(["gh", "run", "list", "--commit", sha, "--limit", "100", "--json",
-                                   "name,status,conclusion"], cwd=str(self.root), timeout=60)
+            rc, out = self.sh.run(forge.command(["run", "list", "--commit", sha, "--limit", "100", "--json",
+                                               "name,status,conclusion"]), cwd=str(self.root), timeout=60)
             try:
                 runs = json.loads(out or "[]") if rc == 0 else []
             except ValueError:
