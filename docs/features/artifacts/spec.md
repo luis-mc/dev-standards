@@ -4,7 +4,7 @@ title: Project artifacts
 apps: [luismc-docs]
 topics: [artifacts]
 status: live
-version: 0.30.0
+version: 0.30.1
 owner: agents
 type: reference
 code:
@@ -375,6 +375,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.30.1 | 2026-12-08 | RELEASE-230 | Skill descriptions and the SessionStart rule are shorter; no behaviour change. | DL467 |
 | 0.30.0 | 2026-12-08 | RELEASE-228 | R5.21: Full Progress publisher module; daily fail-safe; the Stop hook stays quiet while the publisher is alive. | DL463 |
 | 0.29.0 | 2026-12-08 | RELEASE-229 | R5.20: set-task-status --release none removes a release number; --merge-into merges a release into another and moves its riders. | DL465 |
 | 0.28.2 | 2026-11-29 | RELEASE-218 | Rows that restated ARTIFACTSPEC now cite its ID and hold no rule text (D359, D382). The rules only this spec stated moved into ARTIFACTSPEC. | DS342 |
@@ -394,6 +395,5 @@ Written by the release fold. Do not edit by hand.
 | 0.23.0 | 2026-11-26 | RELEASE-194 | Full Progress shows a CI waste badge from the CI runs file (R5.34). | DS258 |
 | 0.22.1 | 2026-11-26 | RELEASE-193 | The Agents badge shows running and total agents, each split into local and cloud (R5.31).<br>The CI badge flags only failures no later run fixed (R5.31). | DS265, DS266 |
 | 0.22.0 | 2026-11-26 | RELEASE-191 | Full Progress section 0 shows full-width status badges and a generated What is happening list instead of the At a glance lines, tiles and lede (R5.31 to R5.33). | DL429 |
-| 0.21.0 | 2026-11-26 | RELEASE-189 | The release tree and table show whenever any release is open (R5.30). Touches claude/plugins/docs/.claude-plugin/plugin.json. | DL428 |
 
 Older rows are in [history.md](history.md).

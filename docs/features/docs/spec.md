@@ -4,7 +4,7 @@ title: Documentation standard plugin (luismc-docs)
 apps: [luismc-docs]
 topics: [docs, hooks]
 status: live
-version: 1.21.3
+version: 1.21.4
 owner: agents
 type: reference
 code:
@@ -210,6 +210,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 1.21.4 | 2026-12-08 | RELEASE-230 | Skill descriptions and the SessionStart rule are shorter; no behaviour change. | DL467 |
 | 1.21.3 | 2026-12-08 | RELEASE-228 | Full Progress is published by a plugin module; the fail-safe is 24 hours (see the artifacts spec R5.19). | DL463 |
 | 1.21.2 | 2026-12-08 | RELEASE-229 | set-task-status --release none and --merge-into for a release merged into another (artifacts spec R5.20). | DL465 |
 | 1.21.1 | 2026-11-29 | RELEASE-217 | Rows R5.1 to R5.15, R5.21 to R5.24, R6.1 and R6.2 now cite DOCSPEC and hold no rule text; R5.9a and R5.11b cite the new DOCSPEC R7.8 and R7.9 (D359). | DS338 |
@@ -229,6 +230,5 @@ Written by the release fold. Do not edit by hand.
 | 1.15.0 | 2026-11-26 | RELEASE-191 | The docs plugin renders Full Progress section 0 as status badges plus a generated What is happening list (artifactspec R5.61 to R5.63). | DL429 |
 | 1.14.1 | 2026-11-26 | RELEASE-190 | R1 skips pinned tool checkouts, agent worktrees and the .delivery state. Touches claude/plugins/docs/.claude-plugin/plugin.json. | DL430 |
 | 1.14.0 | 2026-11-26 | RELEASE-189 | Full Progress shows the release tree and table whenever any release is open. Touches claude/plugins/docs/.claude-plugin/plugin.json. | DL428 |
-| 1.13.0 | 2026-11-26 | RELEASE-187 | note sets last_verified (R5.11b); visuals prints missing Proof lines (R5.26). | DL420 |
 
 Older rows are in [history.md](history.md).

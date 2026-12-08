@@ -4,7 +4,7 @@ title: Spec authoring and checking (luismc-docs)
 apps: [luismc-docs]
 topics: [specs]
 status: live
-version: 0.2.4
+version: 0.2.5
 owner: agents
 type: reference
 code:
@@ -102,6 +102,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.2.5 | 2026-12-08 | RELEASE-230 | Skill descriptions and the SessionStart rule are shorter; no behaviour change. | DL467 |
 | 0.2.4 | 2026-11-29 | RELEASE-213 | The summary names the two skills without the old plugin history. | DS324 |
 | 0.2.3 | 2026-11-27 | RELEASE-211 | Test paths only: the tests that lived in tools/ now sit in their plugin's tests/ folder (DS307). No requirement changes. | DS307 |
 | 0.2.2 | 2026-11-27 | RELEASE-210 | Section 7 says spec-check pins haiku, as its SKILL.md does. | DS306 |
