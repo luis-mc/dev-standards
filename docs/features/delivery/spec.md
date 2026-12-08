@@ -10,6 +10,7 @@ type: reference
 code:
   - claude/plugins/delivery/scripts/*.py
   - claude/plugins/delivery/hooks/hooks.json
+  - claude/plugins/delivery/hooks/watcher-pane.tsx
   - claude/plugins/delivery/skills/*/SKILL.md
   - claude/plugins/delivery/.claude-plugin/plugin.json
   - claude/plugins/delivery/references/*.json
