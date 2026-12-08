@@ -52,7 +52,7 @@ def f20_deferred_holds_hourly_and_release():
     tasks = [{'id': 'A1', 'release': True, 'status': 'Running', 'changed': '2026-11-04T11:00:00+00:00'}]
     assert H.release_changes(tasks, manifest, now) == []
     assert PH.reasons(manifest, tasks, now) == []
-    later = utc(2026, 11, 5, 1, 0)       # deferral over: asks again
+    later = utc(2026, 11, 5, 11, 0)      # deferral over and the daily fail-safe is due: asks again
     assert H.hourly_due(manifest, later) is not None
     assert PH.reasons(manifest, tasks, later)
 

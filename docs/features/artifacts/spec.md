@@ -177,6 +177,8 @@ flowchart LR
 
 **R5.20** — A release can lose its number or be merged into another (DL465). `set-task-status <id> <status> --release none` removes the release number and the release-only fields (phases, risk, PR, start, waits); it is refused while another task still rides it. `--merge-into <release>` (a task ID or RELEASE-n) is for a release merged into another: the number and the release-only fields go, every task that rode it now rides the target, and the merged release rides the target itself, with `merged_into` recording it. It is refused for a task that is not a release, a target that is not a release, the same task, and when `--release` is also given.
 
+**R5.21** — Full Progress is published by code (DL463, DL460). The fail-safe in ARTIFACTSPEC R9.8 is 24 hours, not 60 minutes: a changed record is listed by `pending` and published at once, and a quiet record is not republished. The plugin's `hooks/full-progress-publisher.ts` module publishes the Full Progress page with no model turn: at session start, every 10 minutes, when `docs/project/registry.json` changes, and at the end of a turn. It runs `pending --json --refresh`, publishes the file through the claude-artifacts server, then runs `mark-published`, and logs each step to `.claude/artifacts-publish/auto-publish.log`. It touches `auto-publish.alive` every 30 seconds. While that file is under 5 minutes old and the last log line is not a failure, the Stop hook does not ask the model to publish.
+
 **R5.19** — Implements ARTIFACTSPEC R6.15 (AR70).
 
 **R5.20** — Implements ARTIFACTSPEC R9.13 (AR72).

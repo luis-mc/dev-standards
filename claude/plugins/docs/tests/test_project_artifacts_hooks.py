@@ -1562,18 +1562,18 @@ def at(work, when, stub=True):
 
 @test
 def stop_blocks_when_full_progress_is_over_an_hour_old():
-    # R9.8 (D20): with no open work the hourly fail-safe asks for nothing
+    # R9.8 (D20): with no open work the daily fail-safe (DL460) asks for nothing
     idle = published_repo([{'id': 'AR30', 'status': 'Live', 'expected': '14 Oct'}])
     assert parse_stop(stop(idle, at(idle, '2026-10-14T11:10:00+01:00'))[1]) == {}
-    work = published_repo([{'id': 'AR30', 'status': 'Running', 'expected': '14 Oct ~23:00'}])
+    work = published_repo([{'id': 'AR30', 'status': 'Running', 'expected': '16 Oct ~23:00'}])
     res = parse_stop(stop(work, at(work, '2026-10-14T10:30:00+01:00'))[1])
-    assert res == {}, res                                       # 30 minutes: fine
-    res = parse_stop(stop(work, at(work, '2026-10-14T11:10:00+01:00'))[1])        # 70 minutes
+    assert res == {}, res                                       # 30 minutes: fine (the fail-safe is daily)
+    res = parse_stop(stop(work, at(work, '2026-10-15T11:10:00+01:00'))[1])        # 25 hours 10 minutes
     assert res.get('decision') == 'block', res
     r = res['reason']
-    assert '70 minutes ago' in r and 'hourly fail-safe' in r and 'pending --json --refresh' in r and 'mark-published full-progress' in r, r
-    # exactly 60 minutes is still fine
-    res = parse_stop(stop(work, at(work, '2026-10-14T11:00:00+01:00'), session='s3')[1])
+    assert '1510 minutes ago' in r and 'daily fail-safe' in r and 'pending --json --refresh' in r and 'mark-published full-progress' in r, r
+    # exactly 24 hours is still fine
+    res = parse_stop(stop(work, at(work, '2026-10-15T10:00:00+01:00'), session='s3')[1])
     assert res == {}, res
 
 
@@ -1628,11 +1628,30 @@ def stop_blocks_once_to_move_a_row_over_an_hour_past_due_and_leaves_needs_you_al
 
 
 @test
+def stop_stays_quiet_while_the_full_progress_publisher_is_alive():
+    # DL463: the publisher module writes auto-publish.alive; the hook then asks the model to publish nothing
+    work = published_repo([{'id': 'AR50', 'status': 'Running', 'expected': '16 Oct ~23:00'}])
+    env = at(work, '2026-10-15T11:10:00+01:00')                       # past the daily fail-safe
+    assert parse_stop(stop(work, env)[1]).get('decision') == 'block'
+    base = os.path.join(work, '.claude', 'artifacts-publish')
+    os.makedirs(base, exist_ok=True)
+    alive = os.path.join(base, 'auto-publish.alive')
+    open(alive, 'w').write('1')
+    assert parse_stop(stop(work, env, session='q1')[1]) == {}
+    open(os.path.join(base, 'auto-publish.log'), 'w').write('2026-10-15T10:00:00Z stop: publish refused: x\n')
+    assert parse_stop(stop(work, env, session='q2')[1]).get('decision') == 'block'     # a failing publisher is not alive
+    open(os.path.join(base, 'auto-publish.log'), 'w').write('2026-10-15T10:00:00Z stop: published u (changed)\n')
+    old = time.time() - 600
+    os.utime(alive, (old, old))
+    assert parse_stop(stop(work, env, session='q3')[1]).get('decision') == 'block'     # a stale heartbeat is not alive
+
+
+@test
 def stop_still_blocks_on_the_other_noisy_checks_with_an_overdue_row_present():
-    # DP7 (D2): the hourly fail-safe (R9.8) blocks as before while an overdue row is only warned about
-    work = published_repo([{'id': 'AR39', 'status': 'Running', 'expected': '14 Oct ~10:15'}])
-    res = parse_stop(stop(work, at(work, '2026-10-14T11:20:00+01:00'))[1])
-    assert res.get('decision') == 'block' and 'hourly fail-safe' in res['reason'], res
+    # DP7 (D2): the daily fail-safe (R9.8, DL460) blocks as before while an overdue row is only warned about
+    work = published_repo([{'id': 'AR39', 'status': 'Running', 'expected': '15 Oct ~10:15'}])
+    res = parse_stop(stop(work, at(work, '2026-10-15T11:20:00+01:00'))[1])
+    assert res.get('decision') == 'block' and 'daily fail-safe' in res['reason'], res
 
 
 @test
@@ -1642,8 +1661,8 @@ def stop_hourly_and_overdue_checks_need_a_published_record_and_respect_the_ceili
     env = at(work, '2026-10-20T10:00:00+01:00')
     assert parse_stop(stop(work, env)[1]) == {}
     # the 3-block ceiling applies: the fourth stop with no change lets the turn end with a message
-    work = published_repo([{'id': 'AR40', 'status': 'Running', 'expected': '14 Oct ~23:00'}])
-    env = at(work, '2026-10-14T11:30:00+01:00')
+    work = published_repo([{'id': 'AR40', 'status': 'Running', 'expected': '16 Oct ~23:00'}])
+    env = at(work, '2026-10-15T11:30:00+01:00')
     outs = [parse_stop(stop(work, env)[1]) for _ in range(4)]
     assert [o.get('decision') for o in outs] == ['block', 'block', 'block', None], outs
     assert 'last published' in outs[3]['systemMessage'], outs[3]

@@ -3455,7 +3455,7 @@ def test_check_flags_open_rows_past_their_expected_time(env):
 
 @case
 def test_publish_hourly_prints_what_the_cron_does_or_nothing(env):
-    """R9.10: silent while published under 60 minutes ago; otherwise the three commands."""
+    """R9.10: silent while published under 24 hours ago; otherwise the three commands."""
     p = env.baseline()
     script = str(env.plugin / 'scripts' / 'publish_hourly.py')
 
@@ -3468,8 +3468,8 @@ def test_publish_hourly_prints_what_the_cron_does_or_nothing(env):
     p.run('pending', '--json')
     p.ok('mark-published', 'full-progress', '--url', 'https://claude.ai/artifact/ccc', env={'CLAUDE_ARTIFACTS_NOW': '2026-10-12T10:30:00+01:00'})
     assert hourly('2026-10-12T11:20:00+01:00') == ''                       # 50 minutes
-    out = hourly('2026-10-12T11:45:00+01:00')                              # 75 minutes
-    assert '75 minutes ago' in out and 'pending --json --refresh' in out and 'mark-published full-progress' in out, out
+    out = hourly('2026-10-13T12:00:00+01:00')                              # 25.5 hours
+    assert '1530 minutes ago' in out and 'pending --json --refresh' in out and 'mark-published full-progress' in out, out
     assert 'https://claude.ai/artifact/ccc' in out
     # a release task that changed after the publish is due at once
     p.ok('set-task-status', 'DS1', 'Waiting', env={'CLAUDE_ARTIFACTS_NOW': '2026-10-12T10:40:00+01:00'})

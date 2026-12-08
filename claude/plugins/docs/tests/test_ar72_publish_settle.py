@@ -102,13 +102,13 @@ class Settle(RecordCase):
         r = self.cmd(300, "pending", "--json", "--refresh")
         self.assertEqual(json.loads(r.stdout)["artifacts"], [])
 
-    def test_hourly_failsafe_fires_at_60_minutes(self):
+    def test_daily_failsafe_fires_after_24_hours(self):
         self.change(0, "one")
         self.publish(5)
-        self.assertEqual(self.hook(59 * 60), {})
-        out = self.hook(61 * 60 + 10)
+        self.assertEqual(self.hook(23 * 3600), {})
+        out = self.hook(25 * 3600 + 10)
         self.assertEqual(out.get("decision"), "block", out)
-        self.assertIn("hourly fail-safe", out["reason"])
+        self.assertIn("daily fail-safe", out["reason"])
 
     def test_settle_key_defaults_to_60_and_is_read_from_config(self):
         env = os.environ.pop("CLAUDE_ARTIFACTS_SETTLE_SEC", None)

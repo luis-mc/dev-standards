@@ -98,3 +98,7 @@ Settings live in `docs/docs.json`: `apps`, `topics`, `record_dir` (default `docs
 ## Trust
 
 `docs/docs.json` is code: its `generated_reference` commands run through a shell when `docs_check.py` runs (it prints each one first; `--no-reference` skips them). Trust that file only after review.
+
+## Full Progress publisher
+
+`hooks/full-progress-publisher.ts` publishes the Full Progress page with no model turn: at session start, every 10 minutes, when `docs/project/registry.json` changes, and at the end of a turn. It only runs where `docs/docs.json` exists, and it logs to `.claude/artifacts-publish/auto-publish.log`. While it is alive the Stop hook does not ask the model to publish. If it fails, the hook asks the model again. The fail-safe publish is daily (24 hours), not hourly.

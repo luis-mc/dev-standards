@@ -109,17 +109,17 @@ def ar60_stale_temps_are_swept_fresh_ones_kept():
 
 
 PUBLISHED = {'full_progress_artifact': {'url': 'u', 'published_at': '2026-11-07T00:00:00+00:00'}}
-LATER = utc(2026, 11, 7, 1, 30)       # 90 minutes after the publish
+LATER = utc(2026, 11, 8, 1, 0)        # 25 hours (1500 minutes) after the publish, past the daily fail-safe (DL460)
 
 
 @case
 def ar61_hourly_is_due_only_while_work_is_open():
     for status in ('Running', 'Waiting', 'Needs you'):
-        assert H.hourly_due(PUBLISHED, LATER, [{'id': 'X1', 'status': status}]) == 90, status
+        assert H.hourly_due(PUBLISHED, LATER, [{'id': 'X1', 'status': status}]) == 1500, status
     for status in ('Live', 'Built', 'To do', 'On hold', 'Dropped', 'Failed'):
         assert H.hourly_due(PUBLISHED, LATER, [{'id': 'X1', 'status': status}]) is None, status
     assert H.hourly_due(PUBLISHED, LATER, []) is None
-    assert H.hourly_due(PUBLISHED, LATER) == 90                 # no registry given: no open-work test
+    assert H.hourly_due(PUBLISHED, LATER) == 1500                 # no registry given: no open-work test
 
 
 @case
@@ -128,7 +128,7 @@ def ar61_publish_hourly_is_silent_with_no_open_work():
     assert PH.reasons(PUBLISHED, idle, LATER) == []
     busy = idle + [{'id': 'X3', 'status': 'Running'}]
     why = PH.reasons(PUBLISHED, busy, LATER)
-    assert why and 'hourly fail-safe' in why[0], why
+    assert why and 'daily fail-safe' in why[0], why
     # a release change is still published at once, open work or not (R9.9)
     rel = [{'id': 'X4', 'status': 'Live', 'release': 3, 'changed': '2026-11-07T00:30:00+00:00'}]
     assert any('release task X4' in r for r in PH.reasons(PUBLISHED, rel, LATER))

@@ -37,7 +37,7 @@ def reasons(manifest, tasks, now=None):
         return ['Full Progress has not been published yet']
     mins = H.hourly_due(manifest, now, tasks)
     if mins is not None:
-        out.append('Full Progress was last published %d minutes ago (hourly fail-safe, limit %d)' % (mins, H.STALE_MINUTES))
+        out.append('Full Progress was last published %d minutes ago (daily fail-safe, limit %d)' % (mins, H.STALE_MINUTES))
     for t in H.release_changes(tasks, manifest, now):
         out.append('release task %s changed (%s) after the last publish' % (t.get('id'), t.get('status')))
     return out

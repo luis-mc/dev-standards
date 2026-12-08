@@ -195,7 +195,7 @@ def freshness(root, manifest, artifacts):
     if not artifacts:       # pending already lists it: the publish below covers these too
         mins = H.hourly_due(manifest, tasks=tasks)
         if mins is not None:
-            stale.append('Full Progress was last published %d minutes ago (hourly fail-safe, limit %d)'
+            stale.append('Full Progress was last published %d minutes ago (daily fail-safe, limit %d)'
                          % (mins, H.STALE_MINUTES))
         for t in H.release_changes(tasks, manifest):
             stale.append('release task %s changed to %s after the last publish' % (t.get('id'), t.get('status')))
@@ -438,6 +438,26 @@ def build_background_reason(script):
             'Built only when it is finished, and release work still to come is its own task.' % (py, py))
 
 
+def publisher_alive(root, now=None):
+    """DL463: True while the Full Progress publisher module (hooks/full-progress-publisher.ts) is running and well.
+
+    It touches .claude/artifacts-publish/auto-publish.alive every 30 s. It counts as alive when that file is under
+    5 minutes old and the last line of auto-publish.log is not a failure. Then the model need not publish."""
+    try:
+        base = os.path.join(root, '.claude', 'artifacts-publish')
+        age = (now if now is not None else time.time()) - os.path.getmtime(os.path.join(base, 'auto-publish.alive'))
+        if age > 300:
+            return False
+        try:
+            with open(os.path.join(base, 'auto-publish.log'), encoding='utf-8', errors='replace') as f:
+                lines = [x for x in f.read().splitlines() if x.strip()]
+        except OSError:
+            lines = []
+        return not (lines and re.search(r'failed|refused|no slug', lines[-1]))
+    except OSError:
+        return False
+
+
 def main():
     if hooks_off():
         return 0
@@ -461,8 +481,13 @@ def main():
     migration = bool(reasons)
     artifacts = only_full_progress(artifacts)
     queue = merge_queue(root, queue, manifest)
+    quiet_publish = publisher_alive(root)      # DL463: the publisher module publishes Full Progress, not the model
+    if quiet_publish:
+        artifacts = []
     try:
         stale, overdue = freshness(root, manifest, artifacts)
+        if quiet_publish:
+            stale = []
     except Exception as exc:
         warn('hourly and overdue checks skipped (%s: %s)' % (type(exc).__name__, exc))
         stale, overdue = [], []

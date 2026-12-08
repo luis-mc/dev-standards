@@ -94,12 +94,36 @@ class WakeTest(unittest.TestCase):
         w = DW.Wake(self.root, sh=self.sh, now=lambda: self.clock[0], cfg={"wake": {}})
         w.tick()
         line = w.write_status([])
-        self.assertIn(" ok | 1 agents: T7", line)
+        self.assertIn(" ok | no agents | task: T7", line)
         self.assertEqual((self.root / ".delivery/state/wake-status.txt").read_text().strip(), line)
         line = w.write_status(["VERDICT T7 READY"])
         self.assertIn("1 news: VERDICT T7 READY", line)
         log = (self.root / ".delivery/state/wake-status.log").read_text()
         self.assertIn("  VERDICT T7 READY", log)
+
+    def test_cloud_run_final_message_is_told_once(self):
+        self.ledger({"agents": [{"task": "T8", "where": "cloud", "id": "trig_1", "state": "running",
+                                 "started": "2026-12-08T10:00:00Z"}], "events": []})
+        st = self.root / ".delivery" / "state"
+        st.mkdir(parents=True, exist_ok=True)
+        res = {"trig_1": {"task": "T8", "session": "cse_1", "at": "t1", "worker": "idle",
+                          "verdict": "NOT READY", "text": "NOT READY the push is blocked"}}
+        (st / "cloud-results.json").write_text(json.dumps(res))
+        news = self.wake()
+        self.assertTrue(any(n.startswith("CLOUD T8 NOT READY (cse_1)") for n in news), news)
+        self.assertFalse(any(n.startswith("CLOUD") for n in self.wake()))
+        res["trig_1"].update(at="t2", verdict="", text="Waiting for the gate")
+        (st / "cloud-results.json").write_text(json.dumps(res))
+        self.assertTrue(any("run stopped with no READY/NOT READY" in n for n in self.wake()))
+
+    def test_needs_you_after_the_session_closed_the_agent_is_no_news(self):
+        self.wake()   # sets the event cursor
+        self.ledger({"agents": [], "events": [
+            {"at": "2099-01-01T10:00:00Z", "kind": "agent.done", "ref": "T9 by session (not-ready)"},
+            {"at": "2099-01-01T10:01:00Z", "kind": "agent.needs_you", "ref": "T9 NOT READY"},
+            {"at": "2099-01-01T10:02:00Z", "kind": "agent.needs_you", "ref": "T10 NOT READY"}]})
+        news = [n for n in self.wake() if n.startswith("EVENT")]
+        self.assertEqual(news, ["EVENT agent.needs_you T10 NOT READY"])
 
     # -- verdicts --
     def test_report_status_line_ready_is_told_once(self):
@@ -314,6 +338,36 @@ class WakeTest(unittest.TestCase):
         self.clock[0] = start + timedelta(minutes=45)
         news = self.wake(quiet_min=20)
         self.assertTrue(news and news[0].startswith("NO PUSH T22"), news)
+
+    # -- DL460: no model for overdue rows and status --
+    def test_overdue_sweep_runs_the_record_script_and_tells_what_moved(self):
+        (self.root / "docs" / "project").mkdir(parents=True)
+        script = self.root / "scripts" / "project_artifacts.py"
+        script.parent.mkdir(parents=True)
+        script.write_text("print('x: overdue-sweep DL1 DL2')" + chr(10))
+        w = DW.Wake(self.root, sh=self.sh, now=lambda: self.clock[0], cfg={})
+        self.assertEqual(w.overdue_sweep(), ["OVERDUE moved to Needs you: DL1 DL2"])
+        self.assertEqual(w.overdue_sweep(), [])                   # at most every 10 minutes
+        self.clock[0] += timedelta(minutes=11)
+        script.write_text("print('x: overdue-sweep nothing')" + chr(10))
+        self.assertEqual(w.overdue_sweep(), [])
+
+    def test_overdue_sweep_is_silent_without_a_record(self):
+        w = DW.Wake(self.root, sh=self.sh, now=lambda: self.clock[0], cfg={})
+        self.assertEqual(w.overdue_sweep(), [])
+
+    def test_status_is_one_line(self):
+        st = self.root / ".delivery" / "state"
+        st.mkdir(parents=True, exist_ok=True)
+        (st / "wake-status.txt").write_text("18:20 ok | agent: none" + chr(10))
+        (self.root / "docs" / "project").mkdir(parents=True)
+        script = self.root / "scripts" / "project_artifacts.py"
+        script.parent.mkdir(parents=True)
+        script.write_text("import json; print(json.dumps({'artifacts': [], 'queue': []}))" + chr(10))
+        w = DW.Wake(self.root, sh=self.sh, now=lambda: self.clock[0], cfg={})
+        line = w.status_one_line()
+        self.assertEqual(line.count(chr(10)), 0)
+        self.assertEqual(line, "18:20 ok | agent: none | Full Progress pending: none")
 
     # -- local agents --
     def test_local_log_verdict_and_quiet(self):

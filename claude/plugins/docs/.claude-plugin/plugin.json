@@ -21,5 +21,6 @@
       "api.github.com",
       "cdn.jsdelivr.net"
     ]
-  }
+  },
+  "types": "./types/index.d.ts"
 }

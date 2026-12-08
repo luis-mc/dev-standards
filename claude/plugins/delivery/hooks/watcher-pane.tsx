@@ -5,13 +5,56 @@ import type { WakeEntry } from '../types'
 
 // The delivery watcher's pane (DS353): the latest checks, as many as the pane's height holds, delivery_wake.py wrote to .delivery/state/wake-status.log,
 // read every 15 s with no model. Opt-in like the rest of the plugin: nothing happens without a .delivery/ folder.
+//
+// Cloud results (DS353): a cloud agent can end with READY or NOT READY only in its final message and push nothing,
+// which no git signal sees. Every 5 minutes this module calls the RemoteTrigger tool itself (a plugin's own tool
+// call, no model turn, no tokens) for each running cloud agent in .delivery/ledger.json, reads the final result of
+// its latest run once the run stops, and writes .delivery/state/cloud-results.json; delivery_wake.py reads that file
+// and wakes the session.
 
 const PANE = 'delivery-watcher'
 const LOG = '.delivery/state/wake-status.log'
-const KEEP = 300
+const KEEP = 100 // checks kept: about 8 hours at one check per 5 minutes; the pane draws what its height holds
 const EVERY_MS = 15000
 const PANE_BG = '#141414' // darker than the chat, so the pane reads as its own column
 const OK_GREEN = '#13a10e' // the terminal's own green (Windows Terminal Campbell ANSI 32), as the status line draws it
+
+const LEDGER = '.delivery/ledger.json'
+const CLOUD = '.delivery/state/cloud-results.json'
+const CLOUD_EVERY_MS = 300000
+const ACTIVE = ['queued', 'running', 'pushed', 'stalled']
+
+type CloudResult = { task: string; session: string; at: string; worker: string; verdict: string; text: string }
+
+/** The text a tool call answered, whatever shape its result has. */
+function textOf(r: unknown): string {
+  const o = (r ?? {}) as { text?: unknown; result?: unknown }
+  if (typeof o.text === 'string') return o.text
+  if (typeof o.result === 'string') return o.result
+  return JSON.stringify(o.result ?? o)
+}
+
+/** The latest run of a trigger from list_runs: its session id, worker status and last event time. */
+export function latestRun(text: string): { session: string; worker: string; at: string } | undefined {
+  // Quotes may come escaped (\") when the result was stringified twice.
+  const id = /\\?"id\\?"\s*:\s*\\?"(cse_[\w-]+)/.exec(text)
+  if (!id) return undefined
+  const rest = text.slice(id.index)
+  const worker = /\\?"worker_status\\?"\s*:\s*\\?"(\w+)/.exec(rest)
+  const at = /\\?"last_event_at\\?"\s*:\s*\\?"([^"\\]+)/.exec(rest)
+  return { session: id[1]!, worker: worker ? worker[1]! : '', at: at ? at[1]! : '' }
+}
+
+/** The text of the last `result:` line of a run log, and READY / NOT READY when it starts with one. */
+export function finalResult(log: string): { verdict: string; text: string } {
+  let last = ''
+  for (const line of log.split(/\\n|\n/)) {
+    const m = /\] result: [^—]*— (.*)$/.exec(line)
+    if (m) last = m[1]!
+  }
+  const v = /^\W*(NOT READY|READY)\b/.exec(last)
+  return { verdict: v ? v[1]! : '', text: last.slice(0, 300) }
+}
 
 const entries = atom({ plugin: 'luismc-delivery', key: 'entries' } as const, [], { shape: 'entries-1' })
 const error = atom({ plugin: 'luismc-delivery', key: 'error' } as const, '')
@@ -55,6 +98,37 @@ export const register: Register = on => {
     }
     void poll()
     $.clock.every(EVERY_MS, () => void poll())
+
+    const cloud = async () => {
+      try {
+        const led = JSON.parse(await $.fs.read(LEDGER)) as { agents?: { task?: string; id?: string; where?: string; state?: string }[] }
+        let known: Record<string, CloudResult> = {}
+        try {
+          known = JSON.parse(await $.fs.read(CLOUD)) as Record<string, CloudResult>
+        } catch {
+          known = {}
+        }
+        let changed = false
+        for (const a of led.agents ?? []) {
+          if (a.where !== 'cloud' || !a.id?.startsWith('trig_') || !ACTIVE.includes(a.state ?? '')) continue
+          const run = latestRun(textOf(await $.tool.call({ tool: 'RemoteTrigger', action: 'list_runs', trigger_id: a.id } as never)))
+          if (!run || run.worker === 'running') continue
+          const had = known[a.id]
+          if (had && had.session === run.session && had.at === run.at) continue
+          const log = textOf(await $.tool.call({ tool: 'RemoteTrigger', action: 'get_run_log', session_id: run.session } as never))
+          const fin = finalResult(log)
+          known[a.id] = { task: a.task ?? '', session: run.session, at: run.at, worker: run.worker, ...fin }
+          changed = true
+        }
+        // written every cycle: its time tells delivery_wake.py the reader is alive (no CHECK RUN wakes)
+        void changed
+        await $.fs.write(CLOUD, JSON.stringify(known, null, 1))
+      } catch {
+        // no ledger, no tool, or a refused call: the git signals still stand
+      }
+    }
+    void cloud()
+    $.clock.every(CLOUD_EVERY_MS, () => void cloud())
     void $.ui.open({ id: PANE, title: 'Watcher', columns: 50, closeOnEscape: true, backgroundColor: PANE_BG })
     return next(e)
   })
