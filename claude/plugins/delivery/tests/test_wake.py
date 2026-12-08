@@ -143,6 +143,24 @@ class WakeTest(unittest.TestCase):
         self.assertTrue(news[0].startswith("FINISHED T11"), news)
         self.assertIn("code and tests done", news[0])
 
+    def test_removing_work_files_while_in_progress_is_not_a_finish(self):
+        self.running("T12")
+        self.wake()
+        self.push("T12-a", {"docs/work/T12/report.md": "Status: IN PROGRESS. Pages ported; screenshots next\n"})
+        self.push("T12-a", {}, msg="move work files", delete=["docs/work/T12"])
+        self.assertEqual(self.wake(), [])
+
+    def test_a_task_the_record_ended_is_not_watched(self):
+        reg = self.root / "docs" / "project"
+        reg.mkdir(parents=True, exist_ok=True)
+        (reg / "registry.json").write_text(json.dumps({"tasks": {"T13": {"status": "Built"}}}))
+        start = self.clock[0]
+        self.ledger({"agents": [{"task": "T13", "id": "trig_9", "where": "cloud", "state": "running",
+                                 "started": DW.iso(start)}], "events": []})
+        self.wake()
+        self.clock[0] = start + timedelta(hours=2)
+        self.assertEqual(self.wake(), [])
+
     def test_commit_subject_verdict(self):
         self.running("T6")
         self.wake()

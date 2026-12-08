@@ -36,6 +36,7 @@ takeover watcher pass does what delivery_watch is configured to do. Standard lib
 from __future__ import annotations
 
 import argparse
+import contextlib
 import fnmatch
 import json
 import os
@@ -51,6 +52,7 @@ sys.path.insert(0, HERE)
 
 DEFAULT_EVERY_S = 300
 DEFAULT_QUIET_MIN = 20
+ENDED_RECORD = ("Built", "Live", "Dropped")
 ACTIVE = ("queued", "running", "pushed", "stalled")
 DEFAULT_KINDS = ("agent.needs_you", "agent.stalled", "agent.lost", "agent.head_mismatch", "train.green",
                  "train.red", "train.merged", "merge.failed", "push.failed", "post_merge.failed",
@@ -176,6 +178,8 @@ class Wake:
         for x in items:
             if isinstance(x, dict) and x.get("status") == "Running" and x.get("id"):
                 out.setdefault(str(x["id"]), {"rows": []})
+            elif isinstance(x, dict) and x.get("status") in ENDED_RECORD and str(x.get("id")) in out:
+                del out[str(x["id"])]          # the record says it ended; an open ledger row is stale
         return out
 
     # -- origin --
@@ -224,7 +228,7 @@ class Wake:
             line = line or line2
             # An agent removes its own work files as its last step before the pull request: the head commit that
             # deletes docs/work/<task> is a finish even when no report says READY.
-            if gone == sha and self.deletes_own_work(task, sha):
+            if gone == sha and self.deletes_own_work(task, sha) and not IN_PROGRESS_RE.search(line or ""):
                 return "FINISHED", "removed its work files at the head; last status: %s" % (line or "none")
         rc, subj = self.g("log", "-1", "--format=%s", sha)
         m = VERDICT_RE.search(subj) if rc == 0 else None
@@ -447,8 +451,12 @@ class Wake:
         if DW.live_peer(L.load(self.root), max(interval, self.every)):
             self.state["told"].pop("takeover", None)
             return []
+        log = self.root / ".delivery" / "state" / "wake-watch.log"
         try:
-            DW.Watcher(self.root).run_once()
+            log.parent.mkdir(parents=True, exist_ok=True)
+            with open(log, "a", encoding="utf-8") as f, contextlib.redirect_stdout(f), contextlib.redirect_stderr(f):
+                print("--- %s" % iso(self.now()))
+                DW.Watcher(self.root).run_once()
         except Exception as exc:   # noqa: BLE001
             return ["WATCHER pass failed in delivery_wake: %s" % exc] if self.told("takeover", "failed") else []
         return ["WATCHER no live delivery_watch; delivery_wake runs its passes"] if self.told("takeover", "on") else []
