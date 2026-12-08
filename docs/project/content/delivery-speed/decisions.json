@@ -9385,6 +9385,26 @@
       "chosen": "Build both (Recommended)",
       "decided": "2026-12-08",
       "owner_words": "Build both (Recommended)"
+    },
+    {
+      "id": "D417",
+      "question": "Build the remaining token plan items (watcher records cleanup and smoke, one-line docs SessionStart, shorter skill descriptions, no duplicate rule text)?",
+      "asked": "2026-12-08",
+      "status": "decided",
+      "task": "DL467",
+      "options": [
+        {
+          "label": "Build them",
+          "summary": "Small release after RELEASE-229"
+        },
+        {
+          "label": "Not now",
+          "summary": "Keep the report only"
+        }
+      ],
+      "chosen": "Build them",
+      "decided": "2026-12-08",
+      "owner_words": "build the remaining token plan items"
     }
   ]
 }

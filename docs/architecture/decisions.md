@@ -384,6 +384,7 @@ Feature decisions come from each feature's `decisions.json` (and the Decisions t
 | delivery-speed | D414 | Ship the Full Progress publisher module (publish by code, no model turn) in luismc-docs? | Yes, ship it (Recommended) | decided | 2026-12-08 |
 | delivery-speed | D415 | Fold the peer's cloud reader, status line and agent-done fix into RELEASE-228? | Yes, fold it in (Recommended) | decided | 2026-12-08 |
 | delivery-speed | D416 | Fix the luismc-docs tracker gap: remove a release number and merge one release into another? | Build both (Recommended) | decided | 2026-12-08 |
+| delivery-speed | D417 | Build the remaining token plan items (watcher records cleanup and smoke, one-line docs SessionStart, shorter skill descriptions, no duplicate rule text)? | Build them | decided | 2026-12-08 |
 | delivery-speed | D42 | Runner pool: where do the pool's files live? | Plugin folder on the PC | decided | 2026-11-04 |
 | delivery-speed | D43 | Runner pool: how are Windows jobs handled? | Services per repo, PC slots | decided | 2026-11-04 |
 | delivery-speed | D44 | Runner pool: what happens to runners that already exist (e.g. an existing runner container)? | Delete and recreate clean | decided | 2026-11-04 |
