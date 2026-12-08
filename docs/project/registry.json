@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-08T18:52+00:00",
+  "updated": "2026-12-08T23:19+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -9836,12 +9836,11 @@
       "id": "DL460",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "Token plan: no model turn when nothing changed",
       "detail": "Script does the hourly work; Stop hook never forces no-news turns; one-call status",
-      "expected": "08 Dec ~18:20",
-      "changed": "2026-12-08T17:52+00:00",
-      "expected_basis": "build and tests 25 min",
+      "expected": "08 Dec",
+      "changed": "2026-12-08T19:39+00:00",
       "rides": "DL461",
       "started": "2026-12-08T17:52+00:00"
     },
@@ -9849,12 +9848,11 @@
       "id": "DL461",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "Release: token plan",
       "detail": "RELEASE-228: delivery and docs patch, no model turn when nothing changed",
-      "expected": "08 Dec ~19:05",
-      "changed": "2026-12-08T18:31+00:00",
-      "expected_basis": "build 25 min, ready-PR CI 30 min",
+      "expected": "08 Dec",
+      "changed": "2026-12-08T19:40+00:00",
       "release": 228,
       "phases": [
         {
@@ -9881,24 +9879,64 @@
       "started": "2026-12-08T17:55+00:00",
       "pr": 343,
       "ci_runs": {
-        "fetched_at": "2026-12-08T18:52+00:00",
+        "fetched_at": "2026-12-08T19:39+00:00",
         "runs": [
           {
             "name": "secret-scan",
             "state": "passed",
-            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48134531730",
-            "created": "2026-12-08T18:48:07Z",
-            "updated": "2026-12-08T18:48:25Z",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48137740758",
+            "created": "2026-12-08T19:04:35Z",
+            "updated": "2026-12-08T19:05:01Z",
             "branch": "DL461-integration",
             "event": "pull_request",
             "kind": "pr"
           },
           {
             "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48137740776",
+            "created": "2026-12-08T19:04:35Z",
+            "updated": "2026-12-08T19:09:53Z",
+            "branch": "DL461-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "Plugin smoke",
             "state": "failed",
-            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48134531810",
-            "created": "2026-12-08T18:48:07Z",
-            "updated": "2026-12-08T18:52:48Z",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48138963999",
+            "created": "2026-12-08T19:10:47Z",
+            "updated": "2026-12-08T19:11:02Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
+          },
+          {
+            "name": "spec-lint",
+            "state": "failed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48138964179",
+            "created": "2026-12-08T19:10:47Z",
+            "updated": "2026-12-08T19:11:02Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48138963941",
+            "created": "2026-12-08T19:10:47Z",
+            "updated": "2026-12-08T19:11:04Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
+          },
+          {
+            "name": "Train cleanup",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48138970542",
+            "created": "2026-12-08T19:10:49Z",
+            "updated": "2026-12-08T19:11:09Z",
             "branch": "DL461-integration",
             "event": "pull_request",
             "kind": "pr"
@@ -9910,12 +9948,11 @@
       "id": "DL462",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "Join: peer cloud reader, status line, publisher module",
       "detail": "Review and join the peer's wake-cloud branch",
-      "expected": "08 Dec ~18:45",
-      "changed": "2026-12-08T18:18+00:00",
-      "expected_basis": "review and join 25 min",
+      "expected": "08 Dec",
+      "changed": "2026-12-08T19:40+00:00",
       "rides": "DL461",
       "started": "2026-12-08T18:20+00:00"
     },
@@ -9923,12 +9960,11 @@
       "id": "DL463",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "Ship the Full Progress publisher module in luismc-docs",
       "detail": "Publish by code; Stop hook quiet while the publisher log is fresh",
-      "expected": "08 Dec ~18:45",
-      "changed": "2026-12-08T18:18+00:00",
-      "expected_basis": "review, hook rule, tests 25 min",
+      "expected": "08 Dec",
+      "changed": "2026-12-08T19:40+00:00",
       "rides": "DL461",
       "started": "2026-12-08T18:20+00:00"
     },
@@ -9936,12 +9972,11 @@
       "id": "DL464",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "Release: tracker gap",
       "detail": "RELEASE-229: luismc-docs, --release none and merge-into",
-      "expected": "08 Dec ~20:15",
-      "changed": "2026-12-08T18:48+00:00",
-      "expected_basis": "build 45 min, ready-PR CI 30 min",
+      "expected": "08 Dec",
+      "changed": "2026-12-08T19:05+00:00",
       "release": 229,
       "phases": [
         {
@@ -9968,18 +10003,8 @@
       "started": "2026-12-08T18:45+00:00",
       "pr": 344,
       "ci_runs": {
-        "fetched_at": "2026-12-08T18:52+00:00",
+        "fetched_at": "2026-12-08T19:02+00:00",
         "runs": [
-          {
-            "name": "spec-lint",
-            "state": "running",
-            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48134649210",
-            "created": "2026-12-08T18:48:43Z",
-            "updated": "2026-12-08T18:49:00Z",
-            "branch": "DL464-integration",
-            "event": "pull_request",
-            "kind": "pr"
-          },
           {
             "name": "secret-scan",
             "state": "passed",
@@ -9989,6 +10014,56 @@
             "branch": "DL464-integration",
             "event": "pull_request",
             "kind": "pr"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48134649210",
+            "created": "2026-12-08T18:48:43Z",
+            "updated": "2026-12-08T18:56:25Z",
+            "branch": "DL464-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "Train cleanup",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48136232924",
+            "created": "2026-12-08T18:56:53Z",
+            "updated": "2026-12-08T18:57:08Z",
+            "branch": "DL464-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "spec-lint",
+            "state": "running",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48136233263",
+            "created": "2026-12-08T18:56:53Z",
+            "updated": "2026-12-08T18:57:09Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
+          },
+          {
+            "name": "Plugin smoke",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48136233734",
+            "created": "2026-12-08T18:56:53Z",
+            "updated": "2026-12-08T18:57:15Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48136233322",
+            "created": "2026-12-08T18:56:53Z",
+            "updated": "2026-12-08T18:57:12Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
           }
         ]
       }
@@ -9997,12 +10072,11 @@
       "id": "DL465",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "Tracker: --release none and merge-into",
       "detail": "Remove a release number; move riders when a release is merged into another",
-      "expected": "08 Dec ~19:30",
-      "changed": "2026-12-08T18:34+00:00",
-      "expected_basis": "build and tests 45 min",
+      "expected": "08 Dec",
+      "changed": "2026-12-08T19:05+00:00",
       "rides": "DL464",
       "started": "2026-12-08T18:46+00:00"
     },
@@ -10010,12 +10084,11 @@
       "id": "DL466",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "Release: token plan, part 2",
       "detail": "RELEASE-230: delivery and docs patch, smaller static text and no cleanup/smoke blocks",
-      "expected": "08 Dec ~20:50",
-      "changed": "2026-12-08T18:41+00:00",
-      "expected_basis": "build 45 min, waits on RELEASE-229 CI",
+      "expected": "08 Dec",
+      "changed": "2026-12-08T19:40+00:00",
       "release": 230,
       "phases": [
         {
@@ -10042,20 +10115,584 @@
       "release_waits_on": [
         "DL464"
       ],
-      "started": "2026-12-08T18:45+00:00"
+      "started": "2026-12-08T18:45+00:00",
+      "pr": 345,
+      "ci_runs": {
+        "fetched_at": "2026-12-08T19:40+00:00",
+        "runs": []
+      }
     },
     {
       "id": "DL467",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "Token plan part 2: cleanup, smoke, static text",
       "detail": "Watcher records cleanup and smoke; one-line docs SessionStart; short skill descriptions; no duplicate rule text",
-      "expected": "08 Dec ~19:30",
-      "changed": "2026-12-08T18:41+00:00",
-      "expected_basis": "build and tests 45 min",
+      "expected": "08 Dec",
+      "changed": "2026-12-08T19:41+00:00",
       "rides": "DL466",
       "started": "2026-12-08T18:46+00:00"
+    },
+    {
+      "id": "DL468",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Live",
+      "item": "Turn on watcher.auto_close here",
+      "detail": "Owner OK: set watcher.auto_close true in .delivery/config.json after PR 347 merges and is installed; watch the first merge",
+      "expected": "08 Dec",
+      "changed": "2026-12-08T19:41+00:00",
+      "rides": "DL469",
+      "started": "2026-12-08T19:34+00:00"
+    },
+    {
+      "id": "DL469",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Live",
+      "item": "Release: publisher loop fix, pane polish",
+      "detail": "RELEASE-231: Full Progress publisher stops republishing on its own write; pane 4th commit",
+      "expected": "08 Dec",
+      "changed": "2026-12-08T19:41+00:00",
+      "release": 231,
+      "phases": [
+        {
+          "name": "agents",
+          "start": "2026-12-08T19:35+00:00",
+          "end": "2026-12-08T19:55+00:00"
+        },
+        {
+          "name": "join",
+          "start": "2026-12-08T19:55+00:00",
+          "end": "2026-12-08T20:00+00:00"
+        },
+        {
+          "name": "ci",
+          "start": "2026-12-08T20:30+00:00",
+          "end": "2026-12-08T21:00+00:00"
+        },
+        {
+          "name": "merge",
+          "start": "2026-12-08T21:00+00:00",
+          "end": "2026-12-08T21:05+00:00"
+        }
+      ],
+      "release_waits_on": [
+        "DL466"
+      ],
+      "started": "2026-12-08T19:35+00:00",
+      "pr": 348,
+      "ci_runs": {
+        "fetched_at": "2026-12-08T19:40+00:00",
+        "runs": [
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48143620799",
+            "created": "2026-12-08T19:34:19Z",
+            "updated": "2026-12-08T19:34:39Z",
+            "branch": "DL469-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48143620704",
+            "created": "2026-12-08T19:34:19Z",
+            "updated": "2026-12-08T19:36:14Z",
+            "branch": "DL469-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48144221119",
+            "created": "2026-12-08T19:37:19Z",
+            "updated": "2026-12-08T19:37:34Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
+          },
+          {
+            "name": "Plugin smoke",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48144221019",
+            "created": "2026-12-08T19:37:19Z",
+            "updated": "2026-12-08T19:37:39Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
+          },
+          {
+            "name": "spec-lint",
+            "state": "failed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48144221088",
+            "created": "2026-12-08T19:37:19Z",
+            "updated": "2026-12-08T19:37:46Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
+          },
+          {
+            "name": "Train cleanup",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48144224102",
+            "created": "2026-12-08T19:37:20Z",
+            "updated": "2026-12-08T19:37:37Z",
+            "branch": "DL469-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          }
+        ]
+      }
+    },
+    {
+      "id": "DL470",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Live",
+      "item": "Publisher: no republish on its own write",
+      "detail": "Registry watch ignores the mark-published write; module-level seen; guard on busy",
+      "expected": "08 Dec",
+      "changed": "2026-12-08T19:41+00:00",
+      "rides": "DL469",
+      "started": "2026-12-08T19:35+00:00"
+    },
+    {
+      "id": "DL471",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Live",
+      "item": "Watcher pane polish from the peer",
+      "detail": "No repeated news, word-wrapped rows, safe command registration",
+      "expected": "08 Dec",
+      "changed": "2026-12-08T19:45+00:00",
+      "rides": "DL472",
+      "started": "2026-12-08T19:45+00:00"
+    },
+    {
+      "id": "DL472",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Live",
+      "item": "Release: watcher pane polish",
+      "detail": "RELEASE-232: the peer's fourth pane commit and a safe command registration",
+      "expected": "08 Dec",
+      "changed": "2026-12-08T19:45+00:00",
+      "release": 232,
+      "phases": [
+        {
+          "name": "agents",
+          "start": "2026-12-08T19:50+00:00",
+          "end": "2026-12-08T19:55+00:00"
+        },
+        {
+          "name": "join",
+          "start": "2026-12-08T19:55+00:00",
+          "end": "2026-12-08T20:00+00:00"
+        },
+        {
+          "name": "ci",
+          "start": "2026-12-08T20:00+00:00",
+          "end": "2026-12-08T20:30+00:00"
+        },
+        {
+          "name": "merge",
+          "start": "2026-12-08T20:30+00:00",
+          "end": "2026-12-08T20:35+00:00"
+        }
+      ],
+      "started": "2026-12-08T19:50+00:00",
+      "pr": 349,
+      "ci_runs": {
+        "fetched_at": "2026-12-08T19:44+00:00",
+        "runs": [
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48144591495",
+            "created": "2026-12-08T19:39:14Z",
+            "updated": "2026-12-08T19:39:33Z",
+            "branch": "DL472-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48144590978",
+            "created": "2026-12-08T19:39:14Z",
+            "updated": "2026-12-08T19:42:42Z",
+            "branch": "DL472-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "Plugin smoke",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48145440286",
+            "created": "2026-12-08T19:43:35Z",
+            "updated": "2026-12-08T19:43:55Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48145440177",
+            "created": "2026-12-08T19:43:35Z",
+            "updated": "2026-12-08T19:43:51Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
+          },
+          {
+            "name": "spec-lint",
+            "state": "failed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48145440072",
+            "created": "2026-12-08T19:43:35Z",
+            "updated": "2026-12-08T19:44:01Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
+          },
+          {
+            "name": "Train cleanup",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48145443456",
+            "created": "2026-12-08T19:43:36Z",
+            "updated": "2026-12-08T19:43:49Z",
+            "branch": "DL472-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          }
+        ]
+      }
+    },
+    {
+      "id": "DL473",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Live",
+      "item": "Release: token plan part 3",
+      "detail": "RELEASE-233: wording checks as warnings, shorter static text, no hourly check-in turns",
+      "expected": "08 Dec",
+      "changed": "2026-12-08T21:53+00:00",
+      "release": 233,
+      "phases": [
+        {
+          "name": "join",
+          "start": "2026-12-08T21:08+00:00",
+          "end": "2026-12-08T21:10+00:00"
+        },
+        {
+          "name": "ci",
+          "start": "2026-12-08T21:10+00:00",
+          "end": "2026-12-08T21:40+00:00"
+        },
+        {
+          "name": "merge",
+          "start": "2026-12-08T21:40+00:00",
+          "end": "2026-12-08T21:45+00:00"
+        }
+      ],
+      "started": "2026-12-08T20:20+00:00",
+      "ci_runs": {
+        "fetched_at": "2026-12-08T21:48+00:00",
+        "runs": [
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48168247111",
+            "created": "2026-12-08T21:42:36Z",
+            "updated": "2026-12-08T21:42:59Z",
+            "branch": "DL473-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "spec-lint",
+            "state": "running",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48168247118",
+            "created": "2026-12-08T21:42:36Z",
+            "updated": "2026-12-08T21:45:50Z",
+            "branch": "DL473-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          }
+        ]
+      },
+      "pr": 350
+    },
+    {
+      "id": "DL474",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Live",
+      "item": "Release: progress branch",
+      "detail": "RELEASE-234: Full Progress as .md and .html on a progress branch, no model turn",
+      "expected": "08 Dec",
+      "changed": "2026-12-08T22:01+00:00",
+      "release": 234,
+      "phases": [
+        {
+          "name": "ci",
+          "start": "2026-12-08T21:55+00:00",
+          "end": "2026-12-08T22:25+00:00"
+        },
+        {
+          "name": "merge",
+          "start": "2026-12-08T22:25+00:00",
+          "end": "2026-12-08T22:30+00:00"
+        }
+      ],
+      "started": "2026-12-08T20:20+00:00",
+      "ci_runs": {
+        "fetched_at": "2026-12-08T22:01+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48170186015",
+            "created": "2026-12-08T21:53:06Z",
+            "updated": "2026-12-08T22:00:42Z",
+            "branch": "DL474-integration",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48170185832",
+            "created": "2026-12-08T21:53:06Z",
+            "updated": "2026-12-08T21:53:26Z",
+            "branch": "DL474-integration",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "Train cleanup",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48171664562",
+            "created": "2026-12-08T22:01:09Z",
+            "updated": "2026-12-08T22:01:24Z",
+            "branch": "DL474-integration",
+            "event": "pull_request",
+            "kind": "branch"
+          }
+        ]
+      }
+    },
+    {
+      "id": "DL475",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Live",
+      "item": "Token plan part 3 build",
+      "detail": "Wording checks as next-prompt warnings; shorter static text; no hourly check-in turns",
+      "expected": "08 Dec",
+      "changed": "2026-12-08T21:53+00:00",
+      "rides": "DL473",
+      "started": "2026-12-08T20:20+00:00"
+    },
+    {
+      "id": "DL476",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Live",
+      "item": "Progress branch build",
+      "detail": "progress-branch command, wake script runs it, Stop hook stops asking for a publish",
+      "expected": "08 Dec",
+      "changed": "2026-12-08T22:01+00:00",
+      "rides": "DL474",
+      "started": "2026-12-08T20:20+00:00"
+    },
+    {
+      "id": "DL477",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Waiting",
+      "item": "Wake split: one writer per repo, per-session event reads",
+      "detail": "Plan: one writer per repo with a lock and takeover of a dead lock; append-only events.jsonl; each session reads events after its own mark; a handled-by claim in the ledger so only one session acts; pane module runs the checks while a session is open (test the repeating gh call first); startup catch-up from ledger events since the last mark; decision-only wake events (verdict, red CI, no push, quiet agent, needs you). Tests: two writers started together; a killed writer with a stale lock.",
+      "expected": "08 Dec ~22:30",
+      "changed": "2026-12-08T23:18+00:00",
+      "rides": "DL474",
+      "expected_basis": "RELEASE-236 merge, then spec; pane also shows waiting on you",
+      "started": "2026-12-08T22:00+00:00"
+    },
+    {
+      "id": "DL478",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Live",
+      "item": "RELEASE-235: Full Progress publisher uses the progress branch, repo-root paths",
+      "detail": "Peer asks 1 and 2. With progress_branch.enabled the publisher hook runs progress-branch --push (no model, same triggers) and never calls the MCP publish; its ALIVE and LOG paths resolve against the repo root.",
+      "expected": "08 Dec",
+      "changed": "2026-12-08T22:32+00:00",
+      "release": 235,
+      "phases": [
+        {
+          "name": "ci",
+          "start": "2026-12-08T22:30+00:00",
+          "end": "2026-12-08T23:00+00:00"
+        },
+        {
+          "name": "merge",
+          "start": "2026-12-08T23:00+00:00",
+          "end": "2026-12-08T23:05+00:00"
+        }
+      ],
+      "started": "2026-12-08T22:11+00:00",
+      "ci_runs": {
+        "fetched_at": "2026-12-08T22:32+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48176794097",
+            "created": "2026-12-08T22:28:48Z",
+            "updated": "2026-12-08T22:30:57Z",
+            "branch": "DL478-integration",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48176794082",
+            "created": "2026-12-08T22:28:48Z",
+            "updated": "2026-12-08T22:29:04Z",
+            "branch": "DL478-integration",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "Train cleanup",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48177257374",
+            "created": "2026-12-08T22:31:21Z",
+            "updated": "2026-12-08T22:31:35Z",
+            "branch": "DL478-integration",
+            "event": "pull_request",
+            "kind": "branch"
+          }
+        ]
+      }
+    },
+    {
+      "id": "DL479",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Live",
+      "item": "join.py: carry only own commits after a squash merge; install hint (peer 3, 5)",
+      "detail": "Detect a branch whose base is the merged PR head (refs/pull/N/head) and use rebase --onto main $(merge-base branch pr-head). In a fresh worktree --create runs pnpm install --frozen-lockfile or says up front it needs it.",
+      "expected": "08 Dec",
+      "changed": "2026-12-08T22:32+00:00",
+      "rides": "DL478",
+      "started": "2026-12-08T22:26+00:00"
+    },
+    {
+      "id": "DL480",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Built",
+      "item": "join.py: own commits after a squash merge; install hint (peer 3, 5)",
+      "detail": "Detect a branch whose base is the merged PR head (refs/pull/N/head) and use rebase --onto main $(merge-base branch pr-head). In a fresh worktree --create runs pnpm install --frozen-lockfile or says up front it needs it.",
+      "expected": "08 Dec",
+      "changed": "2026-12-08T23:18+00:00",
+      "rides": "DL482",
+      "started": "2026-12-08T23:12+00:00"
+    },
+    {
+      "id": "DL481",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Built",
+      "item": "fast_guards skips ignored tools; install phase name (peer 4, 6)",
+      "detail": "Skip gitignored paths (.dev-standards-tools/) in the test-guardrails step. Add an install or release phase name for the time between merge, tag and self-update to set-task-status --phase.",
+      "expected": "08 Dec",
+      "changed": "2026-12-08T23:15+00:00",
+      "rides": "DL482",
+      "started": "2026-12-08T23:12+00:00"
+    },
+    {
+      "id": "DL482",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Waiting",
+      "item": "RELEASE-236: join after a squash merge, fast_guards, install phase",
+      "detail": "DL480 and DL481, the pool session's asks 3 to 6.",
+      "expected": "08 Dec ~23:53",
+      "changed": "2026-12-08T23:18+00:00",
+      "expected_basis": "CI 30 min from the 23:18 PR, then the watcher merge",
+      "release": 236,
+      "phases": [
+        {
+          "name": "ci",
+          "start": "2026-12-08T23:18+00:00",
+          "end": "2026-12-08T23:48+00:00"
+        },
+        {
+          "name": "merge",
+          "start": "2026-12-08T23:48+00:00",
+          "end": "2026-12-08T23:53+00:00"
+        }
+      ],
+      "started": "2026-12-08T23:12+00:00",
+      "pr": 353,
+      "ci_runs": {
+        "fetched_at": "2026-12-08T23:19+00:00",
+        "runs": [
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48185400585",
+            "created": "2026-12-08T23:18:35Z",
+            "updated": "2026-12-08T23:18:54Z",
+            "branch": "DL482-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "spec-lint",
+            "state": "running",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48185400426",
+            "created": "2026-12-08T23:18:35Z",
+            "updated": "2026-12-08T23:18:56Z",
+            "branch": "DL482-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          }
+        ]
+      }
+    },
+    {
+      "id": "DL483",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Waiting",
+      "item": "RELEASE-237: project record commit (docs only)",
+      "detail": "Commits the pending record rows, decisions D419 to D428 and rebuilt pages. Docs only.",
+      "expected": "08 Dec ~23:57",
+      "changed": "2026-12-08T23:19+00:00",
+      "expected_basis": "CI 30 min from the 23:22 PR, then the watcher merge",
+      "release": 237,
+      "phases": [
+        {
+          "name": "ci",
+          "start": "2026-12-08T23:22+00:00",
+          "end": "2026-12-08T23:52+00:00"
+        },
+        {
+          "name": "merge",
+          "start": "2026-12-08T23:52+00:00",
+          "end": "2026-12-08T23:57+00:00"
+        }
+      ]
     },
     {
       "id": "DP1",
