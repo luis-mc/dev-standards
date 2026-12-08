@@ -62,6 +62,11 @@ const entries = atom({ plugin: 'luismc-delivery', key: 'entries' } as const, [],
 const error = atom({ plugin: 'luismc-delivery', key: 'error' } as const, '')
 
 /** Each status line ("17:35 ok | 3 agents: ...") with the indented news lines that follow it. */
+/** The check line as the pane shows it: the news it lists below are not repeated in it ("2 news: X | ..." -> "2 news | ..."). */
+export function shown(one: WakeEntry): string {
+  return one.news.length > 0 ? one.line.replace(/^(\S+ \d+ news): [^|]*\|/, '$1 |') : one.line
+}
+
 export function parse(text: string): WakeEntry[] {
   const out: WakeEntry[] = []
   for (const raw of text.split('\n')) {
@@ -155,13 +160,14 @@ export const register: Register = on => {
     const err = await read($, error)
     // Newest at the bottom; fill the pane's height. A line longer than the pane wraps, so it counts as the rows it
     // takes; viewport.rows is the whole screen, so keep a few rows for the title and the prompt. Never cut the newest.
-    const width = Math.max(10, (e.viewport?.columns ?? 50) - 2)
+    // Words wrap whole, so a row holds less than the full width: count about 85% of it.
+    const width = Math.max(10, Math.floor(((e.viewport?.columns ?? 50) - 2) * 0.85))
     const rowsOf = (t: string, indent: number) => Math.max(1, Math.ceil((t.length + indent) / width))
-    let room = Math.max(4, (e.viewport?.rows ?? 24) - 6)
+    let room = Math.max(4, (e.viewport?.rows ?? 24) - 12)
     const list: WakeEntry[] = []
     for (let i = all.length - 1; i >= 0; i--) {
       const one = all[i]!
-      const need = rowsOf(one.line, 2) + one.news.reduce((n, t) => n + rowsOf(t, 4), 0)
+      const need = rowsOf(shown(one), 2) + one.news.reduce((n, t) => n + rowsOf(t, 4), 0)
       if (list.length > 0 && need > room) break
       room -= need
       list.unshift(one)
@@ -172,7 +178,7 @@ export const register: Register = on => {
         {all.length === 0 && err === '' && <Text dimColor>No checks yet.</Text>}
         {list.map(one => (
           <Box flexDirection="column">
-            <Text color={one.line.includes(' news: ') ? 'yellow' : OK_GREEN}>{'▶ '}{one.line}</Text>
+            <Text color={one.line.includes(' news: ') ? 'yellow' : OK_GREEN}>{'▶ '}{shown(one)}</Text>
             {one.news.map(n => (
               <Text dimColor>{'  • '}{n}</Text>
             ))}
