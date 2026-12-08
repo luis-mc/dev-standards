@@ -392,6 +392,10 @@ class Wake:
                 runs = []
             if not runs or any(r.get("status") != "completed" for r in runs):
                 continue
+            # A cancelled run is held (delivery_watch cancels a branch's CI while a train's CI runs and re-runs it
+            # after): no result yet, so nothing is told and the head is read again next tick.
+            if any(r.get("conclusion") == "cancelled" for r in runs):
+                continue
             m = TASK_RE.match(p.get("headRefName") or "")
             quiet = p.get("isDraft") and not (m and m.group(1) in act)   # an old draft is not news
             bad = sorted({r.get("name") for r in runs

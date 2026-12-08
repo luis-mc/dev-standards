@@ -232,6 +232,15 @@ class WakeTest(unittest.TestCase):
         self.assertEqual(self.wake(), ["CI red: CI PR #3 R-integration s3"])
         self.assertEqual(self.wake(), [])
 
+    def test_a_held_cancelled_run_is_no_result_until_it_reruns(self):
+        self.running("C2")
+        self.sh.prs = [{"number": 4, "headRefName": "C2-a", "headRefOid": "s4", "isDraft": True}]
+        self.sh.runs = {"s4": [{"name": "CI", "status": "completed", "conclusion": "success"},
+                               {"name": "website", "status": "completed", "conclusion": "cancelled"}]}
+        self.assertEqual(self.wake(), [])
+        self.sh.runs["s4"][1]["conclusion"] = "success"
+        self.assertEqual(self.wake(), ["CI green (2 runs) draft PR #4 C2-a s4"])
+
     def test_ledger_events_after_the_cursor_only(self):
         self.ledger({"agents": [], "events": [{"at": "2026-01-01T00:00:00Z", "kind": "train.red", "ref": "old"}]})
         self.assertEqual(self.wake(), [])
