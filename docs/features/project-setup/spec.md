@@ -4,7 +4,7 @@ title: Project setup (luismc-project-setup)
 apps: [luismc-project-setup]
 topics: [stack, auth, delivery, models, testing, ci]
 status: live
-version: 0.22.1
+version: 0.22.2
 owner: agents
 type: reference
 code:
@@ -219,6 +219,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.22.2 | 2026-12-08 | RELEASE-227 | statusline.sh asset: segment 5 shows the delivery watcher's latest check. | DL459 |
 | 0.22.1 | 2026-11-29 | RELEASE-217 | R5.3, R5.10 and R6.2 and the CHOICE design bullet cite their home (STACKSPEC §18, §2.1, §0.2; models R5.1, R5.2) instead of restating it. No rule changes. | DS339 |
 | 0.22.0 | 2026-11-29 | RELEASE-216 | R5.27: the user-level questions_stop.py hook skips a project with a .delivery/ folder (D371). R5.13 says it enforces Q-1 and Q-5; Q-2 is the delivery hook's. | DS335 |
 | 0.21.0 | 2026-11-29 | RELEASE-215 | claude-setup and tech-stack-setup keep their flow in SKILL.md and read tables and long procedures from references/*.md (D351). Shorter skill descriptions (D350). claude-setup reads the marketplace source at run time (D353) and copies the delivery plugin's clarifying-questions.md instead of its own copy (D368). The SessionStart hook declares shell bash (D352). STACKSPEC drops docs/archive/ (D364) and gives the reason a CHOICE promotion is major (D369). AUTHSPEC R2.1-R2.5 move to auth-setup as guidance (D371). | DS331 |
@@ -238,6 +239,5 @@ Written by the release fold. Do not edit by hand.
 | 0.13.3 | 2026-11-20 | RELEASE-155 | DL374: red release run finishes (DL-97), no fail-fast on release PR CI (DL-98); detail in delivery-speed R5.18, R5.19. | DL374 |
 | 0.13.2 | 2026-11-19 | RELEASE-151 | Tech-stack invariants note that release assets carry the version in the file name (DL-96). | DL371 |
 | 0.13.1 | 2026-11-14 | RELEASE-143 | The pre-commit hook matches secret-shaped names the way gitleaks does, so typed names and Rust paths no longer block a commit (R5.25). | DL358 |
-| 0.13.0 | 2026-11-14 | RELEASE-134 | The shipped CI workflow takes its Node version from the project (node-version-file), with Node 24 as the fallback (R5.23).<br>claude-setup writes the project allow rules for gh pr create, ready and edit, never merge; the rules asset carries the PR exception of DL-73 (R5.24). | DL332, DL334 |
 
 Older rows are in [history.md](history.md).

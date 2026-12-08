@@ -4,7 +4,7 @@ title: Delivery speed
 apps: [luismc-delivery, luismc-project-setup]
 topics: [delivery, ci]
 status: live
-version: 0.21.1
+version: 0.21.2
 owner: agents
 type: explanation
 code:
@@ -222,6 +222,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.21.2 | 2026-12-08 | RELEASE-227 | Wake: a cloud run's result is read by the session on a CHECK RUN line; shared-branch agents are watched by their row.<br>Wake status file, status line segment and Watcher pane join the delivery plugin. | DL458, DL459 |
 | 0.21.1 | 2026-11-29 | RELEASE-217 | R5.17 to R5.19, R5.21 and R5.26 to R5.30 cite their DL rows and keep only this repository's detail (D359). R5.18 drops the clause about the removed cancel_joined_runs.py. | DS337 |
 | 0.21.0 | 2026-11-29 | RELEASE-216 | change_notes.py is a thin caller of docs_fold.py with the same command line and exit codes; alone it runs its own code (D357).<br>Front matter apps lists luismc-delivery and luismc-project-setup (D371). | DS333, DS335 |
 | 0.20.2 | 2026-11-29 | RELEASE-213 | The plan table points to the R5 rules instead of restating them; DL1 names record_dir; R5.7 cites R5.32 for the log switch. | DS324 |
@@ -241,6 +242,5 @@ Written by the release fold. Do not edit by hand.
 | 0.14.1 | 2026-11-22 | RELEASE-163 | The e2e step widens to the full suite only on an explicit --full; other widening leaves it to the changed UI files and specs. | DL389 |
 | 0.14.0 | 2026-11-21 | RELEASE-161 | Release assets are named <Product>-<version>-<os>-<arch>.<ext>; the release check requires it per target (DL-96, LC-32). Updaters look for the new name first and the older name second for one transition release. | DL385 |
 | 0.13.0 | 2026-11-21 | RELEASE-160 | Stale trains close instead of nagging: no train without a branch head, no merge advice for a PR-less train, auto-close of merged-elsewhere and branch-gone trains, close and close-stale commands, one grouped Stop line per rule.<br>R5.25, R5.26: the updater test interface contract and the lifecycle conformance runner, with Rust and Go cores that pass it (DL-LC1 to DL-LC3).<br>Lifecycle OS step scripts, release check and opt-out report (R5.25 to R5.27). | DL382, DS235c, DS235d |
-| 0.12.0 | 2026-11-20 | RELEASE-158 | R5.24: delivery_watch cancels an older run only when the newer head has its own run, is not a bot push and the older run has no failed job; each skip is a ci.cancel_skipped ledger event. | DL381 |
 
 Older rows are in [history.md](history.md).
