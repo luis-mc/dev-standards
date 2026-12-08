@@ -969,52 +969,74 @@ details.status-fold.release-group > summary { color: var(--ink); }
 </head>
 <body>
 <div class="layout"><nav aria-label="Contents" class="contents"><button class="contents-toggle" id="contents-toggle" type="button" aria-expanded="true" aria-controls="contents-links"><span class="contents-toggle-icon" aria-hidden="true">&lsaquo;</span><span class="contents-toggle-label">Hide contents</span></button><div class="contents-title">Contents</div><div class="contents-links" id="contents-links"><a href="#s0"><b>0</b>Status and checklist</a><a href="#s1"><b>1</b>What and why</a><a href="#s2"><b>2</b>The plan (rewritten prompt)</a><a href="#s3"><b>3</b>Decisions</a><a href="#s4"><b>4</b>History</a></div><button class="theme-toggle" id="theme-toggle" type="button">Light / dark</button></nav><main>
-<header class="artifact-header"><span class="gen-badge" data-gen-state="latest">luismc-docs 2.39.0 <span class="gen-flag gen-latest">latest</span></span><div class="artifact-kind">Feature artifact &middot; dev-standards</div><h1>Feature: Delivery speed</h1><p>Each delivery layer does only its share, so a finished change goes live sooner</p><div class="artifact-meta">dev-standards &middot; feature artifact</div></header>
+<header class="artifact-header"><span class="gen-badge" data-gen-state="latest">luismc-docs 2.41.2 <span class="gen-flag gen-latest">latest</span></span><div class="artifact-kind">Feature artifact &middot; dev-standards</div><h1>Feature: Delivery speed</h1><p>Each delivery layer does only its share, so a finished change goes live sooner</p><div class="artifact-meta">dev-standards &middot; feature artifact</div></header>
 <section id="s0"><h2><span class="section-number">&sect; 0</span>Status and checklist</h2>
-<p class="last-update">Last update: <time datetime="2026-12-08T18:52+00:00">08 Dec 18:52</time> (Lisbon)</p>
-<p class="full-progress-published">Full Progress published: <a href="https://claude.ai/artifact/Niw1dVxGJczpzPrnyg2arv">08 Dec 18:53</a> (Lisbon)</p>
+<p class="last-update">Last update: <time datetime="2026-12-08T23:19+00:00">08 Dec 23:19</time> (Lisbon)</p>
+<p class="full-progress-published">Full Progress published: <a href="https://claude.ai/artifact/Niw1dVxGJczpzPrnyg2arv">08 Dec 20:18</a> (Lisbon)</p>
 <p class="lede">Live: RELEASE-156 (luismc-delivery 1.51.0, 20 Nov): red release runs finish, rerun narrowing for every test job, test guardrails G1-G7. Waiting: DL346-DL348 on the new pool (about 23 Nov); then DL349.</p>
 <div class="at-a-glance">
 <details class="glance-group glance-you" data-glance="you" open><summary><span class="glance-label">Needs you</span><span class="fold-count">0 tasks</span></summary>
 <p class="glance-none">Nothing needs you.</p>
 </details>
-<details class="glance-group glance-running" data-glance="running" open><summary><span class="glance-label">Running now</span><span class="fold-count">8 tasks</span></summary>
+<details class="glance-group glance-built" data-glance="built"><summary><span class="glance-label">Built, not released</span><span class="fold-count">2 tasks</span></summary>
 <ul>
-<li data-glance-task="DL460"><span class="task-id">DL460</span>Token plan: no model turn when nothing changed <span class="glance-expected">08 Dec ~18:20</span><span class="glance-basis">build and tests 25 min</span></li>
-<li data-glance-task="DL462"><span class="task-id">DL462</span>Join: peer cloud reader, status line, publisher module <span class="glance-expected">08 Dec ~18:45</span><span class="glance-basis">review and join 25 min</span></li>
-<li data-glance-task="DL463"><span class="task-id">DL463</span>Ship the Full Progress publisher module in luismc-docs <span class="glance-expected">08 Dec ~18:45</span><span class="glance-basis">review, hook rule, tests 25 min</span></li>
-<li data-glance-task="DL461"><span class="task-id">DL461</span><span class="release-name">RELEASE-228</span>Release: token plan <span class="glance-expected">08 Dec ~19:05</span><span class="glance-basis">build 25 min, ready-PR CI 30 min</span></li>
-<li data-glance-task="DL465"><span class="task-id">DL465</span>Tracker: --release none and merge-into <span class="glance-expected">08 Dec ~19:30</span><span class="glance-basis">build and tests 45 min</span></li>
-<li data-glance-task="DL467"><span class="task-id">DL467</span>Token plan part 2: cleanup, smoke, static text <span class="glance-expected">08 Dec ~19:30</span><span class="glance-basis">build and tests 45 min</span></li>
-<li data-glance-task="DL464"><span class="task-id">DL464</span><span class="release-name">RELEASE-229</span>Release: tracker gap <span class="glance-expected">08 Dec ~20:15</span><span class="glance-basis">build 45 min, ready-PR CI 30 min</span></li>
-<li data-glance-task="DL466"><span class="task-id">DL466</span><span class="release-name">RELEASE-230</span>Release: token plan, part 2 <span class="glance-expected">08 Dec ~20:50</span><span class="glance-basis">build 45 min, waits on RELEASE-229 CI</span></li>
+<li data-glance-task="DL480"><span class="task-id">DL480</span>join.py: own commits after a squash merge; install hint (peer 3, 5)</li>
+<li data-glance-task="DL481"><span class="task-id">DL481</span>fast_guards skips ignored tools; install phase name (peer 4, 6)</li>
 </ul>
 </details>
-<details class="glance-group glance-live" data-glance="live"><summary><span class="glance-label">Live in the last 24 hours</span><span class="fold-count">4 tasks</span></summary>
+<details class="glance-group glance-waiting" data-glance="waiting" open><summary><span class="glance-label">Waiting for other work</span><span class="fold-count">3 tasks</span></summary>
 <ul>
-<li data-glance-task="DL458"><span class="task-id">DL458</span>Wake: cloud run check and shared-branch agents</li>
-<li data-glance-task="DL459"><span class="task-id">DL459</span>Join: peer wake status, Watcher pane, corner window</li>
-<li data-glance-task="DL457"><span class="task-id">DL457</span><span class="release-name">RELEASE-227</span>Release: wake run check</li>
-<li data-glance-task="DL456"><span class="task-id">DL456</span><span class="release-name">RELEASE-226</span>RELEASE: agent wake script</li>
+<li data-glance-task="DL477"><span class="task-id">DL477</span><span class="glance-dep">RELEASE-236 merge, then spec; pane also shows waiting on you</span> Wake split: one writer per repo, per-session event reads <span class="glance-expected">08 Dec ~22:30</span></li>
+<li data-glance-task="DL482"><span class="task-id">DL482</span><span class="glance-dep">CI 30 min from the 23:18 PR, then the watcher merge</span> <span class="release-name">RELEASE-236</span>join after a squash merge, fast_guards, install phase <span class="glance-expected">08 Dec ~23:53</span></li>
+<li data-glance-task="DL483"><span class="task-id">DL483</span><span class="glance-dep">CI 30 min from the 23:22 PR, then the watcher merge</span> <span class="release-name">RELEASE-237</span>project record commit (docs only) <span class="glance-expected">08 Dec ~23:57</span></li>
+</ul>
+</details>
+<details class="glance-group glance-live" data-glance="live"><summary><span class="glance-label">Live in the last 24 hours</span><span class="fold-count">23 tasks</span></summary>
+<ul>
+<li data-glance-task="DL478"><span class="task-id">DL478</span><span class="release-name">RELEASE-235</span>Full Progress publisher uses the progress branch, repo-root paths</li>
+<li data-glance-task="DL479"><span class="task-id">DL479</span>join.py: carry only own commits after a squash merge; install hint (peer 3, 5)</li>
+<li data-glance-task="DL474"><span class="task-id">DL474</span><span class="release-name">RELEASE-234</span>Release: progress branch</li>
+<li data-glance-task="DL476"><span class="task-id">DL476</span>Progress branch build</li>
+<li data-glance-task="DL473"><span class="task-id">DL473</span><span class="release-name">RELEASE-233</span>Release: token plan part 3</li>
+<li data-glance-task="DL475"><span class="task-id">DL475</span>Token plan part 3 build</li>
+<li data-glance-task="DL471"><span class="task-id">DL471</span>Watcher pane polish from the peer</li>
+<li data-glance-task="DL472"><span class="task-id">DL472</span><span class="release-name">RELEASE-232</span>Release: watcher pane polish</li>
+<li class="glance-more">and 15 more</li>
 </ul>
 </details>
 </div>
-<div class="status-count-tiles"><div class="status-count-tile status-live"><div class="count">443</div><div class="label">tasks live</div></div><div class="status-count-tile status-running"><div class="count">8</div><div class="label">tasks running</div></div><div class="status-count-tile status-dropped"><div class="count">16</div><div class="label">tasks dropped</div></div></div>
+<div class="status-count-tiles"><div class="status-count-tile status-live"><div class="count">462</div><div class="label">tasks live</div></div><div class="status-count-tile status-built"><div class="count">2</div><div class="label">tasks built</div></div><div class="status-count-tile status-waiting"><div class="count">3</div><div class="label">tasks waiting</div></div><div class="status-count-tile status-dropped"><div class="count">16</div><div class="label">tasks dropped</div></div></div>
 <p class="note">Key: <span class="status-chip status-live">Live</span> · <span class="status-chip status-built">Built</span> · <span class="status-chip status-running">Running</span> · <span class="status-chip status-needs-you">Needs you</span> · <span class="status-chip status-waiting">Waiting</span> · <span class="status-chip status-to-do">To do</span> · <span class="status-chip status-on-hold">On hold</span> · <span class="status-chip status-failed">Failed</span> · <span class="status-chip status-dropped">Dropped</span>. Times are Lisbon time; each estimate names what sets it.</p>
-<details class="status-fold" data-group="now" open><summary><strong>Running now and next</strong><span class="fold-count">8 tasks</span></summary>
+<details class="status-fold" data-group="now" open><summary><strong>Running now and next</strong><span class="fold-count">3 tasks</span></summary>
 <div class="table-scroll"><table class="status-checklist"><colgroup><col class="col-status"><col class="col-item"><col class="col-detail"><col class="col-expected"></colgroup><thead><tr><th>Status</th><th>Item</th><th>Detail</th><th>Expected (Lisbon)</th></tr></thead><tbody>
-<tr data-task="DL460"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL460</span>Token plan: no model turn when nothing changed<span class="release-line"><span class="release-name">RELEASE-228</span></span></td><td>Script does the hourly work; Stop hook never forces no-news turns; one-call status</td><td>08 Dec ~18:20<span class="expected-basis">build and tests 25 min</span></td></tr>
-<tr data-task="DL462"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL462</span>Join: peer cloud reader, status line, publisher module<span class="release-line"><span class="release-name">RELEASE-228</span></span></td><td>Review and join the peer&#x27;s wake-cloud branch</td><td>08 Dec ~18:45<span class="expected-basis">review and join 25 min</span></td></tr>
-<tr data-task="DL463"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL463</span>Ship the Full Progress publisher module in luismc-docs<span class="release-line"><span class="release-name">RELEASE-228</span></span></td><td>Publish by code; Stop hook quiet while the publisher log is fresh</td><td>08 Dec ~18:45<span class="expected-basis">review, hook rule, tests 25 min</span></td></tr>
-<tr data-task="DL461"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL461</span><span class="release-name">RELEASE-228</span>Release: token plan</td><td>RELEASE-228: delivery and docs patch, no model turn when nothing changed</td><td>08 Dec ~19:05<span class="expected-basis">build 25 min, ready-PR CI 30 min</span></td></tr>
-<tr data-task="DL465"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL465</span>Tracker: --release none and merge-into<span class="release-line"><span class="release-name">RELEASE-229</span></span></td><td>Remove a release number; move riders when a release is merged into another</td><td>08 Dec ~19:30<span class="expected-basis">build and tests 45 min</span></td></tr>
-<tr data-task="DL467"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL467</span>Token plan part 2: cleanup, smoke, static text<span class="release-line"><span class="release-name">RELEASE-230</span></span></td><td>Watcher records cleanup and smoke; one-line docs SessionStart; short skill descriptions; no duplicate rule text</td><td>08 Dec ~19:30<span class="expected-basis">build and tests 45 min</span></td></tr>
-<tr data-task="DL464"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL464</span><span class="release-name">RELEASE-229</span>Release: tracker gap</td><td>RELEASE-229: luismc-docs, --release none and merge-into</td><td>08 Dec ~20:15<span class="expected-basis">build 45 min, ready-PR CI 30 min</span></td></tr>
-<tr data-task="DL466"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL466</span><span class="release-name">RELEASE-230</span>Release: token plan, part 2</td><td>RELEASE-230: delivery and docs patch, smaller static text and no cleanup/smoke blocks</td><td>08 Dec ~20:50<span class="expected-basis">build 45 min, waits on RELEASE-229 CI</span></td></tr>
+<tr data-task="DL477"><td><span class="status-chip status-waiting">Waiting</span></td><td><span class="task-id">DL477</span>Wake split: one writer per repo, per-session event reads<span class="release-line"><span class="release-name">RELEASE-234</span></span></td><td>Plan: one writer per repo with a lock and takeover of a dead lock; append-only events.jsonl; each session reads events after its own mark; a handled-by claim in the ledger so only one session acts; pane module runs the checks while a session is open (test the repeating gh call first); startup catch-up from ledger events since the last mark; decision-only wake events (verdict, red CI, no push, quiet agent, needs you). Tests: two writers started together; a killed writer with a stale lock.</td><td>08 Dec ~22:30<span class="expected-basis">RELEASE-236 merge, then spec; pane also shows waiting on you</span></td></tr>
+<tr data-task="DL482"><td><span class="status-chip status-waiting">Waiting</span></td><td><span class="task-id">DL482</span><span class="release-name">RELEASE-236</span>join after a squash merge, fast_guards, install phase</td><td>DL480 and DL481, the pool session&#x27;s asks 3 to 6.</td><td>08 Dec ~23:53<span class="expected-basis">CI 30 min from the 23:18 PR, then the watcher merge</span></td></tr>
+<tr data-task="DL483"><td><span class="status-chip status-waiting">Waiting</span></td><td><span class="task-id">DL483</span><span class="release-name">RELEASE-237</span>project record commit (docs only)</td><td>Commits the pending record rows, decisions D419 to D428 and rebuilt pages. Docs only.</td><td>08 Dec ~23:57<span class="expected-basis">CI 30 min from the 23:22 PR, then the watcher merge</span></td></tr>
 </tbody></table></div>
 </details>
-<details class="status-fold" data-group="built"><summary><strong>Live or built</strong><span class="fold-count">459 tasks</span></summary>
+<details class="status-fold" data-group="built"><summary><strong>Live or built</strong><span class="fold-count">2 built, 478 live</span></summary>
 <div class="table-scroll"><table class="status-checklist"><colgroup><col class="col-status"><col class="col-item"><col class="col-detail"><col class="col-expected"></colgroup><thead><tr><th>Status</th><th>Item</th><th>Detail</th><th>Expected (Lisbon)</th></tr></thead><tbody>
+<tr data-task="DL480"><td><span class="status-chip status-built">Built</span></td><td><span class="task-id">DL480</span>join.py: own commits after a squash merge; install hint (peer 3, 5)<span class="release-line"><span class="release-name">RELEASE-236</span></span></td><td>Detect a branch whose base is the merged PR head (refs/pull/N/head) and use rebase --onto main $(merge-base branch pr-head). In a fresh worktree --create runs pnpm install --frozen-lockfile or says up front it needs it.</td><td>08 Dec</td></tr>
+<tr data-task="DL481"><td><span class="status-chip status-built">Built</span></td><td><span class="task-id">DL481</span>fast_guards skips ignored tools; install phase name (peer 4, 6)<span class="release-line"><span class="release-name">RELEASE-236</span></span></td><td>Skip gitignored paths (.dev-standards-tools/) in the test-guardrails step. Add an install or release phase name for the time between merge, tag and self-update to set-task-status --phase.</td><td>08 Dec</td></tr>
+<tr data-task="DL478"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL478</span><span class="release-name">RELEASE-235</span>Full Progress publisher uses the progress branch, repo-root paths</td><td>Peer asks 1 and 2. With progress_branch.enabled the publisher hook runs progress-branch --push (no model, same triggers) and never calls the MCP publish; its ALIVE and LOG paths resolve against the repo root.</td><td>08 Dec</td></tr>
+<tr data-task="DL479"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL479</span>join.py: carry only own commits after a squash merge; install hint (peer 3, 5)<span class="release-line"><span class="release-name">RELEASE-235</span></span></td><td>Detect a branch whose base is the merged PR head (refs/pull/N/head) and use rebase --onto main $(merge-base branch pr-head). In a fresh worktree --create runs pnpm install --frozen-lockfile or says up front it needs it.</td><td>08 Dec</td></tr>
+<tr data-task="DL474"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL474</span><span class="release-name">RELEASE-234</span>Release: progress branch</td><td>RELEASE-234: Full Progress as .md and .html on a progress branch, no model turn</td><td>08 Dec</td></tr>
+<tr data-task="DL476"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL476</span>Progress branch build<span class="release-line"><span class="release-name">RELEASE-234</span></span></td><td>progress-branch command, wake script runs it, Stop hook stops asking for a publish</td><td>08 Dec</td></tr>
+<tr data-task="DL473"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL473</span><span class="release-name">RELEASE-233</span>Release: token plan part 3</td><td>RELEASE-233: wording checks as warnings, shorter static text, no hourly check-in turns</td><td>08 Dec</td></tr>
+<tr data-task="DL475"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL475</span>Token plan part 3 build<span class="release-line"><span class="release-name">RELEASE-233</span></span></td><td>Wording checks as next-prompt warnings; shorter static text; no hourly check-in turns</td><td>08 Dec</td></tr>
+<tr data-task="DL471"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL471</span>Watcher pane polish from the peer<span class="release-line"><span class="release-name">RELEASE-232</span></span></td><td>No repeated news, word-wrapped rows, safe command registration</td><td>08 Dec</td></tr>
+<tr data-task="DL472"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL472</span><span class="release-name">RELEASE-232</span>Release: watcher pane polish</td><td>RELEASE-232: the peer&#x27;s fourth pane commit and a safe command registration</td><td>08 Dec</td></tr>
+<tr data-task="DL467"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL467</span>Token plan part 2: cleanup, smoke, static text<span class="release-line"><span class="release-name">RELEASE-230</span></span></td><td>Watcher records cleanup and smoke; one-line docs SessionStart; short skill descriptions; no duplicate rule text</td><td>08 Dec</td></tr>
+<tr data-task="DL468"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL468</span>Turn on watcher.auto_close here<span class="release-line"><span class="release-name">RELEASE-231</span></span></td><td>Owner OK: set watcher.auto_close true in .delivery/config.json after PR 347 merges and is installed; watch the first merge</td><td>08 Dec</td></tr>
+<tr data-task="DL469"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL469</span><span class="release-name">RELEASE-231</span>Release: publisher loop fix, pane polish</td><td>RELEASE-231: Full Progress publisher stops republishing on its own write; pane 4th commit</td><td>08 Dec</td></tr>
+<tr data-task="DL470"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL470</span>Publisher: no republish on its own write<span class="release-line"><span class="release-name">RELEASE-231</span></span></td><td>Registry watch ignores the mark-published write; module-level seen; guard on busy</td><td>08 Dec</td></tr>
+<tr data-task="DL461"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL461</span><span class="release-name">RELEASE-228</span>Release: token plan</td><td>RELEASE-228: delivery and docs patch, no model turn when nothing changed</td><td>08 Dec</td></tr>
+<tr data-task="DL462"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL462</span>Join: peer cloud reader, status line, publisher module<span class="release-line"><span class="release-name">RELEASE-228</span></span></td><td>Review and join the peer&#x27;s wake-cloud branch</td><td>08 Dec</td></tr>
+<tr data-task="DL463"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL463</span>Ship the Full Progress publisher module in luismc-docs<span class="release-line"><span class="release-name">RELEASE-228</span></span></td><td>Publish by code; Stop hook quiet while the publisher log is fresh</td><td>08 Dec</td></tr>
+<tr data-task="DL466"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL466</span><span class="release-name">RELEASE-230</span>Release: token plan, part 2</td><td>RELEASE-230: delivery and docs patch, smaller static text and no cleanup/smoke blocks</td><td>08 Dec</td></tr>
+<tr data-task="DL460"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL460</span>Token plan: no model turn when nothing changed<span class="release-line"><span class="release-name">RELEASE-228</span></span></td><td>Script does the hourly work; Stop hook never forces no-news turns; one-call status</td><td>08 Dec</td></tr>
+<tr data-task="DL464"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL464</span><span class="release-name">RELEASE-229</span>Release: tracker gap</td><td>RELEASE-229: luismc-docs, --release none and merge-into</td><td>08 Dec</td></tr>
+<tr data-task="DL465"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL465</span>Tracker: --release none and merge-into<span class="release-line"><span class="release-name">RELEASE-229</span></span></td><td>Remove a release number; move riders when a release is merged into another</td><td>08 Dec</td></tr>
 <tr data-task="DL458"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL458</span>Wake: cloud run check and shared-branch agents<span class="release-line"><span class="release-name">RELEASE-227</span></span></td><td>delivery_wake.py: CHECK RUN signal for cloud rows, no false NO PUSH, shared-branch agents by row</td><td>08 Dec</td></tr>
 <tr data-task="DL459"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL459</span>Join: peer wake status, Watcher pane, corner window<span class="release-line"><span class="release-name">RELEASE-227</span></span></td><td>Review and join the peer&#x27;s wake-status branch (status file, pop-up, status line, pane, corner window)</td><td>08 Dec</td></tr>
 <tr data-task="DL457"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL457</span><span class="release-name">RELEASE-227</span>Release: wake run check</td><td>RELEASE-227: luismc-delivery patch, wake signal for cloud runs</td><td>08 Dec</td></tr>
@@ -1509,6 +1531,207 @@ details.status-fold.release-group > summary { color: var(--ink); }
 </section>
 <section id="s3"><h2><span class="section-number">&sect; 3</span>Decisions</h2>
 <div class="decision-list">
+<article class="decision decision-decided" data-decision="D428">
+<h3 class="decision-head"><span class="decision-id">D428</span> <span class="decision-question">Build DL480 and DL481 (pool session asks 3 to 6)?</span></h3>
+<p class="decision-meta">Asked 08 Dec · Decided 08 Dec · Task DL480</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Build both as one release</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 08 Dec</span></div>
+<p class="decision-summary">Two agents on different files, one join and PR</p>
+<blockquote class="decision-words">&ldquo;Build both as one release (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Build DL480 only</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Squash-merge fix only</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Hold</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Leave To do</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D427">
+<h3 class="decision-head"><span class="decision-id">D427</span> <span class="decision-question">Continue DL477 to the spec requirements and then build?</span></h3>
+<p class="decision-meta">Asked 08 Dec · Decided 08 Dec · Task DL477</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Continue to spec, then build</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 08 Dec</span></div>
+<p class="decision-summary">Spec first, then agents; own release after 235</p>
+<blockquote class="decision-words">&ldquo;Continue to spec, then build (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Spec only for now</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Requirements, build later</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Hold</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Leave Waiting</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D426">
+<h3 class="decision-head"><span class="decision-id">D426</span> <span class="decision-question">Test the pane module running the checks before the rest of DL477?</span></h3>
+<p class="decision-meta">Asked 08 Dec · Decided 08 Dec · Task DL477</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Yes, test first</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 08 Dec</span></div>
+<p class="decision-summary">Small test with the pane open; fall back to Monitor plus hooks if the pane freezes</p>
+<blockquote class="decision-words">&ldquo;Yes, test first (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">No, build it all</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Learn from the first real run</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D425">
+<h3 class="decision-head"><span class="decision-id">D425</span> <span class="decision-question">How do two sessions on one repo avoid acting twice on a decision event?</span></h3>
+<p class="decision-meta">Asked 08 Dec · Decided 08 Dec · Task DL477</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Handled-by claim in the ledger</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 08 Dec</span></div>
+<p class="decision-summary">First to act writes a claim; the other stays quiet</p>
+<blockquote class="decision-words">&ldquo;Handled-by claim in the ledger (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Only the writer&#x27;s session acts</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Simpler, the other session cannot act</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">No guard</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Both may act</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D424">
+<h3 class="decision-head"><span class="decision-id">D424</span> <span class="decision-question">Which release does DL477 ride?</span></h3>
+<p class="decision-meta">Asked 08 Dec · Decided 08 Dec · Task DL477</p>
+<div class="decision-options">
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Its own next release</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">A new release after 234</p>
+</div>
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Add to RELEASE-234</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 08 Dec</span></div>
+<p class="decision-summary">One fewer release, 234 grows and its CI starts over</p>
+<blockquote class="decision-words">&ldquo;Add to RELEASE-234&rdquo;</blockquote>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D423">
+<h3 class="decision-head"><span class="decision-id">D423</span> <span class="decision-question">Which events wake a session (start a model turn) in the wake split?</span></h3>
+<p class="decision-meta">Asked 08 Dec · Decided 08 Dec · Task DL477</p>
+<div class="decision-options">
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Decisions only</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Verdict, red CI, no push, quiet agent, needs you</p>
+</div>
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Decisions plus green CI</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 08 Dec</span></div>
+<p class="decision-summary">Same, and each green CI</p>
+<blockquote class="decision-words">&ldquo;Decisions plus green CI&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Everything as today</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Every event wakes</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D422">
+<h3 class="decision-head"><span class="decision-id">D422</span> <span class="decision-question">Build token plan items 1, 5 and 6 as RELEASE-233?</span></h3>
+<p class="decision-meta">Asked 08 Dec · Decided 08 Dec · Task DL475</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Yes, RELEASE-233</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 08 Dec</span></div>
+<p class="decision-summary">Wording checks as warnings, shorter static text, no hourly check-ins</p>
+<blockquote class="decision-words">&ldquo;Yes, RELEASE-233 (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Fold into the progress branch release</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">One larger release</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Not now</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Report only</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D421">
+<h3 class="decision-head"><span class="decision-id">D421</span> <span class="decision-question">Build the Full Progress progress branch (md and html written by script, no artifact)?</span></h3>
+<p class="decision-meta">Asked 08 Dec · Decided 08 Dec · Task DL476</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Yes, build it</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 08 Dec</span></div>
+<p class="decision-summary">Port the crsp prototype; keep the artifact publisher until it works</p>
+<blockquote class="decision-words">&ldquo;Yes, build it (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Yes, and remove the artifact publisher</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Same release removes the claude.ai publisher</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">No, keep the artifact</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Leave as is</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D420">
+<h3 class="decision-head"><span class="decision-id">D420</span> <span class="decision-question">Same-tree gate or allowlist for plugin-smoke, secret-scan and template-build?</span></h3>
+<p class="decision-meta">Asked 08 Dec · Decided 08 Dec · Task DS347</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Same-tree gate</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 08 Dec</span></div>
+<p class="decision-summary">Skip a run whose tree was proven green</p>
+<blockquote class="decision-words">&ldquo;Same-tree gate (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Allowlist of paths</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Run only when listed paths change</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Leave as is</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Run every time</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D419">
+<h3 class="decision-head"><span class="decision-id">D419</span> <span class="decision-question">DS346: which design-system parts to adopt?</span></h3>
+<p class="decision-meta">Asked 08 Dec · Decided 08 Dec · Task DS346</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">13 generic, spec only</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 08 Dec</span></div>
+<p class="decision-summary">Spec entries, neutral names, no code</p>
+<blockquote class="decision-words">&ldquo;13 generic, spec only (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">13 generic with code</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Plus React code</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">None</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Keep as is</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D418">
+<h3 class="decision-head"><span class="decision-id">D418</span> <span class="decision-question">Carry the peer&#x27;s fourth Watcher pane commit and the command-register try/catch?</span></h3>
+<p class="decision-meta">Asked 08 Dec · Decided 08 Dec · Task DL471</p>
+<div class="decision-options">
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Yes, RELEASE-232</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">A later release</p>
+</div>
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Add to RELEASE-231</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 08 Dec</span></div>
+<p class="decision-summary">Fold into PR 348</p>
+<blockquote class="decision-words">&ldquo;Add to RELEASE-231&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Not now</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Leave with the peer</p>
+</div>
+</div>
+</article>
 <article class="decision decision-decided" data-decision="D417">
 <h3 class="decision-head"><span class="decision-id">D417</span> <span class="decision-question">Build the remaining token plan items (watcher records cleanup and smoke, one-line docs SessionStart, shorter skill descriptions, no duplicate rule text)?</span></h3>
 <p class="decision-meta">Asked 08 Dec · Decided 08 Dec · Task DL467</p>

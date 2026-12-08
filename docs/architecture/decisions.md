@@ -385,7 +385,18 @@ Feature decisions come from each feature's `decisions.json` (and the Decisions t
 | delivery-speed | D415 | Fold the peer's cloud reader, status line and agent-done fix into RELEASE-228? | Yes, fold it in (Recommended) | decided | 2026-12-08 |
 | delivery-speed | D416 | Fix the luismc-docs tracker gap: remove a release number and merge one release into another? | Build both (Recommended) | decided | 2026-12-08 |
 | delivery-speed | D417 | Build the remaining token plan items (watcher records cleanup and smoke, one-line docs SessionStart, shorter skill descriptions, no duplicate rule text)? | Build them | decided | 2026-12-08 |
+| delivery-speed | D418 | Carry the peer's fourth Watcher pane commit and the command-register try/catch? | Add to RELEASE-231 | decided | 2026-12-08 |
+| delivery-speed | D419 | DS346: which design-system parts to adopt? | 13 generic, spec only | decided | 2026-12-08 |
 | delivery-speed | D42 | Runner pool: where do the pool's files live? | Plugin folder on the PC | decided | 2026-11-04 |
+| delivery-speed | D420 | Same-tree gate or allowlist for plugin-smoke, secret-scan and template-build? | Same-tree gate | decided | 2026-12-08 |
+| delivery-speed | D421 | Build the Full Progress progress branch (md and html written by script, no artifact)? | Yes, build it | decided | 2026-12-08 |
+| delivery-speed | D422 | Build token plan items 1, 5 and 6 as RELEASE-233? | Yes, RELEASE-233 | decided | 2026-12-08 |
+| delivery-speed | D423 | Which events wake a session (start a model turn) in the wake split? | Decisions plus green CI | decided | 2026-12-08 |
+| delivery-speed | D424 | Which release does DL477 ride? | Add to RELEASE-234 | decided | 2026-12-08 |
+| delivery-speed | D425 | How do two sessions on one repo avoid acting twice on a decision event? | Handled-by claim in the ledger | decided | 2026-12-08 |
+| delivery-speed | D426 | Test the pane module running the checks before the rest of DL477? | Yes, test first | decided | 2026-12-08 |
+| delivery-speed | D427 | Continue DL477 to the spec requirements and then build? | Continue to spec, then build | decided | 2026-12-08 |
+| delivery-speed | D428 | Build DL480 and DL481 (pool session asks 3 to 6)? | Build both as one release | decided | 2026-12-08 |
 | delivery-speed | D43 | Runner pool: how are Windows jobs handled? | Services per repo, PC slots | decided | 2026-11-04 |
 | delivery-speed | D44 | Runner pool: what happens to runners that already exist (e.g. an existing runner container)? | Delete and recreate clean | decided | 2026-11-04 |
 | delivery-speed | D45 | Doctor: Option 1 project with CI_RUNS_ON unset? | Fail | decided | 2026-11-04 |
