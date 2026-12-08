@@ -20,12 +20,18 @@ What it catches, for any project with a .delivery/ folder:
              (default 12), up to 4. A cloud run can end with READY or NOT READY only in its final result, with no
              push and no report file. This script has no model and no cloud call, so it cannot read the run: it wakes
              the session, which reads the run once (RemoteTrigger list_runs) and records it. It replaces a false
-             NO PUSH for such a row.
+             NO PUSH for such a row. Skipped while the cloud reader below is alive (no tokens).
   shared     an agent row whose `branch` is a shared branch (no `<task>-` name, for example a join agent working
              on an integration branch): a push there speaks for the row's task, and the row is never NO PUSH.
+  cloud      a cloud agent's run stopped: its final message READY / NOT READY, or that it ended with neither.
+             Read from .delivery/state/cloud-results.json, which the plugin's pane module fills every 5 minutes
+             by calling the RemoteTrigger tool itself (no model).
   local      a local agent row with a log_path: a final READY / NOT READY line, or a quiet log.
   CI         every workflow run on the head of an open, non-draft pull request finished: green or red, once
              per head.
+  overdue    a Running or Waiting task over 60 minutes past its Expected is moved to Needs you by the record's
+             `overdue-sweep` (at most every 10 minutes, no model), so the Stop hook has nothing to force (DL460).
+  --status   prints the whole status in one line and exits: the last check line and whether Full Progress is pending.
   events     ledger events of the kinds in `wake.kinds` (default: agent.needs_you, agent.stalled, agent.lost,
              agent.head_mismatch, train.green, train.red, train.merged, merge.failed, push.failed,
              post_merge.failed, install.failed, install.done).
@@ -67,6 +73,7 @@ import forge  # noqa: E402  the one place that starts the forge program (DS349)
 
 DEFAULT_EVERY_S = 300
 DEFAULT_QUIET_MIN = 20
+OVERDUE_EVERY_MIN = 10          # DL460: how often the wake script sweeps overdue tasks
 DEFAULT_CLOUD_CHECK_MIN = 12      # the p75 of a cloud agent run; DL458
 CLOUD_CHECK_MAX = 4
 ENDED_RECORD = ("Built", "Live", "Dropped")
@@ -149,6 +156,9 @@ def verdict_of(text: str):
     if m and not IN_PROGRESS_RE.search(last):
         return m.group(1), last
     return None, shown
+
+
+SHORT_MAX = 50   # the status line's summary (wake-status-short.txt)
 
 
 class Wake:
@@ -330,6 +340,8 @@ class Wake:
             news += self.no_push(heads, act)
             news += self.cloud_runs(heads, act)
         news += self.local_logs(act)
+        news += self.cloud_results(led)
+        news += self.overdue_sweep()
         news += self.ci(act)
         news += self.events(led)
         self.state["checked"] = iso(self.now())
@@ -425,6 +437,8 @@ class Wake:
         cloud_check_min after the start, while the agent row is open and no verdict was told for its task."""
         news = []
         now = self.now()
+        if self.cloud_reader_alive():
+            return news   # the pane module reads the runs with no model: cloud_results() tells their end
         for t, info in act.items():
             if any((self.state["verdict"].get(k) or [None, None])[1] for k in self.state["verdict"]
                    if k.startswith(t + "@") and not k.endswith(":line")):
@@ -446,6 +460,79 @@ class Wake:
                                 t, ident, (now - started).total_seconds() // 60,
                                 "a push exists" if pushed else "no push"))
         return news
+
+    def cloud_reader_alive(self):
+        """True while the pane module wrote cloud-results.json in the last 15 minutes."""
+        f = self.root / ".delivery" / "state" / "cloud-results.json"
+        try:
+            return time.time() - f.stat().st_mtime < 900
+        except OSError:
+            return False
+
+    def cloud_results(self, led):
+        """Final results of cloud runs that stopped, from cloud-results.json, once per run and event time."""
+        res = load_json(self.root / ".delivery" / "state" / "cloud-results.json", {})
+        if not isinstance(res, dict):
+            return []
+        open_ids = {str(a.get("id")) for a in led.get("agents") or [] if a.get("state") in ACTIVE}
+        news = []
+        for trig, r in sorted(res.items()):
+            if trig not in open_ids or not isinstance(r, dict):
+                continue
+            if not self.told("cloud:" + trig, "%s@%s" % (r.get("session"), r.get("at"))):
+                continue
+            text = (r.get("text") or "").strip()
+            if r.get("verdict"):
+                news.append("CLOUD %s %s (%s): %s" % (r.get("task"), r["verdict"], r.get("session"), text[:200]))
+            else:
+                news.append("CLOUD %s run stopped with no READY/NOT READY (%s): %s" % (
+                    r.get("task"), r.get("session"), text[:200] or "no final message"))
+        return news
+
+    def record_script(self):
+        """The project record script (project_artifacts.py), or None: the project's own copy, then the docs plugin."""
+        for p in (self.root / "claude" / "plugins" / "docs" / "scripts" / "project_artifacts.py",
+                  self.root / "scripts" / "project_artifacts.py",
+                  Path(HERE).parent.parent / "docs" / "scripts" / "project_artifacts.py"):
+            if p.is_file():
+                return p
+        return None
+
+    def overdue_sweep(self):
+        """DL460: move a Running or Waiting task over 60 minutes past its Expected to Needs you, with no model.
+
+        The Stop hook used to block the session until a model ran this. Once every 10 minutes at most."""
+        script = self.record_script()
+        if script is None or not (self.root / "docs" / "project").is_dir():
+            return []
+        last = parse_iso(self.state.get("overdue_sweep"))
+        if last and (self.now() - last).total_seconds() < OVERDUE_EVERY_MIN * 60:
+            return []
+        self.state["overdue_sweep"] = iso(self.now())
+        rc, out = self.sh.run([sys.executable, str(script), "overdue-sweep"], cwd=str(self.root), timeout=60)
+        moved = re.search(r"overdue-sweep (.+)$", out.strip().splitlines()[-1] if out.strip() else "")
+        if rc == 0 and moved and moved.group(1).strip() != "nothing":
+            return ["OVERDUE moved to Needs you: %s" % moved.group(1).strip()[:200]]
+        return []
+
+    def status_one_line(self):
+        """DL460: the whole status in one line, for the session to read in one call instead of several."""
+        txt = ""
+        try:
+            txt = self.status_path.read_text(encoding="utf-8").strip().splitlines()[0]
+        except (OSError, IndexError):
+            txt = "no check yet"
+        pend = "pending unknown"
+        script = self.record_script()
+        if script is not None:
+            rc, out = self.sh.run([sys.executable, str(script), "pending", "--json"], cwd=str(self.root), timeout=60)
+            try:
+                data = json.loads(out[out.index("{"):])
+                n = len(data.get("artifacts") or []) + len(data.get("queue") or [])
+                pend = "Full Progress pending: %s" % ("none" if not n else "%d to publish" % n)
+            except (ValueError, TypeError):
+                pass
+        return "%s | %s" % (txt, pend)
 
     def local_logs(self, act):
         news = []
@@ -518,12 +605,22 @@ class Wake:
             return []
         seen = set(self.state.get("event_seen") or [])
         news = []
+        # The session's own closing of an agent (agent-done --by session) already tells it the result; the watcher's
+        # needs_you that follows for the same task within 10 minutes is no news and must not wake it.
+        closed_by_session = {}
+        for e in evs:
+            if e.get("kind") == "agent.done" and " by session" in str(e.get("ref") or ""):
+                closed_by_session[str(e.get("ref")).split()[0]] = parse_iso(e.get("at"))
         for e in evs:
             at = e.get("at") or ""
             sig = json.dumps(e, sort_keys=True)
             if at < cur or (at == cur and sig in seen):
                 continue
-            if e.get("kind") in self.kinds:
+            own = closed_by_session.get(str(e.get("ref") or "").split(" ")[0]) if e.get("kind") == "agent.needs_you" else None
+            at_dt = parse_iso(at)
+            if own and at_dt and 0 <= (at_dt - own).total_seconds() <= 600:
+                pass
+            elif e.get("kind") in self.kinds:
                 news.append("EVENT %s %s" % (e.get("kind"), e.get("ref") or ""))
             if at > cur:
                 cur, seen = at, set()
@@ -532,23 +629,85 @@ class Wake:
         return news
 
     # -- what the owner sees, with no model --
+    def record_tasks(self):
+        """{task id: registry entry} from the project record (docs/project/registry.json or record_dir)."""
+        docs = load_json(self.root / "docs" / "docs.json", {})
+        rec = docs.get("record_dir") if isinstance(docs, dict) else None
+        reg = load_json(self.root / (rec or "docs/project") / "registry.json", {})
+        tasks = reg.get("tasks", reg) if isinstance(reg, dict) else reg
+        items = tasks if isinstance(tasks, list) else [dict(id=k, **v) for k, v in (tasks or {}).items()
+                                                       if isinstance(v, dict)]
+        return {str(x["id"]): x for x in items if isinstance(x, dict) and x.get("id")}
+
     def status_text(self, news):
-        """One line: the check time, the active agents with their age, and the news count or 'ok'."""
+        """One line: time, news or ok, the agents at work (age, where, release), the releases and their phase.
+
+        17:50 ok | agent: CRSP776 28m cloud for R131 | releases: R131 join till 18:35, ci 18:35-19:05,
+        live 19:15; R136 ci 19:15-19:50, live 20:00 | task: CRSP900
+        """
         now = self.now()
         tz = self.cfg.get("tz")
         try:
             from zoneinfo import ZoneInfo
-            local = now.astimezone(ZoneInfo(tz)) if tz else now
+            zone = ZoneInfo(tz) if tz else timezone.utc
         except Exception:   # noqa: BLE001 - unknown zone: show UTC
-            local = now
-        parts = []
+            zone = timezone.utc
+        hm = lambda dt: dt.astimezone(zone).strftime("%H:%M")   # noqa: E731
+        rec = self.record_tasks()
+        rel_of = lambda t: rec.get(t, {}).get("release") or rec.get(str(rec.get(t, {}).get("rides")), {}).get("release")  # noqa: E731
+        agents, releases, tasks, short = [], [], [], []
         for task in sorted(self._act):
-            starts = [parse_iso(r.get("started")) for r in self._act[task].get("rows") or []]
-            starts = [x for x in starts if x]
-            parts.append("%s %dm" % (task, (now - max(starts)).total_seconds() // 60) if starts else task)
-        shown = ", ".join(parts[:5]) + (" +%d" % (len(parts) - 5) if len(parts) > 5 else "")
-        head = "%s %s" % (local.strftime("%H:%M"), ("%d news: %s" % (len(news), news[0])) if news else "ok")
-        return "%s | %d agents%s" % (head, len(parts), (": " + shown) if shown else "")
+            rows = self._act[task].get("rows") or []
+            entry = rec.get(task, {})
+            if rows:
+                starts = [x for x in (parse_iso(r.get("started")) for r in rows) if x]
+                age = " %dm" % ((now - max(starts)).total_seconds() // 60) if starts else ""
+                where = rows[-1].get("where") or ""
+                rel = rel_of(task)
+                agents.append("%s%s%s%s" % (task, age, " " + where if where else "",
+                                            " for R%s" % rel if rel else ""))
+            elif entry.get("release"):
+                name = "R%s" % entry["release"]
+                phases = [(p.get("name"), parse_iso(p.get("start")), parse_iso(p.get("end")))
+                          for p in entry.get("phases") or [] if isinstance(p, dict)]
+                phases = [p for p in phases if p[1] and p[2]]
+                cur = next((p for p in phases if p[1] <= now < p[2]), None)
+                nxt = next((p for p in phases if now < p[1]), None)
+                # The phase now (or next), then the CI window when it is still ahead, then when it goes live.
+                ci = next((p for p in phases if p[0] == "ci" and now < p[2]), None)
+                tail = ""
+                if ci and ci is not cur and ci is not nxt:
+                    tail += ", ci %s-%s" % (hm(ci[1]), hm(ci[2]))
+                if phases and now < phases[-1][2]:
+                    tail += ", live %s" % hm(phases[-1][2])
+                tag = "R%s" % entry["release"]
+                if cur:
+                    short.append("%s %s till %s" % (tag, cur[0], hm(cur[2])))
+                elif nxt:
+                    short.append("%s %s %s-%s" % (tag, nxt[0], hm(nxt[1]), hm(nxt[2])))
+                if cur:
+                    releases.append("%s %s till %s%s" % (name, cur[0], hm(cur[2]), tail))
+                elif nxt:
+                    releases.append("%s %s %s-%s%s" % (name, nxt[0], hm(nxt[1]), hm(nxt[2]), tail))
+                elif phases:
+                    releases.append("%s past %s" % (name, hm(phases[-1][2])))
+                else:
+                    releases.append(name)
+            else:
+                tasks.append(task)
+        head = "%s %s" % (hm(now), ("%d news: %s" % (len(news), news[0])) if news else "ok")
+        cut = lambda xs: "; ".join(xs[:5]) + (" +%d" % (len(xs) - 5) if len(xs) > 5 else "")   # noqa: E731
+        parts = [head, ("agent%s: %s" % ("" if len(agents) == 1 else "s", cut(agents))) if agents else "no agents"]
+        if releases:
+            parts.append("release%s: %s" % ("" if len(releases) == 1 else "s", cut(releases)))
+        if tasks:
+            parts.append("task%s: %s" % ("" if len(tasks) == 1 else "s", cut(tasks)))
+        # The status line's summary, at most SHORT_MAX characters: time, ok or news count, each release's phase.
+        brief = "%s %s" % (hm(now), ("%d news" % len(news)) if news else "ok")
+        rest = "; ".join(short) or ("%d agent%s" % (len(agents), "" if len(agents) == 1 else "s") if agents else "idle")
+        brief = "%s | %s" % (brief, rest)
+        self.short_line = brief if len(brief) <= SHORT_MAX else brief[:SHORT_MAX - 1] + "…"
+        return " | ".join(parts)
 
     def write_status(self, news):
         line = self.status_text(news)
@@ -557,6 +716,8 @@ class Wake:
             tmp = self.status_path.with_suffix(".tmp")
             tmp.write_text(line + "\n", encoding="utf-8")
             os.replace(tmp, self.status_path)
+            short = self.status_path.with_name("wake-status-short.txt")
+            short.write_text(getattr(self, "short_line", line[:SHORT_MAX]) + "\n", encoding="utf-8")
             log = self.status_path.with_suffix(".log")
             old = log.read_text(encoding="utf-8").splitlines()[-499:] if log.exists() else []
             log.write_text("\n".join(old + [line] + ["  " + n for n in news]) + "\n", encoding="utf-8")
@@ -605,6 +766,7 @@ def main(argv=None) -> int:
     ap.add_argument("--every", type=int, help="seconds between checks (default wake.every_s, else 300)")
     ap.add_argument("--quiet-min", type=float, help="minutes without a push that count as ended (default 20)")
     ap.add_argument("--forever", action="store_true", help="print each batch and keep going (for a monitor)")
+    ap.add_argument("--status", action="store_true", help="print the whole status in one line and exit (no check)")
     ap.add_argument("--once", action="store_true", help="one check, print, exit")
     ap.add_argument("--seed", action="store_true", help="record what is on origin now, print nothing, exit")
     ap.add_argument("--no-takeover", action="store_true", help="never run a watcher pass")
@@ -618,6 +780,9 @@ def main(argv=None) -> int:
         w.every = args.every
     if args.quiet_min:
         w.quiet_min = args.quiet_min
+    if args.status:
+        print(w.status_one_line())
+        return 0
     if args.seed:
         w.first = True
         w.tick()

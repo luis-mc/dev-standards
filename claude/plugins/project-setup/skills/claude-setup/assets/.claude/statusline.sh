@@ -142,12 +142,15 @@ fi
 # --- 5. Delivery watcher's last check ---------------------------------------
 wake_dir="${CLAUDE_PROJECT_DIR:-$(pwd)}"
 wake_file="$wake_dir/.delivery/state/wake-status.txt"
+# The 50-character summary delivery_wake.py writes beside the full line (the Watcher pane shows the full one).
+wake_short="$wake_dir/.delivery/state/wake-status-short.txt"
+[ -f "$wake_short" ] && wake_file="$wake_short"
 if [ -f "$wake_file" ]; then
-  wake_line=$(head -c 160 "$wake_file" | head -1)
+  wake_line=$(head -1 "$wake_file" | cut -c1-60)
   wake_age=$(( $(date +%s) - $(date -r "$wake_file" +%s 2>/dev/null || echo 0) ))
   if [ "$wake_age" -gt 900 ]; then
     segments+=("${RED}watcher stopped $((wake_age / 60))m ago${RESET}")
-  elif printf '%s' "$wake_line" | grep -q ' news: '; then
+  elif printf '%s' "$wake_line" | grep -q ' news'; then
     segments+=("${YELLOW}${wake_line}${RESET}")
   else
     segments+=("${GREEN}${wake_line}${RESET}")

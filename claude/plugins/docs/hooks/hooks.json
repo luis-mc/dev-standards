@@ -83,5 +83,8 @@
         ]
       }
     ]
-  }
+  },
+  "modules": [
+    "./full-progress-publisher.ts"
+  ]
 }

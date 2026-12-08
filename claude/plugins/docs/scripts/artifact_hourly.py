@@ -12,7 +12,7 @@ import os
 import re
 from datetime import datetime, timedelta, timezone
 
-STALE_MINUTES = 60      # R9.8: Full Progress is published at least this often while a project is live
+STALE_MINUTES = 1440    # R9.8 (DL460): the fail-safe publishes at least this often while work is open; a changed record is published by pending long before
 SETTLE_DEFAULT = 60     # R9.13 (AR72): seconds the record must be quiet, and Full Progress unpublished, before a publish is asked for
 FAR_PAST = timedelta(days=42)   # F25
 OPEN_STATUSES = ('Running', 'Waiting', 'To do', 'Needs you', 'On hold')
