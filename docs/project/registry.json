@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-08T18:37+00:00",
+  "updated": "2026-12-08T18:52+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -9881,14 +9881,14 @@
       "started": "2026-12-08T17:55+00:00",
       "pr": 343,
       "ci_runs": {
-        "fetched_at": "2026-12-08T18:37+00:00",
+        "fetched_at": "2026-12-08T18:52+00:00",
         "runs": [
           {
             "name": "secret-scan",
             "state": "passed",
-            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48131129625",
-            "created": "2026-12-08T18:31:00Z",
-            "updated": "2026-12-08T18:31:23Z",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48134531730",
+            "created": "2026-12-08T18:48:07Z",
+            "updated": "2026-12-08T18:48:25Z",
             "branch": "DL461-integration",
             "event": "pull_request",
             "kind": "pr"
@@ -9896,9 +9896,9 @@
           {
             "name": "spec-lint",
             "state": "failed",
-            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48131129605",
-            "created": "2026-12-08T18:31:00Z",
-            "updated": "2026-12-08T18:36:15Z",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48134531810",
+            "created": "2026-12-08T18:48:07Z",
+            "updated": "2026-12-08T18:52:48Z",
             "branch": "DL461-integration",
             "event": "pull_request",
             "kind": "pr"
@@ -9940,7 +9940,7 @@
       "item": "Release: tracker gap",
       "detail": "RELEASE-229: luismc-docs, --release none and merge-into",
       "expected": "08 Dec ~20:15",
-      "changed": "2026-12-08T18:34+00:00",
+      "changed": "2026-12-08T18:48+00:00",
       "expected_basis": "build 45 min, ready-PR CI 30 min",
       "release": 229,
       "phases": [
@@ -9965,7 +9965,33 @@
           "end": "2026-12-08T20:15+00:00"
         }
       ],
-      "started": "2026-12-08T18:45+00:00"
+      "started": "2026-12-08T18:45+00:00",
+      "pr": 344,
+      "ci_runs": {
+        "fetched_at": "2026-12-08T18:52+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "running",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48134649210",
+            "created": "2026-12-08T18:48:43Z",
+            "updated": "2026-12-08T18:49:00Z",
+            "branch": "DL464-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/48134649388",
+            "created": "2026-12-08T18:48:43Z",
+            "updated": "2026-12-08T18:49:03Z",
+            "branch": "DL464-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          }
+        ]
+      }
     },
     {
       "id": "DL465",
@@ -9978,6 +10004,57 @@
       "changed": "2026-12-08T18:34+00:00",
       "expected_basis": "build and tests 45 min",
       "rides": "DL464",
+      "started": "2026-12-08T18:46+00:00"
+    },
+    {
+      "id": "DL466",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Running",
+      "item": "Release: token plan, part 2",
+      "detail": "RELEASE-230: delivery and docs patch, smaller static text and no cleanup/smoke blocks",
+      "expected": "08 Dec ~20:50",
+      "changed": "2026-12-08T18:41+00:00",
+      "expected_basis": "build 45 min, waits on RELEASE-229 CI",
+      "release": 230,
+      "phases": [
+        {
+          "name": "agents",
+          "start": "2026-12-08T18:45+00:00",
+          "end": "2026-12-08T19:30+00:00"
+        },
+        {
+          "name": "join",
+          "start": "2026-12-08T19:30+00:00",
+          "end": "2026-12-08T19:40+00:00"
+        },
+        {
+          "name": "ci",
+          "start": "2026-12-08T20:15+00:00",
+          "end": "2026-12-08T20:45+00:00"
+        },
+        {
+          "name": "merge",
+          "start": "2026-12-08T20:45+00:00",
+          "end": "2026-12-08T20:50+00:00"
+        }
+      ],
+      "release_waits_on": [
+        "DL464"
+      ],
+      "started": "2026-12-08T18:45+00:00"
+    },
+    {
+      "id": "DL467",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Running",
+      "item": "Token plan part 2: cleanup, smoke, static text",
+      "detail": "Watcher records cleanup and smoke; one-line docs SessionStart; short skill descriptions; no duplicate rule text",
+      "expected": "08 Dec ~19:30",
+      "changed": "2026-12-08T18:41+00:00",
+      "expected_basis": "build and tests 45 min",
+      "rides": "DL466",
       "started": "2026-12-08T18:46+00:00"
     },
     {

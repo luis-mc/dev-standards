@@ -971,21 +971,23 @@ details.status-fold.release-group > summary { color: var(--ink); }
 <div class="layout"><nav aria-label="Contents" class="contents"><button class="contents-toggle" id="contents-toggle" type="button" aria-expanded="true" aria-controls="contents-links"><span class="contents-toggle-icon" aria-hidden="true">&lsaquo;</span><span class="contents-toggle-label">Hide contents</span></button><div class="contents-title">Contents</div><div class="contents-links" id="contents-links"><a href="#s0"><b>0</b>Status and checklist</a><a href="#s1"><b>1</b>What and why</a><a href="#s2"><b>2</b>The plan (rewritten prompt)</a><a href="#s3"><b>3</b>Decisions</a><a href="#s4"><b>4</b>History</a></div><button class="theme-toggle" id="theme-toggle" type="button">Light / dark</button></nav><main>
 <header class="artifact-header"><span class="gen-badge" data-gen-state="latest">luismc-docs 2.39.0 <span class="gen-flag gen-latest">latest</span></span><div class="artifact-kind">Feature artifact &middot; dev-standards</div><h1>Feature: Delivery speed</h1><p>Each delivery layer does only its share, so a finished change goes live sooner</p><div class="artifact-meta">dev-standards &middot; feature artifact</div></header>
 <section id="s0"><h2><span class="section-number">&sect; 0</span>Status and checklist</h2>
-<p class="last-update">Last update: <time datetime="2026-12-08T18:37+00:00">08 Dec 18:37</time> (Lisbon)</p>
-<p class="full-progress-published">Full Progress published: <a href="https://claude.ai/artifact/Niw1dVxGJczpzPrnyg2arv">08 Dec 18:37</a> (Lisbon)</p>
+<p class="last-update">Last update: <time datetime="2026-12-08T18:52+00:00">08 Dec 18:52</time> (Lisbon)</p>
+<p class="full-progress-published">Full Progress published: <a href="https://claude.ai/artifact/Niw1dVxGJczpzPrnyg2arv">08 Dec 18:53</a> (Lisbon)</p>
 <p class="lede">Live: RELEASE-156 (luismc-delivery 1.51.0, 20 Nov): red release runs finish, rerun narrowing for every test job, test guardrails G1-G7. Waiting: DL346-DL348 on the new pool (about 23 Nov); then DL349.</p>
 <div class="at-a-glance">
 <details class="glance-group glance-you" data-glance="you" open><summary><span class="glance-label">Needs you</span><span class="fold-count">0 tasks</span></summary>
 <p class="glance-none">Nothing needs you.</p>
 </details>
-<details class="glance-group glance-running" data-glance="running" open><summary><span class="glance-label">Running now</span><span class="fold-count">6 tasks</span></summary>
+<details class="glance-group glance-running" data-glance="running" open><summary><span class="glance-label">Running now</span><span class="fold-count">8 tasks</span></summary>
 <ul>
 <li data-glance-task="DL460"><span class="task-id">DL460</span>Token plan: no model turn when nothing changed <span class="glance-expected">08 Dec ~18:20</span><span class="glance-basis">build and tests 25 min</span></li>
 <li data-glance-task="DL462"><span class="task-id">DL462</span>Join: peer cloud reader, status line, publisher module <span class="glance-expected">08 Dec ~18:45</span><span class="glance-basis">review and join 25 min</span></li>
 <li data-glance-task="DL463"><span class="task-id">DL463</span>Ship the Full Progress publisher module in luismc-docs <span class="glance-expected">08 Dec ~18:45</span><span class="glance-basis">review, hook rule, tests 25 min</span></li>
 <li data-glance-task="DL461"><span class="task-id">DL461</span><span class="release-name">RELEASE-228</span>Release: token plan <span class="glance-expected">08 Dec ~19:05</span><span class="glance-basis">build 25 min, ready-PR CI 30 min</span></li>
 <li data-glance-task="DL465"><span class="task-id">DL465</span>Tracker: --release none and merge-into <span class="glance-expected">08 Dec ~19:30</span><span class="glance-basis">build and tests 45 min</span></li>
+<li data-glance-task="DL467"><span class="task-id">DL467</span>Token plan part 2: cleanup, smoke, static text <span class="glance-expected">08 Dec ~19:30</span><span class="glance-basis">build and tests 45 min</span></li>
 <li data-glance-task="DL464"><span class="task-id">DL464</span><span class="release-name">RELEASE-229</span>Release: tracker gap <span class="glance-expected">08 Dec ~20:15</span><span class="glance-basis">build 45 min, ready-PR CI 30 min</span></li>
+<li data-glance-task="DL466"><span class="task-id">DL466</span><span class="release-name">RELEASE-230</span>Release: token plan, part 2 <span class="glance-expected">08 Dec ~20:50</span><span class="glance-basis">build 45 min, waits on RELEASE-229 CI</span></li>
 </ul>
 </details>
 <details class="glance-group glance-live" data-glance="live"><summary><span class="glance-label">Live in the last 24 hours</span><span class="fold-count">4 tasks</span></summary>
@@ -997,16 +999,18 @@ details.status-fold.release-group > summary { color: var(--ink); }
 </ul>
 </details>
 </div>
-<div class="status-count-tiles"><div class="status-count-tile status-live"><div class="count">443</div><div class="label">tasks live</div></div><div class="status-count-tile status-running"><div class="count">6</div><div class="label">tasks running</div></div><div class="status-count-tile status-dropped"><div class="count">16</div><div class="label">tasks dropped</div></div></div>
+<div class="status-count-tiles"><div class="status-count-tile status-live"><div class="count">443</div><div class="label">tasks live</div></div><div class="status-count-tile status-running"><div class="count">8</div><div class="label">tasks running</div></div><div class="status-count-tile status-dropped"><div class="count">16</div><div class="label">tasks dropped</div></div></div>
 <p class="note">Key: <span class="status-chip status-live">Live</span> · <span class="status-chip status-built">Built</span> · <span class="status-chip status-running">Running</span> · <span class="status-chip status-needs-you">Needs you</span> · <span class="status-chip status-waiting">Waiting</span> · <span class="status-chip status-to-do">To do</span> · <span class="status-chip status-on-hold">On hold</span> · <span class="status-chip status-failed">Failed</span> · <span class="status-chip status-dropped">Dropped</span>. Times are Lisbon time; each estimate names what sets it.</p>
-<details class="status-fold" data-group="now" open><summary><strong>Running now and next</strong><span class="fold-count">6 tasks</span></summary>
+<details class="status-fold" data-group="now" open><summary><strong>Running now and next</strong><span class="fold-count">8 tasks</span></summary>
 <div class="table-scroll"><table class="status-checklist"><colgroup><col class="col-status"><col class="col-item"><col class="col-detail"><col class="col-expected"></colgroup><thead><tr><th>Status</th><th>Item</th><th>Detail</th><th>Expected (Lisbon)</th></tr></thead><tbody>
 <tr data-task="DL460"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL460</span>Token plan: no model turn when nothing changed<span class="release-line"><span class="release-name">RELEASE-228</span></span></td><td>Script does the hourly work; Stop hook never forces no-news turns; one-call status</td><td>08 Dec ~18:20<span class="expected-basis">build and tests 25 min</span></td></tr>
 <tr data-task="DL462"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL462</span>Join: peer cloud reader, status line, publisher module<span class="release-line"><span class="release-name">RELEASE-228</span></span></td><td>Review and join the peer&#x27;s wake-cloud branch</td><td>08 Dec ~18:45<span class="expected-basis">review and join 25 min</span></td></tr>
 <tr data-task="DL463"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL463</span>Ship the Full Progress publisher module in luismc-docs<span class="release-line"><span class="release-name">RELEASE-228</span></span></td><td>Publish by code; Stop hook quiet while the publisher log is fresh</td><td>08 Dec ~18:45<span class="expected-basis">review, hook rule, tests 25 min</span></td></tr>
 <tr data-task="DL461"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL461</span><span class="release-name">RELEASE-228</span>Release: token plan</td><td>RELEASE-228: delivery and docs patch, no model turn when nothing changed</td><td>08 Dec ~19:05<span class="expected-basis">build 25 min, ready-PR CI 30 min</span></td></tr>
 <tr data-task="DL465"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL465</span>Tracker: --release none and merge-into<span class="release-line"><span class="release-name">RELEASE-229</span></span></td><td>Remove a release number; move riders when a release is merged into another</td><td>08 Dec ~19:30<span class="expected-basis">build and tests 45 min</span></td></tr>
+<tr data-task="DL467"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL467</span>Token plan part 2: cleanup, smoke, static text<span class="release-line"><span class="release-name">RELEASE-230</span></span></td><td>Watcher records cleanup and smoke; one-line docs SessionStart; short skill descriptions; no duplicate rule text</td><td>08 Dec ~19:30<span class="expected-basis">build and tests 45 min</span></td></tr>
 <tr data-task="DL464"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL464</span><span class="release-name">RELEASE-229</span>Release: tracker gap</td><td>RELEASE-229: luismc-docs, --release none and merge-into</td><td>08 Dec ~20:15<span class="expected-basis">build 45 min, ready-PR CI 30 min</span></td></tr>
+<tr data-task="DL466"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL466</span><span class="release-name">RELEASE-230</span>Release: token plan, part 2</td><td>RELEASE-230: delivery and docs patch, smaller static text and no cleanup/smoke blocks</td><td>08 Dec ~20:50<span class="expected-basis">build 45 min, waits on RELEASE-229 CI</span></td></tr>
 </tbody></table></div>
 </details>
 <details class="status-fold" data-group="built"><summary><strong>Live or built</strong><span class="fold-count">459 tasks</span></summary>
@@ -1505,6 +1509,21 @@ details.status-fold.release-group > summary { color: var(--ink); }
 </section>
 <section id="s3"><h2><span class="section-number">&sect; 3</span>Decisions</h2>
 <div class="decision-list">
+<article class="decision decision-decided" data-decision="D417">
+<h3 class="decision-head"><span class="decision-id">D417</span> <span class="decision-question">Build the remaining token plan items (watcher records cleanup and smoke, one-line docs SessionStart, shorter skill descriptions, no duplicate rule text)?</span></h3>
+<p class="decision-meta">Asked 08 Dec · Decided 08 Dec · Task DL467</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Build them</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 08 Dec</span></div>
+<p class="decision-summary">Small release after RELEASE-229</p>
+<blockquote class="decision-words">&ldquo;build the remaining token plan items&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Not now</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Keep the report only</p>
+</div>
+</div>
+</article>
 <article class="decision decision-decided" data-decision="D416">
 <h3 class="decision-head"><span class="decision-id">D416</span> <span class="decision-question">Fix the luismc-docs tracker gap: remove a release number and merge one release into another?</span></h3>
 <p class="decision-meta">Asked 08 Dec · Decided 08 Dec · Task DL465</p>
