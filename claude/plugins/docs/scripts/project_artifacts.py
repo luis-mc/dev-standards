@@ -1744,7 +1744,7 @@ def cmd_feature_new(args):
 
 
 DROPPED_REASON_MAX = 80      # R5.49: longest `dropped_reason`
-PHASE_NAMES = ('agents', 'join', 'ci', 'fix', 'merge')       # R5.40
+PHASE_NAMES = ('agents', 'join', 'ci', 'fix', 'merge', 'install')       # R5.40, R5.50 (install: merge, tag and self-update)
 REPEAT_PHASES = ('ci', 'fix')      # R5.40: a red CI and its fix round may come again; the others once
 _PHASE_NUM_RE = re.compile(r'^([a-z]+?)([2-9]|[1-9]\d+)$')
 

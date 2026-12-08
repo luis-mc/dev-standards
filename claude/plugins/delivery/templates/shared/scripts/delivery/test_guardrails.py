@@ -29,6 +29,7 @@ import argparse
 import json
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -55,6 +56,22 @@ CMD_EXT = {".yml", ".yaml", ".json", ".sh", ".toml", ".ini", ".cfg", ".txt", ".m
 DEFAULT_BRANCHES = ("main", "master")
 
 
+def drop_ignored(root: Path, files: list[str]) -> list[str]:
+    """DL481: the files git ignores are not the project's; drop them. A tracked file is never dropped. Outside a
+    git work tree, or when git cannot run, the list is returned as it is."""
+    if not files:
+        return files
+    try:
+        r = subprocess.run(["git", "-C", str(root), "check-ignore", "--stdin", "-z"],
+                           input="\0".join(files) + "\0", capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        return files
+    if r.returncode not in (0, 1):
+        return files
+    ignored = set(x for x in r.stdout.split("\0") if x)
+    return [f for f in files if f not in ignored]
+
+
 class Repo:
     """One walk of the tree; file text is read once and cached."""
 
@@ -67,6 +84,7 @@ class Repo:
             for n in sorted(names):
                 p = Path(dirpath, n)
                 self.files.append(p.relative_to(root).as_posix())
+        self.files = drop_ignored(root, self.files)
 
     def text(self, rel: str) -> str:
         if rel not in self._text:
