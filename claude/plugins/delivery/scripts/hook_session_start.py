@@ -326,8 +326,11 @@ def main():
     if catch:
         parts.append('Catch-up (merged on GitHub, open in the ledger):')
         parts += ['- ' + c for c in catch]
-    parts.append('Keep an hourly check-in: create an hourly cron at the start of the session that checks the '
-                 'ledger, the running agents and Full Progress (published at least hourly while work is open).')
+    wake = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'delivery_wake.py')
+    parts.append('Watch agents and CI with no model: start `python3 "%s"` with run_in_background now, and again after '
+                 'each wake. It checks every 5 minutes (wake.every_s) and exits with one line per change: a verdict, '
+                 'a quiet branch, an agent with no push, CI on a pull request, a ledger event. Create no cron or loop '
+                 'for check-ins. Publish Full Progress when you act on a wake.' % wake)
     try:
         H.C.load_tz(cfg.get('tz') or 'UTC')
     except ValueError as exc:
