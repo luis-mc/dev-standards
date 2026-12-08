@@ -128,9 +128,10 @@ class RunningIdle(unittest.TestCase):
         (Path(self.root) / ".delivery" / "ledger.json").write_text(json.dumps({"schema": 1}))
         p = subprocess.run([sys.executable, str(SCRIPTS / "hook_stop.py")], input=json.dumps({"cwd": str(self.root)}),
                            capture_output=True, text=True)
-        out = json.loads(p.stdout)
-        self.assertNotIn("decision", out)
-        self.assertIn("DS1 is Running but no agent", out["systemMessage"])
+        self.assertEqual(p.stdout.strip(), "")        # DL475: no block, no model text
+        n = subprocess.run([sys.executable, str(SCRIPTS / "hook_prompt_notes.py")], input=json.dumps({"cwd": str(self.root)}),
+                           capture_output=True, text=True)
+        self.assertIn("DS1 Running with no agent", json.loads(n.stdout)["systemMessage"])
 
 
 if __name__ == "__main__":

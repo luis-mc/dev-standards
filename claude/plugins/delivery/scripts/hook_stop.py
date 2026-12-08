@@ -593,6 +593,39 @@ def check_fold(ledger):
 
 
 WARN_ONLY = ('DL-124',)
+# DL-31, DL-64 and DL-124 are wording or bookkeeping notes: they never block and never cost a model turn. They go
+# to the hook state and hook_prompt_notes.py says them as one line at the owner's next prompt (DL475).
+NOTE_RULES = {'DL-31': 'an ETA needs a clock time and its dependency, no "tomorrow"',
+              'DL-64': 'say RELEASE-n, not a train or branch label',
+              'DL-124': 'Running with no agent'}
+NOTES_SLOT = 'notes'
+
+
+def note_line(found):
+    """One short line from the findings of the note rules, or ''."""
+    seen, parts = set(), []
+    for k, _ in found:
+        rule, _, ident = k.partition(':')
+        if rule not in NOTE_RULES:
+            continue
+        item = rule + ' ' + NOTE_RULES[rule]
+        if rule == 'DL-124':
+            item = 'DL-124 %s Running with no agent' % ident
+        if item not in seen:
+            seen.add(item)
+            parts.append(item)
+    return '; '.join(parts)
+
+
+def save_notes(root, line):
+    """Keep the note line in the hook state (replaced at every Stop, so a fixed finding disappears)."""
+    state = H.read_state(root)
+    if not line and NOTES_SLOT not in state:
+        return
+    state.pop(NOTES_SLOT, None)
+    if line:
+        state[NOTES_SLOT] = line
+    H.write_state(root, state)
 
 
 def check_running_idle(root, ledger, cfg):
@@ -707,6 +740,8 @@ def main():
     cfg = H.load_config(root)
     found = findings(root, data, cfg)
     sid = str(data.get('session_id') or 'default')
+    save_notes(root, note_line(found))
+    found = [(k, m) for k, m in found if k.split(':')[0] not in NOTE_RULES]    # DL475: said at the next prompt
     warns = [m for k, m in found if k.split(':')[0] in WARN_ONLY]       # DS267: said, never blocking
     once = (MANUAL_PREFIX, FOLD_PREFIX)
     warns += [m for k, m in found if k.startswith(once) and first_warning(root, sid, k)]

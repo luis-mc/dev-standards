@@ -9,7 +9,7 @@
 | Feature | Apps | Topics | Status | Version | Last verified |
 |---|---|---|---|---|---|
 | [Architect agent (luismc-agents)](agents/spec.md) | luismc-agents | audits, models | live | 0.1.4 | 2026-11-29 |
-| [Model and effort profiles](models/spec.md) | luismc-project-setup, luismc-agents | models | live | 0.5.5 | 2026-11-29 |
+| [Model and effort profiles](models/spec.md) | luismc-project-setup, luismc-agents | models | live | 0.5.5 | 2026-12-08 |
 
 ### luismc-audits
 
@@ -40,7 +40,7 @@
 |---|---|---|---|---|---|
 | [Delivery guard rails](delivery/spec.md) | luismc-delivery, luismc-project-setup | delivery, hooks, ci | live | 0.62.2 | 2026-12-08 |
 | [Delivery speed](delivery-speed/spec.md) | luismc-delivery, luismc-project-setup | delivery, ci | live | 0.21.5 | 2026-12-08 |
-| [Model and effort profiles](models/spec.md) | luismc-project-setup, luismc-agents | models | live | 0.5.5 | 2026-11-29 |
+| [Model and effort profiles](models/spec.md) | luismc-project-setup, luismc-agents | models | live | 0.5.5 | 2026-12-08 |
 | [Project setup (luismc-project-setup)](project-setup/spec.md) | luismc-project-setup | stack, auth, delivery, models, testing, ci | live | 0.22.3 | 2026-12-08 |
 | [Transcript folds](transcript-folds/spec.md) | luismc-transcript-folds, luismc-project-setup | transcripts | live | 0.4.2 | 2026-11-29 |
 
@@ -109,7 +109,7 @@
 |---|---|---|---|---|---|
 | [Architect agent (luismc-agents)](agents/spec.md) | luismc-agents | audits, models | live | 0.1.4 | 2026-11-29 |
 | [Audit skills (luismc-audits)](audits/spec.md) | luismc-audits | audits, models | live | 0.1.5 | 2026-11-29 |
-| [Model and effort profiles](models/spec.md) | luismc-project-setup, luismc-agents | models | live | 0.5.5 | 2026-11-29 |
+| [Model and effort profiles](models/spec.md) | luismc-project-setup, luismc-agents | models | live | 0.5.5 | 2026-12-08 |
 | [Project setup (luismc-project-setup)](project-setup/spec.md) | luismc-project-setup | stack, auth, delivery, models, testing, ci | live | 0.22.3 | 2026-12-08 |
 
 ### specs
@@ -150,7 +150,7 @@
 | [Delivery speed](delivery-speed/spec.md) | luismc-delivery, luismc-project-setup | delivery, ci | live | 0.21.5 | 2026-12-08 |
 | [Documentation standard plugin (luismc-docs)](docs/spec.md) | luismc-docs | docs, hooks | live | 1.21.5 | 2026-12-08 |
 | [Install, update and remove](lifecycle/spec.md) | luismc-docs, luismc-delivery | delivery, docs, testing | live | 0.5.1 | 2026-11-29 |
-| [Model and effort profiles](models/spec.md) | luismc-project-setup, luismc-agents | models | live | 0.5.5 | 2026-11-29 |
+| [Model and effort profiles](models/spec.md) | luismc-project-setup, luismc-agents | models | live | 0.5.5 | 2026-12-08 |
 | [Project artifacts](artifacts/spec.md) | luismc-docs | artifacts | live | 0.30.2 | 2026-12-08 |
 | [Project setup (luismc-project-setup)](project-setup/spec.md) | luismc-project-setup | stack, auth, delivery, models, testing, ci | live | 0.22.3 | 2026-12-08 |
 | [Spec authoring and checking (luismc-docs)](specs/spec.md) | luismc-docs | specs | live | 0.2.5 | 2026-12-08 |
