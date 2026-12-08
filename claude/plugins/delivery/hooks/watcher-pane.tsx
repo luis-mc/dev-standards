@@ -11,7 +11,7 @@ const LOG = '.delivery/state/wake-status.log'
 const KEEP = 300
 const EVERY_MS = 15000
 const PANE_BG = '#141414' // darker than the chat, so the pane reads as its own column
-const OK_GREEN = '#16c60c' // Windows Terminal's bright green (Campbell): readable on the dark pane
+const OK_GREEN = '#13a10e' // the terminal's own green (Windows Terminal Campbell ANSI 32), as the status line draws it
 
 const entries = atom({ plugin: 'luismc-delivery', key: 'entries' } as const, [], { shape: 'entries-1' })
 const error = atom({ plugin: 'luismc-delivery', key: 'error' } as const, '')
