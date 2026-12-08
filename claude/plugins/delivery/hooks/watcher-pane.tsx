@@ -84,7 +84,11 @@ export const register: Register = on => {
     } catch {
       return next(e)
     }
-    await $.command.register({ name: 'delivery-watcher', description: "Open or close the delivery watcher's pane" })
+    try {
+      await $.command.register({ name: 'delivery-watcher', description: "Open or close the delivery watcher's pane" })
+    } catch {
+      // another copy took the name: the pane still reads the log, so the readers go on
+    }
     let lastSeen = ''
     const poll = async () => {
       try {
