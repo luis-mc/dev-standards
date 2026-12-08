@@ -362,6 +362,7 @@ Ledger fields: `trains`, `agents`, `jobs`, `installs`, `publishes`, `runners`, `
 | R5.5 (questions) | `claude/plugins/delivery/tests/test_questions.py` |
 | R5.6, R5.14 | `claude/plugins/delivery/tests/test_brief_template.py`, `claude/plugins/delivery/tests/test_pre_tool.py`, `claude/plugins/delivery/tests/test_rule_tags.py` |
 | R5.7, R5.8 | `claude/plugins/delivery/tests/test_watch.py` |
+| R5.121 to R5.126 | `claude/plugins/delivery/tests/test_dl477_writer.py` |
 | R5.61 | `claude/plugins/delivery/tests/test_dl329_rust_target_link.py` |
 | R5.62 | `claude/plugins/delivery/tests/test_dl336_ci_watch_default_head.py` |
 | R5.70 | `claude/plugins/delivery/tests/test_delivery_report.py` |
@@ -648,3 +649,15 @@ Older rows are in [history.md](history.md).
 **R5.109** — Join names the missing install in a fresh worktree (DL480). With `--create`, when the worktree has `pnpm-lock.yaml` and no `node_modules`, `join.py` prints up front that `pnpm install --frozen-lockfile` is needed, because pre-push fails first with "node_modules is missing". It runs the install only when `.delivery/config.json` sets `join_pnpm_install` to `true` (default `false`, in `references/config-schema.json`). Proof: `claude/plugins/delivery/tests/test_dl480_join_carry.py`.
 
 **R5.120** — The test guardrails skip gitignored paths (DL481). `test_guardrails.py` drops every file that `git check-ignore` reports from its scan, so a tool folder such as `.dev-standards-tools/` adds no false breaks. A tracked file is never dropped. Outside a git work tree, or when git cannot run, the scan keeps every file. Real breaks are still reported. Proof: `claude/plugins/delivery/tests/test_dl481_guardrails_ignored.py`.
+
+**R5.121** — One writer per repo (DL477). `delivery_wake.py --writer` runs forever. It takes `.delivery/state/writer.lock` (`pid`, `at`, `version`) and refreshes it each cycle. A second writer sees a live lock and exits 0 with no output. A lock is stale when its process is gone or it is older than 3 times the check interval; the next writer takes it over. Each cycle does one check and writes the pane files, but adds a line to `wake-status.log` only when the status changed (the time aside), news came, or 5 minutes passed. `--once` takes the same lock for its one cycle.
+
+**R5.122** — Events and read marks (DL477). The writer appends every news item to `.delivery/state/events.jsonl`, one JSON object per line: `seq` (from 1, +1 each), `at`, `kind` (`verdict`, `ci_red`, `ci_green`, `no_push`, `quiet`, `needs_you`, `merged`, `other`), `wake` and `text`. `wake` is true for every kind except `merged` and `other`. The writer never marks an event as told. `--read-events --session ID` prints the wake events after the session's mark in `.delivery/state/marks/<session>.json` (up to 20, oldest first, one JSON object per line) and moves the mark. `--catchup --session ID` prints the last 10 wake events for a session with no mark and sets the mark.
+
+**R5.123** — Claims and the wake loop (DL477). `delivery_wake.py claim --seq N --session ID` records the session as the handler of event N in `.delivery/state/claims.json` (atomic replace, under a lock). It exits 0 when this call claimed it or the session already holds it, and 1 with the holder's id when another session does. `--wake --session ID` is a background command with no model: every 20 seconds it writes `.delivery/state/wake-heartbeat-<ID>`, and it exits 0 with the events as soon as `--read-events` would print some. It exits after 6 hours.
+
+**R5.124** — No false "no push" (DL477). An agent row gets a NO PUSH line only when origin has no branch named like its task (`<TASK>` or `<TASK>-...`, any case) and none named in the row's `branch` field.
+
+**R5.125** — Waiting on you in the status (DL477). When the project record has tasks with status Needs you, or Waiting with an `expected_basis` that names the owner, the first line of `wake-status.txt` and `wake-status-short.txt` carry "waiting on you: " and their ids. The short text stays within 50 characters (the label is shortened to "you: " first, then the other parts). Without a record it shows nothing.
+
+**R5.126** — Hooks start and check the wake (DL477). SessionStart tells the session to start `delivery_wake.py --wake --session <id>` with `run_in_background`, and starts the writer when no live lock exists. The Stop hook blocks the end of a turn with one line when a writer lock is live and this session's `wake-heartbeat-<id>` is missing or older than 90 seconds.

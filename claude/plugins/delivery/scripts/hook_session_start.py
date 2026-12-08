@@ -256,6 +256,27 @@ def spawn_watcher(root):
         return False
 
 
+def spawn_writer(root, cfg):
+    """DL477: start the one pane writer (delivery_wake.py --writer) when no live lock holds this repo."""
+    import subprocess
+    if os.environ.get('DELIVERY_NO_SPAWN') == '1':
+        return False
+    try:
+        import delivery_wake as W
+        if W.writer_live(root, int((cfg.get('wake') or {}).get('every_s') or W.DEFAULT_EVERY_S)):
+            return False
+        kw = {'stdin': subprocess.DEVNULL, 'stdout': subprocess.DEVNULL, 'stderr': subprocess.DEVNULL}
+        if os.name == 'nt':
+            kw['creationflags'] = 0x08000000 | 0x00000200
+        else:
+            kw['start_new_session'] = True
+        subprocess.Popen([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'delivery_wake.py'),
+                          '--root', str(root), '--writer'], **kw)
+        return True
+    except Exception:   # noqa: BLE001 - fail open
+        return False
+
+
 def restart_dead_watcher(root, ledger, at, watcher_min):
     """DP6 (D1): a watcher is dead when no delivery_watch row has a heartbeat newer than watcher_min minutes
     (default 20). A stale row whose pid still runs is a hung watcher: it is stopped by pid, never by name. Then
@@ -333,9 +354,11 @@ def main():
         parts.append('Catch-up (merged on GitHub, open in the ledger):')
         parts += ['- ' + c for c in catch]
     wake = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'delivery_wake.py')
-    parts.append('Watch with no model: run `python3 "%s"` in the background now and after each wake (one line per '
-                 'change). Status: `python3 "%s" --status`. No cron, loop or check-in turns. Publish Full Progress only '
-                 'when a wake line or the Stop hook says it changed.' % (wake, wake))
+    sid = str(data.get('session_id') or 'default')
+    parts.append('Watch with no model: run `python3 "%s" --wake --session %s` with run_in_background now and after each '
+                 'wake; it prints events. Status: `--status`. No cron, loop or check-in turns. Publish Full Progress '
+                 'only when an event or the Stop hook says it changed.' % (wake, sid))
+    spawn_writer(root, cfg)
     try:
         H.C.load_tz(cfg.get('tz') or 'UTC')
     except ValueError as exc:
