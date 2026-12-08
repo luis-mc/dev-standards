@@ -240,6 +240,10 @@ flowchart LR
 
 **R5.47** — `pending --refresh` and the content loader ignore dot-folders (such as a stray `.claude/`) inside a feature's content folder. Proof: `claude/plugins/docs/tests/test_progress_branch.py`.
 
+**R5.48** — With `progress_branch.enabled` true, the publisher module (`hooks/full-progress-publisher.ts`) runs `project_artifacts.py progress-branch --push` on its usual triggers (start, turn end, every 10 minutes, a record change), with no model. It never calls the claude-artifacts `get_artifact` or `publish_files`, and it runs no `mark-published` (the Stop hook already asks for no publish, R5.45). With the switch off, it publishes to claude.ai as before. Proof: `claude/plugins/docs/tests/test_progress_branch.py`.
+
+**R5.49** — The publisher module resolves its log, heartbeat, manifest and registry paths against the repo root (git's top level, else the nearest parent with `docs/project/registry.json` or `.git`), so a session whose working folder is a subfolder makes no stray `.claude/` folder there. Proof: `claude/plugins/docs/tests/test_progress_branch.py`.
+
 ## 6. Non-functional requirements
 
 **R6.1** — Implements ARTIFACTSPEC R4.13 (read-only git and `gh` calls only).

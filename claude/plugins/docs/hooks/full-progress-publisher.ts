@@ -9,12 +9,13 @@ import type { EngineInterface, Register } from 'claude-code'
 // (hook_stop_artifacts.py) that this module is alive, so the hook asks the model to publish only when it is not (DL463).
 
 const SERVER = 'claude-artifacts'
-const LOG = '.claude/artifacts-publish/auto-publish.log'
+const LOG_REL = '.claude/artifacts-publish/auto-publish.log'
 const EVERY_MS = 600000
 const SCRIPT = 'scripts/project_artifacts.py'
-const REGISTRY = 'docs/project/registry.json'
+const REGISTRY_REL = 'docs/project/registry.json'
+const MANIFEST_REL = 'docs/project/manifest.json'
 const WATCH_MS = 30000
-const ALIVE = '.claude/artifacts-publish/auto-publish.alive'   // touched every watch tick; the Stop hook reads its age (DL463)
+const ALIVE_REL = '.claude/artifacts-publish/auto-publish.alive'   // touched every watch tick; the Stop hook reads its age (DL463)
 
 type Pending = { key?: string; path?: string; url?: string; reason?: string }
 
@@ -29,6 +30,9 @@ let busy = false
 // and the write is not taken for a change.
 let seen = 0
 let script = ''
+// DL479: every path is resolved against the repo root, so a session in a subfolder makes no stray .claude/ there.
+let root = ''
+const at = (rel: string) => (root ? `${root}/${rel}` : rel)
 let python = ''
 
 async function log($: EngineInterface, line: string) {
@@ -36,12 +40,12 @@ async function log($: EngineInterface, line: string) {
     const stamp = new Date(await $.clock.now()).toISOString().slice(0, 19)
     let old = ''
     try {
-      old = await $.fs.read(LOG)
+      old = await $.fs.read(at(LOG_REL))
     } catch {
       old = ''
     }
     const kept = old.split('\n').filter(Boolean).slice(-199)
-    await $.fs.write(LOG, [...kept, `${stamp}Z ${line}`].join('\n') + '\n')
+    await $.fs.write(at(LOG_REL), [...kept, `${stamp}Z ${line}`].join('\n') + '\n')
   } catch {
     // logging never fails the publish
   }
@@ -66,15 +70,66 @@ async function py($: EngineInterface, args: string[]) {
 
 async function registryTime($: EngineInterface): Promise<number> {
   try {
-    const { mtimeMs } = (await $.fs.stat(REGISTRY)) as { mtimeMs?: number }
+    const { mtimeMs } = (await $.fs.stat(at(REGISTRY_REL))) as { mtimeMs?: number }
     return Number(mtimeMs ?? 0)
   } catch {
     return 0
   }
 }
 
+// The repo root: git's top level from the working folder, else the nearest parent holding docs/project/registry.json or .git.
+async function findRoot($: EngineInterface): Promise<string> {
+  try {
+    const r = await $.process.run(['git', 'rev-parse', '--show-toplevel'], { timeoutMs: 15000 })
+    const top = r.stdout.trim().split('\n')[0]?.trim()
+    if (r.exitCode === 0 && top) return top.split('\\').join('/')
+  } catch {
+    // no git: look upward below
+  }
+  let dir = ''
+  for (let i = 0; i < 12; i++) {
+    for (const mark of [REGISTRY_REL, '.git']) {
+      try {
+        await $.fs.stat(`${dir}${mark}`)
+        return dir ? dir.replace(/\/$/, '') : ''
+      } catch {
+        // not here
+      }
+    }
+    dir += '../'
+  }
+  return ''
+}
+
+// DL479 (R5.48): progress_branch.enabled in the manifest, read the way progress_branch.py reads it: true and nothing else.
+async function progressOn($: EngineInterface): Promise<boolean> {
+  try {
+    const m = JSON.parse(await $.fs.read(at(MANIFEST_REL))) as { progress_branch?: { enabled?: unknown } }
+    return m?.progress_branch?.enabled === true
+  } catch {
+    return false
+  }
+}
+
+// With the progress branch on, the page goes to the progress branch with no model and no claude.ai call (R5.48).
+// The Stop hook already asks for no publish when it is on, so there is no mark-published.
+async function pushBranch($: EngineInterface, why: string) {
+  if (busy || !script) return
+  busy = true
+  try {
+    const r = await py($, ['progress-branch', '--push'])
+    seen = await registryTime($)
+    await log($, `${why}: progress-branch --push exit ${r.exitCode}${r.exitCode ? ' ' + r.stderr.slice(0, 200) : ''}`)
+  } catch (err) {
+    await log($, `${why}: progress-branch failed: ${String(err).slice(0, 300)}`)
+  } finally {
+    busy = false
+  }
+}
+
 async function publish($: EngineInterface, why: string) {
   if (busy || !script) return
+  if (await progressOn($)) return pushBranch($, why)
   busy = true
   try {
     for (let tries = 0; tries < 3; tries++) {
@@ -118,8 +173,9 @@ async function publish($: EngineInterface, why: string) {
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
+    root = await findRoot($)
     try {
-      await $.fs.stat('docs/docs.json')
+      await $.fs.stat(at('docs/docs.json'))
     } catch {
       return next(e)
     }
@@ -135,7 +191,7 @@ export const register: Register = on => {
     // A record change publishes within about a minute: the registry's time is checked every 30 s.
     const beat = async () => {
       try {
-        await $.fs.write(ALIVE, String(await $.clock.now()))
+        await $.fs.write(at(ALIVE_REL), String(await $.clock.now()))
       } catch {
         // no heartbeat: the Stop hook then publishes itself
       }
