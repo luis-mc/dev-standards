@@ -2,6 +2,7 @@
 name: questions
 description: Full rules for asking the owner questions (Q-1 to Q-5, DL-35). Load before asking.
 model: sonnet
+effort: medium
 ---
 # Questions for the owner
 - When you require clarification, context, or feedback to execute a task, you must gather and list ALL potential clarifying questions.
