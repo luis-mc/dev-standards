@@ -9225,6 +9225,30 @@
       "chosen": "Yes, build it (Recommended)",
       "decided": "2026-12-06",
       "owner_words": "Yes, build it (Recommended)"
+    },
+    {
+      "id": "D410",
+      "question": "Ship a token-free agent wake script (delivery_wake.py) in luismc-delivery?",
+      "asked": "2026-12-08",
+      "status": "decided",
+      "task": "DS353",
+      "options": [
+        {
+          "label": "Yes, build it (Recommended)",
+          "summary": "delivery_wake.py, report status rule, SessionStart and Stop hook text, tests, spec"
+        },
+        {
+          "label": "Script and report rule only",
+          "summary": "Leave the SessionStart and Stop hook text with the hourly cron"
+        },
+        {
+          "label": "Not now",
+          "summary": "The peer keeps its own scratch script"
+        }
+      ],
+      "chosen": "Yes, build it (Recommended)",
+      "decided": "2026-12-08",
+      "owner_words": "Yes, build it (Recommended)"
     }
   ]
 }

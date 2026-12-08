@@ -377,6 +377,7 @@ Feature decisions come from each feature's `decisions.json` (and the Decisions t
 | delivery-speed | D408 | Build the same-tree CI skip after a squash merge (peer request)? | Yes, build it (Recommended) | decided | 2026-12-06 |
 | delivery-speed | D409 | Enforce in code that draft PRs run no CI and every push-to-main workflow has the same-tree gate, with a doctor check? | Yes, build it (Recommended) | decided | 2026-12-06 |
 | delivery-speed | D41 | Runner pool: Docker inside jobs? | Refuse it | decided | 2026-11-04 |
+| delivery-speed | D410 | Ship a token-free agent wake script (delivery_wake.py) in luismc-delivery? | Yes, build it (Recommended) | decided | 2026-12-08 |
 | delivery-speed | D42 | Runner pool: where do the pool's files live? | Plugin folder on the PC | decided | 2026-11-04 |
 | delivery-speed | D43 | Runner pool: how are Windows jobs handled? | Services per repo, PC slots | decided | 2026-11-04 |
 | delivery-speed | D44 | Runner pool: what happens to runners that already exist (e.g. an existing runner container)? | Delete and recreate clean | decided | 2026-11-04 |
