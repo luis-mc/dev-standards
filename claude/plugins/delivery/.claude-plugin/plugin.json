@@ -21,6 +21,5 @@
       "github.com",
       "api.github.com"
     ]
-  },
-  "types": "./types/index.d.ts"
+  }
 }

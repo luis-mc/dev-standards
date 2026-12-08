@@ -117,8 +117,5 @@
         ]
       }
     ]
-  },
-  "modules": [
-    "./watcher-pane.tsx"
-  ]
+  }
 }
