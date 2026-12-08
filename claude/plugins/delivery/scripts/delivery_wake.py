@@ -58,6 +58,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import fnmatch
+import hashlib
 import json
 import os
 import re
@@ -342,6 +343,7 @@ class Wake:
         news += self.local_logs(act)
         news += self.cloud_results(led)
         news += self.overdue_sweep()
+        news += self.progress_branch_sync()
         news += self.ci(act)
         news += self.events(led)
         self.state["checked"] = iso(self.now())
@@ -514,6 +516,51 @@ class Wake:
         if rc == 0 and moved and moved.group(1).strip() != "nothing":
             return ["OVERDUE moved to Needs you: %s" % moved.group(1).strip()[:200]]
         return []
+
+    def record_fingerprint(self):
+        """A hash of the record's registry and manifest bytes, or None when the project has no record."""
+        docs = load_json(self.root / "docs" / "docs.json", {})
+        rec = docs.get("record_dir") if isinstance(docs, dict) else None
+        base = self.root / (rec or "docs/project")
+        h = hashlib.sha256()
+        found = False
+        for name in ("registry.json", "manifest.json"):
+            try:
+                h.update((base / name).read_bytes())
+                found = True
+            except OSError:
+                pass
+        return h.hexdigest() if found else None
+
+    def progress_branch_sync(self):
+        """DL476: run `progress-branch --push` when the record changed, with no model turn.
+
+        Only where the manifest sets progress_branch.enabled to true. Quiet unless it fails (one line per new failure)."""
+        script = self.record_script()
+        if script is None:
+            return []
+        docs = load_json(self.root / "docs" / "docs.json", {})
+        rec = docs.get("record_dir") if isinstance(docs, dict) else None
+        man = load_json(self.root / (rec or "docs/project") / "manifest.json", {})
+        cfg = man.get("progress_branch") if isinstance(man, dict) else None
+        if not (isinstance(cfg, dict) and cfg.get("enabled") is True):
+            return []
+        fp = self.record_fingerprint()
+        if fp is None or fp == self.state.get("progress_fp"):
+            return []
+        last = parse_iso(self.state.get("progress_try"))
+        if self.state.get("progress_failed") and last and (self.now() - last).total_seconds() < OVERDUE_EVERY_MIN * 60:
+            return []
+        self.state["progress_try"] = iso(self.now())
+        rc, out = self.sh.run([sys.executable, str(script), "progress-branch", "--push"], cwd=str(self.root), timeout=240)
+        if rc == 0:
+            self.state["progress_fp"] = fp
+            self.state.pop("progress_failed", None)
+            return []
+        msg = (out.strip().splitlines() or ["no output"])[-1][:200]
+        again = self.state.get("progress_failed") == msg
+        self.state["progress_failed"] = msg
+        return [] if again else ["PROGRESS BRANCH not written: %s" % msg]
 
     def status_one_line(self):
         """DL460: the whole status in one line, for the session to read in one call instead of several."""
