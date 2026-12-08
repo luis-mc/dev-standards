@@ -381,6 +381,8 @@ Feature decisions come from each feature's `decisions.json` (and the Decisions t
 | delivery-speed | D411 | Fix the wake script so a cloud agent's final result and shared-branch agents wake the session? | Yes, build it (Recommended) | decided | 2026-12-08 |
 | delivery-speed | D412 | Build the token plan: no hourly model turn, no forced no-news turns, publish only on change? | Yes, build it (Recommended) | decided | 2026-12-08 |
 | delivery-speed | D413 | Review and ship the peer's wake-status branch and Watcher pane? | Ship (a) and the mod (b) | decided | 2026-12-08 |
+| delivery-speed | D414 | Ship the Full Progress publisher module (publish by code, no model turn) in luismc-docs? | Yes, ship it (Recommended) | decided | 2026-12-08 |
+| delivery-speed | D415 | Fold the peer's cloud reader, status line and agent-done fix into RELEASE-228? | Yes, fold it in (Recommended) | decided | 2026-12-08 |
 | delivery-speed | D42 | Runner pool: where do the pool's files live? | Plugin folder on the PC | decided | 2026-11-04 |
 | delivery-speed | D43 | Runner pool: how are Windows jobs handled? | Services per repo, PC slots | decided | 2026-11-04 |
 | delivery-speed | D44 | Runner pool: what happens to runners that already exist (e.g. an existing runner container)? | Delete and recreate clean | decided | 2026-11-04 |

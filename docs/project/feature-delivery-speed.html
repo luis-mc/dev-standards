@@ -971,43 +971,45 @@ details.status-fold.release-group > summary { color: var(--ink); }
 <div class="layout"><nav aria-label="Contents" class="contents"><button class="contents-toggle" id="contents-toggle" type="button" aria-expanded="true" aria-controls="contents-links"><span class="contents-toggle-icon" aria-hidden="true">&lsaquo;</span><span class="contents-toggle-label">Hide contents</span></button><div class="contents-title">Contents</div><div class="contents-links" id="contents-links"><a href="#s0"><b>0</b>Status and checklist</a><a href="#s1"><b>1</b>What and why</a><a href="#s2"><b>2</b>The plan (rewritten prompt)</a><a href="#s3"><b>3</b>Decisions</a><a href="#s4"><b>4</b>History</a></div><button class="theme-toggle" id="theme-toggle" type="button">Light / dark</button></nav><main>
 <header class="artifact-header"><span class="gen-badge" data-gen-state="latest">luismc-docs 2.39.0 <span class="gen-flag gen-latest">latest</span></span><div class="artifact-kind">Feature artifact &middot; dev-standards</div><h1>Feature: Delivery speed</h1><p>Each delivery layer does only its share, so a finished change goes live sooner</p><div class="artifact-meta">dev-standards &middot; feature artifact</div></header>
 <section id="s0"><h2><span class="section-number">&sect; 0</span>Status and checklist</h2>
-<p class="last-update">Last update: <time datetime="2026-12-08T17:45+00:00">08 Dec 17:45</time> (Lisbon)</p>
-<p class="full-progress-published">Full Progress published: <a href="https://claude.ai/artifact/Niw1dVxGJczpzPrnyg2arv">08 Dec 17:46</a> (Lisbon)</p>
+<p class="last-update">Last update: <time datetime="2026-12-08T18:32+00:00">08 Dec 18:32</time> (Lisbon)</p>
+<p class="full-progress-published">Full Progress published: <a href="https://claude.ai/artifact/Niw1dVxGJczpzPrnyg2arv">08 Dec 18:32</a> (Lisbon)</p>
 <p class="lede">Live: RELEASE-156 (luismc-delivery 1.51.0, 20 Nov): red release runs finish, rerun narrowing for every test job, test guardrails G1-G7. Waiting: DL346-DL348 on the new pool (about 23 Nov); then DL349.</p>
 <div class="at-a-glance">
 <details class="glance-group glance-you" data-glance="you" open><summary><span class="glance-label">Needs you</span><span class="fold-count">0 tasks</span></summary>
 <p class="glance-none">Nothing needs you.</p>
 </details>
-<details class="glance-group glance-running" data-glance="running" open><summary><span class="glance-label">Running now</span><span class="fold-count">3 tasks</span></summary>
+<details class="glance-group glance-running" data-glance="running" open><summary><span class="glance-label">Running now</span><span class="fold-count">4 tasks</span></summary>
 <ul>
-<li data-glance-task="DL458"><span class="task-id">DL458</span>Wake: cloud run check and shared-branch agents <span class="glance-expected">08 Dec ~17:55</span><span class="glance-basis">build and tests 25 min</span></li>
-<li data-glance-task="DL459"><span class="task-id">DL459</span>Join: peer wake status, Watcher pane, corner window <span class="glance-expected">08 Dec ~18:10</span><span class="glance-basis">review and join 20 min</span></li>
-<li data-glance-task="DL457"><span class="task-id">DL457</span><span class="release-name">RELEASE-227</span>Release: wake run check <span class="glance-expected">08 Dec ~18:40</span><span class="glance-basis">build 25 min, ready-PR CI 30 min</span></li>
+<li data-glance-task="DL460"><span class="task-id">DL460</span>Token plan: no model turn when nothing changed <span class="glance-expected">08 Dec ~18:20</span><span class="glance-basis">build and tests 25 min</span></li>
+<li data-glance-task="DL462"><span class="task-id">DL462</span>Join: peer cloud reader, status line, publisher module <span class="glance-expected">08 Dec ~18:45</span><span class="glance-basis">review and join 25 min</span></li>
+<li data-glance-task="DL463"><span class="task-id">DL463</span>Ship the Full Progress publisher module in luismc-docs <span class="glance-expected">08 Dec ~18:45</span><span class="glance-basis">review, hook rule, tests 25 min</span></li>
+<li data-glance-task="DL461"><span class="task-id">DL461</span><span class="release-name">RELEASE-228</span>Release: token plan <span class="glance-expected">08 Dec ~19:05</span><span class="glance-basis">build 25 min, ready-PR CI 30 min</span></li>
 </ul>
 </details>
-<details class="glance-group glance-waiting" data-glance="waiting" open><summary><span class="glance-label">Waiting for other work</span><span class="fold-count">1 task</span></summary>
+<details class="glance-group glance-live" data-glance="live"><summary><span class="glance-label">Live in the last 24 hours</span><span class="fold-count">4 tasks</span></summary>
 <ul>
-<li data-glance-task="DL460"><span class="task-id">DL460</span><span class="glance-dep">after RELEASE-227 merges</span> Token plan: no model turn when nothing changed <span class="glance-expected">08 Dec ~20:00</span></li>
-</ul>
-</details>
-<details class="glance-group glance-live" data-glance="live"><summary><span class="glance-label">Live in the last 24 hours</span><span class="fold-count">1 task</span></summary>
-<ul>
+<li data-glance-task="DL458"><span class="task-id">DL458</span>Wake: cloud run check and shared-branch agents</li>
+<li data-glance-task="DL459"><span class="task-id">DL459</span>Join: peer wake status, Watcher pane, corner window</li>
+<li data-glance-task="DL457"><span class="task-id">DL457</span><span class="release-name">RELEASE-227</span>Release: wake run check</li>
 <li data-glance-task="DL456"><span class="task-id">DL456</span><span class="release-name">RELEASE-226</span>RELEASE: agent wake script</li>
 </ul>
 </details>
 </div>
-<div class="status-count-tiles"><div class="status-count-tile status-live"><div class="count">440</div><div class="label">tasks live</div></div><div class="status-count-tile status-running"><div class="count">3</div><div class="label">tasks running</div></div><div class="status-count-tile status-waiting"><div class="count">1</div><div class="label">task waiting</div></div><div class="status-count-tile status-dropped"><div class="count">16</div><div class="label">tasks dropped</div></div></div>
+<div class="status-count-tiles"><div class="status-count-tile status-live"><div class="count">443</div><div class="label">tasks live</div></div><div class="status-count-tile status-running"><div class="count">4</div><div class="label">tasks running</div></div><div class="status-count-tile status-dropped"><div class="count">16</div><div class="label">tasks dropped</div></div></div>
 <p class="note">Key: <span class="status-chip status-live">Live</span> · <span class="status-chip status-built">Built</span> · <span class="status-chip status-running">Running</span> · <span class="status-chip status-needs-you">Needs you</span> · <span class="status-chip status-waiting">Waiting</span> · <span class="status-chip status-to-do">To do</span> · <span class="status-chip status-on-hold">On hold</span> · <span class="status-chip status-failed">Failed</span> · <span class="status-chip status-dropped">Dropped</span>. Times are Lisbon time; each estimate names what sets it.</p>
 <details class="status-fold" data-group="now" open><summary><strong>Running now and next</strong><span class="fold-count">4 tasks</span></summary>
 <div class="table-scroll"><table class="status-checklist"><colgroup><col class="col-status"><col class="col-item"><col class="col-detail"><col class="col-expected"></colgroup><thead><tr><th>Status</th><th>Item</th><th>Detail</th><th>Expected (Lisbon)</th></tr></thead><tbody>
-<tr data-task="DL458"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL458</span>Wake: cloud run check and shared-branch agents<span class="release-line"><span class="release-name">RELEASE-227</span></span></td><td>delivery_wake.py: CHECK RUN signal for cloud rows, no false NO PUSH, shared-branch agents by row</td><td>08 Dec ~17:55<span class="expected-basis">build and tests 25 min</span></td></tr>
-<tr data-task="DL459"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL459</span>Join: peer wake status, Watcher pane, corner window<span class="release-line"><span class="release-name">RELEASE-227</span></span></td><td>Review and join the peer&#x27;s wake-status branch (status file, pop-up, status line, pane, corner window)</td><td>08 Dec ~18:10<span class="expected-basis">review and join 20 min</span></td></tr>
-<tr data-task="DL457"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL457</span><span class="release-name">RELEASE-227</span>Release: wake run check</td><td>RELEASE-227: luismc-delivery patch, wake signal for cloud runs</td><td>08 Dec ~18:40<span class="expected-basis">build 25 min, ready-PR CI 30 min</span></td></tr>
-<tr data-task="DL460"><td><span class="status-chip status-waiting">Waiting</span></td><td><span class="task-id">DL460</span>Token plan: no model turn when nothing changed</td><td>Script does the hourly work; Stop hook never forces no-news turns; one-call status</td><td>08 Dec ~20:00<span class="expected-basis">after RELEASE-227 merges</span></td></tr>
+<tr data-task="DL460"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL460</span>Token plan: no model turn when nothing changed<span class="release-line"><span class="release-name">RELEASE-228</span></span></td><td>Script does the hourly work; Stop hook never forces no-news turns; one-call status</td><td>08 Dec ~18:20<span class="expected-basis">build and tests 25 min</span></td></tr>
+<tr data-task="DL462"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL462</span>Join: peer cloud reader, status line, publisher module<span class="release-line"><span class="release-name">RELEASE-228</span></span></td><td>Review and join the peer&#x27;s wake-cloud branch</td><td>08 Dec ~18:45<span class="expected-basis">review and join 25 min</span></td></tr>
+<tr data-task="DL463"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL463</span>Ship the Full Progress publisher module in luismc-docs<span class="release-line"><span class="release-name">RELEASE-228</span></span></td><td>Publish by code; Stop hook quiet while the publisher log is fresh</td><td>08 Dec ~18:45<span class="expected-basis">review, hook rule, tests 25 min</span></td></tr>
+<tr data-task="DL461"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL461</span><span class="release-name">RELEASE-228</span>Release: token plan</td><td>RELEASE-228: delivery and docs patch, no model turn when nothing changed</td><td>08 Dec ~19:05<span class="expected-basis">build 25 min, ready-PR CI 30 min</span></td></tr>
 </tbody></table></div>
 </details>
-<details class="status-fold" data-group="built"><summary><strong>Live or built</strong><span class="fold-count">456 tasks</span></summary>
+<details class="status-fold" data-group="built"><summary><strong>Live or built</strong><span class="fold-count">459 tasks</span></summary>
 <div class="table-scroll"><table class="status-checklist"><colgroup><col class="col-status"><col class="col-item"><col class="col-detail"><col class="col-expected"></colgroup><thead><tr><th>Status</th><th>Item</th><th>Detail</th><th>Expected (Lisbon)</th></tr></thead><tbody>
+<tr data-task="DL458"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL458</span>Wake: cloud run check and shared-branch agents<span class="release-line"><span class="release-name">RELEASE-227</span></span></td><td>delivery_wake.py: CHECK RUN signal for cloud rows, no false NO PUSH, shared-branch agents by row</td><td>08 Dec</td></tr>
+<tr data-task="DL459"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL459</span>Join: peer wake status, Watcher pane, corner window<span class="release-line"><span class="release-name">RELEASE-227</span></span></td><td>Review and join the peer&#x27;s wake-status branch (status file, pop-up, status line, pane, corner window)</td><td>08 Dec</td></tr>
+<tr data-task="DL457"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL457</span><span class="release-name">RELEASE-227</span>Release: wake run check</td><td>RELEASE-227: luismc-delivery patch, wake signal for cloud runs</td><td>08 Dec</td></tr>
 <tr data-task="DL456"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL456</span><span class="release-name">RELEASE-226</span>RELEASE: agent wake script</td><td>Release carrying delivery_wake.py</td><td>08 Dec</td></tr>
 <tr data-task="DL454"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL454</span><span class="release-name">RELEASE-225</span>RELEASE: CI guards</td><td>Release carrying the CI guard doctor check</td><td>06 Dec</td></tr>
 <tr data-task="DL455"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL455</span>CI guards: draft and same-tree doctor check<span class="release-line"><span class="release-name">RELEASE-225</span></span></td><td>Doctor check fails on a workflow with a pull_request trigger and no draft guard, or a push-to-main workflow with no same-tree gate; publish allowlist key in config.</td><td>06 Dec</td></tr>
@@ -1499,6 +1501,36 @@ details.status-fold.release-group > summary { color: var(--ink); }
 </section>
 <section id="s3"><h2><span class="section-number">&sect; 3</span>Decisions</h2>
 <div class="decision-list">
+<article class="decision decision-decided" data-decision="D415">
+<h3 class="decision-head"><span class="decision-id">D415</span> <span class="decision-question">Fold the peer&#x27;s cloud reader, status line and agent-done fix into RELEASE-228?</span></h3>
+<p class="decision-meta">Asked 08 Dec · Decided 08 Dec · Task DL462</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Yes, fold it in (Recommended)</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 08 Dec</span></div>
+<p class="decision-summary">Join the wake-cloud branch at its latest head</p>
+<blockquote class="decision-words">&ldquo;Yes, fold it in (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Separate release</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Ship it after the token plan</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D414">
+<h3 class="decision-head"><span class="decision-id">D414</span> <span class="decision-question">Ship the Full Progress publisher module (publish by code, no model turn) in luismc-docs?</span></h3>
+<p class="decision-meta">Asked 08 Dec · Decided 08 Dec · Task DL463</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Yes, ship it (Recommended)</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 08 Dec</span></div>
+<p class="decision-summary">Review it, add the quiet-while-fresh Stop hook rule, tests, spec</p>
+<blockquote class="decision-words">&ldquo;Yes, ship it (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Not now</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Keep the model publishing</p>
+</div>
+</div>
+</article>
 <article class="decision decision-decided" data-decision="D413">
 <h3 class="decision-head"><span class="decision-id">D413</span> <span class="decision-question">Review and ship the peer&#x27;s wake-status branch and Watcher pane?</span></h3>
 <p class="decision-meta">Asked 08 Dec · Decided 08 Dec · Task DL459</p>

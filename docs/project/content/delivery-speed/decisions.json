@@ -9321,6 +9321,46 @@
       "chosen": "Ship (a) and the mod (b)",
       "decided": "2026-12-08",
       "owner_words": "Ship (a) and the mod (b)"
+    },
+    {
+      "id": "D414",
+      "question": "Ship the Full Progress publisher module (publish by code, no model turn) in luismc-docs?",
+      "asked": "2026-12-08",
+      "status": "decided",
+      "task": "DL463",
+      "options": [
+        {
+          "label": "Yes, ship it (Recommended)",
+          "summary": "Review it, add the quiet-while-fresh Stop hook rule, tests, spec"
+        },
+        {
+          "label": "Not now",
+          "summary": "Keep the model publishing"
+        }
+      ],
+      "chosen": "Yes, ship it (Recommended)",
+      "decided": "2026-12-08",
+      "owner_words": "Yes, ship it (Recommended)"
+    },
+    {
+      "id": "D415",
+      "question": "Fold the peer's cloud reader, status line and agent-done fix into RELEASE-228?",
+      "asked": "2026-12-08",
+      "status": "decided",
+      "task": "DL462",
+      "options": [
+        {
+          "label": "Yes, fold it in (Recommended)",
+          "summary": "Join the wake-cloud branch at its latest head"
+        },
+        {
+          "label": "Separate release",
+          "summary": "Ship it after the token plan"
+        }
+      ],
+      "chosen": "Yes, fold it in (Recommended)",
+      "decided": "2026-12-08",
+      "owner_words": "Yes, fold it in (Recommended)"
     }
   ]
 }
