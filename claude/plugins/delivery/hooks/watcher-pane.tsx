@@ -1,5 +1,5 @@
 import { atom, read, update } from 'claude-code'
-import type { Register } from 'claude-code'
+import type { EngineInterface, Register } from 'claude-code'
 
 import type { WakeEntry } from '../types'
 
@@ -63,6 +63,104 @@ export function finalResult(log: string): { verdict: string; text: string } {
 
 const entries = atom({ plugin: 'luismc-delivery', key: 'entries' } as const, [], { shape: 'entries-1' })
 const error = atom({ plugin: 'luismc-delivery', key: 'error' } as const, '')
+const note = atom({ plugin: 'luismc-delivery', key: 'note' } as const, '')
+
+// DL477: the pane runs the check and wakes the session, so nothing needs re-arming.
+const WAKE_SCRIPT = 'scripts/delivery_wake.py'
+const WAKE_EVERY_MS = 300000
+const PENDING_MS = 600000 // a submit not answered after 10 minutes no longer blocks the next one
+let wakeBusy = false
+let pendingSince = 0 // time of the last submit not yet answered by a turn.complete; 0 = none
+let wakePython = ''
+
+type WakeEvent = { seq?: number; kind?: string; text?: string }
+
+/** The wake events a read-events run printed, one JSON object per line; other lines are skipped. */
+export function parseEvents(out: string): WakeEvent[] {
+  const got: WakeEvent[] = []
+  for (const l of out.split('\n')) {
+    const t = l.trim()
+    if (!t.startsWith('{')) continue
+    try {
+      const o = JSON.parse(t) as WakeEvent
+      if (typeof o.seq === 'number') got.push(o)
+    } catch {
+      // not an event line
+    }
+  }
+  return got
+}
+
+/** One prompt for all the events of a cycle. */
+export function wakeText(events: WakeEvent[], script: string, session: string): string {
+  return events
+    .map(
+      ev =>
+        `delivery wake #${ev.seq}: ${ev.kind ?? 'news'}: ${ev.text ?? ''}. To act on it first run: python3 ${script} claim --seq ${ev.seq} --session ${session}; if it exits 1 another session handles it.`,
+    )
+    .join('\n')
+}
+
+async function wakeRun($: EngineInterface, script: string, args: string[]) {
+  const names = wakePython ? [wakePython] : ['python3', 'python']
+  for (const exe of names) {
+    try {
+      const r = await $.process.run([exe, script, ...args], { timeoutMs: 60000 })
+      if (!/Python was not found|WindowsApps/.test(r.stderr)) {
+        wakePython = exe
+        return r
+      }
+    } catch {
+      // try the next name
+    }
+  }
+  throw new Error('no python on PATH')
+}
+
+async function repoRoot($: EngineInterface): Promise<string> {
+  try {
+    const r = await $.process.run(['git', 'rev-parse', '--show-toplevel'], { timeoutMs: 15000 })
+    const top = r.stdout.trim().split('\n')[0]?.trim()
+    if (r.exitCode === 0 && top) return top.split('\\').join('/')
+  } catch {
+    // no git: the working folder stands
+  }
+  return '.'
+}
+
+/** One cycle: run --once, read the events this session has not read, submit at most one prompt. Never throws. */
+async function wakeCycle($: EngineInterface) {
+  if (wakeBusy) return
+  wakeBusy = true
+  try {
+    const script = `${$.plugin.root}/${WAKE_SCRIPT}`
+    try {
+      await $.fs.stat(script)
+    } catch {
+      await update($, note, () => `Wake check skipped: ${WAKE_SCRIPT} is missing.`)
+      return
+    }
+    const root = await repoRoot($)
+    await wakeRun($, script, ['--root', root, '--once'])
+    const session = String(await $.session.id())
+    const r = await wakeRun($, script, ['--root', root, '--read-events', '--session', session])
+    await update($, note, () => '')
+    const events = parseEvents(r.stdout)
+    if (events.length === 0) return
+    const now = await $.clock.now()
+    if (pendingSince !== 0 && now - pendingSince < PENDING_MS) return
+    await $.prompt.submit({ text: wakeText(events, script, session) })
+    pendingSince = now
+  } catch (err) {
+    try {
+      await update($, note, () => `Wake check failed: ${String(err).slice(0, 120)}`)
+    } catch {
+      // the note is optional
+    }
+  } finally {
+    wakeBusy = false
+  }
+}
 
 /** Each status line ("17:35 ok | 3 agents: ...") with the indented news lines that follow it. */
 /** The check line as the pane shows it: the news it lists below are not repeated in it ("2 news: X | ..." -> "2 news | ..."). */
@@ -147,7 +245,15 @@ export const register: Register = on => {
     }
     void cloud()
     $.clock.every(CLOUD_EVERY_MS, () => void cloud())
+    void wakeCycle($)
+    $.clock.every(WAKE_EVERY_MS, () => void wakeCycle($))
     void $.ui.open({ id: PANE, title: 'Watcher', columns: 50, closeOnEscape: true, backgroundColor: PANE_BG })
+    return next(e)
+  })
+
+  // A model turn ended: the last wake prompt is answered.
+  on('turn.complete', async ($, e, next) => {
+    pendingSince = 0
     return next(e)
   })
 
@@ -165,6 +271,7 @@ export const register: Register = on => {
     const { Box, Text } = $.ui.resolve(e)
     const all = await read($, entries)
     const err = await read($, error)
+    const wakeNote = await read($, note)
     // Newest at the bottom; fill the pane's height. A line longer than the pane wraps, so it counts as the rows it
     // takes; viewport.rows is the whole screen, so keep a few rows for the title and the prompt. Never cut the newest.
     // Words wrap whole, so a row holds less than the full width: count about 85% of it.
@@ -182,6 +289,7 @@ export const register: Register = on => {
     return (
       <Box flexDirection="column">
         {err !== '' && <Text dimColor>{err}</Text>}
+        {wakeNote !== '' && <Text dimColor>{wakeNote}</Text>}
         {all.length === 0 && err === '' && <Text dimColor>No checks yet.</Text>}
         {list.map(one => (
           <Box flexDirection="column">
