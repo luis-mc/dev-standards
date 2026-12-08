@@ -4,7 +4,7 @@ title: Documentation standard plugin (luismc-docs)
 apps: [luismc-docs]
 topics: [docs, hooks]
 status: live
-version: 1.21.6
+version: 1.22.0
 owner: agents
 type: reference
 code:
@@ -210,6 +210,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 1.22.0 | 2026-12-08 | T-2026-12-08-09 | New scripts progress_md.py and progress_branch.py; the Stop hook asks for no claude.ai publish when progress_branch.enabled is true; skill full-progress-artifact-new sets up the progress branch. | DL476 |
 | 1.21.6 | 2026-12-08 | RELEASE-233 | Shorter static session text (DL475); rules keep their meaning. | DL475 |
 | 1.21.5 | 2026-12-08 | RELEASE-231 | The Full Progress publisher no longer republishes on its own registry write. | DL470 |
 | 1.21.4 | 2026-12-08 | RELEASE-230 | Skill descriptions and the SessionStart rule are shorter; no behaviour change. | DL467 |
@@ -229,6 +230,5 @@ Written by the release fold. Do not edit by hand.
 | 1.16.0 | 2026-11-26 | RELEASE-194 | Full Progress shows a CI waste badge from the CI runs file (R5.34 of the artifacts feature). | DS258 |
 | 1.15.2 | 2026-11-26 | RELEASE-193 | Full Progress agents badge splits running and total agents into local and cloud.<br>CI badge counts fixed failures apart. | DS265, DS266 |
 | 1.15.1 | 2026-11-26 | RELEASE-184 | R1 lists DL-50 and DL-51 as removed delivery rule IDs. | DL418 |
-| 1.15.0 | 2026-11-26 | RELEASE-191 | The docs plugin renders Full Progress section 0 as status badges plus a generated What is happening list (artifactspec R5.61 to R5.63). | DL429 |
 
 Older rows are in [history.md](history.md).

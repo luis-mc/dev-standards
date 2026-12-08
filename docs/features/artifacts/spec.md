@@ -4,7 +4,7 @@ title: Project artifacts
 apps: [luismc-docs]
 topics: [artifacts]
 status: live
-version: 0.30.3
+version: 0.31.0
 owner: agents
 type: reference
 code:
@@ -391,6 +391,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.31.0 | 2026-12-08 | T-2026-12-08-09 | R5.42 to R5.47: Full Progress as full-progress.md and full-progress.html on an orphan progress branch (progress-branch command, opt-in progress_branch.enabled); pending --refresh ignores dot-folders. | DL476 |
 | 0.30.3 | 2026-12-08 | RELEASE-233 | Shorter static session text (DL475); rules keep their meaning. | DL475 |
 | 0.30.2 | 2026-12-08 | RELEASE-231 | R5.21: the publisher ignores its own mark-published write when it watches the registry, so it no longer republishes in a loop. | DL470 |
 | 0.30.1 | 2026-12-08 | RELEASE-230 | Skill descriptions and the SessionStart rule are shorter; no behaviour change. | DL467 |
@@ -410,6 +411,5 @@ Written by the release fold. Do not edit by hand.
 | 0.25.0 | 2026-11-26 | RELEASE-203 | A Running or Waiting release must have phases or a --no-phases reason; a release with no phases is an outline diamond marked no phases (R5.37, R5.38). | DS278 |
 | 0.24.0 | 2026-11-26 | RELEASE-201 | Full Progress links every pull request number to its page, opening in a new window; new optional manifest setting pr_links (R5.35, R5.36). | DS272 |
 | 0.23.1 | 2026-11-26 | RELEASE-200 | The after-command hook prints the project rule once per session and repository: a new worktree of the same repository no longer prints it again (temp marker keyed by the git common directory). | DS271 |
-| 0.23.0 | 2026-11-26 | RELEASE-194 | Full Progress shows a CI waste badge from the CI runs file (R5.34). | DS258 |
 
 Older rows are in [history.md](history.md).

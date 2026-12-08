@@ -4,7 +4,7 @@ title: Delivery guard rails
 apps: [luismc-delivery, luismc-project-setup]
 topics: [delivery, hooks, ci]
 status: live
-version: 0.62.3
+version: 0.63.0
 owner: agents
 type: reference
 code:
@@ -608,6 +608,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.63.0 | 2026-12-08 | T-2026-12-08-09 | R5.107: delivery_wake.py runs progress-branch --push when the record changes (opt-in), with no model turn. The Watcher pane draws a check-in red when its news is a red CI, a failed pass, an agent with no push or a NOT READY verdict, and shows that news line in red. | DL476 |
 | 0.62.3 | 2026-12-08 | RELEASE-233 | Wording checks DL-31, DL-64 and DL-124 no longer block; one note line at the next prompt. Shorter SessionStart text (R5.106). | DL475 |
 | 0.62.2 | 2026-12-08 | RELEASE-232 | Watcher pane: no repeated news in the check line, word-wrapped row count, and a taken command name no longer stops the readers. | DL471 |
 | 0.62.1 | 2026-12-08 | RELEASE-230 | Watcher.auto_close: the watcher runs cleanup and records the cleanup and the smoke of a merged PR, so DL-14 and DL-18 need no session turn. Off by default. | DL467 |
@@ -627,7 +628,6 @@ Written by the release fold. Do not edit by hand.
 | 0.55.0 | 2026-11-26 | RELEASE-197 | R5.81: local agents without a delivery block are recorded from the prompt and closed by the Stop hook; a Running task with no worker is flagged (DL-123, DL-124). | DS267 |
 | 0.54.0 | 2026-11-26 | RELEASE-196 | R5.77: before the watcher merges a green PR it tests the merge result: watcher.merge_result warn (default) prints one line, update runs gh pr update-branch and waits for CI (DL-119).<br>R5.78: with watcher.infra_retry the watcher re-runs the failed jobs once after an infrastructure failure and records a ci.retry event; a test failure is never retried (DL-120).<br>R5.79, R5.80: flake quarantine file with quarantine_check.py and a session hook line; gate.json local_gate smoke runs only the touched suites (DL-121, DL-122). | DS259, DS260, DS264 |
 | 0.53.0 | 2026-11-26 | RELEASE-195 | R5.74: CI skips work by area with changed_areas.py, a job-level if and an always-run aggregate job; ci_areas_check.py fails a required workflow with a pull-request path filter.<br>R5.75: a base image is keyed on its inputs and reused by digest only when main built it (image_reuse.py, image-reuse.yml).<br>R5.76: a lane result can come from a default-branch pass record with the same inputs key (to-result); copy-to-main puts a pull request's records on main. | DS261, DS262, DS263 |
-| 0.52.0 | 2026-11-26 | RELEASE-192 | Cancel the old run to lift the train freeze (R5.36c), docs and config pushes skip typecheck and lint (R5.36d), gate result read from other worktrees (R5.36e). | DL424 |
 
 Older rows are in [history.md](history.md).
 
