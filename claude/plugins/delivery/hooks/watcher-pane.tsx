@@ -3,13 +3,14 @@ import type { Register } from 'claude-code'
 
 import type { WakeEntry } from '../types'
 
-// The delivery watcher's pane (DS353): the last 5 checks delivery_wake.py wrote to .delivery/state/wake-status.log,
+// The delivery watcher's pane (DS353): the latest checks, as many as the pane's height holds, delivery_wake.py wrote to .delivery/state/wake-status.log,
 // read every 15 s with no model. Opt-in like the rest of the plugin: nothing happens without a .delivery/ folder.
 
 const PANE = 'delivery-watcher'
 const LOG = '.delivery/state/wake-status.log'
-const SHOW = 5
+const KEEP = 300
 const EVERY_MS = 15000
+const PANE_BG = '#141414' // darker than the chat, so the pane reads as its own column
 
 const entries = atom({ plugin: 'luismc-delivery', key: 'entries' } as const, [], { shape: 'entries-1' })
 const error = atom({ plugin: 'luismc-delivery', key: 'error' } as const, '')
@@ -22,7 +23,7 @@ export function parse(text: string): WakeEntry[] {
     if (raw.startsWith('  ') && out.length > 0) out[out.length - 1]!.news.push(raw.trim())
     else out.push({ line: raw.trim(), news: [] })
   }
-  return out.slice(-SHOW)
+  return out.slice(-KEEP)
 }
 
 export const register: Register = on => {
@@ -32,12 +33,12 @@ export const register: Register = on => {
     } catch {
       return next(e)
     }
-    await $.command.register({ name: 'watcher', description: "Show the delivery watcher's last checks" })
+    await $.command.register({ name: 'delivery-watcher', description: "Open or close the delivery watcher's pane" })
     let lastSeen = ''
     const poll = async () => {
       try {
         const { size } = await $.fs.stat(LOG)
-        const offset = Math.max(0, size - 16384)
+        const offset = Math.max(0, size - 65536)
         const got = parse(await $.fs.read(LOG, { offset, length: size - offset }))
         await update($, entries, () => got)
         await update($, error, () => '')
@@ -53,23 +54,35 @@ export const register: Register = on => {
     }
     void poll()
     $.clock.every(EVERY_MS, () => void poll())
-    void $.ui.open({ id: PANE, title: 'Watcher', columns: 50, rows: 8, closeOnEscape: true })
+    void $.ui.open({ id: PANE, title: 'Watcher', columns: 50, closeOnEscape: true, backgroundColor: PANE_BG })
     return next(e)
   })
 
-  on('command.run', { command: 'watcher' }, async $ => {
-    await $.ui.open({ id: PANE, title: 'Watcher', columns: 50, rows: 8, closeOnEscape: true })
-    return { text: 'Watcher pane opened.' }
+  on('command.run', { command: 'delivery-watcher' }, async $ => {
+    const open = (await $.ui.panes()).some(p => p.id === PANE)
+    if (open) {
+      await $.ui.close({ id: PANE })
+      return { text: 'Watcher pane closed. /delivery-watcher opens it again.' }
+    }
+    void $.ui.open({ id: PANE, title: 'Watcher', columns: 50, closeOnEscape: true, backgroundColor: PANE_BG })
+    return { text: 'Watcher pane opened. /delivery-watcher or Escape at an empty prompt closes it.' }
   })
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const { Box, Text } = $.ui.resolve(e)
-    const list = await read($, entries)
+    const all = await read($, entries)
     const err = await read($, error)
+    // Newest at the bottom; fill the pane's height, counting each news line as a row.
+    let room = Math.max(1, (e.viewport?.rows ?? 24) - 2)
+    const list: WakeEntry[] = []
+    for (let i = all.length - 1; i >= 0 && room > 0; i--) {
+      room -= 1 + all[i]!.news.length
+      list.unshift(all[i]!)
+    }
     return (
       <Box flexDirection="column">
         {err !== '' && <Text dimColor>{err}</Text>}
-        {list.length === 0 && err === '' && <Text dimColor>No checks yet.</Text>}
+        {all.length === 0 && err === '' && <Text dimColor>No checks yet.</Text>}
         {list.map(one => (
           <Box flexDirection="column">
             <Text color={one.line.includes(' news: ') ? 'yellow' : 'green'}>{one.line}</Text>
