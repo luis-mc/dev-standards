@@ -1,9 +1,9 @@
 # Full Progress
-**dev-standards** · updated 09 Dec 2026, 09:15 UTC · generated from `docs/project/registry.json` by luismc-docs 2.45.0
+**dev-standards** · updated 09 Dec 2026, 09:17 UTC · generated from `docs/project/registry.json` by luismc-docs 2.45.0
 
 | Running | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**3**</sub> | <sub>**6**</sub> | <sub>**987**</sub> | <sub>**28**</sub> |
+| <sub>**2**</sub> | <sub>**3**</sub> | <sub>**6**</sub> | <sub>**987**</sub> | <sub>**28**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -47,6 +47,17 @@ gantt
 | <sub>`DL509`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>C6 docs plugin ci_live, session start, pr_links on forge</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
 
 </details>
+
+</details>
+
+## Running outside a release (1)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Task | Work | Expected | Waiting on |
+|:--|:--|:--|:--|
+| <sub>`DL512`</sub> | <sub>Study: peer test speed and quality learnings for test-cost rule</sub> | <sub>09 Dec ~09:30</sub> | <sub>one study agent, ~30 min</sub> |
 
 </details>
 
@@ -120,14 +131,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1025)
+## All tasks by feature (1026)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>3</sub> | <sub>6</sub> | <sub>486</sub> | <sub>511</sub> | <sub>98%</sub> |
+| <sub>delivery-speed</sub> | <sub>4</sub> | <sub>6</sub> | <sub>486</sub> | <sub>512</sub> | <sub>98%</sub> |
 | <sub>project</sub> | <sub>1</sub> | <sub>0</sub> | <sub>340</sub> | <sub>351</sub> | <sub>99%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
