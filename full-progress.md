@@ -1,11 +1,11 @@
 # Full Progress
-**dev-standards** · updated 09 Dec 2026, 14:43 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 09 Dec 2026, 14:44 UTC · generated from `docs/project/registry.json` by luismc-docs 2.45.0
 
-| Needs you | Running | To do | Live | Dropped |
-|:-:|:-:|:-:|:-:|:-:|
-| <sub>**4**</sub> | <sub>**16**</sub> | <sub>**3**</sub> | <sub>**995**</sub> | <sub>**28**</sub> |
+| Needs you | Running | Waiting | To do | Built | Live | Dropped |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| <sub>**1**</sub> | <sub>**10**</sub> | <sub>**1**</sub> | <sub>**3**</sub> | <sub>**8**</sub> | <sub>**995**</sub> | <sub>**28**</sub> |
 
-![Needs you](https://img.shields.io/badge/4%20need%20you-cf222e?style=flat-square) `DL518` Test-cost guidance: six lines from the peer study; `DL524` D391 piece H: claude-setup path for another CI service; `DS346` Study: design-system parts proposed by a project; `DS357` Clear the deleted Full Progress URL from the manifest
+![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `DS357` Clear the deleted Full Progress URL from the manifest
 
 ## Releases in flight (3)
 
@@ -61,11 +61,11 @@ gantt
 |:--|:--|:--|:--|:--|
 | <sub>`DL510`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>C1 rest: delivery_watch raw gh calls to neutral</sub> | <sub>09 Dec ~15:45</sub> | <sub>—</sub> |
 | <sub>`DL511`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>C3 rest: seams to neutral shapes, then move 4 scripts</sub> | <sub>09 Dec ~15:45</sub> | <sub>—</sub> |
-| <sub>`DL521`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>D391 piece D: hook command matching from an adapter table</sub> | <sub>09 Dec ~15:45</sub> | <sub>—</sub> |
-| <sub>`DL522`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>D391 piece F: one ci_output helper for step outputs</sub> | <sub>09 Dec ~15:45</sub> | <sub>—</sub> |
 | <sub>`DL523`</sub> | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>D391 piece G: spec wording neutral, host contract section</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`DL525`</sub> | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>D391 piece I: shell-runner adapter</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`DL524`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>D391 piece H: claude-setup path for another CI service</sub> | <sub>09 Dec ~15:35</sub> | <sub>—</sub> |
+| <sub>`DL521`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>D391 piece D: hook command matching from an adapter table</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
+| <sub>`DL522`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>D391 piece F: one ci_output helper for step outputs</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
+| <sub>`DL524`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>D391 piece H: claude-setup path for another CI service</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
 
 </details>
 
@@ -88,15 +88,15 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`DL513`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI report: gate time, cache fallback count, shard max/mean ratio</sub> | <sub>09 Dec ~15:45</sub> | <sub>—</sub> |
-| <sub>`DL514`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Shard check fails above 1.25 and refreshes weights</sub> | <sub>09 Dec ~15:45</sub> | <sub>—</sub> |
 | <sub>`DL515`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Lint: silent \|\| fallback and upload with no download</sub> | <sub>09 Dec ~15:45</sub> | <sub>—</sub> |
 | <sub>`DL516`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>PR test-budget line on by default</sub> | <sub>09 Dec ~15:45</sub> | <sub>—</sub> |
-| <sub>`DL517`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Check the timing artifact is uploaded</sub> | <sub>09 Dec ~15:45</sub> | <sub>—</sub> |
-| <sub>`DL519`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Template ci.yml: release runs start slow jobs at once</sub> | <sub>09 Dec ~15:30</sub> | <sub>—</sub> |
 | <sub>`DL520`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Lint: test removal needs a Dup-test line</sub> | <sub>09 Dec ~15:45</sub> | <sub>—</sub> |
 | <sub>`DL528`</sub> | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>Fold commit names the release, not the train ID</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`DL518`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Test-cost guidance: six lines from the peer study</sub> | <sub>09 Dec ~15:30</sub> | <sub>—</sub> |
+| <sub>`DL513`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI report: gate time, cache fallback count, shard max/mean ratio</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
+| <sub>`DL514`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Shard check fails above 1.25 and refreshes weights</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
+| <sub>`DL517`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Check the timing artifact is uploaded</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
+| <sub>`DL518`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Test-cost guidance: six lines from the peer study</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
+| <sub>`DL519`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Template ci.yml: release runs start slow jobs at once</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
 
 </details>
 
@@ -126,17 +126,6 @@ gantt
 
 </details>
 
-## Needs you (1)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Task | Work | Expected | Waiting on |
-|:--|:--|:--|:--|
-| <sub>`DS346`</sub> | <sub>Study: design-system parts proposed by a project</sub> | <sub>09 Dec ~05:00</sub> | <sub>after RELEASE-242 merges; read-only study 30 min</sub> |
-
-</details>
-
 ## Running outside a release (1)
 
 <details open>
@@ -145,6 +134,17 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`DS355`</sub> | <sub>Watch delivery events for this session</sub> | <sub>09 Dec ~18:00</sub> | <sub>runs until the session ends</sub> |
+
+</details>
+
+## Waiting and on hold (1)
+
+<details>
+<summary><sub>Show / hide</sub></summary>
+
+| Task | Work | Expected | Waiting on |
+|:--|:--|:--|:--|
+| <sub>`DS346`</sub> | <sub>Study: design-system parts proposed by a project</sub> | <sub>16 Dec ~10:00</sub> | <sub>weekly check whether the proposing project built its parts (owner, 09 Dec)</sub> |
 
 </details>
 
@@ -222,7 +222,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>18</sub> | <sub>0</sub> | <sub>494</sub> | <sub>528</sub> | <sub>96%</sub> |
+| <sub>delivery-speed</sub> | <sub>10</sub> | <sub>8</sub> | <sub>494</sub> | <sub>528</sub> | <sub>96%</sub> |
 | <sub>project</sub> | <sub>5</sub> | <sub>0</sub> | <sub>340</sub> | <sub>355</sub> | <sub>98%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
