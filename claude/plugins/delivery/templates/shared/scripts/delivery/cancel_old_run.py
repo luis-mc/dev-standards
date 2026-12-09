@@ -32,14 +32,16 @@ import delivery_common as dc  # noqa: E402
 import forge  # noqa: E402  the one place that starts the forge program (DS349)
 
 
-def gh(*args: str, repo: str | None = None) -> tuple[int, str, str]:
-    """The one subprocess seam: tests replace it. DELIVERY_GH names the gh program (default: the forge program)."""
-    try:
-        p = forge.run([*args] + (["--repo", repo] if repo else []), prog=os.environ.get("DELIVERY_GH") or None,
-                      text=True, encoding="utf-8", errors="replace", timeout=60)
-    except (OSError, subprocess.SubprocessError) as exc:
-        return 127, "", str(exc)
-    return p.returncode, p.stdout, p.stderr
+def _options() -> dict:
+    """DELIVERY_GH names the gh program (default: the forge program)."""
+    return {"prog": os.environ.get("DELIVERY_GH") or None, "encoding": "utf-8", "errors": "replace", "timeout": 60}
+
+
+def _why(exc: Exception) -> str:
+    """The host's own text of a failure, else the exception text."""
+    if isinstance(exc, forge.ForgeError):
+        return ((exc.stderr or "").strip() or (exc.stdout or "").strip() or "no answer")
+    return str(exc)
 
 
 def remember(root, run_ids: list[str]) -> None:
@@ -65,45 +67,42 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dry-run", action="store_true", help="print the plan, cancel nothing")
     a = ap.parse_args(argv)
 
-    code, out, err = gh("pr", "view", str(a.pr), "--json", "headRefOid,headRefName", repo=a.repo)
-    if code != 0:
-        print("cancel_old_run: gh pr view failed: %s" % (err.strip() or out.strip() or "no answer"), file=sys.stderr)
-        return 2
     try:
-        pr = json.loads(out)
-        sha, branch = str(pr["headRefOid"]), str(pr.get("headRefName") or "")
-    except (ValueError, KeyError, TypeError):
+        pr = forge.pr_get_in(a.pr, a.repo, **_options())
+    except (OSError, subprocess.SubprocessError, forge.ForgeError) as exc:
+        print("cancel_old_run: gh pr view failed: %s" % _why(exc), file=sys.stderr)
+        return 2
+    if not pr.get("head_sha"):
         print("cancel_old_run: gh pr view gave no head commit for PR #%s" % a.pr, file=sys.stderr)
         return 2
-    code, out, err = gh("run", "list", "--commit", sha, "--limit", "50",
-                        "--json", "databaseId,workflowName,status", repo=a.repo)
-    if code != 0:
-        print("cancel_old_run: gh run list failed: %s" % (err.strip() or "no answer"), file=sys.stderr)
-        return 2
+    sha, branch = str(pr["head_sha"]), str(pr.get("head_ref") or "")
     try:
-        runs = [r for r in json.loads(out) if isinstance(r, dict) and r.get("status") != "completed"]
-    except (ValueError, TypeError):
-        print("cancel_old_run: gh run list returned invalid JSON", file=sys.stderr)
+        runs = [r for r in forge.runs_list(commit=sha, limit=50, repo=a.repo, **_options())
+                if r.get("status") != "completed"]
+    except (OSError, subprocess.SubprocessError, forge.ForgeError) as exc:
+        print("cancel_old_run: gh run list failed: %s" % _why(exc), file=sys.stderr)
         return 2
     if not runs:
         print("cancel_old_run: PR #%s head %s has no active run; nothing to cancel" % (a.pr, sha[:10]))
         return 0
     for r in runs:
-        print("cancel %s %s %s" % (r.get("databaseId"), r.get("workflowName", ""), r.get("status")))
+        print("cancel %s %s %s" % (r.get("id"), r.get("workflow", ""), r.get("status")))
     if a.dry_run:
         print("dry run: %d run(s) would be cancelled" % len(runs))
         return 0
 
     done, failed = [], 0
     for r in runs:
-        rid = str(r.get("databaseId"))
-        c, _, e = gh("run", "cancel", rid, repo=a.repo)
-        if c == 0:
+        rid = str(r.get("id"))
+        try:
+            forge.run_cancel_in(rid, a.repo, **_options())
+        except (OSError, subprocess.SubprocessError, forge.ForgeError) as exc:
+            failed += 1
+            print("failed %s: %s" % (rid, (exc.stderr or "").strip() or "gh run cancel failed"
+                                     if isinstance(exc, forge.ForgeError) else str(exc)))
+        else:
             print("cancelled %s" % rid)
             done.append(rid)
-        else:
-            failed += 1
-            print("failed %s: %s" % (rid, e.strip() or "gh run cancel failed"))
     if done:
         root = dc.main_checkout_root()
         try:

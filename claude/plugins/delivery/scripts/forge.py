@@ -733,10 +733,12 @@ def _api_pages(path, paginate=True, timeout=None):
 
 
 # DL508
-def repo_name(timeout=None):
-    """OWNER/NAME of the repository of the current directory. ForgeError when there is none."""
-    p = _ok(["repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner"], resolve=True,
-            encoding="utf-8", errors="replace", timeout=timeout)
+def repo_name(timeout=None, **options):
+    """OWNER/NAME of the repository of the current directory. ForgeError when there is none.
+    Options (DL510) replace the defaults: resolve, encoding, errors."""
+    opts = {"resolve": True, "encoding": "utf-8", "errors": "replace", "timeout": timeout}
+    opts.update(options)
+    p = _ok(["repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner"], **opts)
     return (p.stdout or "").strip()
 
 
