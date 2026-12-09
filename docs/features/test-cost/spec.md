@@ -13,6 +13,7 @@ code:
   - .github/workflows/nightly.yml
   - tools/test_ci_areas.py
   - claude/plugins/delivery/tests/test_delivery_gate.py
+  - claude/plugins/delivery/references/test-cost-guidance.md
 last_verified: 2026-12-09
 ---
 # Test and validation cost
