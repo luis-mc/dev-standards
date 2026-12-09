@@ -37,6 +37,7 @@ LATE = ("claude/plugins/delivery/templates/shared/scripts/delivery/session_guard
 ID_ONLY = ("claude/plugins/delivery/rules/", "claude/plugins/project-setup/skills/claude-setup/assets/.claude/rules/")
 EXPECTED = (
     "claude/plugins/delivery/rules/clarifying-questions.md",
+    "claude/plugins/delivery/rules/test-cost.md",
     "claude/plugins/docs/rules/project-artifacts.md",
     "claude/plugins/project-setup/skills/claude-setup/assets/.claude/rules/agents-and-integration.md",
     "claude/plugins/project-setup/skills/claude-setup/assets/.claude/rules/delivery-timing.md",

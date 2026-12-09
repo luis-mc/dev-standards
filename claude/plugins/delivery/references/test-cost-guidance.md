@@ -1,0 +1,42 @@
+# Test cost guidance
+
+Read this when you add or change tests, or when CI test time grows. The goal: run fewer tests per CI run (A) and write tests that cost less (B).
+
+## A. Fewer tests per run
+
+- A PR proves only what it touches. Map paths to test targets (the path map). A PR runs the targets its diff reaches. An unmapped path runs everything, so keep the map complete.
+- The full suite runs once per release, on the release PR's first run. Later pushes run the failed jobs and the jobs the fix touches. The rest is carried.
+- No CI on main after a green merge of the same tree. A squash merge of a green head gives the same tree, so cancel that run.
+- Balance shards by measured time, not by file count. Upload per-test timings every run. Update the weights when tests are regrouped.
+- Workers match cores. Run 4 workers on a 4-core runner.
+- Run format and other cheap checks before push, not in CI.
+
+## B. Cheaper tests
+
+- Load once, check many. A test opens a page or fixture once and runs every check on it: widths by resizing, themes by switching the attribute. The failure message names the width, theme and check. Use soft asserts so one failure does not hide the rest.
+- Never generate tests from a cross product of cheap dimensions. Loops over widths, themes and modes go inside a test, not around `test()`. Only a dimension that needs a fresh setup (signed in or out, another mocked backend, a setting that needs a reload) makes separate tests.
+- A new dimension is a cost review. When a change adds a value to a list that multiplies tests (a look, theme, width, state, locale), report the change in test count and test minutes in the PR. A file that grows over 25% in test minutes needs a line saying why.
+- Wait on the page's own ready signal (the heading, the data shown), never on time or `networkidle`.
+- Set time limits per tier: a per-test and a per-job limit, so a hang fails in minutes.
+- Keep tables small. A table over about 20 rows is split or justified. It is often a cross product in disguise.
+- Unit first. A check that needs no browser is a unit test. End-to-end tests are for flows and what only a real page shows.
+
+## The measured case
+
+One project, per-test durations summed across shards (test minutes, not wall time).
+
+| Step | e2e tests | e2e test minutes | Slowest shard |
+|---|---|---|---|
+| Before regrouping | about 3,800 | not measured (job sum 31 to 41 min) | 8 to 14 min |
+| Route file regrouped (load once) | 1,829 | 45.6 | 6 to 9 min |
+| One more "look" added to one file | 2,290 | 61.2 | 12 min |
+
+Tests were generated as page x check x state x width x theme x look, and each loaded its page. One new look took a file from 304 to 640 tests and from 8.1 to 19.7 test minutes. No new behaviour was tested.
+
+## How to measure
+
+1. Pick one full green run before the growth and one after.
+2. Download the per-test timing artifacts of both.
+3. Sum duration per spec file.
+4. Sort by delta.
+5. Read the loop structure of the top file. It usually explains most of the change. This took about 5 minutes and pointed at one file for 75% of the growth.

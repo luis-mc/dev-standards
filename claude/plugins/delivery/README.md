@@ -79,6 +79,7 @@ Network calls:
 | `delivery_ledger.py` | the ledger `.delivery/ledger.json` |
 | `delivery_watch.py` | background watcher: pushes the next train, opens its PR (or adopts the one open PR of a train pushed by hand), merges at green, tidies CI runs |
 | `rules/clarifying-questions.md` | the canonical question rules (Q-1..Q-5); SessionStart injects them every session |
+| `rules/test-cost.md` | three test-cost rules; SessionStart injects them. Detail in `references/test-cost-guidance.md` |
 | `delivery_config.py validate` | checks `.delivery/config.json` against `references/config-schema.json` |
 | `delivery_doctor.py` | self-check: config valid, gh signed in, tz loads, hooks registered, ledger writable |
 
