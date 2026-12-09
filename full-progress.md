@@ -1,11 +1,11 @@
 # Full Progress
-**dev-standards** · updated 09 Dec 2026, 14:24 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 09 Dec 2026, 14:25 UTC · generated from `docs/project/registry.json` by luismc-docs 2.45.0
 
-| Running | To do | Live | Dropped |
-|:-:|:-:|:-:|:-:|
-| <sub>**11**</sub> | <sub>**12**</sub> | <sub>**995**</sub> | <sub>**28**</sub> |
+| Needs you | Running | Waiting | To do | Live | Dropped |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| <sub>**3**</sub> | <sub>**16**</sub> | <sub>**1**</sub> | <sub>**3**</sub> | <sub>**995**</sub> | <sub>**28**</sub> |
 
-![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
+![Needs you](https://img.shields.io/badge/3%20need%20you-cf222e?style=flat-square) `DL518` Test-cost guidance: six lines from the peer study; `DL524` D391 piece H: claude-setup path for another CI service; `DS357` Clear the deleted Full Progress URL from the manifest
 
 ## Releases in flight (3)
 
@@ -64,8 +64,8 @@ gantt
 | <sub>`DL521`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>D391 piece D: hook command matching from an adapter table</sub> | <sub>09 Dec ~15:45</sub> | <sub>—</sub> |
 | <sub>`DL522`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>D391 piece F: one ci_output helper for step outputs</sub> | <sub>09 Dec ~15:45</sub> | <sub>—</sub> |
 | <sub>`DL523`</sub> | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>D391 piece G: spec wording neutral, host contract section</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`DL524`</sub> | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>D391 piece H: claude-setup path for another CI service</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`DL525`</sub> | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>D391 piece I: shell-runner adapter</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`DL524`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>D391 piece H: claude-setup path for another CI service</sub> | <sub>09 Dec ~15:35</sub> | <sub>—</sub> |
 
 </details>
 
@@ -90,9 +90,13 @@ gantt
 |:--|:--|:--|:--|:--|
 | <sub>`DL513`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI report: gate time, cache fallback count, shard max/mean ratio</sub> | <sub>09 Dec ~15:45</sub> | <sub>—</sub> |
 | <sub>`DL514`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Shard check fails above 1.25 and refreshes weights</sub> | <sub>09 Dec ~15:45</sub> | <sub>—</sub> |
+| <sub>`DL515`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Lint: silent \|\| fallback and upload with no download</sub> | <sub>09 Dec ~15:45</sub> | <sub>—</sub> |
+| <sub>`DL516`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>PR test-budget line on by default</sub> | <sub>09 Dec ~15:45</sub> | <sub>—</sub> |
 | <sub>`DL517`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Check the timing artifact is uploaded</sub> | <sub>09 Dec ~15:45</sub> | <sub>—</sub> |
-| <sub>`DL518`</sub> | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>Test-cost guidance: six lines from the peer study</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`DL519`</sub> | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>Template ci.yml: release runs start slow jobs at once</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`DL519`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Template ci.yml: release runs start slow jobs at once</sub> | <sub>09 Dec ~15:30</sub> | <sub>—</sub> |
+| <sub>`DL520`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Lint: test removal needs a Dup-test line</sub> | <sub>09 Dec ~15:45</sub> | <sub>—</sub> |
+| <sub>`DL528`</sub> | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>Fold commit names the release, not the train ID</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`DL518`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Test-cost guidance: six lines from the peer study</sub> | <sub>09 Dec ~15:30</sub> | <sub>—</sub> |
 
 </details>
 
@@ -113,6 +117,11 @@ gantt
 | <sub>Merge</sub> | <sub>16:10</sub> | <sub>16:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Install</sub> | <sub>16:15</sub> | <sub>16:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
+| Task | Status | Work | Expected | PR / CI |
+|:--|:--|:--|:--|:--|
+| <sub>`DS354`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Full Progress md and html: one clock, one bucket set, same counters</sub> | <sub>09 Dec ~15:45</sub> | <sub>—</sub> |
+| <sub>`DS357`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Clear the deleted Full Progress URL from the manifest</sub> | <sub>09 Dec ~15:20</sub> | <sub>—</sub> |
+
 </details>
 
 </details>
@@ -128,20 +137,14 @@ gantt
 
 </details>
 
-## To do (7)
+## Waiting and on hold (1)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`DL515`</sub> | <sub>Lint: silent \|\| fallback and upload with no download</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`DL516`</sub> | <sub>PR test-budget line on by default</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`DL520`</sub> | <sub>Lint: test removal needs a Dup-test line</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`DL528`</sub> | <sub>Fold commit names the release, not the train ID</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`DS346`</sub> | <sub>Study: design-system parts proposed by a project</sub> | <sub>09 Dec ~05:00</sub> | <sub>after RELEASE-242 merges; read-only study 30 min</sub> |
-| <sub>`DS354`</sub> | <sub>Full Progress md and html: one clock, one bucket set, same counters</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`DS357`</sub> | <sub>Clear the deleted Full Progress URL from the manifest</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
 
