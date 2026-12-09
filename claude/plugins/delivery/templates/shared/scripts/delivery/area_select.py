@@ -61,6 +61,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ci_output as CO  # noqa: E402
 from shard_balance import glob_to_regex  # noqa: E402
 
 DEFAULT_MAP = "scripts/delivery/ci-areas.json"
@@ -285,10 +286,8 @@ def main(argv: list[str] | None = None) -> int:
             return EXIT_USAGE
     res = select(changed, cmap, args.all, wtext, args.workflow_path)
     print(json.dumps(res, indent=1) if args.json else "\n".join(lines(res)))
-    target = os.environ.get("GITHUB_OUTPUT")
-    if args.github_output and target:
-        with open(target, "a", encoding="utf-8") as fh:
-            fh.write("\n".join(lines(res)) + "\n")
+    if args.github_output:
+        CO.append_output("\n".join(lines(res)) + "\n")
     return 0
 
 

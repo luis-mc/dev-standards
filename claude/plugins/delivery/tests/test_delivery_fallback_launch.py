@@ -36,12 +36,11 @@ def iso(minutes_ago: float) -> str:
 
 
 def jobs_answer(spec):
-    """gh_json fake: spec = [(job name, status, minutes queued, labels)]."""
-    def gh(args):
-        assert args[0] == "api" and "/jobs" in args[1]
-        return {"jobs": [{"id": i, "name": n, "status": s, "created_at": iso(m), "labels": lab}
-                         for i, (n, s, m, lab) in enumerate(spec)]}
-    return gh
+    """jobs_of fake: spec = [(job name, status, minutes queued, labels)]; the answer of forge.run_jobs_page."""
+    def jobs_of(run_id):
+        return [{"id": i, "name": n, "status": s, "created_at": iso(m), "labels": lab}
+                for i, (n, s, m, lab) in enumerate(spec)]
+    return jobs_of
 
 
 def config(kind="cloud", after=10):
@@ -66,8 +65,8 @@ class Rec:
         self.gated.append(os_name)
         return {"start": True} if self.caps_ok else {"start": False, "warning": "fallback paused: monthly cap"}
 
-    def deps(self, gh_json, **over):
-        kw = dict(gh_json=gh_json, now=lambda: NOW, out=self.out.append,
+    def deps(self, jobs_of, **over):
+        kw = dict(jobs_of=jobs_of, now=lambda: NOW, out=self.out.append,
                   cloud=lambda st, sha, sh: self.cloud.append(sh["id"]),
                   hosted=lambda st, sha, sh: self.hosted.append(sh["id"]),
                   reserve=lambda sha, sh: self.reserved.append(sh) or True,
@@ -80,7 +79,7 @@ class Rec:
         return F.Deps("/nowhere", "origin", "o/r", **kw)
 
 
-RUNS = [{"databaseId": 7}]
+RUNS = [{"id": 7}]
 SPEC_TWO_LATE = [("unit (linux)", "queued", 12, ["self-hosted", "linux"]),
                  ("int (linux)", "queued", 15, ["self-hosted", "linux"])]
 
@@ -258,16 +257,17 @@ class Launchers(unittest.TestCase):
     def test_hosted_launch_dispatches_the_workflow(self):
         seen = []
 
-        def run(args):
-            seen.append(args)
-            return subprocess.CompletedProcess(args, 0, "", "")
-        F.launch_hosted(settings("github-hosted"), SHA, SHARDS[2], "o/r", run=run)
-        args = seen[0]
-        self.assertEqual(args[:3], ["workflow", "run", "ci-fallback.yml"])
-        for want in ("sha=" + SHA, "shard=real-windows", "os=windows"):
-            self.assertIn(want, args)
+        def start(workflow, ref, inputs, repo):
+            seen.append((workflow, ref, inputs, repo))
+
+        def refuse(workflow, ref, inputs, repo):
+            raise F.forge.ForgeError("workflow run failed", 1, "", "no")
+        F.launch_hosted(settings("github-hosted"), SHA, SHARDS[2], "o/r", start=start)
+        workflow, ref, inputs, repo = seen[0]
+        self.assertEqual((workflow, ref, repo), ("ci-fallback.yml", "main", "o/r"))
+        self.assertEqual(inputs, {"sha": SHA, "shard": "real-windows", "os": "windows"})
         with self.assertRaises(RuntimeError):
-            F.launch_hosted(settings("github-hosted"), SHA, SHARDS[2], None, run=lambda a: subprocess.CompletedProcess(a, 1, "", "no"))
+            F.launch_hosted(settings("github-hosted"), SHA, SHARDS[2], None, start=refuse)
 
     def test_reserve_is_once_only_on_a_real_remote(self):
         base = Path(tempfile.mkdtemp(prefix="fb-"))
@@ -293,11 +293,8 @@ class Sweep(unittest.TestCase):
             "options": {"linux": "cloud"}, "after_min": 10, "cloud": {"fire_url": "https://x", "token_env": "T"}}}}))
         Path(root, "scripts/delivery/ci-shards.json").write_text(json.dumps({"shards": SHARDS}))
 
-        def gh(args):
-            if args[0] == "run":
-                return [{"databaseId": 7, "headSha": SHA}] if "queued" in args else []
-            return jobs_answer(SPEC_TWO_LATE)(args)
-        deps = rec.deps(gh)
+        deps = rec.deps(jobs_answer(SPEC_TWO_LATE),
+                        runs_waiting=lambda status: [{"id": 7, "head_sha": SHA}] if status == "queued" else [])
         deps.root = root
         self.assertEqual(F.sweep(deps), 0)
         self.assertEqual(sorted(rec.cloud), ["int-linux", "unit-linux"])
@@ -417,7 +414,7 @@ class Run(unittest.TestCase):
 
 class WatchHook(unittest.TestCase):
     def test_ci_watch_calls_the_hook_on_a_pending_poll_and_not_with_the_flag(self):
-        pending = [{"databaseId": 7, "workflowName": "ci", "status": "queued", "headSha": SHA}]
+        pending = [{"id": 7, "workflow": "ci", "status": "queued", "head_sha": SHA}]
         base = ["--timeout", "0.01", "--interval", "0", "--no-post-run", SHA]
         for extra, calls in (([], 1), (["--no-fallback"], 0)):
             with mock.patch.object(W, "list_runs", return_value=pending), \

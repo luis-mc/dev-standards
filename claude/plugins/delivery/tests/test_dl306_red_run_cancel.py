@@ -18,8 +18,8 @@ REPO = "owner/name"
 
 
 def run(rid, status, conclusion=None, name="ci"):
-    return {"databaseId": rid, "workflowName": name, "status": status, "conclusion": conclusion,
-            "event": "pull_request", "headSha": SHA}
+    return {"id": rid, "workflow": name, "status": status, "conclusion": conclusion,
+            "event": "pull_request", "head_sha": SHA}
 
 
 class FakeGh:
@@ -34,30 +34,28 @@ class FakeGh:
             2: [{"name": "lint", "status": "in_progress", "conclusion": None}]}
         self.calls = []
 
-    def __call__(self, args):
-        self.calls.append(list(args))
-        if args[:2] == ["repo", "view"]:
-            return {"nameWithOwner": REPO}
-        if args[:2] == ["run", "list"]:
+    def __call__(self, name, a, k):
+        """`name` is the forge function ci_watch calls; `a` and `k` are its arguments."""
+        self.calls.append((name, a, k))
+        if name == "repo_name":
+            return REPO
+        if name == "runs_list":
             return self.runs
-        if args[:2] == ["run", "view"]:
-            rid = int(args[2])
-            if "headBranch" in args:
-                return {"headBranch": self.branch}
-            return {"jobs": self.jobs.get(rid, [])}
-        if args[:2] == ["run", "cancel"]:
-            return None
-        return None
+        if name == "run_head_of":
+            return {"head_sha": SHA, "head_branch": self.branch}
+        if name == "run_jobs_timed":
+            return self.jobs.get(int(a[0]), [])
+        return None     # run_cancel_in
 
     def cancelled(self):
-        return [c[2] for c in self.calls if c[:2] == ["run", "cancel"]]
+        return [str(c[1][0]) for c in self.calls if c[0] == "run_cancel_in"]
 
 
 def watch(fake, extra=(), config=(True, r"^release/")):
     out = io.StringIO()
     with mock.patch.object(cw.shutil, "which", return_value="gh"), \
-            mock.patch.object(cw, "gh_json", side_effect=fake), \
-            mock.patch.object(cw, "gh_text", return_value=""), \
+            mock.patch.object(cw, "forge_call", side_effect=lambda fn, *a, **k: fake(fn.__name__, a, k)), \
+            mock.patch.object(cw, "failed_log", return_value=""), \
             mock.patch.object(cw, "warn_queued_jobs"), \
             mock.patch.object(cw.fallback_launch, "check_and_launch"), \
             mock.patch.object(cw, "waiting_for_held_jobs", return_value=False), \
@@ -85,9 +83,9 @@ class RedRunCancel(unittest.TestCase):
         fake = FakeGh("release/1.2")
         watch(fake)
         for call in fake.calls:
-            if call[:2] == ["run", "cancel"]:
-                self.assertEqual(call[3:], ["--repo", REPO])
-        self.assertTrue(all(r["headSha"] == SHA for r in fake.runs))
+            if call[0] == "run_cancel_in":
+                self.assertEqual(call[2]["repo"], REPO)
+        self.assertTrue(all(r["head_sha"] == SHA for r in fake.runs))
 
     def test_agent_branch_is_not_cancelled(self):
         fake = FakeGh("DL1-some-task")
@@ -96,49 +94,49 @@ class RedRunCancel(unittest.TestCase):
         polls = {"n": 0}
         base = fake.__call__
 
-        def handler(args):
-            if args[:2] == ["run", "list"]:
+        def handler(name, a, k):
+            if name == "runs_list":
                 polls["n"] += 1
                 if polls["n"] >= 2:
                     return [run(1, "completed", "failure"), run(2, "completed", "success", "lint")]
-            return base(args)
+            return base(name, a, k)
         fake2 = mock.Mock(side_effect=handler)
         code, _ = watch(fake2)
         self.assertEqual(code, 1)
-        self.assertFalse([c for c in fake2.call_args_list if c.args[0][:2] == ["run", "cancel"]])
+        self.assertFalse([c for c in fake2.call_args_list if c.args[0] == "run_cancel_in"])
 
     def test_flag_keeps_old_behaviour(self):
         fake = FakeGh("release/1.2")
         polls = {"n": 0}
         base = fake.__call__
 
-        def handler(args):
-            if args[:2] == ["run", "list"]:
+        def handler(name, a, k):
+            if name == "runs_list":
                 polls["n"] += 1
                 if polls["n"] >= 2:
                     return [run(1, "completed", "failure"), run(2, "completed", "success", "lint")]
-            return base(args)
+            return base(name, a, k)
         fake2 = mock.Mock(side_effect=handler)
         code, _ = watch(fake2, ["--no-cancel-on-red"])
         self.assertEqual(code, 1)
         self.assertGreaterEqual(polls["n"], 2)  # waited for the run to end
-        self.assertFalse([c for c in fake2.call_args_list if c.args[0][:2] == ["run", "cancel"]])
+        self.assertFalse([c for c in fake2.call_args_list if c.args[0] == "run_cancel_in"])
 
     def test_config_off_keeps_old_behaviour(self):
         fake = FakeGh("release/1.2")
         polls = {"n": 0}
         base = fake.__call__
 
-        def handler(args):
-            if args[:2] == ["run", "list"]:
+        def handler(name, a, k):
+            if name == "runs_list":
                 polls["n"] += 1
                 if polls["n"] >= 2:
                     return [run(1, "completed", "failure")]
-            return base(args)
+            return base(name, a, k)
         fake2 = mock.Mock(side_effect=handler)
         code, _ = watch(fake2, config=(False, r"^release/"))
         self.assertEqual(code, 1)
-        self.assertFalse([c for c in fake2.call_args_list if c.args[0][:2] == ["run", "cancel"]])
+        self.assertFalse([c for c in fake2.call_args_list if c.args[0] == "run_cancel_in"])
 
     def test_all_green_cancels_nothing(self):
         fake = FakeGh("release/1.2", runs=[run(1, "completed", "success"), run(2, "completed", "success", "lint")])
@@ -150,24 +148,24 @@ class RedRunCancel(unittest.TestCase):
         polls = {"n": 0}
         fake = FakeGh("release/1.2", jobs={1: [{"name": "a", "status": "in_progress", "conclusion": None}]})
 
-        def handler(args):
-            if args[:2] == ["run", "list"]:
+        def handler(name, a, k):
+            if name == "runs_list":
                 polls["n"] += 1
                 return [run(1, "in_progress")] if polls["n"] < 3 else [run(1, "completed", "success")]
-            return fake(args)
+            return fake(name, a, k)
         fake2 = mock.Mock(side_effect=handler)
         code, _ = watch(fake2)
         self.assertEqual(code, 0)
-        self.assertFalse([c for c in fake2.call_args_list if c.args[0][:2] == ["run", "cancel"]])
+        self.assertFalse([c for c in fake2.call_args_list if c.args[0] == "run_cancel_in"])
 
     def test_cancel_error_still_fails_without_second_report(self):
         fake = FakeGh("release/1.2")
         base = fake.__call__
 
-        def handler(args):
-            if args[:2] == ["run", "cancel"]:
+        def handler(name, a, k):
+            if name == "run_cancel_in":
                 raise cw.GhError("gh run cancel failed (1): nope")
-            return base(args)
+            return base(name, a, k)
         code, out = watch(mock.Mock(side_effect=handler))
         self.assertEqual(code, 1)
         self.assertIn("FAILED job: build-rust", out)

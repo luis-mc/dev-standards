@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import delivery_config as C  # noqa: E402
 import hooklib as H  # noqa: E402
 import forge  # noqa: E402  the one place that starts the forge program (DS349)
+import adapter_commands as AC  # noqa: E402  the host command words (DL521)
 
 ATTRIBUTION_RE = re.compile(r'co-authored-by|generated with \[?claude|claude code|noreply@anthropic\.com|'
                             r'\U0001F916 generated|written by claude|\bclaude-session\b', re.I)
@@ -33,6 +34,20 @@ PC_BOUND_LINE_RE = re.compile(r'^\s*PC-bound:[ \t]*(\S.*)$', re.M | re.I)
 # DL-127: words that name a step only this PC can do. A reason with none of them is a warning.
 PC_STEP_RE = re.compile(r'build|compil|test|install|runner|browser|hardware|device|gpu|usb|driver|display|screen|'
                         r'windows|macos|\bmsi\b|\bvm\b|docker|e2e|playwright|\bsigning\b|bluetooth|camera|printer', re.I)
+CMDS = None  # the command table of config ci.service, read once per run (DL521)
+
+
+def cmds():
+    global CMDS
+    if CMDS is None:
+        CMDS = AC.load()
+    return CMDS
+
+
+def is_cmd(seg, key):
+    return AC.starts_with(H.strip_prefix(seg), cmds(), key)
+
+
 DL40_STATE_REL = os.path.join('.delivery', 'state', 'dl40-denied.json')
 
 
@@ -197,18 +212,17 @@ def check_run_watch(seg):
 
 
 D105_ESCAPE_RE = re.compile(r'#\s*D105:\s*blocks-all\b', re.I)
-CANCEL_API_RE = re.compile(r'runs/(\d+)/cancel\b')
 
 
 def cancel_run_id(seg):
     """The run id of `gh run cancel <id>` or `gh api .../actions/runs/<id>/cancel`, else None."""
     t = H.strip_prefix(seg)
-    if H.starts_with(seg, ['gh', 'run', 'cancel']):
+    if is_cmd(seg, 'run_cancel'):
         ids = [x for x in t[3:] if not x.startswith('-')]
         return ids[0] if ids else None
-    if H.starts_with(seg, ['gh', 'api']):
+    if is_cmd(seg, 'api'):
         for x in t:
-            m = CANCEL_API_RE.search(x)
+            m = re.search(cmds().get('cancel_api_re') or r'(?!)', x)
             if m:
                 return m.group(1)
     return None
@@ -352,8 +366,8 @@ def check_send(seg, cfg):
 def check_attribution(seg, command, cfg):
     if not cfg.get('no_attribution'):
         return
-    if (H.starts_with(seg, ['git', 'commit']) or H.starts_with(seg, ['gh', 'pr', 'create'])
-            or H.starts_with(seg, ['gh', 'pr', 'edit'])) and ATTRIBUTION_RE.search(command):
+    if (H.starts_with(seg, ['git', 'commit']) or is_cmd(seg, 'pr_create')
+            or is_cmd(seg, 'pr_edit')) and ATTRIBUTION_RE.search(command):
         deny('DL-74 no Co-Authored-By or AI attribution in commits or PR bodies (config no_attribution). '
              'Remove those lines from the message or body.')
 
@@ -404,13 +418,13 @@ def check_bash(root, cfg, ledger, data, at):
                 branch = refs[-1]
         if H.check_on(cfg, 'DL-11') and runs_branch_gate(seg):
             check_join_gate(seg, cfg, branch if branch is not None else current_branch(cwd))
-        if H.starts_with(seg, ['gh', 'pr', 'merge']):
+        if is_cmd(seg, 'pr_merge'):
             check_merge_role(seg, cfg)
             if H.check_on(cfg, 'DL-06'):
                 check_merge(root, seg, ledger, cfg)
-        if H.starts_with(seg, ['gh', 'pr', 'checks']) and flag(seg, '--watch') and H.check_on(cfg, 'DL-07'):
+        if is_cmd(seg, 'pr_checks') and flag(seg, '--watch') and H.check_on(cfg, 'DL-07'):
             deny('DL-07 do not watch the PR check list. Watch the workflow runs of the head commit: ci_watch.py <sha>.')
-        if H.starts_with(seg, ['gh', 'run', 'watch']) and H.check_on(cfg, 'DL-95'):
+        if is_cmd(seg, 'run_watch') and H.check_on(cfg, 'DL-95'):
             check_run_watch(seg)
         if H.check_on(cfg, 'DL-97') and cancel_run_id(seg):
             warn = check_cancel_red_run(seg, command, cfg, cwd)
@@ -922,6 +936,8 @@ def main():
     if not root:
         return 0
     cfg = H.load_config(root)
+    global CMDS
+    CMDS = AC.for_config(cfg)
     ledger = ledger0
     at = H.now()
     tool = data.get('tool_name')

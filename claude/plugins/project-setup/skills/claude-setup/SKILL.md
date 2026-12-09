@@ -453,7 +453,7 @@ one line on why. Typical entries:
 1. Commit and push the new files (plugins never commit or push). Suggest the branch name `<task>-integration` (for example `DL423-integration`): setup opens the one ready pull request, and the session guard refuses a ready pull request from any other branch name (DL-08).
 2. Approve design system v1 from its review gallery (how to open it, the approval command or words).
 3. Steps held for PC load, with the command to run them later.
-4. With another CI service: the checks its CI must run (`references/offers.md`, "CI, Another service").
+4. With another CI service: the checks its CI must run (`references/ci-checks.md`; `references/offers.md`, "CI, Another service").
 5. Anything a run could not do.
 
 Do not mix done or skipped items into this list. Report those above it.

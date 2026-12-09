@@ -21,8 +21,8 @@ A, B = "a" * 40, "b" * 40
 
 
 def run(rid, sha, status, conclusion=None):
-    return {"databaseId": rid, "workflowName": "ci", "status": status, "conclusion": conclusion,
-            "event": "push", "headSha": sha}
+    return {"id": rid, "workflow": "ci", "status": status, "conclusion": conclusion,
+            "event": "push", "head_sha": sha}
 
 
 def watch(argv, polls, rate=None, run_commits=None):
@@ -34,13 +34,13 @@ def watch(argv, polls, rate=None, run_commits=None):
     def list_runs(sha, *a, **k):
         return next(iters[sha])
 
-    def gh_json(args):
-        if args[:2] == ["api", "rate_limit"]:
+    def forge_call(fn, *a, **k):
+        if fn.__name__ == "quota_core":
             rate_calls.append(1)
-            return rate or {"resources": {"core": {"remaining": 4000, "reset": 0}}}
-        if args[:2] == ["run", "view"] and args[4:5] == ["headSha"]:
-            return {"headSha": run_commits[args[2]]}
-        return {"jobs": []}
+            return rate or {"remaining": 4000, "reset": 0}
+        if fn.__name__ == "run_head_of":
+            return {"head_sha": run_commits[a[0]], "head_branch": None}
+        return []   # run_jobs_timed: no jobs
 
     out = io.StringIO()
     with mock.patch.object(cw.shutil, "which", return_value="gh"), \
@@ -48,8 +48,8 @@ def watch(argv, polls, rate=None, run_commits=None):
             mock.patch.object(cw, "resolve_sha", side_effect=lambda s, r: s), \
             mock.patch.object(cw, "list_runs", side_effect=list_runs), \
             mock.patch.object(cw, "add_other_workflows", side_effect=lambda runs, *a, **k: runs), \
-            mock.patch.object(cw, "gh_json", side_effect=gh_json), \
-            mock.patch.object(cw, "gh_text", return_value=""), \
+            mock.patch.object(cw, "forge_call", side_effect=forge_call), \
+            mock.patch.object(cw, "failed_log", return_value=""), \
             mock.patch.object(cw, "warn_queued_jobs"), \
             mock.patch.object(cw.fallback_launch, "check_and_launch"), \
             mock.patch.object(cw, "executed_jobs", return_value=True), \
@@ -103,7 +103,7 @@ class Quota(unittest.TestCase):
         self.assertEqual(slept, [])
 
     def test_watch_survives_low_quota(self):
-        low = {"resources": {"core": {"remaining": 10, "reset": 0}}}
+        low = {"remaining": 10, "reset": 0}
         code, out, sleeps, _ = watch([A, "--no-fallback"], {A: [[run(1, A, "completed", "success")]]}, rate=low)
         self.assertEqual(code, 0)
         self.assertIn("quota low", out)

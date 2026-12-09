@@ -41,6 +41,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ci_output as CO  # noqa: E402
 import area_select as AS  # noqa: E402
 import forge  # noqa: E402  the one place that starts the forge program (DS349)
 
@@ -373,10 +374,8 @@ def main(argv=None) -> int:
                           "carried": res["carried"], "reason": res["reason"]}))
     else:
         print("carry_plan: " + " ".join(lines(job_keys, res)))
-    target = os.environ.get("GITHUB_OUTPUT")
-    if a.github_output and target:
-        with open(target, "a", encoding="utf-8") as fh:
-            fh.write("\n".join(lines(job_keys, res)) + "\n")
+    if a.github_output:
+        CO.append_output("\n".join(lines(job_keys, res)) + "\n")
     return 0
 
 

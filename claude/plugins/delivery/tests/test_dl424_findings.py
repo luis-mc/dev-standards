@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -29,25 +30,41 @@ class Cancel(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.d, True)
         (self.d / ".delivery").mkdir()
         self.calls = []
-        self.runs = [{"databaseId": 11, "workflowName": "ci", "status": "in_progress"},
-                     {"databaseId": 12, "workflowName": "old", "status": "completed"}]
-        self.old = (C.gh, dc.main_checkout_root, dc.ledger_record)
-        C.gh = self.fake_gh
+        self.runs = [{"id": 11, "workflow": "ci", "status": "in_progress"},
+                     {"id": 12, "workflow": "old", "status": "completed"}]
+        self.old = (dc.main_checkout_root, dc.ledger_record)
+        # the neutral forge functions the script calls
+        for name, fake in (("pr_get_in", self.fake_pr), ("runs_list", self.fake_runs),
+                           ("run_cancel_in", self.fake_cancel)):
+            patcher = mock.patch.object(C.forge, name, fake)
+            patcher.start()
+            self.addCleanup(patcher.stop)
         dc.main_checkout_root = lambda cwd=None: self.d
         self.ledger = []
         dc.ledger_record = lambda root, op, **kw: self.ledger.append((op, kw)) or True
         self.addCleanup(self.restore)
 
     def restore(self):
-        C.gh, dc.main_checkout_root, dc.ledger_record = self.old
+        dc.main_checkout_root, dc.ledger_record = self.old
 
-    def fake_gh(self, *args, repo=None):
-        self.calls.append(args)
-        if args[:2] == ("pr", "view"):
-            return 0, json.dumps({"headRefOid": "a" * 40, "headRefName": "fix-x"}), ""
-        if args[:2] == ("run", "list"):
-            return 0, json.dumps(self.runs), ""
-        return 0, "", ""
+    def fake_pr(self, number, repo=None, **options):
+        self.calls.append(("pr", "view", str(number)))
+        return {"head_sha": "a" * 40, "head_ref": "fix-x"}
+
+    def fake_runs(self, commit=None, repo=None, **options):
+        self.calls.append(("run", "list", commit))
+        return [dict(r) for r in self.runs]
+
+    def fake_cancel(self, run_id, repo=None, **options):
+        self.calls.append(("run", "cancel", str(run_id)))
+
+    def freeze_answers(self, prs, runs):
+        """train_freeze reads the open pull requests of the branch and the runs of the head commit."""
+        for name, fake in (("pr_find", lambda *a, **k: prs), ("runs_of", lambda *a, **k: runs),
+                           ("which", lambda: "gh")):
+            patcher = mock.patch.object(T.forge, name, fake)
+            patcher.start()
+            self.addCleanup(patcher.stop)
 
     def run_main(self, *argv):
         buf = io.StringIO()
@@ -72,23 +89,16 @@ class Cancel(unittest.TestCase):
         self.assertFalse((self.d / dc.CANCELLED_RUNS_PATH).exists())
 
     def test_freeze_lets_a_cancelled_run_pass(self):
-        prs = [{"number": 7, "isDraft": False, "url": "u", "headRefOid": "a" * 40}]
+        prs = [{"number": 7, "draft": False, "url": "u", "head_sha": "a" * 40}]
 
-        def fake_json(args, timeout):
-            return prs if args[0] == "pr" else [dict(r) for r in self.runs]
-
-        old = T.gh_json
-        T.gh_json = fake_json
-        self.addCleanup(setattr, T, "gh_json", old)
+        self.freeze_answers(prs, [dict(r) for r in self.runs])
         self.assertIsNotNone(T.find_freeze("fix-x", 1))  # frozen before the cancel
         self.run_main("--pr", "7")
         self.assertIsNone(T.find_freeze("fix-x", 1))  # still "in_progress" on GitHub, but cancelled on request
 
     def test_freeze_message_names_the_command(self):
-        prs = [{"number": 7, "isDraft": False, "url": "u", "headRefOid": "a" * 40}]
-        old = T.gh_json
-        T.gh_json = lambda args, timeout: prs if args[0] == "pr" else [dict(self.runs[0])]
-        self.addCleanup(setattr, T, "gh_json", old)
+        prs = [{"number": 7, "draft": False, "url": "u", "head_sha": "a" * 40}]
+        self.freeze_answers(prs, [dict(self.runs[0])])
         err = io.StringIO()
         with contextlib.redirect_stderr(err):
             code = T.main(["--branch", "fix-x"])

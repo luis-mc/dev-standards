@@ -63,7 +63,6 @@ CI_RUNS_MIN_INTERVAL_S = 60
 INFRA_SETUP_STEPS = ("set up job", "set up runner", "initialize containers", "checkout", "run actions/checkout")
 # DS260: a pattern that is only an infrastructure sign next to one of these words in the log
 INFRA_PATTERN_CONTEXT = {"The operation was canceled": r"docker pull|pulling from|\bapt(-get)?\b|\bdpkg\b|layer"}
-RUN_FIELDS = "databaseId,status,conclusion,headSha,headBranch,event,workflowName,startedAt,updatedAt,createdAt"
 
 
 # DL109: on Windows a console child of a process with no visible console opens its own window; every gh and git
@@ -165,8 +164,8 @@ def ci_wall(runs: list, state: str) -> dict:
     """DL168: when the CI runs of one commit started and ended, for the ledger. Empty unless the state is final."""
     if state not in ("success", "failure"):
         return {}
-    starts = [r.get("startedAt") or r.get("createdAt") for r in runs if isinstance(r, dict)]
-    ends = [r.get("updatedAt") for r in runs if isinstance(r, dict)]
+    starts = [r.get("started_at") or r.get("created_at") for r in runs if isinstance(r, dict)]
+    ends = [r.get("updated_at") for r in runs if isinstance(r, dict)]
     starts = [x for x in starts if isinstance(x, str) and x]
     ends = [x for x in ends if isinstance(x, str) and x]
     if not starts or not ends:
@@ -181,8 +180,8 @@ def ci_state_from_runs(runs: list[dict], required: list[str] | None = None) -> s
     required = required or [WORKFLOW]
     latest: dict[str, dict] = {}
     for r in runs or []:
-        key = r.get("_workflow") or r.get("workflowName") or WORKFLOW
-        if key not in latest or (r.get("databaseId") or 0) >= (latest[key].get("databaseId") or 0):
+        key = r.get("_workflow") or r.get("workflow") or WORKFLOW
+        if key not in latest or (r.get("id") or 0) >= (latest[key].get("id") or 0):
             latest[key] = r
     mine = [latest[w] for w in required if w in latest]
     if any(r.get("status") != "completed" for r in mine):
@@ -235,15 +234,6 @@ class Watcher:
             return 0, "", ""
         return self.sh.run(argv, cwd=str(self.root))
 
-    def gh_json(self, args: list[str]):
-        rc, out, _ = self.read(forge.command(args))
-        if rc != 0:
-            return None
-        try:
-            return json.loads(out or "null")
-        except ValueError:
-            return None
-
     def _forge(self, args):
         """The runner for forge.via (DL504): a neutral operation goes through the same seams as the raw
         calls did. Writes go through act (dry run, action list); the rest through read. --repo as before."""
@@ -251,13 +241,14 @@ class Watcher:
         if self.repo_args and args[:1] in (["pr"], ["run"]):
             args += self.repo_args
         argv = forge.command(args)
-        return self.act(argv) if args[:2] in (["run", "cancel"], ["run", "rerun"]) else self.read(argv)
+        writes = (["run", "cancel"], ["run", "rerun"], ["pr", "merge"], ["pr", "update-branch"], ["pr", "create"])
+        return self.act(argv) if args[:2] in writes else self.read(argv)
 
-    def _neutral(self, name, *args):
+    def _neutral(self, name, *args, **kw):
         """forge.<name>(*args) through the seams; None when the host failed."""
         try:
             with forge.via(self._forge):
-                return getattr(forge, name)(*args)
+                return getattr(forge, name)(*args, **kw)
         except forge.ForgeError:
             return None
 
@@ -512,17 +503,14 @@ class Watcher:
 
     def _cloud_pr(self, a: dict):
         """The agent's newest PR: by its branch, else by the task id prefix claude/<task>-*. None when unknown."""
-        fields = "number,headRefName,headRefOid,isDraft,state,updatedAt,commits"
         branch = a.get("branch")
         found = None
         if branch:
-            found = self.gh_json(["pr", "list", "--head", branch, "--state", "all", "--json", fields, *self.repo_args])
+            found = self._neutral("prs_cloud", head=branch)
         if not found and a.get("task"):
-            found = self.gh_json(["pr", "list", "--state", "all", "--search", "head:claude/%s-" % a["task"],
-                                  "--json", fields, *self.repo_args])
+            found = self._neutral("prs_cloud", search="head:claude/%s-" % a["task"])
         if not isinstance(found, list):
             return None
-        found = [p for p in found if isinstance(p, dict)]
         return max(found, key=lambda p: p.get("number") or 0) if found else None
 
     def check_agent(self, a: dict) -> dict:
@@ -543,24 +531,22 @@ class Watcher:
             if pr is None:
                 notes.append("no PR yet")
             else:
-                ch["head_sha"] = pr.get("headRefOid") or a.get("head_sha")
-                ch["branch"] = pr.get("headRefName") or a.get("branch")
+                ch["head_sha"] = pr.get("head_sha") or a.get("head_sha")
+                ch["branch"] = pr.get("head_ref") or a.get("branch")
                 ch["pr"] = pr.get("number")
-                commits = pr.get("commits") if isinstance(pr.get("commits"), list) else []
-                dates = [L.parse_iso(c.get("committedDate")) for c in commits if isinstance(c, dict)]
+                dates = [L.parse_iso(d) for d in pr.get("commit_dates") or []]
                 see(max([d for d in dates if d], default=None))
                 notes.append("PR #%s %s" % (pr.get("number"),
-                                            "draft" if pr.get("isDraft") else str(pr.get("state") or "").lower()))
+                                            "draft" if pr.get("draft") else str(pr.get("state") or "").lower()))
                 if ch["head_sha"]:
-                    runs = self.gh_json(["run", "list", "--commit", ch["head_sha"], "--limit", "20", "--json",
-                                         "status,conclusion,workflowName,updatedAt,createdAt", *self.repo_args])
+                    runs = self._neutral("runs_list", commit=ch["head_sha"], limit=20)
                     if isinstance(runs, list) and runs:
                         open_ = [r for r in runs if r.get("status") != "completed"]
                         bad = [r for r in runs if r.get("status") == "completed"
                                and r.get("conclusion") not in ("success", "skipped", "neutral")]
                         notes.append("runs %d, %d open, %d failed" % (len(runs), len(open_), len(bad)))
                         for r in runs:
-                            see(L.parse_iso(r.get("updatedAt")) or L.parse_iso(r.get("createdAt")))
+                            see(L.parse_iso(r.get("updated_at")) or L.parse_iso(r.get("created_at")))
                         if open_:
                             see(now)    # CI in progress for its head is activity
         else:
@@ -631,15 +617,13 @@ class Watcher:
         out = []
         needed = self.workflows_needed()
         for wf in needed:
-            data = self.gh_json(["run", "list", "--commit", sha, "--workflow", wf, "--limit", "100",
-                                 "--json", RUN_FIELDS, *self.repo_args])
+            data = self._neutral("runs_list", commit=sha, workflow=wf, limit=100)
             if not isinstance(data, list):
                 return None
             out += [dict(r, _workflow=wf) for r in data
-                    if isinstance(r, dict) and str(r.get("headSha", sha)).startswith(sha[:7])]
+                    if isinstance(r, dict) and str(r.get("head_sha", sha)).startswith(sha[:7])]
         if needed:
-            everything = self.gh_json(["run", "list", "--commit", sha, "--limit", "100",
-                                       "--json", RUN_FIELDS + ",workflowDatabaseId", *self.repo_args])
+            everything = self._neutral("runs_list", commit=sha, limit=100, workflow_ids=True)
             if not isinstance(everything, list):
                 return None
             out += self._extra_runs(sha, out, everything, train)
@@ -655,22 +639,22 @@ class Watcher:
 
     @staticmethod
     def _before(run: dict, when: datetime) -> bool:
-        made = L.parse_iso(run.get("createdAt"))
+        made = L.parse_iso(run.get("created_at"))
         return made is not None and made < when
 
     def _extra_runs(self, sha: str, configured: list, everything: list, train) -> list:
         """Runs of workflows that are not configured: event pull_request only, not in watcher.ignore_workflows."""
-        known_ids = {r.get("databaseId") for r in configured}
-        known_wf = {r.get("workflowDatabaseId") for r in configured if r.get("workflowDatabaseId")}
-        known_names = {str(r.get("workflowName")).lower() for r in configured if r.get("workflowName")}
+        known_ids = {r.get("id") for r in configured}
+        known_wf = {r.get("workflow_id") for r in configured if r.get("workflow_id")}
+        known_names = {str(r.get("workflow")).lower() for r in configured if r.get("workflow")}
         ignored = self._ignored_names()
         extra = []
         for r in everything:
-            if not isinstance(r, dict) or not str(r.get("headSha", sha)).startswith(sha[:7]):
+            if not isinstance(r, dict) or not str(r.get("head_sha", sha)).startswith(sha[:7]):
                 continue
-            name = str(r.get("workflowName") or "")
-            if r.get("event") != "pull_request" or not name or r.get("databaseId") in known_ids \
-                    or r.get("workflowDatabaseId") in known_wf or name.lower() in known_names \
+            name = str(r.get("workflow") or "")
+            if r.get("event") != "pull_request" or not name or r.get("id") in known_ids \
+                    or r.get("workflow_id") in known_wf or name.lower() in known_names \
                     or name.lower() in ignored:
                 continue
             extra.append(dict(r, _workflow="extra:" + name))
@@ -703,19 +687,17 @@ class Watcher:
         """(is_draft, ready_at) for the train's PR. ready_at is the last ready_for_review event when there was
         one, else the PR's createdAt; None when unknown (then no run is dropped)."""
         pr = train.get("pr")
-        data = self.gh_json(["pr", "view", str(pr), "--json", "createdAt,isDraft", *self.repo_args])
+        data = self._neutral("pr_facts", pr)
         if not isinstance(data, dict):
             return False, None
-        draft = data.get("isDraft") is True
-        ready = L.parse_iso(data.get("createdAt"))
+        draft = data.get("draft") is True
+        ready = L.parse_iso(data.get("created_at"))
         key = (pr, head)
         if key in self._ready_cache and not draft:
             return draft, self._ready_cache[key]
-        rc, out, _ = self.read(forge.command(["api", "repos/%s/issues/%s/timeline" % (self.repo or "{owner}/{repo}", pr),
-                                "--paginate", "--jq", '.[] | select(.event=="ready_for_review") | .created_at']))
-        if rc == 0:
-            stamps = [L.parse_iso(x.strip().strip('"')) for x in (out or "").splitlines() if x.strip()]
-            stamps = [x for x in stamps if x]
+        texts = self._neutral("pr_ready_stamps", self.repo or "{owner}/{repo}", pr)
+        if texts is not None:
+            stamps = [x for x in (L.parse_iso(t) for t in texts) if x]
             if stamps:
                 ready = max(stamps)
         if not draft:
@@ -752,30 +734,22 @@ class Watcher:
     def statuses_for_commit(self, sha: str, contexts: list):
         """Option c results as run-shaped rows, one per posted context; None when gh failed. A context with no status
         yet has no row, which the state rule reads as queued."""
-        data = self.gh_json(["api", "repos/%s/commits/%s/status" % (self.repo or "{owner}/{repo}", sha)])
-        if not isinstance(data, dict) or not isinstance(data.get("statuses"), list):
+        data = self._neutral("commit_statuses", self.repo or "{owner}/{repo}", sha)
+        if not isinstance(data, list):
             return None
         out = []
-        for st in data["statuses"]:
-            if not isinstance(st, dict) or st.get("context") not in contexts:
+        for st in data:
+            if st.get("context") not in contexts:
                 continue
             state = st.get("state")
-            out.append({"_workflow": st["context"], "databaseId": st.get("id") or 0, "headSha": sha,
+            out.append({"_workflow": st["context"], "id": st.get("id") or 0, "head_sha": sha,
                         "status": "completed" if state in ("success", "failure", "error") else "in_progress",
                         "conclusion": "success" if state == "success" else "failure"})
         return out
 
     def _head_is_bot(self, head: str):
         """DL381: True/False for the author and committer of `head`; None when the lookup fails."""
-        repo = self.repo or "{owner}/{repo}"
-        data = self.gh_json(["api", "repos/%s/commits/%s" % (repo, head)])
-        if not isinstance(data, dict):
-            return None
-        logins = []
-        for key in ("author", "committer"):
-            who = data.get(key)
-            if isinstance(who, dict) and who.get("login"):
-                logins.append(str(who["login"]).lower())
+        logins = self._neutral("commit_logins", self.repo or "{owner}/{repo}", head)
         if not logins:
             return None
         return any(x.endswith("[bot]") or x == "github-actions" for x in logins)
@@ -791,10 +765,9 @@ class Watcher:
     def cancel_superseded(self, train: dict, head: str) -> list[int]:
         """DL381: cancel an older run only when the newer head has its own run, is not a bot push,
         and the older run has no failed job (unless ci_watch.cancel_on_red). Every skip is logged."""
-        data = self.gh_json(["run", "list", "--branch", train["branch"], "--workflow", WORKFLOW, "--limit", "50",
-                             "--json", RUN_FIELDS, *self.repo_args]) or []
+        data = self._neutral("runs_list", branch=train["branch"], workflow=WORKFLOW, limit=50) or []
         older = [r for r in data if r.get("status") in ("queued", "in_progress", "waiting", "pending")
-                 and not str(r.get("headSha", "")).startswith(head[:7])]
+                 and not str(r.get("head_sha", "")).startswith(head[:7])]
         if not older:
             return []
         logged = self.__dict__.setdefault("_cancel_skip_logged", set())
@@ -805,8 +778,8 @@ class Watcher:
                 self.mut(lambda led: L.add_event(led, "ci.cancel_skipped", "%s %s %s" % (train["id"], run_id, reason),
                                                  "delivery_watch"))
 
-        ids = [r["databaseId"] for r in older]
-        if not any(str(r.get("headSha", "")).startswith(head[:7]) for r in data):
+        ids = [r["id"] for r in older]
+        if not any(str(r.get("head_sha", "")).startswith(head[:7]) for r in data):
             for i in ids:
                 skip(i, "no_newer_run")
             return []
@@ -839,13 +812,13 @@ class Watcher:
         request whose head is the train's branch; none or several: leave it."""
         if L.hold_active(train, self.now()):
             return False
-        found = self.gh_json(["pr", "list", "--head", train["branch"], "--state", "open",
-                              "--json", "number,headRefOid,isDraft", *self.repo_args])
+        found = self._neutral("prs_for_head", train["branch"], "open")
         if not isinstance(found, list) or len(found) != 1 or not found[0].get("number"):
             return False
         pr = int(found[0]["number"])
+        item = {"number": found[0]["number"], "headRefOid": found[0].get("head_sha"), "isDraft": found[0].get("draft")}
         # DS97: results match by head from now on. CO688: a draft PR is adopted but does not start CI.
-        self.mut(lambda led: L.adopt_open_pr(led, train["id"], found[0], "delivery_watch"))
+        self.mut(lambda led: L.adopt_open_pr(led, train["id"], item, "delivery_watch"))
         train["pr"] = pr
         return True
 
@@ -906,7 +879,7 @@ class Watcher:
             runs, state = self.head_ci(train, head)
             if runs is None:
                 continue
-            ci = {"head_sha": head, "run_ids": [r["databaseId"] for r in runs], "state": state, **ci_wall(runs, state)}
+            ci = {"head_sha": head, "run_ids": [r["id"] for r in runs], "state": state, **ci_wall(runs, state)}
             if state == "success" and train.get("state") != "green":
                 self._set_train(train, "green", ci=ci)
             elif state == "failure" and train.get("state") != "red":
@@ -951,7 +924,7 @@ class Watcher:
             return
         if not moved and state != "success":
             return
-        ci = {"head_sha": head, "run_ids": [r["databaseId"] for r in runs], "state": state, **ci_wall(runs, state)}
+        ci = {"head_sha": head, "run_ids": [r["id"] for r in runs], "state": state, **ci_wall(runs, state)}
         if state == "success":
             self._set_train(train, "green", ci=ci)
             if self.flags["merge_on_green"]:
@@ -1007,10 +980,9 @@ class Watcher:
             return False
         if not self.merge_result_ok(train, head):
             return False
-        rc, out, err = self.act(forge.command(["pr", "merge", str(train["pr"]), "--merge", "--match-head-commit", head,
-                                 *self.repo_args]))
-        if rc != 0:
-            self.mut(lambda led: L.add_event(led, "merge.failed", "%s %s" % (train["id"], (err or out).strip()[:120]),
+        res = self._neutral("pr_merge_try", train["pr"], head) or {"merged": False, "text": ""}
+        if not res["merged"]:
+            self.mut(lambda led: L.add_event(led, "merge.failed", "%s %s" % (train["id"], res["text"].strip()[:120]),
                                              "delivery_watch"))
             return False
         self._set_train(train, "merged")
@@ -1034,8 +1006,7 @@ class Watcher:
         if first.startswith(INFRA_SETUP_STEPS):
             return "before_project_step"
         if not log:
-            rc, out, _ = self.read(forge.command(["run", "view", str(run.get("databaseId")), "--log-failed", *self.repo_args]))
-            log.append(out if rc == 0 else "")
+            log.append(self._neutral("run_log_failed", run.get("id")) or "")
         text = log[0]
         if re.search(r"runner has received a shutdown signal|lost communication with the server", text, re.I):
             return "runner_lost"
@@ -1051,7 +1022,7 @@ class Watcher:
         """The class when EVERY failed job of EVERY failed run is infrastructure, else None. A test failure anywhere
         means no retry (DL-99 G3)."""
         failed_runs = [r for r in runs if r.get("status") == "completed" and r.get("conclusion") not in OK_CONCLUSIONS]
-        if not failed_runs or any(not isinstance(r.get("databaseId"), int) for r in failed_runs):
+        if not failed_runs or any(not isinstance(r.get("id"), int) for r in failed_runs):
             return None
         patterns = C.infra_retry_patterns(self.cfg)
         found = []
@@ -1059,8 +1030,7 @@ class Watcher:
             if run.get("conclusion") == "startup_failure":
                 found.append("startup_failure")
                 continue
-            data = self.gh_json(["run", "view", str(run["databaseId"]), "--json", "jobs", *self.repo_args])
-            jobs = data.get("jobs") if isinstance(data, dict) else None
+            jobs = self._neutral("run_jobs_timed", run["id"])
             bad = [j for j in jobs or [] if isinstance(j, dict) and j.get("status", "completed") == "completed"
                    and j.get("conclusion") not in ("success", "skipped", "neutral")]
             if not bad:
@@ -1086,7 +1056,7 @@ class Watcher:
         cls = self.infra_class(runs)
         if cls is None:
             return False
-        ids = [r["databaseId"] for r in runs if r.get("status") == "completed" and r.get("conclusion") not in OK_CONCLUSIONS]
+        ids = [r["id"] for r in runs if r.get("status") == "completed" and r.get("conclusion") not in OK_CONCLUSIONS]
         for rid in ids:
             rc, out, err = self._rerun_run(rid, failed_only=True)
             if rc != 0:
@@ -1101,10 +1071,7 @@ class Watcher:
     # -- DS259: test what will merge --
     def commits_behind(self, base: str, head: str):
         """How many commits `base` has that `head` lacks (GitHub compare API); None when it cannot be read."""
-        repo = self.repo or "{owner}/{repo}"
-        data = self.gh_json(["api", "repos/%s/compare/%s...%s" % (repo, base, head)])
-        n = data.get("behind_by") if isinstance(data, dict) else None
-        return n if isinstance(n, int) and not isinstance(n, bool) else None
+        return self._neutral("compare_behind", self.repo or "{owner}/{repo}", base, head)
 
     def merge_tree(self, base: str, head: str):
         """The tree of the merge result of `head` into origin/`base` (`git merge-tree --write-tree`); None on a
@@ -1135,10 +1102,10 @@ class Watcher:
             if key in seen:
                 return False
             seen.add(key)
-            rc, out, err = self.act(forge.command(["pr", "update-branch", str(train["pr"]), "--expected-head-sha", head,
-                                     *self.repo_args]))
+            res = self._neutral("pr_sync_branch", train["pr"], head) or {"ok": False, "text": ""}
+            rc = 0 if res["ok"] else 1
             kind = "merge.branch_updated" if rc == 0 else "merge.update_failed"
-            detail = "%s behind %s by %d%s" % (tid, base, behind, "" if rc == 0 else ": " + (err or out).strip()[:100])
+            detail = "%s behind %s by %d%s" % (tid, base, behind, "" if rc == 0 else ": " + res["text"].strip()[:100])
             self.mut(lambda led: L.add_event(led, kind, detail, "delivery_watch"))
             self.out("train %s: PR head is %d commit(s) behind %s; %s" % (
                 tid, behind, base, "updated the branch, waiting for CI on the merge result" if rc == 0
@@ -1230,8 +1197,7 @@ class Watcher:
         rc, url, _ = self.read(["git", "remote", "get-url", "origin"])
         if rc != 0 or not url.strip():
             return self._fold_record(train, "pending", "no origin remote")
-        info = self.gh_json(["pr", "view", str(train.get("pr")), "--json", "mergeCommit", *self.repo_args]) or {}
-        merge_sha = ((info.get("mergeCommit") if isinstance(info, dict) else None) or {}).get("oid")
+        merge_sha = (self._neutral("pr_merge_info", train.get("pr")) or {}).get("merge_sha")
         ident = []
         for key in ("user.name", "user.email"):
             rc, val, _ = self.read(["git", "config", "--get", key])
@@ -1322,15 +1288,13 @@ class Watcher:
         self.mut(lambda l2: _stamp(l2, nxt["id"], "pushed", self.now()))
         pr = nxt.get("pr")
         if not pr:
-            found = self.gh_json(["pr", "list", "--head", b, "--state", "open", "--json", "number", *self.repo_args])
+            found = self._neutral("prs_for_head", b, "open")
             pr = found[0]["number"] if isinstance(found, list) and found else None
         if not pr and self.flags["open_prs"]:
             title = "Release %s" % (nxt.get("release_no") or b)
             body = self.pr_body(nxt)
-            rc, out, _ = self.act(forge.command(["pr", "create", "--base", self.cfg.get("base", "main"), "--head", b,
-                                   "--title", title, "--body", body, *self.repo_args]))
-            m = re.search(r"/pull/(\d+)", out or "")
-            pr = int(m.group(1)) if rc == 0 and m else None
+            made = self._neutral("pr_create_in", b, self.cfg.get("base", "main"), title, body)
+            pr = made["number"] if made else None
         if pr:
             def fn(l2):
                 t = L.find_train(l2, nxt["id"])
@@ -1398,17 +1362,16 @@ class Watcher:
         seen = {h.get("id") for h in led.get("held_runs", [])}
         if ci_running:
             for status in ("in_progress", "queued"):
-                data = self.gh_json(["run", "list", "--status", status, "--limit", "50", "--json", RUN_FIELDS,
-                                     *self.repo_args]) or []
+                data = self._neutral("runs_list", status=status, limit=50) or []
                 for r in data:
-                    br = r.get("headBranch")
+                    br = r.get("head_branch")
                     if not br or br in train_branches or br == base:
                         continue
-                    if r["databaseId"] in seen:
+                    if r["id"] in seen:
                         continue
-                    seen.add(r["databaseId"])
-                    if self._cancel_run(r["databaseId"]) == 0:
-                        row = {"id": r["databaseId"], "branch": br, "sha": r.get("headSha"), "at": L.iso(self.now()),
+                    seen.add(r["id"])
+                    if self._cancel_run(r["id"]) == 0:
+                        row = {"id": r["id"], "branch": br, "sha": r.get("head_sha"), "at": L.iso(self.now()),
                                "state": "held"}  # DL249: a held run is not a failure
                         print("delivery_watch: HELD run %s on %s (cancelled on purpose while a train's CI runs; "
                               "it is re-run when that CI ends; not a failure)" % (row["id"], br), flush=True)

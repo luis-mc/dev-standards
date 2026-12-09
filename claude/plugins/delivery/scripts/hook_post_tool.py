@@ -33,6 +33,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import delivery_ledger as L  # noqa: E402
 import hooklib as H  # noqa: E402
+import adapter_commands as AC  # noqa: E402  the host command words (DL521)
 
 DEFAULT_TRAIN_RE = r"^(release/\d+[a-z]?|.+-integration)$"   # DS95: an <id>-integration branch is a train too (hooklib.is_release_branch)
 FENCE_RE = re.compile(r"```delivery[ \t]*\r?\n(.*?)```", re.S)
@@ -304,7 +305,24 @@ def is_train_branch(led: dict, cfg: dict, branch: str | None) -> bool:
     return bool(re.search(cfg.get("train_branch_re") or DEFAULT_TRAIN_RE, branch))
 
 
+CMDS = None  # the command table of config ci.service, read once per run (DL521)
+
+
+def cmds() -> dict:
+    global CMDS
+    if CMDS is None:
+        CMDS = AC.load()
+    return CMDS
+
+
+def _is_pr_group(prog, argv) -> bool:
+    group = AC.words(cmds(), "pr_group")
+    return bool(group) and AC.is_program(cmds(), prog) and [a.lower() for a in argv[1:len(group)]] == group[1:]
+
+
 def rec_bash(led, data, cfg, failed: bool, now: str) -> None:
+    global CMDS
+    CMDS = AC.for_config(cfg)
     inp = data.get("tool_input") or {}
     command = inp.get("command") or ""
     text = response_text(data)
@@ -321,7 +339,7 @@ def rec_bash(led, data, cfg, failed: bool, now: str) -> None:
             continue
         if prog in ("git", "git.exe") and "push" in argv[:3]:
             _rec_push(led, cfg, argv, cwd, failed, now)
-        elif prog in ("gh", "gh.exe") and argv[1:2] == ["pr"] and len(argv) > 2:
+        elif _is_pr_group(prog, argv) and len(argv) > 2:
             _rec_gh_pr(led, cfg, argv, text, cwd, failed, now)
         elif prog in ("msiexec", "msiexec.exe") or (prog.startswith("schtasks") and "UpdateNow" in command):
             _rec_install(led, argv, command, exit_code, now)
@@ -335,7 +353,13 @@ def rec_bash(led, data, cfg, failed: bool, now: str) -> None:
 def _is_git_or_pr_write(prog, argv) -> bool:
     if prog in ("git", "git.exe"):
         return "push" in argv[:3]
-    return prog in ("gh", "gh.exe") and argv[1:2] == ["pr"] and argv[2:3] in (["create"], ["ready"], ["merge"])
+    if not _is_pr_group(prog, argv):
+        return False
+    for k in ("pr_create", "pr_ready", "pr_merge"):
+        w = AC.words(cmds(), k)
+        if w and [a.lower() for a in argv[1:len(w)]] == [x.lower() for x in w[1:]]:
+            return True
+    return False
 
 
 def _backgrounded_ref(argv, cwd) -> str:
@@ -507,6 +531,23 @@ def _resp_path(resp, *keys):
     return None
 
 
+ASYNC_AGENT_RE = re.compile(r"async agent launched|agent (?:was )?launched (?:successfully )?in the background|"
+                            r"running in the background", re.I)
+
+
+def _agent_in_background(inp, resp, text) -> bool:
+    """DL529: a background Agent launch returns at once. True when the input asks for it, or the result says so."""
+    flag = inp.get("run_in_background")
+    if isinstance(flag, str):
+        flag = flag.strip().lower() in ("true", "1", "yes")
+    if flag:
+        return True
+    if isinstance(resp, dict) and (resp.get("isAsync") is True or str(resp.get("status") or "").lower() in
+                                   ("async_launched", "async-launched", "running")):
+        return True
+    return bool(ASYNC_AGENT_RE.search(text or ""))
+
+
 def rec_agent(led, data, cfg, now, where="local", root=None) -> None:
     inp = data.get("tool_input") or {}
     if where == "cloud":
@@ -552,6 +593,7 @@ def rec_agent(led, data, cfg, now, where="local", root=None) -> None:
             L.add_event(led, "agent.launch_refused", str(blk.get("task") or inp.get("description") or ""),
                         "hook_post_tool", now)
             return
+    background = _agent_in_background(inp, resp, text)
     bd = blk.get("breakdown") or {}
     eta = None
     if bd:
@@ -570,13 +612,13 @@ def rec_agent(led, data, cfg, now, where="local", root=None) -> None:
         "model": blk.get("model") or inp.get("model"), "effort": blk.get("effort"), "started": now, "eta": eta,
         "log_path": _resp_path(resp, "outputFile", "output_file", "outputPath") if where == "local" else None,
         "last_checked": None, "last_activity": now,
-        "state": "running" if inp.get("run_in_background") or where == "cloud" else "done",
+        "state": "running" if background or where == "cloud" else "done",
     }
     if where == "local" and isinstance(resp, dict):
         wt = _resp_path(resp, "worktreePath", "worktree_path", "worktree")
         if wt:
             row["worktree"] = wt
-    if where == "local" and not inp.get("run_in_background"):
+    if where == "local" and not background:
         row["state"] = "done"  # a foreground Agent finished inside the call
     if not row["task"]:   # DL156: the ledger refuses a row without a task; note it instead of losing the whole write
         L.add_event(led, "agent.no_task", str(ident or inp.get("description") or ""), "hook_post_tool", now)

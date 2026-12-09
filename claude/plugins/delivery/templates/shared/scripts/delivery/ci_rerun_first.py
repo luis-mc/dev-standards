@@ -39,6 +39,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -I leaves the script dir off sys.path
 import forge  # noqa: E402  the one place that starts the forge program (DS349)
+import ci_output as CO  # noqa: E402
 
 HOLDABLE = ("integration", "e2e-shard")
 # Display-name prefix (lower case) -> job key. The names are the `name:` lines of ts/.github/workflows/ci.yml.
@@ -165,11 +166,10 @@ def emit(rerun, first, held, reason, as_json):
         return
     text = f"rerun={'true' if rerun else 'false'}\nfirst={json.dumps(first)}\nheld={','.join(held) if rerun or held else ''}\nreason={reason}\n"
     print("ci_rerun_first: " + text.replace("\n", " ").strip())
-    target = os.environ.get("GITHUB_OUTPUT")
+    target = CO.output_file()
     if target:
         try:
-            with open(target, "a", encoding="utf-8") as fh:
-                fh.write(text)
+            CO.append_output(text)
         except OSError as exc:
             print(f"ci_rerun_first: could not write {target}: {exc}", file=sys.stderr)
 

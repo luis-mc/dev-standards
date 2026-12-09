@@ -119,6 +119,8 @@ The hook reads only the current turn from the end of the transcript, in 1 MiB bl
 
 **R5.27** — The user-level `questions_stop.py` hook skips a project that has a `.delivery/` folder, in `cwd` or `CLAUDE_PROJECT_DIR` or up to 6 folders above. It exits 0 and prints nothing there, so only the delivery plugin's Stop hook checks the question rules in that project. A project without `.delivery/` is checked as before. (D371)
 
+**R5.30** — With `Another service` as the CI service, `claude-setup` writes no workflow. It points the owner to `references/ci-checks.md`, a list of the checks any CI must run, in tool-free words, and offers `delivery_ci_install.py install --service other` for the neutral scripts (DL524).
+
 ## 6. Non-functional requirements
 
 **R6.1** — `claude-setup` asks which target before reading or writing, and applies one batch after one confirmation.

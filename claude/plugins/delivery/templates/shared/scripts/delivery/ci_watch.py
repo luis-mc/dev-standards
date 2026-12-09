@@ -119,7 +119,6 @@ except ModuleNotFoundError as _exc:
     sys.exit(2)
 
 OK_CONCLUSIONS = {"success", "skipped"}
-LIST_FIELDS = "databaseId,workflowName,status,conclusion,event,headSha"
 MAX_CONSECUTIVE_GH_ERRORS = 5
 GIVE_UP_EXIT = 5  # DL247: gh failed too often in a row; the result is unknown
 TRIM_IMAGES = ("postgres:16",)  # default for `ci.docker_trim_images`
@@ -142,29 +141,24 @@ def is_missing_workflow(message: str) -> bool:
     return "http 404" in low and "workflow" in low and "not found" in low
 
 
-def gh_json(args: list[str]) -> object:
-    """Run `gh` with an argument list and parse its JSON output."""
+def forge_call(fn, *args, **kw):
+    """fn(*args, **kw) through the forge program (full path, utf-8, 120 s); every failure is a GhError."""
     # The resolved path, so Windows finds gh whatever its extension.
+    options = {"resolve": True, "encoding": "utf-8", "errors": "replace", "timeout": 120}
     try:
-        proc = forge.run(args, resolve=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+        return fn(*args, **kw, **options)
     except (OSError, subprocess.SubprocessError) as exc:
         raise GhError(f"could not run gh: {exc}") from exc
-    if proc.returncode != 0:
-        raise GhError(f"gh {' '.join(args[:2])} failed ({proc.returncode}): "
-                      f"{(proc.stderr or proc.stdout).strip()[:300]}")
-    try:
-        return json.loads(proc.stdout or "null")
-    except json.JSONDecodeError as exc:
-        raise GhError(f"gh {' '.join(args[:2])} returned invalid JSON: {exc}") from exc
+    except forge.ForgeError as exc:
+        raise GhError(str(exc)) from exc
 
 
-def gh_text(args: list[str]) -> str:
-    """Run `gh` and return its text output ('' when it cannot be read)."""
+def failed_log(run_id: object, repo: str | None) -> str:
+    """The log of the failed steps of a run ('' when it cannot be read)."""
     try:
-        proc = forge.run(args, resolve=True, text=True, encoding="utf-8", errors="replace", timeout=120)
-    except (OSError, subprocess.SubprocessError):
+        return forge_call(forge.run_log_failed, run_id, repo=repo)
+    except GhError:
         return ""
-    return proc.stdout if proc.returncode == 0 else ""
 
 
 KILLED = re.compile(r"exit code 137|\bKilled\b")
@@ -184,7 +178,7 @@ def diagnose(job: dict, log_tail: str, cap: str | None = None) -> str | None:
     failed = [s for s in steps if s.get("conclusion") not in OK_CONCLUSIONS | {None, ""}]
     name = (failed[0].get("name") or "") if failed else ""
     if name.lower() in SETUP_STEPS:
-        start, end = parse_time(job.get("startedAt")), parse_time(job.get("completedAt"))
+        start, end = parse_time(job.get("started_at")), parse_time(job.get("completed_at"))
         if start is not None and end is not None and end - start >= SETUP_STALL_SECONDS:
             return ("runner start-up failure: the job failed in \"%s\" after %s. Check the pool cap (%s) "
                     "and that the pool container is running; this is not a lockfile problem."
@@ -196,25 +190,18 @@ def diagnose(job: dict, log_tail: str, cap: str | None = None) -> str | None:
     return None
 
 
-def repo_args(repo: str | None) -> list[str]:
-    return ["--repo", repo] if repo else []
-
-
 def list_runs(sha: str, workflow: str, repo: str | None) -> list[dict]:
     try:
-        wf = ["--workflow", workflow] if workflow else []  # DL139: no name = every workflow
-        data = gh_json(["run", "list", "--commit", sha, *wf,
-                        "--limit", "100", "--json", LIST_FIELDS, *repo_args(repo)])
+        # DL139: no workflow name = every workflow
+        data = forge_call(forge.runs_list, commit=sha, workflow=workflow or None, limit=100, repo=repo)
     except GhError as exc:
         if is_missing_workflow(str(exc)):
             raise WorkflowNotFound(str(exc)) from exc
         raise
-    if not isinstance(data, list):
-        raise GhError("gh run list did not return a list")
     # `--commit` already filters; this guards against a stale or wrong answer.
     return [r for r in data
             if isinstance(r, dict)
-            and str(r.get("headSha", sha)).startswith(sha[:7])]
+            and str(r.get("head_sha", sha)).startswith(sha[:7])]
 
 
 def add_other_workflows(runs: list[dict], sha: str, repo: str | None, warned: set | None = None) -> list[dict]:
@@ -228,12 +215,12 @@ def add_other_workflows(runs: list[dict], sha: str, repo: str | None, warned: se
             warned.add("other-runs")
             print("ci_watch: warning: the other workflows' runs could not be read (%s)" % exc, file=sys.stderr)
         return runs
-    seen = {r.get("databaseId") for r in runs if r.get("databaseId") is not None}
+    seen = {r.get("id") for r in runs if r.get("id") is not None}
     out = list(runs)
     for r in extra:
-        if r.get("databaseId") is None or r.get("databaseId") not in seen:
+        if r.get("id") is None or r.get("id") not in seen:
             out.append(r)
-            seen.add(r.get("databaseId"))
+            seen.add(r.get("id"))
     return out
 
 
@@ -241,8 +228,7 @@ def missing_workflow_message(workflow: str, repo: str | None, cause: str) -> str
     """The exit-2 message: names the workflow and lists the repository's (best effort)."""
     head = f"ci_watch: workflow {workflow!r} does not exist in the repository ({cause})"
     try:
-        data = gh_json(["workflow", "list", "--all", "--json", "name,path", *repo_args(repo)])
-        rows = [w for w in data if isinstance(w, dict)] if isinstance(data, list) else []
+        rows = forge_call(forge.workflows_list, repo=repo)
         if not rows:
             return head + "\nci_watch: the repository lists no workflows; pass --workflow"
         lines = [f"  {w.get('path') or w.get('name')} ({w.get('name')})" for w in rows]
@@ -262,9 +248,8 @@ def executed_jobs(run: dict, repo: str | None) -> bool:
         return False
     if run.get("conclusion") != "success" or run.get("event") != "push":
         return True
-    data = gh_json(["run", "view", str(run.get("databaseId")), "--json", "jobs", *repo_args(repo)])
-    jobs = data.get("jobs", []) if isinstance(data, dict) else []
-    return not jobs or any(j.get("conclusion") != "skipped" for j in jobs if isinstance(j, dict))
+    jobs = forge_call(forge.run_jobs_timed, run.get("id"), repo=repo)
+    return not jobs or any(j.get("conclusion") != "skipped" for j in jobs)
 
 
 def resolve_repo(repo: str | None) -> str | None:
@@ -272,10 +257,9 @@ def resolve_repo(repo: str | None) -> str | None:
     if repo:
         return repo
     try:
-        data = gh_json(["repo", "view", "--json", "nameWithOwner"])
+        name = forge_call(forge.repo_name)
     except GhError:
         return None
-    name = data.get("nameWithOwner") if isinstance(data, dict) else None
     return name if isinstance(name, str) and re.fullmatch(r"[^/\s]+/[^/\s]+", name) else None
 
 
@@ -293,24 +277,17 @@ def resolve_sha(sha: str, repo: str | None) -> str | None:
             return full
     except (OSError, subprocess.SubprocessError):
         pass
-    base = f"repos/{repo}" if repo else "repos/{owner}/{repo}"
     try:
-        data = gh_json(["api", f"{base}/commits/{sha}"])
+        full = forge_call(forge.commit_full_sha, repo or "{owner}/{repo}", sha) or ""
     except GhError:
         return None
-    full = str(data.get("sha", "")).lower() if isinstance(data, dict) else ""
     return full if re.fullmatch(r"[0-9a-f]{40}", full) and full.startswith(sha) else None
 
 
 def has_open_pr(sha: str, repo: str | None) -> bool:
     """True when `sha` is the head commit of an open pull request."""
-    base = f"repos/{repo}" if repo else "repos/{owner}/{repo}"
-    data = gh_json(["api", f"{base}/commits/{sha}/pulls"])
-    if not isinstance(data, list):
-        raise GhError("gh api commits/SHA/pulls did not return a list")
-    return any(isinstance(p, dict) and p.get("state") == "open"
-               and str((p.get("head") or {}).get("sha", sha)).startswith(sha[:7])
-               for p in data)
+    data = forge_call(forge.commit_pr_states, repo or "{owner}/{repo}", sha)
+    return any(p.get("state") == "open" and str(p.get("head_sha") or sha).startswith(sha[:7]) for p in data)
 
 
 def queued_age(job: dict, now: float) -> float | None:
@@ -329,12 +306,11 @@ def warn_queued_jobs(pending: list[dict], repo: str | None, warned: set, thresho
     """Warn once per job queued over `threshold` seconds (hosted labels are skipped)."""
     now = time.time() if now is None else now
     for run in pending:
-        base = f"repos/{repo}" if repo else "repos/{owner}/{repo}"
         try:
-            data = gh_json(["api", f"{base}/actions/runs/{run.get('databaseId')}/jobs?per_page=100"])
+            jobs = forge_call(forge.run_jobs_page, repo or "{owner}/{repo}", run.get("id"))
         except GhError:
             continue
-        for job in (data.get("jobs", []) if isinstance(data, dict) else []):
+        for job in jobs:
             jid = job.get("id")
             if job.get("status") != "queued" or jid in warned:
                 continue
@@ -345,26 +321,25 @@ def warn_queued_jobs(pending: list[dict], repo: str | None, warned: set, thresho
             if labels and fallback_launch.is_hosted(labels):
                 continue
             minutes = int(age // 60)
-            name = f"{run.get('workflowName')} / {job.get('name')}"
+            name = f"{run.get('workflow')} / {job.get('name')}"
             print(f"ci_watch: WARNING: job {name} has been queued 10+ min ({minutes} min)", flush=True)
             warned.add(jid)
 
 
 def fallback_deps(repo: str | None, state: dict) -> "fallback_launch.Deps":
     """The real dependencies of the fallback hook; `state` keeps one launch per shard across polls."""
-    return fallback_launch.Deps(str(config_root()), "origin", repo, gh_json=gh_json, state=state)
+    return fallback_launch.Deps(str(config_root()), "origin", repo, state=state)
 
 
 def print_failed_jobs(run: dict, repo: str | None) -> None:
-    rid = run.get("databaseId")
-    print(f"  run {rid} ({run.get('workflowName')}, {run.get('event')}): "
+    rid = run.get("id")
+    print(f"  run {rid} ({run.get('workflow')}, {run.get('event')}): "
           f"{run.get('conclusion') or 'no conclusion'}")
     try:
-        data = gh_json(["run", "view", str(rid), "--json", "jobs", *repo_args(repo)])
+        jobs = forge_call(forge.run_jobs_timed, rid, repo=repo)
     except GhError as exc:
         print(f"    could not read the jobs: {exc}")
         return
-    jobs = data.get("jobs", []) if isinstance(data, dict) else []
     # A job still queued or in progress is not failed (DL226).
     bad = [j for j in jobs if j.get("status", "completed") == "completed" and j.get("conclusion") not in OK_CONCLUSIONS]
     if not bad:
@@ -375,7 +350,7 @@ def print_failed_jobs(run: dict, repo: str | None) -> None:
             if step.get("conclusion") not in OK_CONCLUSIONS | {None, ""}:
                 print(f"      step: {step.get('name')} ({step.get('conclusion')})")
         try:
-            tail = "\n".join(gh_text(["run", "view", str(rid), "--log-failed", *repo_args(repo)]).splitlines()[-60:])
+            tail = "\n".join(failed_log(rid, repo).splitlines()[-60:])
             note = diagnose(job, tail)
         except Exception:  # noqa: BLE001 - a diagnosis must never break the failure report
             note = None
@@ -393,7 +368,7 @@ def parse_time(raw: object) -> float | None:
 
 
 def span(item: dict) -> float | None:
-    start, end = parse_time(item.get("startedAt")), parse_time(item.get("completedAt"))
+    start, end = parse_time(item.get("started_at")), parse_time(item.get("completed_at"))
     return end - start if start is not None and end is not None and end >= start else None
 
 
@@ -406,14 +381,14 @@ def summary_lines(run: dict, jobs: list) -> list[str]:
     """The summary of one run: wall time, slowest job and its share, two slowest steps."""
     timed = [(span(j), j) for j in jobs if isinstance(j, dict)]
     timed = [(d, j) for d, j in timed if d is not None]
-    starts = [parse_time(j.get("startedAt")) for _, j in timed]
-    ends = [parse_time(j.get("completedAt")) for _, j in timed]
+    starts = [parse_time(j.get("started_at")) for _, j in timed]
+    ends = [parse_time(j.get("completed_at")) for _, j in timed]
     if not timed or None in starts or None in ends:
         return []
     wall = max(ends) - min(starts)
     dur, job = max(timed, key=lambda t: t[0])
     share = f"{round(100 * dur / wall)}% of the run" if wall > 0 else "the whole run"
-    lines = [f"  run {run.get('databaseId')} ({run.get('workflowName')}): wall {fmt_duration(wall)}, "
+    lines = [f"  run {run.get('id')} ({run.get('workflow')}): wall {fmt_duration(wall)}, "
              f"slowest job {job.get('name')} {fmt_duration(dur)} ({share})"]
     steps = [(span(s), s) for s in job.get("steps", []) or [] if isinstance(s, dict)]
     steps = sorted(((d, s) for d, s in steps if d is not None), key=lambda t: -t[0])[:2]
@@ -427,7 +402,12 @@ def record_suite_times(run: dict, jobs: list) -> None:
     """STACKSPEC 13.8: store the CI time of each declared suite (suites.json ci_step) for run_suite.py's guard."""
     try:
         import run_suite
-        run_suite.record_ci_times(run_suite.repo_root(), run, jobs)
+        # run_suite reads the host's own field names; hand it the same facts under them.
+        raw_run = {"headSha": run.get("head_sha")}
+        raw_jobs = [{"steps": [{"name": s.get("name"), "conclusion": s.get("conclusion"),
+                                "startedAt": s.get("started_at"), "completedAt": s.get("completed_at")}
+                               for s in j.get("steps") or [] if isinstance(s, dict)]} for j in jobs]
+        run_suite.record_ci_times(run_suite.repo_root(), raw_run, raw_jobs)
     except Exception:  # noqa: BLE001 - recording must never break the watch
         return
 
@@ -437,9 +417,7 @@ def print_slowest_job_summary(runs: list[dict], repo: str | None) -> None:
     try:
         out: list[str] = []
         for run in runs:
-            data = gh_json(["run", "view", str(run.get("databaseId")), "--json", "jobs",
-                            *repo_args(repo)])
-            jobs = data.get("jobs", []) if isinstance(data, dict) else []
+            jobs = forge_call(forge.run_jobs_timed, run.get("id"), repo=repo)
             record_suite_times(run, jobs)
             out += summary_lines(run, jobs)
         if out:
@@ -596,9 +574,9 @@ def run_post_run_hooks(hooks: list[str], runs: list[dict], sha: str, root: Path,
     """Run every hook for every run, in order; returns how many failed. Never raises."""
     failed = 0
     for item in runs:
-        values = {"run_id": str(item.get("databaseId", "")), "head": sha,
+        values = {"run_id": str(item.get("id", "")), "head": sha,
                   "conclusion": str(item.get("conclusion") or ""),
-                  "workflow": str(item.get("workflowName") or "")}
+                  "workflow": str(item.get("workflow") or "")}
         for template in hooks:
             try:
                 argv = hook_argv(template, values)
@@ -705,11 +683,8 @@ def finish(code: int, runs: list[dict], sha: str, args: argparse.Namespace) -> i
 
 def list_statuses(sha: str, repo: str | None) -> dict:
     """{context: state} of the newest commit status of each context (CI option c)."""
-    data = gh_json(["api", "repos/%s/commits/%s/status" % (repo or "{owner}/{repo}", sha)])
-    if not isinstance(data, dict) or not isinstance(data.get("statuses"), list):
-        raise GhError("gh api commit status did not return a status list")
-    return {st["context"]: st.get("state") for st in data["statuses"]
-            if isinstance(st, dict) and isinstance(st.get("context"), str)}
+    data = forge_call(forge.commit_statuses, repo or "{owner}/{repo}", sha)
+    return {st["context"]: st.get("state") for st in data if isinstance(st.get("context"), str)}
 
 
 HELD_CONTEXT = "rerun-first/held"  # DL183: same name as STATUS_CONTEXT in ci_rerun_first.py
@@ -800,9 +775,8 @@ def next_delay(base: float, current: float, queued_only: bool, cap: float) -> fl
 def read_rate_limit(repo: str | None = None) -> tuple[int, float] | None:
     """(core.remaining, core.reset epoch) from `gh api rate_limit` (free), None when unreadable."""
     try:
-        data = gh_json(["api", "rate_limit"])
-        core = data["resources"]["core"]
-        return int(core["remaining"]), float(core["reset"])
+        core = forge_call(forge.quota_core)
+        return core["remaining"], core["reset"]
     except (GhError, KeyError, TypeError, ValueError):
         return None
 
@@ -825,10 +799,9 @@ def quota_guard(repo: str | None, min_remaining: int, sleep=None, now=None, read
 def run_commit(run_id: str, repo: str | None) -> str | None:
     """DL235: the head commit of a workflow run (one call), None when it cannot be read."""
     try:
-        data = gh_json(["run", "view", run_id, "--json", "headSha", *repo_args(repo)])
+        sha = forge_call(forge.run_head_of, run_id, repo=repo)["head_sha"]
     except GhError:
         return None
-    sha = data.get("headSha") if isinstance(data, dict) else None
     return sha if isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{40}", sha) else None
 
 
@@ -867,8 +840,7 @@ def load_blocking_re(config: str | None, root: Path) -> str:
 def is_train_head(run_id: object, pattern: str, repo: str | None) -> bool:
     """True when the run's head branch matches the train pattern. Unreadable means no."""
     try:
-        data = gh_json(["run", "view", str(run_id), "--json", "headBranch", *repo_args(repo)])
-        branch = data.get("headBranch") if isinstance(data, dict) else None
+        branch = forge_call(forge.run_head_of, run_id, repo=repo)["head_branch"]
         return isinstance(branch, str) and re.search(pattern, branch) is not None
     except (GhError, re.error):
         return False
@@ -879,8 +851,7 @@ def red_jobs(run: dict, repo: str | None) -> list[dict]:
     if run.get("status") == "completed":
         return [{"name": "(whole run)", "conclusion": run.get("conclusion")}] \
             if run.get("conclusion") in RED_CONCLUSIONS else []
-    data = gh_json(["run", "view", str(run.get("databaseId")), "--json", "jobs", *repo_args(repo)])
-    jobs = data.get("jobs", []) if isinstance(data, dict) else []
+    jobs = forge_call(forge.run_jobs_timed, run.get("id"), repo=repo)
     return [j for j in jobs if isinstance(j, dict) and j.get("status", "completed") == "completed"
             and j.get("conclusion") in RED_CONCLUSIONS]
 
@@ -914,7 +885,7 @@ def cancel_on_red(sha: str, runs: list[dict], args: argparse.Namespace, st: dict
     seen = st.setdefault("announced", set())
     red: list[tuple[dict, list[dict]]] = []
     for run in runs:
-        if run.get("databaseId") in ours:
+        if run.get("id") in ours:
             continue
         try:
             jobs = red_jobs(run, args.repo)
@@ -926,15 +897,15 @@ def cancel_on_red(sha: str, runs: list[dict], args: argparse.Namespace, st: dict
         return False
     for run, jobs in red:
         for job in jobs:
-            key = (run.get("databaseId"), job.get("name"))
+            key = (run.get("id"), job.get("name"))
             if key not in seen:
                 seen.add(key)
                 print(f"ci_watch: FAILED job: {job.get('name')} ({job.get('conclusion')}) in run "
-                      f"{run.get('databaseId')} ({run.get('workflowName')}); waiting for the other jobs")
+                      f"{run.get('id')} ({run.get('workflow')}); waiting for the other jobs")
     if not enabled or st.get("train") is False:
         return False
     if "train" not in st:
-        st["train"] = is_train_head(runs[0].get("databaseId"), pattern, args.repo)
+        st["train"] = is_train_head(runs[0].get("id"), pattern, args.repo)
     if not st["train"]:
         return False
     if "blocking_re" not in st:
@@ -947,18 +918,16 @@ def cancel_on_red(sha: str, runs: list[dict], args: argparse.Namespace, st: dict
         return False
     print(f"ci_watch: blocking failure on train head {sha[:10]}, cancelling the other runs")
     for run in runs:
-        rid = run.get("databaseId")
+        rid = run.get("id")
         if run.get("status") == "completed" or rid is None:
             continue
         try:
-            gh_json(["run", "cancel", str(rid), *repo_args(args.repo)])
+            forge_call(forge.run_cancel_in, rid, repo=args.repo)
         except GhError as exc:
-            # gh prints no JSON for cancel; only a real error is logged.
-            if "invalid JSON" not in str(exc):
-                print(f"ci_watch: could not cancel run {rid}: {exc}", file=sys.stderr)
-                continue
+            print(f"ci_watch: could not cancel run {rid}: {exc}", file=sys.stderr)
+            continue
         ours.add(rid)
-        print(f"ci_watch: cancelled run {rid} ({run.get('workflowName')}), blocking failure on this head")
+        print(f"ci_watch: cancelled run {rid} ({run.get('workflow')}), blocking failure on this head")
     print(f"ci_watch: push freeze lifted for {sha[:10]}: the cancelled runs end, a fix push is allowed")
     st["red_runs"] = [r for r, _ in red]
     return True

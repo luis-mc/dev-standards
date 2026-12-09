@@ -31,6 +31,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import ci_output as CO  # noqa: E402
 
 ADVISORY_WARN_DAYS = 7
 ADVISORY_URL = "https://github.com/RustSec/advisory-db.git"
@@ -514,12 +515,8 @@ def cache_age_days(path: Path) -> float | None:
 
 
 def summary(line: str) -> None:
-    target = os.environ.get("GITHUB_STEP_SUMMARY")
-    if not target:
-        return
     try:
-        with open(target, "a", encoding="utf-8") as f:
-            f.write(line + "\n")
+        CO.append_summary(line + "\n")
     except OSError:
         pass
 

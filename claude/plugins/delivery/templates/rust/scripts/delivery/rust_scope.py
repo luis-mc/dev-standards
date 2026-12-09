@@ -22,6 +22,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ci_output as CO  # noqa: E402
+
 WORKSPACE_WIDE = (
     "Cargo.toml", "Cargo.lock", "rust-toolchain", "rustfmt.toml", "deny.toml", ".cargo/", "vendor/",
     "scripts/delivery/rust_ci.py", "scripts/delivery/rust_scope.py", "scripts/delivery/tools.json",
@@ -204,12 +207,10 @@ def main(argv: list[str] | None = None) -> int:
     lines = ["run=%s" % str(res["run"]).lower(), "full=%s" % str(res["full"]).lower(),
              "crates=%s" % res["crates"], "why=%s" % res["why"]]
     print("rust_scope: " + "; ".join(lines))
-    target = os.environ.get("GITHUB_OUTPUT") if args.github_output else None
-    if target:
-        with open(target, "a", encoding="utf-8") as f:
-            f.write("\n".join(lines) + "\n")
+    if args.github_output and CO.append_output("\n".join(lines) + "\n"):
+        pass
     elif args.github_output:
-        print("rust_scope: GITHUB_OUTPUT is not set", file=sys.stderr)
+        print("rust_scope: %s is not set" % CO.output_env(), file=sys.stderr)
     return 0
 
 

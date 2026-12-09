@@ -1,0 +1,11 @@
+{
+  "service": "shell-runner",
+  "description": "Reference host with no vendor: pull requests, runs and statuses are JSON files in a folder, git gives the refs (DL525).",
+  "workflow_dir": ".delivery/shell-runner/workflows",
+  "ci_file": "ci.json",
+  "output_env": "SHELL_RUNNER_OUTPUT",
+  "summary_env": "SHELL_RUNNER_SUMMARY",
+  "pr_ref": "refs/shell-runner/pull/{number}/head",
+  "merge_subject_re": "^Merge pull request #([0-9]+)",
+  "required_check_source": "rules.json"
+}

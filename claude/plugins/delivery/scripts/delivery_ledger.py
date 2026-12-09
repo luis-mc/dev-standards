@@ -777,6 +777,12 @@ def _cmd_plan(root, args, run=None) -> int:
                   and x.get("state") not in ("merged", "live", "cleaned", "abandoned")), None)
         if t is None:
             t = new_train(led, args.branch, args.release_no, cargo, cfg, planned)
+        else:
+            # DL528: a row made earlier (e.g. by the PR hook) may lack the release and cargo; fill only what is empty
+            if t.get("release_no") is None and args.release_no is not None:
+                t["release_no"] = args.release_no
+            if not t.get("cargo") and cargo:
+                t["cargo"] = cargo
         out["train"] = t
     update(root, fn)
     # CO688: the branch may already have an open pull request (opened before the train was planned): adopt it at

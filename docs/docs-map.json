@@ -19,6 +19,12 @@
     "claude/plugins/delivery/.claude-plugin/plugin.json": [
       "docs/features/delivery/spec.md"
     ],
+    "claude/plugins/delivery/adapters/github-actions/*.json": [
+      "docs/features/delivery/spec.md"
+    ],
+    "claude/plugins/delivery/adapters/shell-runner/*": [
+      "docs/features/delivery/spec.md"
+    ],
     "claude/plugins/delivery/hooks/hooks.json": [
       "docs/features/delivery/spec.md"
     ],
@@ -29,6 +35,9 @@
       "docs/features/delivery/spec.md"
     ],
     "claude/plugins/delivery/references/design-gate.md": [
+      "docs/features/delivery/spec.md"
+    ],
+    "claude/plugins/delivery/references/host-contract.md": [
       "docs/features/delivery/spec.md"
     ],
     "claude/plugins/delivery/references/release-asset-names.md": [

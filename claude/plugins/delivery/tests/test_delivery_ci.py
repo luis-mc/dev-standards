@@ -112,7 +112,8 @@ if argv[:2] == ["run", "list"]:
            for r in resp if wf is None or r.get("_workflow", wf) == wf]
     print(json.dumps(out))
 elif argv[:2] == ["repo", "view"]:
-    print(json.dumps({"nameWithOwner": "acme/widget"}))
+    # `--jq .nameWithOwner` prints the bare name, as the real program does
+    print("acme/widget" if "--jq" in argv else json.dumps({"nameWithOwner": "acme/widget"}))
 elif argv[:2] == ["workflow", "list"]:
     if "workflow_list" not in fx:
         fail("HTTP 500: could not list workflows")

@@ -1,0 +1,15 @@
+{
+  "service": "github-actions",
+  "description": "The host command words the hooks match in a Bash call (DL521). Each value is the start of a command line.",
+  "programs": ["gh", "gh.exe"],
+  "pr_group": ["gh", "pr"],
+  "pr_create": ["gh", "pr", "create"],
+  "pr_ready": ["gh", "pr", "ready"],
+  "pr_merge": ["gh", "pr", "merge"],
+  "pr_edit": ["gh", "pr", "edit"],
+  "pr_checks": ["gh", "pr", "checks"],
+  "run_watch": ["gh", "run", "watch"],
+  "run_cancel": ["gh", "run", "cancel"],
+  "api": ["gh", "api"],
+  "cancel_api_re": "runs/(\\d+)/cancel\\b"
+}

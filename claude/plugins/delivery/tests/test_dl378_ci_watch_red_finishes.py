@@ -18,17 +18,17 @@ def two_phase(fake, final):
     """gh stub: first run list shows the live runs; later lists show the finished runs."""
     polls = {"n": 0}
 
-    def handler(args):
-        if args[:2] == ["run", "list"]:
+    def handler(name, a, k):
+        if name == "runs_list":
             polls["n"] += 1
             if polls["n"] >= 3:
                 return final
-        return fake(args)
+        return fake(name, a, k)
     return mock.Mock(side_effect=handler), polls
 
 
 def cancels(stub):
-    return [c for c in stub.call_args_list if c.args[0][:2] == ["run", "cancel"]]
+    return [c for c in stub.call_args_list if c.args[0] == "run_cancel_in"]
 
 
 FINAL = [run(1, "completed", "failure"), run(2, "completed", "failure", "lint")]

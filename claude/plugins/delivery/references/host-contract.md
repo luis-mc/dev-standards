@@ -55,6 +55,10 @@ Static facts about a CI service live in `adapters/<service>/adapter.json` (keys:
 `ci_file`, `output_env`, `summary_env`, `pr_ref`, `merge_subject_re`, `required_check_source`).
 The config key `ci.service` names the adapter; its default is `github-actions`.
 
+## Reference host without a vendor
+
+`adapters/shell-runner/` implements every operation from local files and git (DL525). `DELIVERY_FORGE_BIN` names its program (`shell_runner.py --make-launcher DIR`). `tests/test_shell_adapter.py` runs the watcher merge-on-green path on it.
+
 ## Not yet
 
 No script calls these operations. Callers still use `forge.run` and `forge.json`; they move later.
