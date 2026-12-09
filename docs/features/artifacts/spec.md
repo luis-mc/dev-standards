@@ -41,7 +41,7 @@ code:
   - claude/plugins/docs/tests/test_render_artifacts.py
   - claude/plugins/delivery/tests/test_artifact_prune.py
   - claude/plugins/docs/tests/test_artifacts_ar*.py
-last_verified: 2026-12-08
+last_verified: 2026-12-09
 ---
 # Project artifacts
 
@@ -246,6 +246,8 @@ flowchart LR
 
 **R5.50** — `install` is a release phase (DL481), for the time between merge, tag and self-update. It is the last phase name, after `merge`. `set-task-status --phase` takes `install=HH:MM-HH:MM` and the numbered repeat form (`install2`). The release timeline draws it as its own bar, and its legend and bar titles name it `install`. A release's Expected is the end of its last phase, so it is the end of `install` when one is given. Proof: `claude/plugins/docs/tests/test_dl481_install_phase.py`.
 
+**R5.51** — With `progress_branch.enabled` true, the publisher module also writes the progress branch while a session is open, once a record change has settled: the registry unchanged for `full_progress.settle_sec` (default 60 s, R9.13 of ARTIFACTSPEC), checked on the 30 s watch tick, not only at turn end. It starts no run while another is busy, and none when the hash of the registry and manifest is the one last written. A failure is a log line, never a throw. With the switch off the claude.ai path is unchanged, and the progress path still never calls `get_artifact` or `publish_files` (R5.48). Proof: `publisher_settles_then_writes_the_branch_while_the_session_is_open` in `claude/plugins/docs/tests/test_progress_branch.py`.
+
 ## 6. Non-functional requirements
 
 **R6.1** — Implements ARTIFACTSPEC R4.13 (read-only git and `gh` calls only).
@@ -332,6 +334,7 @@ flowchart TB
 | R5.40 | `test_release_row_shows_name_status_link_and_time` in `claude/plugins/docs/tests/test_ds295_live_ci.py` |
 | R5.41 | `test_task_row_shows_pr_link_and_runs`, `test_branch_task_without_pr_takes_runs_of_its_branch` in `claude/plugins/docs/tests/test_ds295_live_ci.py` |
 | R5.50 | `test_phase_flag_accepts_install_and_numbered_form`, `test_expected_is_the_end_of_install`, `test_timeline_labels_and_legend_name_install` in `claude/plugins/docs/tests/test_dl481_install_phase.py` |
+| R5.51 | `publisher_settles_then_writes_the_branch_while_the_session_is_open` in `claude/plugins/docs/tests/test_progress_branch.py` |
 | R6.1 | `test_writing_commands_change_files_and_leave_git_alone`, `test_only_read_only_git_is_run` in `claude/plugins/docs/tests/test_project_artifacts.py`; `hooks_never_write_record`, `start_runs_no_git_write` in `claude/plugins/docs/tests/test_project_artifacts_hooks.py` |
 | R6.3 | `after_finishes_in_under_two_seconds`, `stop_does_nothing_without_a_manifest` in `claude/plugins/docs/tests/test_project_artifacts_hooks.py` |
 | R6.4 | `stop_fails_open_when_pending_cannot_be_read`, `stop_lets_go_after_three_unchanged_blocks_with_a_system_message` in `claude/plugins/docs/tests/test_project_artifacts_hooks.py` |
