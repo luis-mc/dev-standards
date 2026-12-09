@@ -4,7 +4,7 @@ title: Delivery guard rails
 apps: [luismc-delivery, luismc-project-setup]
 topics: [delivery, hooks, ci]
 status: live
-version: 0.65.0
+version: 0.66.0
 owner: agents
 type: reference
 code:
@@ -610,6 +610,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.66.0 | 2026-12-09 | RELEASE-240 | Host contract reference, neutral wrappers in forge.py with a docs plugin copy, adapter.json descriptor and the ci.service key (R5.170 to R5.172). | DL490 |
 | 0.65.0 | 2026-12-09 | RELEASE-239 | Plugin-smoke, secret-scan and template-build skip their work when an earlier green run of the same workflow proved the same tree (R5.160, R5.161); the job stays green. | DL488 |
 | 0.64.0 | 2026-12-08 | RELEASE-236 | R5.108, R5.109: join carries only a branch's own commits past a squash-merged PR, and names the missing pnpm install in a fresh worktree (join_pnpm_install, default off).<br>R5.120: the test guardrails skip gitignored paths and still report real breaks. | DL480, DL481 |
 | 0.63.0 | 2026-12-08 | T-2026-12-08-09 | R5.107: delivery_wake.py runs progress-branch --push when the record changes (opt-in), with no model turn. The Watcher pane draws a check-in red when its news is a red CI, a failed pass, an agent with no push or a NOT READY verdict, and shows that news line in red. | DL476 |
@@ -629,7 +630,6 @@ Written by the release fold. Do not edit by hand.
 | 0.57.1 | 2026-11-26 | RELEASE-204 | Stop hook warn-mode message folds 3+ findings of one rule to the first, a count and the ids; the model's block reason stays full. Changes claude/plugins/delivery/.claude-plugin/plugin.json. | DS280 |
 | 0.57.0 | 2026-11-26 | RELEASE-202 | R5.84 to R5.87: a fold takes only the notes of the named release; the Stop hook names every release a pull request carries; a merged entry is not idle work; link sets the pull request on its releases (DL-128 to DL-131). | DS274 |
 | 0.56.0 | 2026-11-26 | RELEASE-199 | R5.82: a pull request proves only the lifecycle targets its changes affect (DL-125). R5.83: DL-40 is enforced once per launch and a `PC-bound:` line with no PC-bound step warns (DL-126, DL-127, DS270). | DS269 |
-| 0.55.0 | 2026-11-26 | RELEASE-197 | R5.81: local agents without a delivery block are recorded from the prompt and closed by the Stop hook; a Running task with no worker is flagged (DL-123, DL-124). | DS267 |
 
 Older rows are in [history.md](history.md).
 
