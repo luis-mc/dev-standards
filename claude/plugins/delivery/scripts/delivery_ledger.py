@@ -749,8 +749,10 @@ def adopt_open_pr(led: dict, train_id: str, item: dict, by: str) -> bool:
 
 def open_prs_of(root, branch: str, run) -> list | None:
     """The open pull requests whose head is `branch` ([{number, headRefOid, isDraft}]); None when gh cannot say."""
-    found = _gh_json(["pr", "list", "--head", branch, "--state", "open", "--json", "number,headRefOid,isDraft"], root, run)
-    return found if isinstance(found, list) else None
+    found = _forge_call(root, run, forge.prs_for_head, branch, "open")
+    if not isinstance(found, list):
+        return None
+    return [{"number": p["number"], "headRefOid": p["head_sha"], "isDraft": p["draft"]} for p in found]
 
 
 def _cmd_plan(root, args, run=None) -> int:
@@ -1069,6 +1071,9 @@ def _run_cmd(argv, root, timeout=25):
         return None
 
 
+_REAL_RUN_CMD = _run_cmd
+
+
 def branch_commit_time(root, branch) -> datetime | None:
     """DL303: the committer time of the newest commit on `origin/<branch>`; None when the branch is missing
     or every lookup fails. `git ls-remote` first, then the GitHub API, then a fetch and `git log`."""
@@ -1077,7 +1082,18 @@ def branch_commit_time(root, branch) -> datetime | None:
     ref = _run_cmd(["git", "ls-remote", "--heads", "origin", str(branch)], root)
     if ref is not None and not ref.strip():
         return None                                   # the branch does not exist (yet)
-    out = _run_cmd(forge.command(["api", "repos/{owner}/{repo}/commits/%s" % branch, "--jq", ".commit.committer.date"]), root)
+    if _run_cmd is _REAL_RUN_CMD:
+        ctx = forge.scoped(cwd=root, timeout=25)
+    else:       # a test replaced the seam: it answers the forge argv
+        def runner(a):
+            out = _run_cmd(forge.command(a), root)
+            return (1, "") if out is None else (0, out)
+        ctx = forge.scoped(runner=runner)
+    try:
+        with ctx:
+            out = forge.commit_date(branch)
+    except (forge.ForgeError, OSError, subprocess.SubprocessError, ValueError):
+        out = None
     when = parse_iso((out or "").strip())
     if when is None and _run_cmd(["git", "fetch", "origin", str(branch)], root, 60) is not None:
         when = parse_iso((_run_cmd(["git", "log", "-1", "--format=%cI", "origin/%s" % branch], root) or "").strip())
@@ -1237,14 +1253,21 @@ def _run(argv, root, timeout=60):
         return 127, ""
 
 
-def _gh_json(argv, root, run):
-    code, out = run(forge.command(argv), root)
-    if code != 0:
-        return None
+def _forge_call(root, run, fn, *args, timeout=60):
+    """A neutral forge operation, None on any failure. `run` is the seam (argv, root) -> (code, stdout): the real
+    one runs the operation as it is, a test one answers the forge argv the operation builds."""
+    if run is _REAL_RUN:
+        ctx = forge.scoped(cwd=root, timeout=timeout)
+    else:
+        ctx = forge.scoped(runner=lambda a: run(forge.command(a), root))
     try:
-        return json.loads(out)
-    except ValueError:
+        with ctx:
+            return fn(*args)
+    except (forge.ForgeError, OSError, subprocess.SubprocessError, ValueError):
         return None
+
+
+_REAL_RUN = _run
 
 
 def _rows_for_pr(led: dict, pr: int) -> list:
@@ -1265,23 +1288,20 @@ def smoke_result(root, pr: int, cfg: dict, run_id=None, run=_run):
     """(state, run_info) for the production smoke of PR `pr`: state is pass, fail or None (missing or unfinished),
     with a plain message in run_info['message'] when None."""
     name = cfg.get("smoke_workflow") or DEFAULT_SMOKE_WORKFLOW
-    fields = "databaseId,status,conclusion,createdAt,url,workflowName,headSha"
     if run_id:
         rid = _run_id(run_id)
-        info = _gh_json(["run", "view", rid, "--json", fields], root, run)
+        info = _forge_call(root, run, forge.run_brief, rid)
         if not info:
             return None, {"message": "gh could not read run %s" % rid}
     else:
-        pr_info = _gh_json(["pr", "view", str(pr), "--json", "mergeCommit"], root, run)
-        merge = ((pr_info or {}).get("mergeCommit") or {}).get("oid")
+        merge = (_forge_call(root, run, forge.pr_merge_info, pr) or {}).get("merge_sha")
         if not merge:
             return None, {"message": "gh found no merge commit for PR %d (is it merged, and is gh signed in?)" % pr}
-        runs = _gh_json(["run", "list", "--workflow", name, "--commit", merge, "--limit", "20", "--json", fields],
-                        root, run) or []
+        runs = _forge_call(root, run, forge.runs_of, merge, name, 20) or []
         if not runs:
             return None, {"message": "no '%s' run found on merge commit %s of PR %d yet" % (name, merge[:9], pr)}
-        info = sorted(runs, key=lambda r: str(r.get("createdAt")))[-1]
-    ref = str(info.get("url") or info.get("databaseId"))
+        info = sorted(runs, key=lambda r: str(r.get("created_at")))[-1]
+    ref = str(info.get("url") or info.get("id"))
     if info.get("status") != "completed":
         return None, {"message": "the '%s' run %s is not finished (%s)" % (name, ref, info.get("status"))}
     info["ref"] = ref
@@ -1413,16 +1433,16 @@ def set_release_prs(root, cargo_tasks, pr, runner=None) -> list:
 
 def _cmd_link(root, args, run=_run) -> int:
     """DL90: set an open train's pr and ci.head_sha by hand, for a PR the hook did not record."""
-    info = _gh_json(["pr", "view", str(args.pr), "--json", "headRefName,headRefOid"], root, run)
+    info = _forge_call(root, run, forge.pr_get, args.pr)
     info = info if isinstance(info, dict) else {}
-    sha = args.sha or info.get("headRefOid")
+    sha = args.sha or info.get("head_sha")
     if not sha:
         raise LedgerError("cannot read the head of PR %d; pass --sha" % args.pr)
     picked = {}
 
     def fn(led):
         open_rows = [t for t in led.get("trains", []) if t.get("state") not in ("merged", "live", "cleaned", "abandoned")]
-        want = args.branch or info.get("headRefName")
+        want = args.branch or info.get("head_ref")
         rows = [t for t in open_rows if want and t.get("branch") == want]
         if not rows and want:
             # DL163: no row has this branch yet: a new row with a free id, never another branch's row
@@ -1495,13 +1515,12 @@ def _stale_verdict(root, t: dict, run, now: datetime):
     One `gh` call per train."""
     branch, pr = t.get("branch"), t.get("pr")
     if pr:
-        rows = _gh_json(["pr", "view", str(pr), "--json", "state"], root, run)
+        rows = _forge_call(root, run, forge.pr_get, pr)
         if not isinstance(rows, dict):
             return None
         rows = [rows]
     else:
-        rows = _gh_json(["pr", "list", "--head", str(branch), "--state", "all", "--json", "number,state", "--limit", "20"],
-                        root, run)
+        rows = _forge_call(root, run, forge.prs_for_head, str(branch), "all")
         if not isinstance(rows, list):
             return None
     states = {str(r.get("state", "")).upper() for r in rows if isinstance(r, dict)}
