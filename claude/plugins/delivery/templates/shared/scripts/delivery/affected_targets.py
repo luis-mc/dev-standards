@@ -29,6 +29,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ci_output as CO  # noqa: E402
 import area_select as AS  # noqa: E402
 
 SHARED = ["**/lifecycle.json", "lifecycle.json", "scripts/lifecycle/**", "templates/lifecycle/**",
@@ -220,10 +221,8 @@ def main(argv=None) -> int:
         res["reason"] = failed
     out = lines(res, a.lane if mode == "lane" else None)
     print(json.dumps(res, indent=1) if a.json else "\n".join(out))
-    target = os.environ.get("GITHUB_OUTPUT")
-    if a.github_output and target:
-        with open(target, "a", encoding="utf-8") as fh:
-            fh.write("\n".join(out) + "\n")
+    if a.github_output:
+        CO.append_output("\n".join(out) + "\n")
     return 0
 
 
