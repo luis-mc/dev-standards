@@ -1,11 +1,11 @@
 # Full Progress
-**dev-standards** · updated 09 Dec 2026, 09:50 UTC · generated from `docs/project/registry.json` by luismc-docs 2.45.0
+**dev-standards** · updated 09 Dec 2026, 09:51 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.0
 
-| Running | To do | Built | Live | Dropped |
+| Needs you | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|
 | <sub>**1**</sub> | <sub>**3**</sub> | <sub>**6**</sub> | <sub>**988**</sub> | <sub>**28**</sub> |
 
-![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
+![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `DL503` RELEASE-244: D391 callers C1 to C6 on neutral forge
 
 ## Releases in flight (1)
 
@@ -29,7 +29,7 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**09 Dec ~08:50**</sub> | <sub>[PR #361](https://github.com/luis-mc/dev-standards/pull/361)</sub> | <sub>PR #361 CI, heavy areas delivery+artifacts+docs, ~10 min measured</sub> |
+| <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>**09 Dec ~08:50**</sub> | <sub>[PR #361](https://github.com/luis-mc/dev-standards/pull/361)</sub> | <sub>PR #361 CI, heavy areas delivery+artifacts+docs, ~10 min measured</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
