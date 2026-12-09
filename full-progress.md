@@ -1,9 +1,9 @@
 # Full Progress
-**dev-standards** · updated 09 Dec 2026, 00:52 UTC · generated from `docs/project/registry.json` by luismc-docs 2.42.1
+**dev-standards** · updated 09 Dec 2026, 01:01 UTC · generated from `docs/project/registry.json` by luismc-docs 2.42.1
 
-| Running | To do | Live | Dropped |
-|:-:|:-:|:-:|:-:|
-| <sub>**4**</sub> | <sub>**3**</sub> | <sub>**980**</sub> | <sub>**28**</sub> |
+| Waiting | To do | Built | Live | Dropped |
+|:-:|:-:|:-:|:-:|:-:|
+| <sub>**1**</sub> | <sub>**3**</sub> | <sub>**4**</sub> | <sub>**980**</sub> | <sub>**28**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -18,11 +18,9 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-242
-  R242 agents :r242p0, 2026-12-09T00:58, 2026-12-09T01:50
-  R242 join :r242p1, 2026-12-09T01:50, 2026-12-09T02:00
-  R242 ci :r242p2, 2026-12-09T02:00, 2026-12-09T02:30
-  R242 merge :r242p3, 2026-12-09T02:30, 2026-12-09T02:35
-  R242 Live :milestone, r242m, 2026-12-09T02:35, 0m
+  R242 ci :active, r242p0, 2026-12-09T01:01, 2026-12-09T01:31
+  R242 merge :r242p1, 2026-12-09T01:31, 2026-12-09T01:36
+  R242 Live :milestone, r242m, 2026-12-09T01:36, 0m
 ```
 
 ### RELEASE-242 — wire test-cost checks, config defaults
@@ -32,22 +30,32 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**09 Dec ~02:35**</sub> | <sub>own run (not opened yet)</sub> | <sub>3 agents ~50 min from 00:58, CI 30 min after the join</sub> |
+| <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**09 Dec ~01:36**</sub> | <sub>[PR #359](https://github.com/luis-mc/dev-standards/pull/359)</sub> | <sub>CI 30 min from the 01:01 PR, then the watcher merge</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>00:58</sub> | <sub>01:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>01:50</sub> | <sub>02:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>02:00</sub> | <sub>02:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>02:30</sub> | <sub>02:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>01:01</sub> | <sub>01:31</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>01:31</sub> | <sub>01:36</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`DL498`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Wire test-cost lint (strict) and budget into the gate and a write-time hook</sub> | <sub>09 Dec ~01:25</sub> | <sub>—</sub> |
-| <sub>`DL499`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Clear the 36 existing test-cost findings</sub> | <sub>09 Dec ~01:25</sub> | <sub>—</sub> |
-| <sub>`DL500`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Declare every config key's default (D434)</sub> | <sub>09 Dec ~01:25</sub> | <sub>—</sub> |
+| <sub>`DL498`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Wire test-cost lint (strict) and budget into the gate and a write-time hook</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
+| <sub>`DL499`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Clear the 36 existing test-cost findings</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
+| <sub>`DL500`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Declare every config key's default (D434)</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
+| <sub>`DL502`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Switch this project's progress branch on</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
 
 </details>
+
+</details>
+
+## Waiting and on hold (1)
+
+<details>
+<summary><sub>Show / hide</sub></summary>
+
+| Task | Work | Expected | Waiting on |
+|:--|:--|:--|:--|
+| <sub>`DL497`</sub> | <sub>RELEASE-242: wire test-cost checks, config defaults</sub> | <sub>09 Dec ~01:36</sub> | <sub>CI 30 min from the 01:01 PR, then the watcher merge</sub> |
 
 </details>
 
@@ -60,7 +68,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>`DL484`</sub> | <sub>Progress branch on by default, asked in plugin setup (D433)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`DL501`</sub> | <sub>RELEASE-243: progress branch on by default</sub> | <sub>09 Dec ~04:05</sub> | <sub>starts after RELEASE-242 merges about 02:35; agent 40 min, CI 30 min</sub> |
-| <sub>`DS346`</sub> | <sub>Study: design-system parts proposed by a project</sub> | <sub>09 Dec ~06:00</sub> | <sub>decided D419; after DS347</sub> |
+| <sub>`DS346`</sub> | <sub>Study: design-system parts proposed by a project</sub> | <sub>09 Dec ~05:00</sub> | <sub>after RELEASE-242 merges; read-only study 30 min</sub> |
 
 </details>
 
@@ -116,14 +124,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1015)
+## All tasks by feature (1016)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>6</sub> | <sub>0</sub> | <sub>479</sub> | <sub>501</sub> | <sub>98%</sub> |
+| <sub>delivery-speed</sub> | <sub>3</sub> | <sub>4</sub> | <sub>479</sub> | <sub>502</sub> | <sub>98%</sub> |
 | <sub>project</sub> | <sub>1</sub> | <sub>0</sub> | <sub>340</sub> | <sub>351</sub> | <sub>99%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
