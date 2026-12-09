@@ -10,6 +10,12 @@ Read this when you add or change tests, or when CI test time grows. The goal: ru
 - Balance shards by measured time, not by file count. Upload per-test timings every run. Update the weights when tests are regrouped.
 - Workers match cores. Run 4 workers on a 4-core runner.
 - Run format and other cheap checks before push, not in CI.
+- Do not run a suite less often to save time. Which runs a suite gets is an owner decision. Every saving here keeps every check on every run.
+- A gate that applies to some runs only (lint before e2e on task branches, none on a release run) is two callers, not one `needs:` chain. `needs:` waits whatever `if:` says. Gate time is the longest chain of `needs`, not the longest job.
+- A cache key carries the lockfile hash, a family name and a time bucket (week or month). A key frozen by the lockfile never refreshes. Log a `::warning::` when a restore falls back, so a silent fallback is counted.
+- An expensive fixture becomes a once-per-process template that each test copies. Count the helper calls before and after.
+- A duplicate step or test is deleted only after its trigger paths are mapped to the full copy that stays. List the removed test and its twin in the PR.
+- When CI time grows, read the per-job times and the shard max/mean ratio first. A ratio above 1.25 means the shard weights are stale.
 
 ## B. Cheaper tests
 
