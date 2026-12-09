@@ -674,3 +674,13 @@ Older rows are in [history.md](history.md).
 **R5.171** — Three equal copies of `forge.py` (DL490). The plugin copy, the project copy in `templates/shared/scripts/delivery/` and the docs plugin copy in `claude/plugins/docs/scripts/` are byte-equal. A test fails when they differ.
 
 **R5.172** — The adapter descriptor and `ci.service` (DL490). `adapters/<service>/adapter.json` holds the static facts of one CI service (`workflow_dir`, `ci_file`, `output_env`, `summary_env`, `pr_ref`, `merge_subject_re`, `required_check_source`). The config key `ci.service` names the adapter and declares the default `github-actions`. No script reads the descriptor yet.
+
+**R5.190** — A test budget check (DL495). `scripts/delivery/test_budget.py BASE.json HEAD.json` compares two per-test timing files, base from main and head from the branch. A file is a list of `{"file", "title", "duration_ms"}` or a Playwright JSON report (suites, specs, tests, `results[].duration`). It sums tests and test-minutes per spec file. It uses no model and only the standard library.
+
+**R5.191** — Warn on growth (DL495). A file gets a WARN when it grows by more than `test_budget.warn_pct` percent (default 25) and by more than `test_budget.min_delta_min` test-minutes (default 1). The last line is `tests: N (+d), test-min: M (+d) vs main`; `--pr-line` prints only that line for a PR body. Each key declares its default in `references/config-schema.json`.
+
+**R5.192** — Hard cap (DL495). The exit code is 0, unless `--strict` is given and `test_budget.hard_cap_min` is above 0 (default 0, no cap). Then the exit code is 1 when a file is over the cap, unless the text given with `--pr-body` has a line starting `Test-cost:`.
+
+**R5.193** — Never a crash on input (DL495). A missing or unreadable timing file gives a note and counts as no tests.
+
+**R5.194** — Unmapped paths guard (DL495). `--unmapped-count N --unmapped-base M` warns when N is above M, so path map coverage does not shrink. It is a plain numeric compare.
