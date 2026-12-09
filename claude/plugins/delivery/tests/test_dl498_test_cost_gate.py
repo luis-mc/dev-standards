@@ -21,7 +21,7 @@ def load(name, path):
 L = load("dl498_lint", DELIVERY / "test_cost_lint.py")
 H = load("dl498_hook", PLUGIN / "scripts" / "hook_test_cost.py")
 
-WAIT = "await page.waitForTimeout(500);\n"
+WAIT = "await page.waitForTimeout(500);\n"  # test-cost: allow fixture text for the lint, never run
 
 
 class Base(unittest.TestCase):
@@ -74,7 +74,7 @@ class AllowComment(Base):
 class HintText(Base):
     def test_tc2_hint_names_the_replacement(self):
         self.put("a.spec.ts", WAIT)
-        self.assertIn("wait on the page's ready signal or a condition, never on time or networkidle", self.lint()[1])
+        self.assertIn("wait on the page's ready signal or a condition, never on time or networkidle", self.lint()[1])  # test-cost: allow the test asserts the hint text, it does not wait
 
     def test_tc3_hints_name_the_key(self):
         self.put("vitest.config.ts", "export default {};\n")

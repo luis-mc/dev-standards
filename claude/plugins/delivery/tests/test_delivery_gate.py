@@ -1804,7 +1804,7 @@ def sc_push_check(t: T, shared: Path) -> None:
             while time.monotonic() < deadline and not (pc.is_dir() and any(pc.iterdir())):
                 # test-cost: allow no ready signal exists for the step's slow child; lets it start before the signal is sent
                 time.sleep(0.1)
-            time.sleep(1.5)  # inside the slow step now
+            time.sleep(1.5)  # inside the slow step now # test-cost: allow lets the slow step start before the signal is sent
             proc.send_signal(sig)
             try:
                 proc.communicate(timeout=30)

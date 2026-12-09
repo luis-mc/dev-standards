@@ -4,7 +4,7 @@
 Rules (one output line per finding: `file:line: TC-n message`):
   TC-1  a test()/it()/t.Run(/parametrize call nested inside two or more loops (a cross product).
         Put the loop inside one test instead.
-  TC-2  a time wait in a test: waitForTimeout, a setTimeout sleep, sleep(, time.Sleep, networkidle.
+  TC-2  a time wait in a test: waitForTimeout, a setTimeout sleep, sleep(, time.Sleep, networkidle.  # test-cost: allow the docstring names the rule, it is not a wait
   TC-0  a `test-cost: allow` comment with no reason (see below).
   TC-3  a test job with no time limit: a workflow job that runs tests without timeout-minutes,
         `go test` without -timeout, a vitest config without testTimeout (best effort text checks).
@@ -36,12 +36,12 @@ SKIP_DIRS = {".git", "node_modules", "vendor", ".venv", "venv", "__pycache__", "
 TEST_CALL = re.compile(r"(?<![\w.])(?:test|it)(?:\.\w+)?\s*\(|\bt\.Run\(|\bparametrize\(")
 LOOP = re.compile(r"^\s*(?:for\b|.*\.forEach\()")
 COMMENT = re.compile(r"^\s*(?://|#|\*|/\*)")
-WAIT_FIX = "wait on the page's ready signal or a condition, never on time or networkidle"
+WAIT_FIX = "wait on the page's ready signal or a condition, never on time or networkidle"  # test-cost: allow the hint text names the pattern, it is not a wait
 WAITS = (
     (re.compile(r"\bwaitForTimeout\s*\("), "waitForTimeout is a fixed wait; " + WAIT_FIX),
     (re.compile(r"setTimeout\s*\(", re.I), "setTimeout sleep; " + WAIT_FIX),
     (re.compile(r"(?<![\w])(?:time\.)?[sS]leep\s*\("), "sleep in a test; " + WAIT_FIX),
-    (re.compile(r"networkidle"), "networkidle waits for a quiet network; " + WAIT_FIX),
+    (re.compile(r"networkidle"), "networkidle waits for a quiet network; " + WAIT_FIX),  # test-cost: allow the pattern string that detects the wait, it is not a wait
 )
 ALLOW = re.compile(r"test-cost:\s*allow\b(.*)", re.I)
 TEST_RUN = re.compile(r"\b(?:npm (?:run )?test|pnpm (?:run )?test|yarn test|go test|pytest|vitest|playwright test|"
