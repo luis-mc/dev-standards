@@ -136,8 +136,8 @@ Instead of a claude.ai artifact, a script can write Full Progress as `full-progr
 `full-progress.html` (open it from a local clone; it reloads itself) on an orphan git branch `progress`. It
 works for private repositories and needs no GitHub Pages. To set it up:
 
-1. Set `"progress_branch": {"enabled": true}` in the record's `manifest.json` (optional `branch`, `clone_dir`;
-   defaults `progress` and `../<repo>-progress`). This is the one manifest edit you make by hand.
+1. Ask: "Publish Full Progress to a `progress` branch (a no-model page you can open from a clone)? Default Yes". On a yes run `project_artifacts.py progress-setting --progress-branch yes` (it writes `progress_branch.enabled`; optional `branch`, `clone_dir`;
+   defaults `progress` and `../<repo>-progress`). On a no pass `no`. A missing key stays off.
 2. Run `progress-branch --push`. It makes the worktree of the orphan branch, writes the files, commits there
    (never on the project's branch) and pushes only that branch.
 3. From then on the delivery wake script runs it when the record changes. The Stop hook no longer asks for a
