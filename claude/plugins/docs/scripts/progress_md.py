@@ -7,8 +7,12 @@ import datetime as dt
 import json
 import os
 import re
+import sys
 from collections import Counter, defaultdict
 from urllib.parse import quote
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import progress_groups as PG  # noqa: E402
 
 # One colour per status, as small flat badges (GitHub serves them through its image proxy).
 COLOR = {"Needs you": "cf222e", "Running": "bf8700", "Waiting": "8250df", "On hold": "6e7781",
@@ -16,7 +20,6 @@ COLOR = {"Needs you": "cf222e", "Running": "bf8700", "Waiting": "8250df", "On ho
 ORDER = ["Needs you", "Running", "Waiting", "On hold", "To do", "Built", "Live", "Dropped"]
 CI_COLOR = {"passed": "Live", "failed": "Needs you", "running": "Running", "queued": "Waiting",
             "cancelled": "Dropped", "skipped": "Dropped"}
-OPEN_RELEASE = ("Running", "Waiting", "Needs you")
 
 
 def badge(status, text=None):
@@ -114,10 +117,8 @@ def build(reg, repo=None, now=None, name=None):
     def close_section():
         out.append("</details>\n")
 
-    riders = defaultdict(list)
-    for x in tasks:
-        if x.get("rides"):
-            riders[x["rides"]].append(x)
+    groups, rest = PG.group_by_release(tasks)     # R5.52: the grouping the HTML page uses
+    riders = {rel["id"]: rs for rel, rs in groups}
     c = Counter(x.get("status") for x in tasks)
     label = name or (repo.split("/")[-1] if repo else reg.get("project") or "project")
 
@@ -134,8 +135,7 @@ def build(reg, repo=None, now=None, name=None):
         out.append(badge("Live", "nothing needs you"))
     out.append("")
 
-    open_rel = sorted((x for x in tasks if x.get("release") and x.get("status") in OPEN_RELEASE),
-                      key=lambda r: str(r["release"]))
+    open_rel = [rel for rel, _ in groups]
     if open_rel:
         open_section(f"Releases in flight ({len(open_rel)})")
         theme = {"doneTaskBkgColor": "#DCEFE4", "doneTaskBorderColor": "#17784A",
@@ -182,7 +182,7 @@ def build(reg, repo=None, now=None, name=None):
                         badge("Running", "in progress") if s <= now else badge("To do", "next"))
                     rows.append([p["name"].capitalize(), s.strftime("%H:%M"), e.strftime("%H:%M"), st])
                 table(["Phase", "Start", "End", "State"], rows, [":--", ":-:", ":-:", ":--"])
-            rs = sorted(riders.get(r["id"], []), key=lambda x: x["id"])
+            rs = riders.get(r["id"], [])
             if rs:
                 table(["Task", "Status", "Work", "Expected", "PR / CI"],
                       [[f"`{x['id']}`", badge(x["status"]), cell(x["item"]), cell(x.get("expected")),
@@ -192,11 +192,11 @@ def build(reg, repo=None, now=None, name=None):
 
     std_head = ["Task", "Work", "Expected", "Waiting on"]
     sections = [
-        ("Needs you", needs),
-        ("Running outside a release",
-         [x for x in tasks if x.get("status") == "Running" and not x.get("release") and not x.get("rides")]),
-        ("Waiting and on hold", [x for x in tasks if x.get("status") in ("Waiting", "On hold")]),
-        ("To do", [x for x in tasks if x.get("status") == "To do"]),
+        ("Needs you", [x for x in rest if x.get("status") == "Needs you"]),
+        ("Running outside a release", [x for x in rest if x.get("status") == "Running"]),
+        ("Waiting and on hold", [x for x in rest if x.get("status") in ("Waiting", "On hold")]),
+        ("To do", [x for x in rest if x.get("status") == "To do"]),
+        ("Built, not released", [x for x in rest if x.get("status") == "Built"]),
     ]
     for title, rows in sections:
         if rows:
