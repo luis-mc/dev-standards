@@ -3013,7 +3013,7 @@ def test_mark_deleted_retires_full_progress_url_when_progress_branch_on(env):
     p.ok('mark-deleted', '--url', FP_URL)
     m = p.man()
     fp = m['full_progress_artifact']
-    assert 'url' not in fp and 'published_sha256' not in fp, fp
+    assert fp['url'] == '' and fp['published_sha256'] == '', fp
     assert [(e['key'], e['url']) for e in m['deleted']] == [('full-progress', FP_URL)], m
     assert FP_URL not in json.dumps(p.run('pending', '--json').json())
     assert p.run('mark-deleted', '--url', FP_URL).code == 1          # not recorded twice

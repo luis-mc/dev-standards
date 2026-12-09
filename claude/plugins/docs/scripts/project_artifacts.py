@@ -3310,8 +3310,9 @@ def cmd_mark_deleted(args):
             if not isinstance(rec.manifest.get('deleted'), list):
                 rec.manifest['deleted'] = []
             rec.manifest['deleted'].append(entry)
-            for k in ('url', 'published_sha256', 'published_fingerprint'):
-                fp.pop(k, None)
+            fp['url'] = ''                       # an empty string is a valid "not published" (R4.3)
+            fp['published_sha256'] = ''
+            fp.pop('published_fingerprint', None)
             rec.message = ctx.rel + ': deleted the old claude.ai Full Progress page (the progress branch is on)'
             return {'command': 'mark-deleted', 'key': entry['key'], 'url': url, 'gone': bool(args.gone)}
         try:
