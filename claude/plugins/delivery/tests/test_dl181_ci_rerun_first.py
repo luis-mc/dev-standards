@@ -31,13 +31,21 @@ class FakeGh:
         self.runs = runs if runs is not None else [{"id": 7, "head_sha": OLD, "created_at": "2026-11-10T10:00:00Z"}]
         self.jobs, self.error, self.calls = jobs or GREEN, error, []
 
-    def __call__(self, path, **query):
-        self.calls.append((path, query))
+    # DL508: the script asks the neutral forge functions (runs and jobs), not the raw API.
+    def runs_of(self, repo, workflow, branch, event):
+        self.calls.append((f"repos/{repo}/actions/workflows/{workflow}/runs", {"branch": branch, "event": event}))
         if self.error:
             raise R.Undecided(self.error)
-        if path.endswith("/runs"):
-            return {"workflow_runs": self.runs}
-        return {"jobs": self.jobs}
+        return self.runs
+
+    def jobs_of(self, repo, run_id):
+        self.calls.append((f"repos/{repo}/actions/runs/{run_id}/jobs", {}))
+        if self.error:
+            raise R.Undecided(self.error)
+        return self.jobs
+
+    def patched(self):
+        return mock.patch.multiple(R, fetch_runs=self.runs_of, fetch_jobs=self.jobs_of)
 
 
 def decide(gh, on=True, selected=None, only=""):
@@ -46,7 +54,7 @@ def decide(gh, on=True, selected=None, only=""):
         cfg.write_text(json.dumps({"rerun_first": on}))
         args = R.argparse.Namespace(repo="o/r", workflow="ci.yml", branch="br", sha=NEW, event="pull_request",
                                     only=only, selected=selected, config=str(cfg))
-        with mock.patch.object(R, "gh_api", gh):
+        with gh.patched():
             return R.decide(args)
 
 
@@ -60,7 +68,7 @@ class ScriptTests(unittest.TestCase):
             cfg = Path(d) / "c.json"
             cfg.write_text('{"rerun_first": true}')
             out = Path(d) / "out"
-            with mock.patch.object(R, "gh_api", FakeGh(runs=[])), mock.patch.dict(os.environ, {"GITHUB_OUTPUT": str(out)}):
+            with FakeGh(runs=[]).patched(), mock.patch.dict(os.environ, {"GITHUB_OUTPUT": str(out)}):
                 self.assertEqual(R.main(["--repo", "o/r", "--workflow", "ci.yml", "--branch", "b", "--sha", NEW,
                                          "--config", str(cfg)]), 0)
             self.assertIn("rerun=false", out.read_text())
@@ -114,7 +122,7 @@ class ScriptTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             cfg = Path(d) / "c.json"
             cfg.write_text('{"rerun_first": true}')
-            with mock.patch.object(R, "gh_api", FakeGh(error="boom")), mock.patch("builtins.print") as pr:
+            with FakeGh(error="boom").patched(), mock.patch("builtins.print") as pr:
                 self.assertEqual(R.main(["--repo", "o/r", "--workflow", "ci.yml", "--branch", "b", "--sha", NEW,
                                          "--config", str(cfg), "--json"]), 0)
             data = json.loads(pr.call_args[0][0])

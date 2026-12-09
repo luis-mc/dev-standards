@@ -376,3 +376,157 @@ _default = GitHubForge()
 for _name in OPERATIONS:
     globals()[_name] = getattr(_default, _name)
 del _name
+
+
+# DL508
+def _pages(text):
+    """Every JSON value in `text`, however the pages are joined (none, spaces, newlines)."""
+    decoder = _json.JSONDecoder()
+    values, pos, end = [], 0, len(text)
+    while True:
+        while pos < end and text[pos].isspace():
+            pos += 1
+        if pos >= end:
+            return values
+        try:
+            value, pos = decoder.raw_decode(text, pos)
+        except ValueError as exc:
+            raise ForgeError("the host returned invalid JSON near offset %d: %s" % (pos, exc), 0, text) from exc
+        values.append(value)
+
+
+# DL508
+def _api_pages(path, paginate=True, timeout=None):
+    """GET `path` on the REST API; one parsed JSON value per page. ForgeError on a failure."""
+    args = ["api"] + (["--paginate"] if paginate else []) + [path]
+    p = _ok(args, resolve=True, encoding="utf-8", errors="replace", timeout=timeout)
+    return _pages(p.stdout or "")
+
+
+# DL508
+def repo_name(timeout=None):
+    """OWNER/NAME of the repository of the current directory. ForgeError when there is none."""
+    p = _ok(["repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner"], resolve=True,
+            encoding="utf-8", errors="replace", timeout=timeout)
+    return (p.stdout or "").strip()
+
+
+# DL508
+def artifacts_repo(repo, timeout=None):
+    """Every artifact of a repository (all pages): [{id, name, size, expired, created_at, run_id,
+    head_sha}]. Like artifacts_list, but for the whole repository. ForgeError on a failure."""
+    out = []
+    for page in _api_pages("repos/%s/actions/artifacts?per_page=100" % repo, timeout=timeout):
+        if isinstance(page, dict):
+            items = page.get("artifacts")
+            if not isinstance(items, list):
+                raise ForgeError("a page from the host has no `artifacts` list")
+        elif isinstance(page, list):
+            items = page
+        else:
+            raise ForgeError("a page from the host is neither an object nor a list")
+        for a in items:
+            if not isinstance(a, dict):
+                continue
+            run = a.get("workflow_run") if isinstance(a.get("workflow_run"), dict) else {}
+            out.append({"id": a.get("id"), "name": a.get("name"), "size": a.get("size_in_bytes"),
+                        "expired": a.get("expired"), "created_at": a.get("created_at"),
+                        "run_id": run.get("id"), "head_sha": run.get("head_sha")})
+    return out
+
+
+# DL508
+def artifact_delete_in(repo, artifact_id, timeout=None):
+    """Delete one artifact of `repo`. Like artifacts_delete, but names the repository.
+    ForgeError (with the host's text in stderr) on a failure."""
+    _ok(["api", "--method", "DELETE", "repos/%s/actions/artifacts/%s" % (repo, artifact_id)],
+        resolve=True, encoding="utf-8", errors="replace", timeout=timeout)
+
+
+# DL508
+def _run_row(r):
+    prs = [p.get("number") for p in r.get("pull_requests") or [] if isinstance(p, dict)]
+    return {"id": r.get("id"), "head_sha": r.get("head_sha"), "status": r.get("status"),
+            "conclusion": r.get("conclusion"), "created_at": r.get("created_at"),
+            "updated_at": r.get("updated_at"), "url": r.get("html_url"), "pr_numbers": prs}
+
+
+# DL508
+def workflow_runs(repo, workflow, branch=None, event=None, status=None, limit=100, paginate=False,
+                  timeout=None):
+    """CI runs of one workflow file: [{id, head_sha, status, conclusion, created_at, updated_at,
+    url, pr_numbers}]. Optional filters: head branch, event, status. paginate reads every page."""
+    import urllib.parse as _up
+    query = []
+    for key, value in (("branch", branch), ("event", event), ("status", status)):
+        if value:
+            query.append("%s=%s" % (key, _up.quote(str(value), safe="/")))
+    query.append("per_page=%d" % limit)
+    path = "repos/%s/actions/workflows/%s/runs?%s" % (repo, _up.quote(workflow), "&".join(query))
+    out = []
+    for page in _api_pages(path, paginate=paginate, timeout=timeout):
+        items = page.get("workflow_runs") if isinstance(page, dict) else None
+        out.extend(_run_row(r) for r in items or [] if isinstance(r, dict))
+    return out
+
+
+# DL508
+def runs_with_status(repo, status, timeout=None):
+    """Ids of the CI runs of a repository in one status (queued, in_progress, ...), all pages."""
+    ids = []
+    for page in _api_pages("repos/%s/actions/runs?status=%s&per_page=100" % (repo, status), timeout=timeout):
+        runs = page.get("workflow_runs") if isinstance(page, dict) else None
+        ids.extend(r.get("id") for r in runs or [] if isinstance(r, dict))
+    return ids
+
+
+# DL508
+def run_job_results(repo, run_id, timeout=None):
+    """The jobs of a CI run: [{name, conclusion}] (the first 100)."""
+    pages = _api_pages("repos/%s/actions/runs/%s/jobs?per_page=100" % (repo, run_id), paginate=False,
+                       timeout=timeout)
+    data = pages[0] if pages else None
+    jobs = data.get("jobs") if isinstance(data, dict) else None
+    return [{"name": j.get("name"), "conclusion": j.get("conclusion")} for j in jobs or [] if isinstance(j, dict)]
+
+
+# DL508
+def prs_open_in(repo, timeout=None):
+    """Open pull requests of a repository, all pages: [{head_ref, head_sha, base_ref}]."""
+    out = []
+    for page in _api_pages("repos/%s/pulls?state=open&per_page=100" % repo, timeout=timeout):
+        for pr in page if isinstance(page, list) else []:
+            head, base = pr.get("head") or {}, pr.get("base") or {}
+            out.append({"head_ref": head.get("ref"), "head_sha": head.get("sha"), "base_ref": base.get("ref")})
+    return out
+
+
+# DL508
+def pr_in(repo, number, timeout=None):
+    """{head_ref, base_ref} of one pull request of `repo`; None when the host gives no object."""
+    pages = _api_pages("repos/%s/pulls/%s" % (repo, number), paginate=False, timeout=timeout)
+    data = pages[0] if pages else None
+    if not isinstance(data, dict):
+        return None
+    return {"head_ref": (data.get("head") or {}).get("ref"), "base_ref": (data.get("base") or {}).get("ref")}
+
+
+# DL508
+def commit_prs(repo, sha, timeout=None):
+    """Pull requests that contain a commit: [{number, head_ref, merge_sha, merged_at}]."""
+    pages = _api_pages("repos/%s/commits/%s/pulls" % (repo, sha), paginate=False, timeout=timeout)
+    data = pages[0] if pages else None
+    return [{"number": pr.get("number"), "head_ref": (pr.get("head") or {}).get("ref"),
+             "merge_sha": pr.get("merge_commit_sha"), "merged_at": pr.get("merged_at")}
+            for pr in (data if isinstance(data, list) else []) if isinstance(pr, dict)]
+
+
+# DL508
+def commit_status_set(repo, sha, state, context, description, target_url="", timeout=None):
+    """Set a commit status (pending, success, failure, error) on `sha`. ForgeError on a failure."""
+    args = ["api", "--method", "POST", "-H", "Accept: application/vnd.github+json",
+            "repos/%s/statuses/%s" % (repo, sha), "-f", "state=%s" % state, "-f", "context=%s" % context,
+            "-f", "description=%s" % description]
+    if target_url:
+        args += ["-f", "target_url=%s" % target_url]
+    _ok(args, resolve=True, encoding="utf-8", errors="replace", timeout=timeout)
