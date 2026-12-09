@@ -1,63 +1,11 @@
 # Full Progress
-**dev-standards** · updated 09 Dec 2026, 01:01 UTC · generated from `docs/project/registry.json` by luismc-docs 2.42.1
+**dev-standards** · updated 09 Dec 2026, 01:07 UTC · generated from `docs/project/registry.json` by luismc-docs 2.42.1
 
-| Waiting | To do | Built | Live | Dropped |
-|:-:|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**3**</sub> | <sub>**4**</sub> | <sub>**980**</sub> | <sub>**28**</sub> |
+| To do | Live | Dropped |
+|:-:|:-:|:-:|
+| <sub>**3**</sub> | <sub>**985**</sub> | <sub>**28**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
-
-## Releases in flight (1)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'doneTaskBkgColor': '#DCEFE4', 'doneTaskBorderColor': '#17784A', 'activeTaskBkgColor': '#FBEBC8', 'activeTaskBorderColor': '#B26A00', 'taskBkgColor': '#DDE6FA', 'taskBorderColor': '#2D46C8', 'taskTextColor': '#141A23', 'taskTextDarkColor': '#141A23', 'taskTextOutsideColor': '#141A23', 'taskTextLightColor': '#141A23', 'todayLineColor': '#C0352B', 'gridColor': '#D5DAE1', 'sectionBkgColor': '#3D63DD', 'altSectionBkgColor': '#9A6BE8', 'sectionBkgColor2': '#3D63DD', 'fontSize': '12px'}, 'gantt': {'barHeight': 18, 'fontSize': 12, 'sectionFontSize': 12}}}%%
-gantt
-  dateFormat YYYY-MM-DDTHH:mm
-  axisFormat %H:%M
-  section RELEASE-242
-  R242 ci :active, r242p0, 2026-12-09T01:01, 2026-12-09T01:31
-  R242 merge :r242p1, 2026-12-09T01:31, 2026-12-09T01:36
-  R242 Live :milestone, r242m, 2026-12-09T01:36, 0m
-```
-
-### RELEASE-242 — wire test-cost checks, config defaults
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**09 Dec ~01:36**</sub> | <sub>[PR #359](https://github.com/luis-mc/dev-standards/pull/359)</sub> | <sub>CI 30 min from the 01:01 PR, then the watcher merge</sub> |
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Ci</sub> | <sub>01:01</sub> | <sub>01:31</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>01:31</sub> | <sub>01:36</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-
-| Task | Status | Work | Expected | PR / CI |
-|:--|:--|:--|:--|:--|
-| <sub>`DL498`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Wire test-cost lint (strict) and budget into the gate and a write-time hook</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
-| <sub>`DL499`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Clear the 36 existing test-cost findings</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
-| <sub>`DL500`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Declare every config key's default (D434)</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
-| <sub>`DL502`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Switch this project's progress branch on</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
-
-</details>
-
-</details>
-
-## Waiting and on hold (1)
-
-<details>
-<summary><sub>Show / hide</sub></summary>
-
-| Task | Work | Expected | Waiting on |
-|:--|:--|:--|:--|
-| <sub>`DL497`</sub> | <sub>RELEASE-242: wire test-cost checks, config defaults</sub> | <sub>09 Dec ~01:36</sub> | <sub>CI 30 min from the 01:01 PR, then the watcher merge</sub> |
-
-</details>
 
 ## To do (3)
 
@@ -72,13 +20,18 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (42)
+## Shipped in the last 48 hours (47)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`DL497`</sub> | <sub>RELEASE-242: wire test-cost checks, config defaults</sub> | <sub>RELEASE-242</sub> | <sub>09 Dec 01:07</sub> |
+| <sub>`DL498`</sub> | <sub>Wire test-cost lint (strict) and budget into the gate and a write-time hook</sub> | <sub>DL497</sub> | <sub>09 Dec 01:07</sub> |
+| <sub>`DL499`</sub> | <sub>Clear the 36 existing test-cost findings</sub> | <sub>DL497</sub> | <sub>09 Dec 01:07</sub> |
+| <sub>`DL500`</sub> | <sub>Declare every config key's default (D434)</sub> | <sub>DL497</sub> | <sub>09 Dec 01:07</sub> |
+| <sub>`DL502`</sub> | <sub>Switch this project's progress branch on</sub> | <sub>DL497</sub> | <sub>09 Dec 01:07</sub> |
 | <sub>`DL492`</sub> | <sub>RELEASE-241: fewer and cheaper tests guidance</sub> | <sub>RELEASE-241</sub> | <sub>09 Dec 00:51</sub> |
 | <sub>`DL493`</sub> | <sub>Test-cost guidance: rule and reference for fewer, cheaper tests</sub> | <sub>DL492</sub> | <sub>09 Dec 00:50</sub> |
 | <sub>`DL494`</sub> | <sub>Test-cost lint: cross-product tests, time waits, tier timeouts</sub> | <sub>DL492</sub> | <sub>09 Dec 00:50</sub> |
@@ -131,7 +84,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>3</sub> | <sub>4</sub> | <sub>479</sub> | <sub>502</sub> | <sub>98%</sub> |
+| <sub>delivery-speed</sub> | <sub>2</sub> | <sub>0</sub> | <sub>484</sub> | <sub>502</sub> | <sub>99%</sub> |
 | <sub>project</sub> | <sub>1</sub> | <sub>0</sub> | <sub>340</sub> | <sub>351</sub> | <sub>99%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
