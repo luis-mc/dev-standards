@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+"""DL494: lint for expensive test patterns. No model, standard library only.
+
+Rules (one output line per finding: `file:line: TC-n message`):
+  TC-1  a test()/it()/t.Run(/parametrize call nested inside two or more loops (a cross product).
+        Put the loop inside one test instead.
+  TC-2  a time wait in a test: waitForTimeout, a setTimeout sleep, sleep(, time.Sleep, networkidle.
+  TC-3  a test job with no time limit: a workflow job that runs tests without timeout-minutes,
+        `go test` without -timeout, a vitest config without testTimeout (best effort text checks).
+
+Files come from `.delivery/config.json` stack.test_globs and stack.e2e_spec_globs when present, else
+*.spec.ts, *.test.ts, *_test.go and test_*.py under the root. Workflow files (.github/workflows) and
+vitest configs are read for TC-3. A file that cannot be read is skipped with a NOTE line.
+Config key `test_cost.lint`: "warn" (default), "strict" or "off".
+
+  test_cost_lint.py [--root DIR] [--strict]
+
+Exit 0 on findings unless --strict (or test_cost.lint "strict"); then 1 when there is any finding.
+"""
+import argparse
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+DEFAULT_PATTERNS = ("*.spec.ts", "*.test.ts", "*_test.go", "test_*.py")
+SKIP_DIRS = {".git", "node_modules", "vendor", ".venv", "venv", "__pycache__", "dist", "build", "_site"}
+
+TEST_CALL = re.compile(r"(?<![\w.])(?:test|it)(?:\.\w+)?\s*\(|\bt\.Run\(|\bparametrize\(")
+LOOP = re.compile(r"^\s*(?:for\b|.*\.forEach\()")
+COMMENT = re.compile(r"^\s*(?://|#|\*|/\*)")
+WAITS = (
+    (re.compile(r"\bwaitForTimeout\s*\("), "waitForTimeout is a fixed wait; wait for a condition"),
+    (re.compile(r"setTimeout\s*\(", re.I), "setTimeout sleep; wait for a condition"),
+    (re.compile(r"(?<![\w])(?:time\.)?[sS]leep\s*\("), "sleep in a test; wait for a condition"),
+    (re.compile(r"networkidle"), "networkidle waits for a quiet network (warn); wait for the element"),
+)
+TEST_RUN = re.compile(r"\b(?:npm (?:run )?test|pnpm (?:run )?test|yarn test|go test|pytest|vitest|playwright test|"
+                      r"cypress run|cargo test|dotnet test|jest)\b")
+
+
+def read(path, notes, root):
+    try:
+        return Path(path).read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeDecodeError, ValueError) as e:
+        notes.append("NOTE %s: skipped, cannot read (%s)" % (rel_of(root, Path(path)), type(e).__name__))
+        return None
+
+
+def indent(line):
+    return len(line) - len(line.lstrip())
+
+
+def check_loops(rel, lines):
+    out = []
+    for i, line in enumerate(lines):
+        if COMMENT.match(line) or not TEST_CALL.search(line):
+            continue
+        floor, loops = indent(line), 0
+        for j in range(i - 1, -1, -1):
+            prev = lines[j]
+            if not prev.strip() or indent(prev) >= floor:
+                continue
+            floor = indent(prev)
+            if LOOP.match(prev) and not COMMENT.match(prev):
+                loops += 1
+        if loops >= 2:
+            out.append("%s:%d: TC-1 test call inside %d nested loops (cross product); put the loop inside one test"
+                       % (rel, i + 1, loops))
+    return out
+
+
+def check_waits(rel, lines):
+    out = []
+    for i, line in enumerate(lines):
+        if COMMENT.match(line):
+            continue
+        for rx, msg in WAITS:
+            if rx.search(line):
+                out.append("%s:%d: TC-2 %s" % (rel, i + 1, msg))
+                break
+    return out
+
+
+def check_limits(rel, lines):
+    out = []
+    name = Path(rel).name
+    if re.match(r"vitest\.(?:config|workspace)\.\w+$", name) and not any("testTimeout" in l for l in lines):
+        out.append("%s:1: TC-3 vitest config without testTimeout" % rel)
+    for i, line in enumerate(lines):
+        if COMMENT.match(line):
+            continue
+        if re.search(r"\bgo test\b", line) and "-timeout" not in line:
+            out.append("%s:%d: TC-3 go test without -timeout" % (rel, i + 1))
+    if ".github/workflows/" in rel.replace("\\", "/"):
+        out.extend(check_jobs(rel, lines))
+    return out
+
+
+def check_jobs(rel, lines):
+    out, jobs, in_jobs = [], [], False
+    for i, line in enumerate(lines):
+        if re.match(r"^jobs:\s*$", line):
+            in_jobs = True
+        elif in_jobs and re.match(r"^\S", line) and line.strip():
+            in_jobs = False
+        elif in_jobs and re.match(r"^  [\w-]+:\s*$", line):
+            jobs.append(i)
+    for n, start in enumerate(jobs):
+        end = jobs[n + 1] if n + 1 < len(jobs) else len(lines)
+        body = [l for l in lines[start + 1:end] if not COMMENT.match(l)]
+        text = "\n".join(body)
+        if TEST_RUN.search(text) and "timeout-minutes" not in text:
+            out.append("%s:%d: TC-3 job %s runs tests without timeout-minutes"
+                       % (rel, start + 1, lines[start].strip().rstrip(":")))
+    return out
+
+
+def load_config(root):
+    try:
+        data = json.loads((root / ".delivery" / "config.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def walk(root, patterns):
+    found = set()
+    for d, dirs, files in os.walk(root):
+        dirs[:] = [x for x in dirs if x not in SKIP_DIRS]
+        for f in files:
+            if any(Path(f).match(p) for p in patterns):
+                found.add(Path(d) / f)
+    return found
+
+
+def test_files(root, cfg):
+    stack = cfg.get("stack") if isinstance(cfg.get("stack"), dict) else {}
+    globs = [g for k in ("test_globs", "e2e_spec_globs") for g in (stack.get(k) or []) if isinstance(g, str) and g.strip()]
+    if not globs:
+        return walk(root, DEFAULT_PATTERNS)
+    found = set()
+    for g in globs:
+        try:
+            found.update(p for p in root.glob(g) if p.is_file())
+        except (OSError, ValueError, NotImplementedError):
+            continue
+    return found
+
+
+def config_files(root):
+    found = {p for p in (root / ".github" / "workflows").glob("*.y*ml")} if (root / ".github" / "workflows").is_dir() else set()
+    found |= walk(root, ("vitest.config.*", "vitest.workspace.*"))
+    return found
+
+
+def rel_of(root, p):
+    try:
+        return p.relative_to(root).as_posix()
+    except ValueError:
+        return p.as_posix()
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--root", default=".")
+    ap.add_argument("--strict", action="store_true")
+    a = ap.parse_args(argv)
+    root = Path(a.root).resolve()
+    cfg = load_config(root)
+    tc = cfg.get("test_cost") if isinstance(cfg.get("test_cost"), dict) else {}
+    mode = tc.get("lint", "warn")
+    if mode == "off":
+        return 0
+    strict = a.strict or mode == "strict"
+    notes, findings = [], []
+    for p in sorted(test_files(root, cfg)):
+        lines = read(p, notes, root)
+        if lines is None:
+            continue
+        rel = rel_of(root, p)
+        findings += check_loops(rel, lines) + check_waits(rel, lines)
+    for p in sorted(config_files(root)):
+        lines = read(p, notes, root)
+        if lines is not None:
+            findings += check_limits(rel_of(root, p), lines)
+    for line in notes + findings:
+        print(line)
+    return 1 if strict and findings else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
