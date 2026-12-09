@@ -176,7 +176,7 @@ class Schema(unittest.TestCase):
         self.assertEqual(props["test_cost"]["properties"]["lint"]["default"], "strict")
         self.assertEqual(props["test_cost"]["properties"]["lint"]["enum"], ["off", "warn", "strict"])
         for k in ("base_file", "head_file"):
-            self.assertEqual(props["test_budget"]["properties"][k]["default"], "")
+            self.assertTrue(props["test_budget"]["properties"][k]["default"].startswith("test-results/"))  # DL516
 
 
 if __name__ == "__main__":

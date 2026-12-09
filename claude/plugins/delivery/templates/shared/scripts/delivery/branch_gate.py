@@ -145,7 +145,12 @@ def csharp_check(root, files, run=subprocess.run, which=shutil.which, system=Non
     return warnings, failures
 
 
-def test_cost_checks(root, run=subprocess.run):
+# DL516: where the two timing files are looked for when test_budget.base_file / head_file are not set.
+BUDGET_BASE_DEFAULT = "test-results/timings-main.json"
+BUDGET_HEAD_DEFAULT = "test-results/timings-head.json"
+
+
+def test_cost_checks(root, run=subprocess.run, base_ref=None):
     """DL498: the test cost lint over every test file, and the test budget line when two timing files exist.
     Returns (lint_lines, lint_failed, budget_line). No model; both are plain scripts next to this one.
     The lint decides strict or warn itself from config test_cost.lint (default strict); off prints nothing."""
@@ -162,10 +167,18 @@ def test_cost_checks(root, run=subprocess.run):
     try:
         cfg = json.loads((root / ".delivery" / "config.json").read_text(encoding="utf-8"))
         tb = cfg.get("test_budget") if isinstance(cfg, dict) else None
-        base, head = (str(tb.get(k) or "") for k in ("base_file", "head_file")) if isinstance(tb, dict) else ("", "")
+        tb = tb if isinstance(tb, dict) else {}
+        base = str(tb.get("base_file") or BUDGET_BASE_DEFAULT)
+        head = str(tb.get("head_file") or BUDGET_HEAD_DEFAULT)
     except (OSError, ValueError):
-        base = head = ""
+        base, head = BUDGET_BASE_DEFAULT, BUDGET_HEAD_DEFAULT
     budget_script = here / "test_budget.py"
+    if base_ref and budget_script.is_file():  # DL520: removed tests with no Dup-test line are a WARN, never a block
+        try:
+            p = run([sys.executable, str(budget_script), "--dup-check", str(base_ref)], capture_output=True, timeout=60, cwd=str(root))
+            lint_lines += [l for l in decode_log_bytes(p.stdout or b"").splitlines() if l.startswith("WARN")]
+        except (OSError, subprocess.TimeoutExpired):
+            pass
     if base and head and (root / base).is_file() and (root / head).is_file() and budget_script.is_file():
         try:
             p = run([sys.executable, str(budget_script), str(root / base), str(root / head), "--pr-line",
@@ -363,7 +376,7 @@ def main(argv: list[str] | None = None) -> int:
 
     tc_lines, tc_failed, tc_budget = ([], False, "")
     if only is None and not skip and not reused:
-        tc_lines, tc_failed, tc_budget = test_cost_checks(root)
+        tc_lines, tc_failed, tc_budget = test_cost_checks(root, base_ref=ctx.base_ref)
     if tc_failed:
         entries.append({"name": "test-cost-lint", "outcome": "fail", "seconds": 0.0, "command": "test_cost_lint.py",
                         "reason": "%d test cost finding(s); fix them or add `test-cost: allow <reason>`"
