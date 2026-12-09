@@ -1,9 +1,9 @@
 # Full Progress
-**dev-standards** · updated 09 Dec 2026, 00:45 UTC · generated from `docs/project/registry.json` by luismc-docs 2.42.1
+**dev-standards** · updated 09 Dec 2026, 00:52 UTC · generated from `docs/project/registry.json` by luismc-docs 2.42.1
 
-| Waiting | To do | Built | Live | Dropped |
-|:-:|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**4**</sub> | <sub>**3**</sub> | <sub>**976**</sub> | <sub>**28**</sub> |
+| Running | To do | Live | Dropped |
+|:-:|:-:|:-:|:-:|
+| <sub>**4**</sub> | <sub>**3**</sub> | <sub>**980**</sub> | <sub>**28**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -17,55 +17,41 @@
 gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
-  section RELEASE-241
-  R241 ci :active, r241p0, 2026-12-09T00:43, 2026-12-09T01:13
-  R241 merge :r241p1, 2026-12-09T01:13, 2026-12-09T01:18
-  R241 Live :milestone, r241m, 2026-12-09T01:18, 0m
+  section RELEASE-242
+  R242 agents :r242p0, 2026-12-09T00:58, 2026-12-09T01:50
+  R242 join :r242p1, 2026-12-09T01:50, 2026-12-09T02:00
+  R242 ci :r242p2, 2026-12-09T02:00, 2026-12-09T02:30
+  R242 merge :r242p3, 2026-12-09T02:30, 2026-12-09T02:35
+  R242 Live :milestone, r242m, 2026-12-09T02:35, 0m
 ```
 
-### RELEASE-241 — fewer and cheaper tests guidance
+### RELEASE-242 — wire test-cost checks, config defaults
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**09 Dec ~01:18**</sub> | <sub>[PR #358](https://github.com/luis-mc/dev-standards/pull/358)</sub> | <sub>CI 30 min from the 00:43 PR, then the watcher merge</sub> |
-
-| CI workflow | State | Started | Time | Run |
-|:--|:--|:-:|--:|:-:|
-| <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>00:43 UTC</sub> | <sub>0m 20s</sub> | <sub>[secret-scan run 48198589249 · pull request on DL492-integration](https://github.com/luis-mc/dev-standards/actions/runs/48198589249 "secret-scan run 48198589249 · pull request on DL492-integration")</sub> |
-| <sub>spec-lint</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>00:43 UTC</sub> | <sub>elapsed 2m 05s</sub> | <sub>[spec-lint run 48198589406 · pull request on DL492-integration](https://github.com/luis-mc/dev-standards/actions/runs/48198589406 "spec-lint run 48198589406 · pull request on DL492-integration")</sub> |
-
-<sub>CI as of 09 Dec 00:44 UTC · CI 2 workflows: 1 running, 1 passed</sub>
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**09 Dec ~02:35**</sub> | <sub>own run (not opened yet)</sub> | <sub>3 agents ~50 min from 00:58, CI 30 min after the join</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Ci</sub> | <sub>00:43</sub> | <sub>01:13</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>01:13</sub> | <sub>01:18</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>00:58</sub> | <sub>01:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>01:50</sub> | <sub>02:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>02:00</sub> | <sub>02:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>02:30</sub> | <sub>02:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`DL493`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Test-cost guidance: rule and reference for fewer, cheaper tests</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
-| <sub>`DL494`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Test-cost lint: cross-product tests, time waits, tier timeouts</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
-| <sub>`DL495`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Test budget from timing artifacts and PR test line</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
+| <sub>`DL498`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Wire test-cost lint (strict) and budget into the gate and a write-time hook</sub> | <sub>09 Dec ~01:25</sub> | <sub>—</sub> |
+| <sub>`DL499`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Clear the 36 existing test-cost findings</sub> | <sub>09 Dec ~01:25</sub> | <sub>—</sub> |
+| <sub>`DL500`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Declare every config key's default (D434)</sub> | <sub>09 Dec ~01:25</sub> | <sub>—</sub> |
 
 </details>
 
 </details>
 
-## Waiting and on hold (1)
-
-<details>
-<summary><sub>Show / hide</sub></summary>
-
-| Task | Work | Expected | Waiting on |
-|:--|:--|:--|:--|
-| <sub>`DL492`</sub> | <sub>RELEASE-241: fewer and cheaper tests guidance</sub> | <sub>09 Dec ~01:18</sub> | <sub>CI 30 min from the 00:43 PR, then the watcher merge</sub> |
-
-</details>
-
-## To do (4)
+## To do (3)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -73,19 +59,22 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`DL484`</sub> | <sub>Progress branch on by default, asked in plugin setup (D433)</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`DL497`</sub> | <sub>RELEASE-242: wire test-cost checks, config defaults</sub> | <sub>09 Dec ~02:55</sub> | <sub>starts after RELEASE-241 merges about 01:15; agents 50 min, CI 30 min</sub> |
-| <sub>`DL498`</sub> | <sub>Wire test-cost lint and budget into the gate</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`DL501`</sub> | <sub>RELEASE-243: progress branch on by default</sub> | <sub>09 Dec ~04:05</sub> | <sub>starts after RELEASE-242 merges about 02:35; agent 40 min, CI 30 min</sub> |
 | <sub>`DS346`</sub> | <sub>Study: design-system parts proposed by a project</sub> | <sub>09 Dec ~06:00</sub> | <sub>decided D419; after DS347</sub> |
 
 </details>
 
-## Shipped in the last 48 hours (38)
+## Shipped in the last 48 hours (42)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`DL492`</sub> | <sub>RELEASE-241: fewer and cheaper tests guidance</sub> | <sub>RELEASE-241</sub> | <sub>09 Dec 00:51</sub> |
+| <sub>`DL493`</sub> | <sub>Test-cost guidance: rule and reference for fewer, cheaper tests</sub> | <sub>DL492</sub> | <sub>09 Dec 00:50</sub> |
+| <sub>`DL494`</sub> | <sub>Test-cost lint: cross-product tests, time waits, tier timeouts</sub> | <sub>DL492</sub> | <sub>09 Dec 00:50</sub> |
+| <sub>`DL495`</sub> | <sub>Test budget from timing artifacts and PR test line</sub> | <sub>DL492</sub> | <sub>09 Dec 00:50</sub> |
 | <sub>`DL489`</sub> | <sub>RELEASE-240: CI host contract, stage 3 first pieces (D391)</sub> | <sub>RELEASE-240</sub> | <sub>09 Dec 00:36</sub> |
 | <sub>`DL490`</sub> | <sub>Host contract, neutral forge functions, adapter descriptor (D391 A,B,E)</sub> | <sub>DL489</sub> | <sub>09 Dec 00:36</sub> |
 | <sub>`DL491`</sub> | <sub>Progress branch refreshes on every record change</sub> | <sub>DL489</sub> | <sub>09 Dec 00:36</sub> |
@@ -127,14 +116,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1012)
+## All tasks by feature (1015)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>4</sub> | <sub>3</sub> | <sub>475</sub> | <sub>498</sub> | <sub>98%</sub> |
+| <sub>delivery-speed</sub> | <sub>6</sub> | <sub>0</sub> | <sub>479</sub> | <sub>501</sub> | <sub>98%</sub> |
 | <sub>project</sub> | <sub>1</sub> | <sub>0</sub> | <sub>340</sub> | <sub>351</sub> | <sub>99%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
