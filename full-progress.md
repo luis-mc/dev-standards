@@ -1,11 +1,51 @@
 # Full Progress
-**dev-standards** · updated 09 Dec 2026, 14:19 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 09 Dec 2026, 14:21 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Running | To do | Live | Dropped |
 |:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**12**</sub> | <sub>**995**</sub> | <sub>**28**</sub> |
+| <sub>**1**</sub> | <sub>**20**</sub> | <sub>**995**</sub> | <sub>**28**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
+
+## Releases in flight (3)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+### RELEASE-245 — RELEASE: D391 stage 3 rest (C rest, D, F, H, I, G)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>**—**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
+
+</details>
+
+### RELEASE-246 — RELEASE: test-cost checks from the peer study
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>**—**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
+
+</details>
+
+### RELEASE-247 — RELEASE: Full Progress md and html agree
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>**—**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
+
+</details>
+
+</details>
 
 ## Running outside a release (1)
 
@@ -18,7 +58,7 @@
 
 </details>
 
-## To do (12)
+## To do (17)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -35,6 +75,11 @@
 | <sub>`DL518`</sub> | <sub>Test-cost guidance: six lines from the peer study</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`DL519`</sub> | <sub>Template ci.yml: release runs start slow jobs at once</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`DL520`</sub> | <sub>Lint: test removal needs a Dup-test line</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`DL521`</sub> | <sub>D391 piece D: hook command matching from an adapter table</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`DL522`</sub> | <sub>D391 piece F: one ci_output helper for step outputs</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`DL523`</sub> | <sub>D391 piece G: spec wording neutral, host contract section</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`DL524`</sub> | <sub>D391 piece H: claude-setup path for another CI service</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`DL525`</sub> | <sub>D391 piece I: shell-runner adapter</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`DS346`</sub> | <sub>Study: design-system parts proposed by a project</sub> | <sub>09 Dec ~05:00</sub> | <sub>after RELEASE-242 merges; read-only study 30 min</sub> |
 | <sub>`DS354`</sub> | <sub>Full Progress md and html: one clock, one bucket set, same counters</sub> | <sub>—</sub> | <sub>—</sub> |
 
@@ -107,15 +152,15 @@
 
 </details>
 
-## All tasks by feature (1036)
+## All tasks by feature (1044)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>10</sub> | <sub>0</sub> | <sub>494</sub> | <sub>520</sub> | <sub>98%</sub> |
-| <sub>project</sub> | <sub>3</sub> | <sub>0</sub> | <sub>340</sub> | <sub>353</sub> | <sub>99%</sub> |
+| <sub>delivery-speed</sub> | <sub>17</sub> | <sub>0</sub> | <sub>494</sub> | <sub>527</sub> | <sub>96%</sub> |
+| <sub>project</sub> | <sub>4</sub> | <sub>0</sub> | <sub>340</sub> | <sub>354</sub> | <sub>98%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
 | <sub>delivery-plugin-review</sub> | <sub>0</sub> | <sub>0</sub> | <sub>16</sub> | <sub>17</sub> | <sub>100%</sub> |
