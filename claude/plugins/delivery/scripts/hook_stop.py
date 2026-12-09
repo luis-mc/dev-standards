@@ -446,12 +446,20 @@ def check_agents(ledger, cfg, at):
 
 # --- DL-76: one CI per release -----------------------------------------------------------------
 
-def gh_json(argv, root):
-    """`gh` JSON output, None on any failure (the check then stays silent)."""
+def _forge_call(root, gh, fn, *args):
+    """A neutral forge operation, None on any failure (the check then stays silent). `gh` is the test seam:
+    a function (argv, root) -> parsed JSON or None that answers the forge argv the operation builds."""
+    if gh is None:
+        ctx = forge.scoped(cwd=root, timeout=25)
+    else:
+        def runner(argv):
+            out = gh(list(argv), root)
+            return (1, '') if out is None else (0, json.dumps(out))
+        ctx = forge.scoped(runner=runner)
     try:
-        p = forge.run(argv, cwd=root, text=True, encoding='utf-8', errors='replace', timeout=25)
-        return json.loads(p.stdout) if p.returncode == 0 else None
-    except (OSError, subprocess.SubprocessError, ValueError):
+        with ctx:
+            return fn(*args)
+    except (forge.ForgeError, OSError, subprocess.SubprocessError, ValueError):
         return None
 
 
@@ -480,7 +488,7 @@ def _dl76_save(root, cache):
         pass
 
 
-def check_one_ci_per_release(root, ledger, cfg, gh=gh_json):
+def check_one_ci_per_release(root, ledger, cfg, gh=None):
     """DL-76. From each merged, not yet cleaned train's merge commit, list the default-branch workflow runs and flag
     every job named in `pr_proven_jobs` that ran there on a tree the release PR already proved. `gh` is the seam.
     The verdict for a merge commit never changes, so it is cached per merge SHA in .delivery/state/dl76-checked.json
@@ -512,20 +520,19 @@ def check_one_ci_per_release(root, ledger, cfg, gh=gh_json):
 
 
 def _dl76_verdict(root, t, names, gh, cache):
-    pr = gh(['pr', 'view', str(t['pr']), '--json', 'mergeCommit,baseRefName,headRefOid'], root)
-    merge = ((pr or {}).get('mergeCommit') or {}).get('oid')
-    if not merge or not pr.get('baseRefName'):
+    pr = _forge_call(root, gh, forge.pr_merge_info, t['pr'])
+    merge = (pr or {}).get('merge_sha')
+    if not merge or not pr.get('base_ref'):
         return None
+    base = pr['base_ref']
     cache['merge'][str(t['pr'])] = merge
-    trees = [((gh(['api', 'repos/{owner}/{repo}/git/commits/' + sha, '--jq', '{tree: .tree.sha}'], root) or {})
-              .get('tree')) for sha in (merge, pr.get('headRefOid') or '')]
+    trees = [(_forge_call(root, gh, forge.commit_tree, sha) if sha else None) for sha in (merge, pr.get('head_sha') or '')]
     if not trees[0] or trees[0] != trees[1]:
         # the base moved: the merge commit is a new tree and may be tested once. Cache only a real answer.
         if trees[0] and trees[1]:
             cache['verdicts'][merge] = 'ok'
         return None
-    runs = gh(['run', 'list', '--branch', pr['baseRefName'], '--commit', merge, '--limit', '50',
-               '--json', 'databaseId,workflowName,status,conclusion'], root)
+    runs = _forge_call(root, gh, forge.checks_for, merge)
     if runs is None:
         return None
     # An 'ok' is cached only when runs exist and all have finished: a run still queued, or one not listed yet
@@ -534,21 +541,21 @@ def _dl76_verdict(root, t, names, gh, cache):
     for r in runs:
         if r.get('conclusion') == 'skipped':
             continue        # a skipped run ran no job
-        view = gh(['run', 'view', str(r.get('databaseId')), '--json', 'jobs'], root)
+        view = _forge_call(root, gh, forge.run_get, r.get('id'))
         if view is None:
             complete = False
             continue
         for j in view.get('jobs') or []:
             n = str(j.get('name', ''))
             if j.get('conclusion') != 'skipped' and any(fnmatch.fnmatchcase(n.lower(), g) for g in names):
-                repeated.append('%s / %s' % (r.get('workflowName'), n))
+                repeated.append('%s / %s' % (r.get('workflow'), n))
     verdict = None
     if repeated:
         verdict = ('DL-76 %s merged and %s re-ran on %s on the same tree the PR proved: '
                    '%s. A release runs CI once: nothing after the merge re-runs what the release PR proved on the '
                    'same tree; only publish, deploy and production smoke run on the default branch. Remove those '
                    'jobs from the default-branch triggers (or gate them with a tree check).'
-                   % (H.release_name(t), 'job' if len(repeated) == 1 else 'jobs', pr['baseRefName'],
+                   % (H.release_name(t), 'job' if len(repeated) == 1 else 'jobs', base,
                       ', '.join(sorted(set(repeated))[:6])))
     if verdict or complete:
         cache['verdicts'][merge] = verdict or 'ok'

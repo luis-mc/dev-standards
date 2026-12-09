@@ -58,24 +58,24 @@ class Undecided(Exception):
     """Something prevented a decision; the answer is rerun=false."""
 
 
-def run(args):
-    """stdout of the forge program with `args` (its resolved path). Raises Undecided."""
-    cmd = forge.command(args, resolve=True)
+def ask(fn, *args, **kwargs):
+    """A neutral forge function; a failure of the host or the program is Undecided."""
     try:
-        proc = forge.run(args, resolve=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+        return fn(*args, timeout=120, **kwargs)
+    except forge.ForgeError as exc:
+        raise Undecided(str(exc)) from exc
     except (OSError, subprocess.SubprocessError) as exc:
-        raise Undecided(f"could not run {cmd[0]}: {exc}") from exc
-    if proc.returncode != 0:
-        raise Undecided(f"{' '.join(cmd[:3])} failed ({proc.returncode}): {(proc.stderr or proc.stdout).strip()[:300]}")
-    return proc.stdout.strip()
+        raise Undecided(f"could not run {forge.program()}: {exc}") from exc
 
 
-def gh_api(path, **query):
-    cmd = forge.api_get_args(path, **query)
-    try:
-        return json.loads(run(cmd) or "null")
-    except json.JSONDecodeError as exc:
-        raise Undecided(f"gh api {path} returned invalid JSON: {exc}") from exc
+def fetch_runs(repo, workflow, branch, event):
+    """The newest completed runs of `workflow` on `branch`: [{id, head_sha, created_at, ...}]."""
+    return ask(forge.workflow_runs, repo, workflow, branch=branch, event=event, status="completed", limit=30)
+
+
+def fetch_jobs(repo, run_id):
+    """The jobs of a run: [{name, conclusion}]."""
+    return ask(forge.run_job_results, repo, run_id)
 
 
 def post_status(repo, sha, state, description, target_url=""):
@@ -84,12 +84,8 @@ def post_status(repo, sha, state, description, target_url=""):
         raise Undecided(f"bad status state {state!r}")
     if not (repo and sha):
         raise Undecided("missing --repo or --sha for the status")
-    cmd = ["api", "--method", "POST", "-H", "Accept: application/vnd.github+json",
-           f"repos/{repo}/statuses/{sha}", "-f", f"state={state}", "-f", f"context={STATUS_CONTEXT}",
-           "-f", f"description={' '.join(description.split())[:140]}"]
-    if target_url:
-        cmd += ["-f", f"target_url={target_url}"]
-    run(cmd)
+    ask(forge.commit_status_set, repo, sha, state, STATUS_CONTEXT, " ".join(description.split())[:140],
+        target_url)
 
 
 def job_key(name):
@@ -129,17 +125,14 @@ def not_passed(jobs, selected):
 
 def previous_jobs(repo, workflow, branch, sha, event):
     """(previous head sha, its latest completed run's jobs), or Undecided."""
-    runs = gh_api(f"repos/{repo}/actions/workflows/{workflow}/runs", branch=branch, event=event,
-                  status="completed", per_page="30")
-    items = [r for r in (runs.get("workflow_runs", []) if isinstance(runs, dict) else [])
-             if isinstance(r, dict) and r.get("head_sha") and r.get("head_sha") != sha]
+    runs = fetch_runs(repo, workflow, branch, event)
+    items = [r for r in runs if isinstance(r, dict) and r.get("head_sha") and r.get("head_sha") != sha]
     if not items:
         raise Undecided("no previous run of this workflow on the branch")
     items.sort(key=lambda r: str(r.get("created_at", "")), reverse=True)
     prev = items[0]["head_sha"]
     latest = next(r for r in items if r["head_sha"] == prev)  # newest first
-    data = gh_api(f"repos/{repo}/actions/runs/{latest.get('id')}/jobs", per_page="100")
-    jobs = data.get("jobs", []) if isinstance(data, dict) else []
+    jobs = fetch_jobs(repo, latest.get("id"))
     if not jobs:
         raise Undecided(f"run {latest.get('id')} has no jobs")
     return prev, latest.get("id"), jobs

@@ -399,7 +399,7 @@ def sc_classify(t: T, shared: Path) -> None:
     # a classification that depends on gh being asked per branch with the contract's fields
     heads = [c for c in s.calls() if c[:2] == ["pr", "list"] and "--head" in c]
     t.check("gh pr list --state all --head <branch> --json ...",
-            bool(heads) and all("all" in c and "number,state,baseRefName,headRefOid,mergedAt" in c for c in heads),
+            bool(heads) and all("all" in c and "--json" in c and all(f in c[c.index("--json") + 1].split(",") for f in ("number", "state", "baseRefName", "headRefOid")) for c in heads),
             str(heads[:1]))
 
 

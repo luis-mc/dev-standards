@@ -75,6 +75,7 @@ import sys
 sys.dont_write_bytecode = True
 
 import argparse
+import functools
 import json
 import os
 import re
@@ -174,94 +175,78 @@ def rest_call(args: list[str], timeout: int) -> GhResult:
     return GhResult(0, chr(10).join(out), "")
 
 
-def run_gh(args: list[str], timeout: int = 300) -> GhResult:
-    """Run `gh` with an argument list (never a shell string)."""
-    # The resolved path, so Windows finds gh whatever its extension.
-    if not forge.available():
-        return rest_call(args, timeout)
-    try:
-        proc = forge.run(args, resolve=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
-    except (OSError, subprocess.SubprocessError) as exc:
-        raise GhError(f"could not run gh: {exc}") from exc
-    return GhResult(proc.returncode, proc.stdout or "", proc.stderr or "")
+class GhFailed(GhError):
+    """The host answered with an error: `text` is what it said, `returncode` its exit code."""
+
+    def __init__(self, message: str, text: str, returncode: int) -> None:
+        super().__init__(message)
+        self.text = text
+        self.returncode = returncode
 
 
-def run_gh_retry(args: list[str], timeout: int = 300, attempts: int = ATTEMPTS) -> GhResult:
-    """`run_gh`, retried with backoff while the failure looks transient.
+def _rest_run(args, **options):
+    """forge.run for a runner without gh: the REST fallback, shaped as a finished process."""
+    res = rest_call(list(args), options.get("timeout") or 300)
+    return subprocess.CompletedProcess(list(args), res.returncode, res.stdout, res.stderr)
 
-    A non-transient failure (404, 403 without a rate limit, bad arguments) is returned at once;
-    the last result is returned when the attempts run out."""
+
+class _transport:
+    """Inside the block the forge program is gh, or the REST fallback when gh is not installed."""
+
+    def __enter__(self):
+        self._old = forge.run
+        if not forge.available():
+            forge.run = _rest_run
+        return self
+
+    def __exit__(self, *exc):
+        forge.run = self._old
+        return False
+
+
+def call_retry(what: str, fn, *args, timeout: int = 300, attempts: int = ATTEMPTS):
+    """`fn(*args, timeout=timeout)` (a neutral forge function), retried with backoff while the failure
+    looks transient. A non-transient failure (404, 403 without a rate limit, bad arguments) raises
+    GhFailed at once; so does the last failure when the attempts run out."""
     base = _env_float("ARTIFACT_PRUNE_BACKOFF", 2.0)
-    res = GhResult(1, "", "")
     for attempt in range(1, attempts + 1):
         try:
-            res = run_gh(args, timeout=timeout)
-        except GhError as exc:
+            with _transport():
+                return fn(*args, timeout=timeout)
+        except forge.ForgeError as exc:
+            if not exc.returncode:  # the host answered, but not with what we can read
+                raise GhError(str(exc)) from exc
+            text = f"{exc.stderr}\n{exc.stdout}"
+            shown, code = exc.stderr or exc.stdout or "", exc.returncode
+        except (OSError, subprocess.SubprocessError) as exc:
             if attempt == attempts:
-                raise
-            res = GhResult(1, "", f"timed out or could not run: {exc}")
-        if res.returncode == 0:
-            return res
-        text = f"{res.stderr}\n{res.stdout}"
+                raise GhError(f"could not run gh: {exc}") from exc
+            text, code = f"timed out or could not run: {exc}", 1
+            shown = text
         if attempt == attempts or not TRANSIENT_RE.search(text) or NOT_FOUND_RE.search(text):
-            return res
+            raise GhFailed(f"gh api ({what}) failed ({code}): {shown.strip()[:300]}", shown.strip(), code)
         delay = min(BACKOFF_CAP, base * (2 ** (attempt - 1))) * (0.5 + random.random())
         print(f"artifact_prune: transient gh failure (attempt {attempt}/{attempts}), "
               f"retrying in {delay:.1f}s: {text.strip()[:120]}", file=sys.stderr)
         time.sleep(delay)
-    return res
-
-
-def parse_json_stream(text: str) -> list[object]:
-    """Every JSON value in `text`, however the pages are joined (none, spaces, newlines)."""
-    decoder = json.JSONDecoder()
-    values: list[object] = []
-    pos, end = 0, len(text)
-    while True:
-        while pos < end and text[pos].isspace():
-            pos += 1
-        if pos >= end:
-            return values
-        try:
-            value, pos = decoder.raw_decode(text, pos)
-        except json.JSONDecodeError as exc:
-            raise GhError(f"gh returned invalid JSON near offset {pos}: {exc.msg}") from exc
-        values.append(value)
-
-
-def extract_artifacts(values: list[object]) -> list[dict]:
-    """Artifact objects from every page: `{"artifacts": [...]}` or a bare list."""
-    found: list[dict] = []
-    for value in values:
-        if isinstance(value, dict):
-            items = value.get("artifacts")
-            if not isinstance(items, list):
-                raise GhError("a page from gh has no `artifacts` list")
-        elif isinstance(value, list):
-            items = value
-        else:
-            raise GhError("a page from gh is neither an object nor a list")
-        found.extend(a for a in items if isinstance(a, dict))
-    return found
+    raise GhError("unreachable")
 
 
 def list_artifacts(repo: str) -> list[dict]:
-    res = run_gh_retry(["api", "--paginate", f"repos/{repo}/actions/artifacts?per_page=100"])
-    if res.returncode != 0:
-        raise GhError(f"gh api (list artifacts) failed ({res.returncode}): "
-                      f"{(res.stderr or res.stdout).strip()[:300]}")
-    return extract_artifacts(parse_json_stream(res.stdout))
+    return call_retry("list artifacts", forge.artifacts_repo, repo)
 
 
 def resolve_repo(arg: str | None) -> str:
     repo = arg or os.environ.get("GITHUB_REPOSITORY")
     if not repo:
-        res = run_gh(["repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner"],
-                     timeout=60)
-        if res.returncode != 0:
+        try:
+            with _transport():
+                repo = forge.repo_name(timeout=60)
+        except forge.ForgeError as exc:
             raise GhError("no repository: pass --repo OWNER/NAME or set GITHUB_REPOSITORY "
-                          f"({(res.stderr or res.stdout).strip()[:200]})")
-        repo = res.stdout.strip()
+                          f"({(exc.stderr or exc.stdout or str(exc)).strip()[:200]})") from exc
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise GhError(f"could not run gh: {exc}") from exc
     if not REPO_RE.fullmatch(repo):
         raise GhError(f"{repo!r} is not OWNER/NAME")
     return repo
@@ -282,15 +267,10 @@ def newest_run_succeeded(repo: str, workflow: str) -> bool:
 
     No run, a run in progress, any other conclusion, or any error reading it: False (hold)."""
     try:
-        res = run_gh_retry(["api", f"repos/{repo}/actions/workflows/{urllib.parse.quote(workflow)}"
-                            "/runs?per_page=1"], timeout=60)
-        if res.returncode != 0:
-            return False
-        values = parse_json_stream(res.stdout)
-        runs = values[0].get("workflow_runs") if values and isinstance(values[0], dict) else None
+        runs = call_retry("newest run", functools.partial(forge.workflow_runs, limit=1), repo, workflow, timeout=60)
     except GhError:
         return False
-    if not isinstance(runs, list) or not runs or not isinstance(runs[0], dict):
+    if not runs:
         return False
     return runs[0].get("status") == "completed" and runs[0].get("conclusion") == "success"
 
@@ -456,29 +436,17 @@ def busy_run_ids(repo: str) -> set:
     """Ids of the runs still waiting or running: their artifacts are never deleted."""
     ids: set = set()
     for status in BUSY_STATUSES:
-        res = run_gh_retry(["api", "--paginate", f"repos/{repo}/actions/runs?status={status}&per_page=100"])
-        if res.returncode != 0:
-            raise GhError(f"gh api (list {status} runs) failed ({res.returncode}): "
-                          f"{(res.stderr or res.stdout).strip()[:300]}")
-        for value in parse_json_stream(res.stdout):
-            runs = value.get("workflow_runs") if isinstance(value, dict) else None
-            ids.update(r.get("id") for r in runs or [] if isinstance(r, dict))
+        ids.update(call_retry(f"list {status} runs", forge.runs_with_status, repo, status))
     return ids
 
 
 def open_pr_heads(repo: str, head_prefix: str, base: str) -> set:
     """Head commits of the open pull requests from a `head_prefix*` branch into `base`. Any failure raises."""
-    res = run_gh_retry(["api", "--paginate", f"repos/{repo}/pulls?state=open&per_page=100"])
-    if res.returncode != 0:
-        raise GhError(f"gh api (list open pull requests) failed ({res.returncode}): "
-                      f"{(res.stderr or res.stdout).strip()[:300]}")
     shas: set = set()
-    for value in parse_json_stream(res.stdout):
-        for pr in value if isinstance(value, list) else []:
-            head, tgt = pr.get("head") or {}, pr.get("base") or {}
-            if (str(head.get("ref", "")).startswith(head_prefix) and tgt.get("ref") == base
-                    and isinstance(head.get("sha"), str)):
-                shas.add(head["sha"])
+    for pr in call_retry("list open pull requests", forge.prs_open_in, repo):
+        if (str(pr.get("head_ref") or "").startswith(head_prefix) and pr.get("base_ref") == base
+                and isinstance(pr.get("head_sha"), str)):
+            shas.add(pr["head_sha"])
     return shas
 
 
@@ -505,26 +473,16 @@ def held_workflow_runs(runs: list[dict], now: datetime | None = None,
 
 def held_runs_of(repo: str, workflow: str) -> set:
     """Ids held by `held_workflow_runs` for one workflow file. Any failure raises."""
-    res = run_gh_retry(["api", "--paginate",
-                        f"repos/{repo}/actions/workflows/{urllib.parse.quote(workflow)}/runs?per_page=100"])
-    if res.returncode != 0:
-        raise GhError(f"gh api (list {workflow} runs) failed ({res.returncode}): "
-                      f"{(res.stderr or res.stdout).strip()[:300]}")
-    runs: list[dict] = []
-    for value in parse_json_stream(res.stdout):
-        items = value.get("workflow_runs") if isinstance(value, dict) else None
-        runs.extend(r for r in items or [] if isinstance(r, dict))
+    runs = call_retry(f"list {workflow} runs", functools.partial(forge.workflow_runs, paginate=True), repo, workflow)
     return held_workflow_runs(runs)
 
 
 def run_id_of(art: dict) -> object:
-    run = art.get("workflow_run")
-    return run.get("id") if isinstance(run, dict) else None
+    return art.get("run_id")
 
 
 def head_sha_of(art: dict) -> object:
-    run = art.get("workflow_run")
-    return run.get("head_sha") if isinstance(run, dict) else None
+    return art.get("head_sha")
 
 
 def plan(artifacts: list[dict], keep: int,
@@ -588,20 +546,19 @@ def plan(artifacts: list[dict], keep: int,
 def delete_artifact(repo: str, ident: int) -> str:
     """'deleted', 'gone' (404) or 'failed: <why>'."""
     try:
-        res = run_gh_retry(["api", "--method", "DELETE", f"repos/{repo}/actions/artifacts/{ident}"],
-                           timeout=120)
+        call_retry("delete artifact", forge.artifact_delete_in, repo, ident, timeout=120)
+    except GhFailed as exc:
+        text = exc.text
+        if NOT_FOUND_RE.search(text):
+            return "gone"
+        return f"failed: {text[:200] or 'gh exited ' + str(exc.returncode)}"
     except GhError as exc:
         return f"failed: {exc}"
-    if res.returncode == 0:
-        return "deleted"
-    text = (res.stderr or res.stdout).strip()
-    if NOT_FOUND_RE.search(text):
-        return "gone"
-    return f"failed: {text[:200] or 'gh exited ' + str(res.returncode)}"
+    return "deleted"
 
 
 def size_of(art: dict) -> int:
-    size = art.get("size_in_bytes")
+    size = art.get("size")
     return size if isinstance(size, int) and not isinstance(size, bool) and size > 0 else 0
 
 

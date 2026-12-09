@@ -112,10 +112,7 @@ try:  # pass records of a deleted branch (DL20); absent in a project without pas
 except ImportError:
     pass_records = None
 
-PR_FIELDS = "number,state,baseRefName,headRefOid,mergedAt"
-MAX_PRS = "200"
 NEEDS_GH = "needs gh to confirm"  # the detail of a branch that only gh can say is finished
-OPEN_FIELDS = "number,state,headRefName,headRefOid,baseRefName"
 REGISTRY = Path("docs/project/registry.json")  # the project record: task ID -> status
 ARTIFACT_DIRS = (Path("docs/project"), Path(".claude/artifacts-publish"))
 TASK_RE = re.compile(r"^[A-Za-z]+\d+")
@@ -135,58 +132,37 @@ def gh_available() -> bool:
     return forge.available()
 
 
-def gh_json(args: list[str], repo: str | None) -> object:
-    gh = forge.which()
-    if gh is None:
+def forge_call(fn, *args, **kw):
+    """DL507: call a neutral forge function; a missing program or a failure is a GhError."""
+    if not forge.available():
         raise GhError("gh is not installed")
     try:
-        proc = forge.run([*args] + (["--repo", repo] if repo else []), prog=gh, text=True, encoding="utf-8",
-                         errors="replace", timeout=120)
+        return fn(*args, text=True, encoding="utf-8", errors="replace", timeout=120, resolve=True, **kw)
+    except forge.ForgeError as exc:
+        raise GhError(str(exc)) from exc
     except (OSError, subprocess.SubprocessError) as exc:
         raise GhError("could not run gh: %s" % exc) from exc
-    if proc.returncode != 0:
-        raise GhError("gh %s failed (%d): %s" % (" ".join(args[:2]), proc.returncode, (proc.stderr or proc.stdout).strip()[:200]))
-    try:
-        return json.loads(proc.stdout or "null")
-    except json.JSONDecodeError as exc:
-        raise GhError("gh %s returned invalid JSON: %s" % (" ".join(args[:2]), exc)) from exc
 
 
 def pr_list(repo: str | None, *, head: str | None = None, base: str | None = None) -> list[dict]:
-    fields = PR_FIELDS + (",headRefName" if base else "")
-    args = ["pr", "list", "--state", "all", "--limit", MAX_PRS, "--json", fields]
-    args += ["--head", head] if head else ["--base", base]
-    data = gh_json(args, repo)
-    if not isinstance(data, list):
-        raise GhError("gh pr list did not return a list")
-    return data
+    """Every pull request with this head or into this base (contract shape)."""
+    return forge_call(forge.pr_find, repo, "all", head=head, base=base)
 
 
 def open_prs(repo: str | None, *, head: str | None = None, base: str | None = None) -> list[dict]:
     """The open pull requests with this head or into this base."""
-    args = ["pr", "list", "--state", "open", "--limit", MAX_PRS, "--json", OPEN_FIELDS]
-    args += ["--head", head] if head else ["--base", base]
-    data = gh_json(args, repo)
-    if not isinstance(data, list):
-        raise GhError("gh pr list did not return a list")
-    return [p for p in data if isinstance(p, dict) and p.get("state", "OPEN") == "OPEN"
-            and (head is None or p.get("headRefName", head) == head)
-            and (base is None or p.get("baseRefName", base) == base)]
+    data = forge_call(forge.pr_find, repo, "open", head=head, base=base)
+    return [p for p in data if p.get("state") in (None, "open")
+            and (head is None or (p.get("head_ref") or head) == head)
+            and (base is None or (p.get("base_ref") or base) == base)]
 
 
 def gh_close(number: int, delete_branch: bool, repo: str | None) -> str | None:
     """Close one pull request. Never with a comment (D406). None on success, else the error."""
-    gh = forge.which()
-    if gh is None:
-        return "gh is not installed"
-    args = ["pr", "close", str(number)] + (["--delete-branch"] if delete_branch else [])
     try:
-        proc = forge.run(args + (["--repo", repo] if repo else []), prog=gh, text=True, encoding="utf-8",
-                         errors="replace", timeout=120)
-    except (OSError, subprocess.SubprocessError) as exc:
-        return "could not run gh: %s" % exc
-    if proc.returncode != 0:
-        return "gh pr close failed (%d): %s" % (proc.returncode, (proc.stderr or proc.stdout).strip()[:200])
+        forge_call(forge.pr_close_in, number, repo=repo, delete_branch=delete_branch)
+    except GhError as exc:
+        return str(exc)
     return None
 
 
@@ -242,7 +218,7 @@ def ensure_object(ctx: Ctx, sha: str, number: int | None) -> None:
     """Best effort: a squash-merged pull request's head may be a commit no branch
     holds any more; GitHub keeps it at refs/pull/N/head."""
     if sha and dc.rev(sha, ctx.root) is None and number:
-        ctx.git(["fetch", "--quiet", ctx.remote, "refs/pull/%d/head" % number])
+        ctx.git(["fetch", "--quiet", ctx.remote, forge.pr_head_ref(number)])
 
 
 def contained(ctx: Ctx, tip: str, safe: list[str]) -> bool:
@@ -266,18 +242,18 @@ def _assess(ctx: Ctx, branch: str, depth: int) -> Verdict:
         return Verdict(False, "cannot classify (%s)" % exc, cannot_classify=True)
     if not prs:
         return Verdict(False, "no pull request")
-    opened = [p for p in prs if p.get("state") == "OPEN"]
+    opened = [p for p in prs if p.get("state") == "open"]
     if opened:
         return Verdict(False, "open pull request #%s" % opened[0].get("number"))
-    merged = [p for p in prs if p.get("state") == "MERGED"]
+    merged = [p for p in prs if p.get("state") == "merged"]
     if merged:
         for p in merged:
-            ensure_object(ctx, p.get("headRefOid") or "", p.get("number"))
+            ensure_object(ctx, p.get("head_sha") or "", p.get("number"))
         return Verdict(True, "pull request #%s merged" % merged[0].get("number"),
-                       [p["headRefOid"] for p in merged if p.get("headRefOid")])
+                       [p["head_sha"] for p in merged if p.get("head_sha")])
     if depth < 5:  # (b): closed because its integration branch was merged and deleted
         for p in prs:
-            base, sha = p.get("baseRefName") or "", p.get("headRefOid") or ""
+            base, sha = p.get("base_ref") or "", p.get("head_sha") or ""
             if not base or base == branch or base in ctx.protected or not sha:
                 continue
             bv = assess(ctx, base, depth + 1)
@@ -301,7 +277,7 @@ def assess_joined(ctx: Ctx, branch: str, number: int, head: str) -> Verdict:
         prs = pr_list(ctx.repo, head=branch)
     except GhError as exc:
         return Verdict(False, "cannot classify the joined branch (%s)" % exc, cannot_classify=True)
-    still_open = [p for p in prs if p.get("state") == "OPEN"]
+    still_open = [p for p in prs if p.get("state") == "open"]
     if still_open:
         return Verdict(False, "open pull request #%s" % still_open[0].get("number"))
     return Verdict(True, "joined into pull request #%d" % number, [head])
@@ -686,7 +662,7 @@ def close_prs(ctx: Ctx, prs: list[dict], rows: list[Row]) -> tuple[dict[str, str
     closed: dict[str, str] = {}
     ok = True
     for p in prs:
-        number, headname = p.get("number"), p.get("headRefName") or ""
+        number, headname = p.get("number"), p.get("head_ref") or ""
         if not isinstance(number, int):
             continue
         keep = keep_reason(ctx, headname) if headname else "no head branch"
@@ -696,7 +672,7 @@ def close_prs(ctx: Ctx, prs: list[dict], rows: list[Row]) -> tuple[dict[str, str
             row.status = "would close pr #%d" % number
             row.detail = "branch kept: %s" % keep if keep else "and delete the branch"
             if not keep:
-                closed[headname] = p.get("headRefOid") or ""
+                closed[headname] = p.get("head_sha") or ""
             continue
         err = gh_close(number, not keep, ctx.repo)
         if err:
@@ -706,7 +682,7 @@ def close_prs(ctx: Ctx, prs: list[dict], rows: list[Row]) -> tuple[dict[str, str
         row.status = "pr #%d closed" % number
         row.detail = "branch kept: %s" % keep if keep else "branch deleted"
         if not keep:
-            closed[headname] = p.get("headRefOid") or ""
+            closed[headname] = p.get("head_sha") or ""
     return closed, ok
 
 
@@ -853,16 +829,16 @@ def train_of(ctx: Ctx, number: int) -> tuple[list[str], str]:
     """The merged pull request N's head branch and every branch whose pull request
     had one of the train's branches as base. Refuses unless N is merged into the default branch."""
     try:
-        pr = gh_json(["pr", "view", str(number), "--json", "number,state,headRefName,baseRefName,headRefOid"], ctx.repo)
+        pr = forge_call(forge.pr_get_in, number, repo=ctx.repo)
     except GhError as exc:
         raise dc.DeliveryError("cannot read pull request #%d: %s" % (number, exc))
-    if not isinstance(pr, dict) or pr.get("state") != "MERGED":
+    if not isinstance(pr, dict) or pr.get("state") != "merged":
         raise dc.DeliveryError("pull request #%d is not merged; nothing to clean up" % number)
-    if pr.get("baseRefName") != ctx.default:
+    if pr.get("base_ref") != ctx.default:
         raise dc.DeliveryError("pull request #%d was merged into '%s', not the default branch '%s'; "
                                "a train is removed only when its ready pull request lands on the default branch"
-                               % (number, pr.get("baseRefName"), ctx.default))
-    train, queue = [], [pr["headRefName"]]
+                               % (number, pr.get("base_ref"), ctx.default))
+    train, queue = [], [pr["head_ref"]]
     while queue:
         name = queue.pop(0)
         if name in train:
@@ -872,8 +848,8 @@ def train_of(ctx: Ctx, number: int) -> tuple[list[str], str]:
             children = pr_list(ctx.repo, base=name)
         except GhError as exc:
             raise dc.DeliveryError("cannot list the pull requests into '%s': %s" % (name, exc))
-        queue += [c["headRefName"] for c in children if c.get("headRefName")]
-    head = pr.get("headRefOid") or ""
+        queue += [c["head_ref"] for c in children if c.get("head_ref")]
+    head = pr.get("head_sha") or ""
     ensure_object(ctx, head, number)
     return [b for b in train if b not in ctx.protected], head
 

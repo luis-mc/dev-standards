@@ -24,7 +24,7 @@ NOW = datetime(2026, 1, 10, 12, 0, tzinfo=timezone.utc)
 def art(ident, name, hours_old, run=None, sha=None):
     created = (NOW - timedelta(hours=hours_old)).isoformat()
     return {"id": ident, "name": name, "created_at": created,
-            "workflow_run": {"id": run, "head_sha": sha}}
+            "run_id": run, "head_sha": sha}  # the forge contract shape (DL508)
 
 
 class ArtifactPrune(unittest.TestCase):
@@ -76,18 +76,24 @@ class ArtifactPrune(unittest.TestCase):
 
     def test_retry_on_5xx(self):
         calls = []
-        replies = [ap.GhResult(1, "", "HTTP 503 Service Unavailable"), ap.GhResult(0, "ok", "")]
-        saved, env = ap.run_gh, ap.os.environ.get("ARTIFACT_PRUNE_BACKOFF")
+        replies = [ap.forge.ForgeError("x", 1, "", "HTTP 503 Service Unavailable"), "ok"]
+
+        def fake(*args, timeout=None):
+            calls.append(args)
+            r = replies.pop(0)
+            if isinstance(r, Exception):
+                raise r
+            return r
+        env = ap.os.environ.get("ARTIFACT_PRUNE_BACKOFF")
         ap.os.environ["ARTIFACT_PRUNE_BACKOFF"] = "0"
-        ap.run_gh = lambda args, timeout=300: calls.append(args) or replies.pop(0)
         try:
-            self.assertEqual(ap.run_gh_retry(["api", "x"]).stdout, "ok")
+            self.assertEqual(ap.call_retry("x", fake, "a"), "ok")
             self.assertEqual(len(calls), 2)
-            replies[:] = [ap.GhResult(1, "", "HTTP 404 Not Found")]
-            self.assertEqual(ap.run_gh_retry(["api", "x"]).returncode, 1)
+            replies[:] = [ap.forge.ForgeError("x", 1, "", "HTTP 404 Not Found")]
+            with self.assertRaises(ap.GhFailed):
+                ap.call_retry("x", fake, "a")
             self.assertEqual(len(calls), 3)  # a 404 is not retried
         finally:
-            ap.run_gh = saved
             if env is None:
                 ap.os.environ.pop("ARTIFACT_PRUNE_BACKOFF", None)
             else:

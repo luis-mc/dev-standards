@@ -50,15 +50,12 @@ class Undecided(Exception):
     """Something prevented a decision; the suite runs."""
 
 
-def run(cmd: list[str], *, on_forge: bool = False) -> str:
-    """stdout of `cmd`; with on_forge, `cmd` holds the forge program's arguments. Raises Undecided."""
-    args = cmd
-    # The resolved path, so Windows finds gh whatever its extension.
-    cmd = forge.command(args, resolve=True) if on_forge else [shutil.which(cmd[0]) or cmd[0], *cmd[1:]]
+def run(cmd: list[str]) -> str:
+    """stdout of `cmd`. Raises Undecided."""
+    cmd = [shutil.which(cmd[0]) or cmd[0], *cmd[1:]]
     kw = dict(text=True, encoding="utf-8", errors="replace", timeout=120)
     try:
-        proc = (forge.run(args, resolve=True, **kw) if on_forge
-                else subprocess.run(cmd, capture_output=True, **kw))
+        proc = subprocess.run(cmd, capture_output=True, **kw)
     except (OSError, subprocess.SubprocessError) as exc:
         raise Undecided(f"could not run {cmd[0]}: {exc}") from exc
     if proc.returncode != 0:
@@ -67,15 +64,21 @@ def run(cmd: list[str], *, on_forge: bool = False) -> str:
     return proc.stdout.strip()
 
 
-def gh_api(path: str, **query: str) -> object:
-    """GET `path` with query parameters passed as `-f` fields (what `gh api` turns into
-    `?k=v&...` for a GET), so no argument carries a shell metacharacter such as `&`."""
-    out = run(forge.api_get_args(path, **query), on_forge=True)
+def forge_call(fn, *args, **kw):
+    """DL507: call a neutral forge function; any failure is Undecided (the suite runs)."""
     try:
-        return json.loads(out or "null")
-    except json.JSONDecodeError as exc:
-        raise Undecided(f"gh api {path} returned invalid JSON: {exc}") from exc
+        return fn(*args, text=True, encoding="utf-8", errors="replace", timeout=120, resolve=True, **kw)
+    except forge.ForgeError as exc:
+        raise Undecided(str(exc)) from exc
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise Undecided(f"could not run {forge.program()}: {exc}") from exc
 
+
+
+def gh_api(path: str, **query: str) -> object:
+    """A REST GET on the host, parsed; query parameters go as fields (no shell metacharacter).
+    Kept for the repository's own CI tools (tools/same_tree_gate.py). Raises Undecided."""
+    return forge_call(forge.json, forge.api_get_args(path, **query))
 
 def workflow_path(ref: str, repo: str) -> str:
     """`owner/repo/.github/workflows/ci.yml@refs/heads/main` -> `.github/workflows/ci.yml`."""
@@ -229,14 +232,12 @@ def ensure_commit(sha: str, number: object) -> None:
     except Undecided:
         if not number:
             raise
-        run(["git", "fetch", "--no-tags", "origin", f"refs/pull/{number}/head"])
+        run(["git", "fetch", "--no-tags", "origin", forge.pr_head_ref(number)])
 
 
 def run_really_passed(repo: str, run_id: object) -> bool:
     """A run whose jobs were all skipped (a draft) reports success; require a job that ran."""
-    data = gh_api(f"repos/{repo}/actions/runs/{run_id}/jobs", per_page="100")
-    jobs = data.get("jobs", []) if isinstance(data, dict) else []
-    conclusions = [j.get("conclusion") for j in jobs if isinstance(j, dict)]
+    conclusions = forge_call(forge.run_conclusions, repo, run_id)
     return "success" in conclusions and not (set(conclusions) & FAILED_JOB)
 
 
@@ -252,7 +253,7 @@ def decide(env: dict[str, str]) -> tuple[bool, str]:
         raise Undecided(f"GITHUB_SHA {sha!r} is not a full sha")
     wf_path = workflow_path(wf_ref, repo)
 
-    pulls = gh_api(f"repos/{repo}/commits/{sha}/pulls")
+    pulls = forge_call(forge.commit_pulls, repo, sha)
     if not isinstance(pulls, list) or not pulls:
         return False, f"no pull request is associated with {sha[:10]}"
 
@@ -264,11 +265,9 @@ def decide(env: dict[str, str]) -> tuple[bool, str]:
         if not re.fullmatch(r"[0-9a-f]{40}", head or ""):
             notes.append(f"#{number}: no head sha")
             continue
-        runs = gh_api(f"repos/{repo}/actions/runs",
-                      head_sha=head, event="pull_request", status="success")
-        candidates = [r for r in (runs.get("workflow_runs", []) if isinstance(runs, dict) else [])
-                      if isinstance(r, dict)
-                      and str(r.get("path", "")).split("@", 1)[0] == wf_path
+        runs = forge_call(forge.runs_of_head, repo, head)
+        candidates = [r for r in runs
+                      if str(r.get("path", "")).split("@", 1)[0] == wf_path
                       and r.get("head_sha", head) == head]
         if not candidates:
             notes.append(f"#{number}: no successful pull_request run of {wf_path} "

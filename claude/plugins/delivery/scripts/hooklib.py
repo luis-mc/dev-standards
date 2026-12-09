@@ -530,6 +530,18 @@ def gh(root, args, timeout=20):
     return p.returncode, p.stdout.decode('utf-8', 'replace')
 
 
+def forge_call(root, fn, *args, timeout=20):
+    """A neutral forge operation (`forge.pr_get` and the others) run in `root` with DELIVERY_GH honoured.
+    Returns its result, or None when it fails or cannot run."""
+    prog = os.environ.get('DELIVERY_GH')
+    prog = [sys.executable, prog] if prog and prog.endswith('.py') else prog or None
+    try:
+        with forge.scoped(cwd=root, timeout=timeout, prog=prog):
+            return fn(*args)
+    except (forge.ForgeError, OSError, subprocess.SubprocessError, ValueError):
+        return None
+
+
 # --- per-session block state (artifacts R8.4 pattern) ---------------------------------------
 
 def repeat_limit(cfg, default=3):

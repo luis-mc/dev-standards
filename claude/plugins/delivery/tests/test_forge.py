@@ -3,6 +3,7 @@
 Checks the interface, DELIVERY_FORGE_BIN, that the plugin copy and the project copy are equal,
 and that no other file in the two script folders starts `gh` itself."""
 import ast
+import json
 import os
 import subprocess
 import sys
@@ -193,6 +194,46 @@ class NoDirectStarts(unittest.TestCase):
         for code in ('H.starts_with(seg, ["gh", "pr", "merge"])', 'ok = prog in ("gh", "gh.exe")',
                      'toks[0] != "gh"', 'forge.run(["pr", "view"])'):
             self.assertFalse(direct_starts(code), code)
+
+
+class DL509Reads(unittest.TestCase):
+    """DL509: the neutral reads the docs hooks use give neutral names, and None or ForgeError on a failure."""
+
+    def done(self, out="", code=0):
+        return subprocess.CompletedProcess([], code, out, "")
+
+    def test_ci_runs_for_renames_fields(self):
+        raw = [{"name": "ci", "status": "completed", "conclusion": "success", "url": "u", "createdAt": "c",
+                "updatedAt": "d", "headBranch": "b", "event": "push"}]
+        with mock.patch.object(forge, "run", return_value=self.done(json.dumps(raw))):
+            rows = forge.ci_runs_for("abc")
+        self.assertEqual(rows, [{"name": "ci", "status": "completed", "conclusion": "success", "url": "u",
+                                 "created_at": "c", "updated_at": "d", "head_branch": "b", "event": "push"}])
+        with mock.patch.object(forge, "run", return_value=self.done("", 1)):
+            self.assertIsNone(forge.ci_runs_for("abc"))
+
+    def test_pr_commits_and_run_head(self):
+        with mock.patch.object(forge, "run", return_value=self.done('{"headRefOid": "h", "mergeCommit": {"oid": "m"}}')):
+            self.assertEqual(forge.pr_commits(3), {"head_sha": "h", "merge_sha": "m"})
+        with mock.patch.object(forge, "run", return_value=self.done('{"headRefOid": "h", "mergeCommit": null}')):
+            self.assertEqual(forge.pr_commits(3)["merge_sha"], "")
+        with mock.patch.object(forge, "run", return_value=self.done('{"headBranch": "b", "headSha": "s"}')):
+            self.assertEqual(forge.run_head(1), {"head_branch": "b", "head_sha": "s"})
+        with mock.patch.object(forge, "run", return_value=self.done("x", 1)):
+            self.assertIsNone(forge.run_head(1))
+
+    def test_prs_all(self):
+        raw = '[{"headRefName": "a", "state": "OPEN", "mergedAt": null}]'
+        with mock.patch.object(forge, "run", return_value=self.done(raw)):
+            self.assertEqual(forge.prs_all(), [{"head_ref": "a", "state": "OPEN", "merged_at": None}])
+        with mock.patch.object(forge, "run", return_value=self.done("", 2)):
+            with self.assertRaises(forge.ForgeError) as cm:
+                forge.prs_all()
+        self.assertEqual(cm.exception.returncode, 2)
+        with mock.patch.object(forge, "run", return_value=self.done("nope")):
+            with self.assertRaises(forge.ForgeError) as cm:
+                forge.prs_all()
+        self.assertEqual(cm.exception.returncode, 0)
 
 
 if __name__ == "__main__":

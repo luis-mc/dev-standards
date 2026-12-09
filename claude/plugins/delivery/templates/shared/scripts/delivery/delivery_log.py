@@ -67,23 +67,16 @@ def warn(msg: str) -> None:
     dc.eprint("delivery_log: warning: %s" % msg)
 
 
-def gh(args: list[str], repo: str | None, *, as_json: bool = False):
-    exe = forge.which()
-    if exe is None:
+def forge_call(fn, *args, **kw):
+    """DL507: call a neutral forge function; a missing program or a failure is a GhFailure."""
+    if not forge.available():
         raise GhFailure("gh is not installed")
     try:
-        p = forge.run([*args] + (["--repo", repo] if repo else []), prog=exe, text=True, encoding="utf-8",
-                      errors="replace", timeout=120)
+        return fn(*args, text=True, encoding="utf-8", errors="replace", timeout=120, resolve=True, **kw)
+    except forge.ForgeError as exc:
+        raise GhFailure(str(exc)) from exc
     except (OSError, subprocess.SubprocessError) as exc:
         raise GhFailure("could not run gh: %s" % exc) from exc
-    if p.returncode != 0:
-        raise GhFailure("gh %s failed (%d): %s" % (" ".join(args[:2]), p.returncode, (p.stderr or p.stdout).strip()[:200]))
-    if not as_json:
-        return p.stdout
-    try:
-        return json.loads(p.stdout or "null")
-    except json.JSONDecodeError as exc:
-        raise GhFailure("gh %s returned invalid JSON" % " ".join(args[:2])) from exc
 
 
 # --------------------------------------------------------------------------
@@ -148,40 +141,36 @@ def joined_time(root: Path, head: str, tip: str) -> str | None:
     return found
 
 
-RUN_FIELDS = "databaseId,workflowName,status,conclusion,createdAt,startedAt,updatedAt"
-
-
 def ci_of(repo: str | None, head: str, branch: str | None = None, pr_created: str | None = None) -> dict:
     """CI start, end and queued time. End: the latest end of the runs on the ready pull
     request's final head. Start and queued: the runs on its branch created at or after
     the pull request, earlier fix-forward rounds included; the head's runs alone when
     that listing fails or yields nothing."""
     out: dict = {"ci_start": None, "ci_end": None, "queued_s": None}
-    runs = gh(["run", "list", "--commit", head, "--limit", "100", "--json", RUN_FIELDS], repo, as_json=True)
+    runs = forge_call(forge.runs_timed, commit=head, repo=repo, limit=100)
     if not isinstance(runs, list):
         return out
-    runs = [r for r in runs if isinstance(r, dict)]
-    ends = [parse(r.get("updatedAt")) for r in runs if r.get("status") == "completed"]
+    ends = [parse(r.get("updated_at")) for r in runs if r.get("status") == "completed"]
     ends = [e for e in ends if e]
     out["ci_end"] = iso(max(ends)) if ends else None
     rounds = runs
     since = parse(pr_created)
     if branch and since:
         try:
-            listed = gh(["run", "list", "--branch", branch, "--limit", "200", "--json", RUN_FIELDS], repo, as_json=True)
+            listed = forge_call(forge.runs_timed, branch=branch, repo=repo, limit=200)
         except GhFailure as exc:
             warn("%s; CI start is taken from the final head's runs" % exc)
             listed = None
         if isinstance(listed, list):
             since_runs = []
             for r in listed:
-                created = parse(r.get("createdAt")) if isinstance(r, dict) else None
+                created = parse(r.get("created_at"))
                 if created and created >= since:
                     since_runs.append(r)
-            if any(parse(r.get("startedAt")) for r in since_runs):
+            if any(parse(r.get("started_at")) for r in since_runs):
                 rounds = since_runs
-    starts = [x for x in (parse(r.get("startedAt")) for r in rounds) if x]
-    queued = [q for q in (seconds(r.get("createdAt"), r.get("startedAt")) for r in rounds) if q is not None and q >= 0]
+    starts = [x for x in (parse(r.get("started_at")) for r in rounds) if x]
+    queued = [q for q in (seconds(r.get("created_at"), r.get("started_at")) for r in rounds) if q is not None and q >= 0]
     out["ci_start"] = iso(min(starts)) if starts else None
     out["queued_s"] = max(queued) if queued else None
     return out
@@ -193,25 +182,24 @@ def collect(root: Path, repo: str | None, pr: int, tips: dict[str, str]) -> dict
     info: dict = {"pr": pr, "merge_commit": None, "head_branch": None, "rows": []}
     pr_data: dict = {}
     try:
-        data = gh(["pr", "view", str(pr), "--json", "number,headRefName,headRefOid,mergedAt,mergeCommit,createdAt"], repo, as_json=True)
-        pr_data = data if isinstance(data, dict) else {}
+        pr_data = forge_call(forge.pr_train, pr, repo=repo) or {}
     except GhFailure as exc:
         warn(str(exc))
-    head = pr_data.get("headRefOid") or ""
-    mc = pr_data.get("mergeCommit")
-    info["merge_commit"] = mc.get("oid") if isinstance(mc, dict) else None
-    info["head_branch"] = pr_data.get("headRefName")
-    info["merged_at"] = pr_data.get("mergedAt")
+    head = pr_data.get("head_sha") or ""
+    mc = pr_data.get("merge_commit")
+    info["merge_commit"] = mc if isinstance(mc, str) and mc else None
+    info["head_branch"] = pr_data.get("head_ref")
+    info["merged_at"] = pr_data.get("merged_at")
     ci: dict = {"ci_start": None, "ci_end": None, "queued_s": None}
     if head:
         try:
-            ci = ci_of(repo, head, pr_data.get("headRefName"), pr_data.get("createdAt"))
+            ci = ci_of(repo, head, pr_data.get("head_ref"), pr_data.get("created_at"))
         except GhFailure as exc:
             warn(str(exc))
     for branch in sorted(tips):
         tip = tips[branch]
         row = {"change": branch, "finished": git_time(root, ["log", "-1", "--format=%cI", tip]) if tip else None,
-               "joined": None, "merged": pr_data.get("mergedAt") or None, "live": None, **ci}
+               "joined": None, "merged": pr_data.get("merged_at") or None, "live": None, **ci}
         if head and tip and branch != info["head_branch"]:
             row["joined"] = joined_time(root, head, tip)
         info["rows"].append(row)
@@ -306,7 +294,7 @@ def write_release(root: Path, repo: str | None, info: dict, rows: list[dict], dr
     for attempt in (1, 2):
         body, exists = "", False
         try:
-            data = gh(["release", "view", tag, "--json", "body,tagName"], repo, as_json=True)
+            data = forge_call(forge.release_body, tag, repo=repo)
             if isinstance(data, dict):
                 body, exists = data.get("body") or "", True
         except GhFailure:
@@ -323,16 +311,16 @@ def write_release(root: Path, repo: str | None, info: dict, rows: list[dict], dr
             notes.write_text(replace_section(body, section) if exists else section + "\n", encoding="utf-8")
             try:
                 if exists:
-                    gh(["release", "edit", tag, "--notes-file", str(notes)], repo)
+                    forge_call(forge.release_write, tag, notes, repo=repo)
                 else:
-                    cmd = ["release", "create", tag, "--title", "Train #%s" % info["pr"], "--notes-file", str(notes)]
+                    target = None
                     if not tag_exists:
                         target = info.get("merge_commit")
                         if not target:
                             warn("merge commit of pull request #%s unknown; the delivery log is not published" % info["pr"])
                             return False
-                        cmd += ["--target", target]
-                    gh(cmd, repo)
+                    forge_call(forge.release_write, tag, notes, repo=repo, create=True,
+                               title="Train #%s" % info["pr"], target=target)
             except GhFailure as exc:
                 # the train-cleanup workflow created the release between our view and our create:
                 # read it again and update it the way an existing release is updated
@@ -350,15 +338,14 @@ def existing_rows(root: Path, repo: str | None, pr: int) -> tuple[dict, list[dic
     when the branches are gone and only the release notes still hold the facts."""
     info: dict = {"pr": pr, "merge_commit": None, "merged_at": None, "head_branch": None, "rows": []}
     try:
-        d = gh(["pr", "view", str(pr), "--json", "mergedAt,mergeCommit,headRefName"], repo, as_json=True)
+        d = forge_call(forge.pr_train, pr, repo=repo)
     except GhFailure as exc:
         warn(str(exc))
         return info, []
     if isinstance(d, dict):
-        info["merged_at"] = d.get("mergedAt")
-        info["head_branch"] = d.get("headRefName")
-        mc = d.get("mergeCommit")
-        info["merge_commit"] = mc.get("oid") if isinstance(mc, dict) else None
+        info["merged_at"] = d.get("merged_at")
+        info["head_branch"] = d.get("head_ref")
+        info["merge_commit"] = d.get("merge_commit")
     return info, []
 
 
@@ -378,16 +365,16 @@ def train_tips(root: Path, remote: str, repo: str | None, pr: int) -> dict[str, 
     what `cleanup.py --pr` is about to delete. Empty when they are already gone."""
     tips: dict[str, str] = {}
     try:
-        d = gh(["pr", "view", str(pr), "--json", "headRefName,headRefOid"], repo, as_json=True)
+        d = forge_call(forge.pr_train, pr, repo=repo)
     except GhFailure as exc:
         warn(str(exc))
         return tips
-    if not isinstance(d, dict) or not d.get("headRefOid"):
+    if not isinstance(d, dict) or not d.get("head_sha"):
         return tips
-    head = d["headRefOid"]
-    tips[d.get("headRefName") or "pr-%d" % pr] = head
+    head = d["head_sha"]
+    tips[d.get("head_ref") or "pr-%d" % pr] = head
     if dc.rev(head, root) is None:
-        dc.run_git(["fetch", "--quiet", remote, "refs/pull/%d/head" % pr], cwd=root, check=False)
+        dc.run_git(["fetch", "--quiet", remote, forge.pr_head_ref(pr)], cwd=root, check=False)
     p = dc.run_git(["for-each-ref", "--format=%(refname:short) %(objectname)", "refs/remotes/%s/" % remote], cwd=root, check=False)
     default = dc.git(["symbolic-ref", "--quiet", "--short", "refs/remotes/%s/HEAD" % remote], cwd=root, check=False)
     for line in (p.stdout or "").splitlines():
