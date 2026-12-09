@@ -4,7 +4,7 @@ title: Delivery speed
 apps: [luismc-delivery, luismc-project-setup]
 topics: [delivery, ci]
 status: live
-version: 0.21.8
+version: 0.22.0
 owner: agents
 type: explanation
 code:
@@ -229,6 +229,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.22.0 | 2026-12-09 | RELEASE-246 | R5.35: ci_run_times.py adds gate time per job, the cache fallback count (marker `delivery-cache: fallback`) and the max/mean shard ratio to ci-run-times.json and the job summary.<br>R5.36: shard_balance.py check prints max/mean per sharded job and fails above ci_report.shard_ratio_max (default 1.25, new config key).<br>The PR test-budget line runs by default (timing file paths default in config-schema.json) and a removed test warns without a Dup-test line (D448, D445).<br>R5.37: the CI report warns when a run with sharded jobs uploaded no timing artifact. | DL513, DL514, DL516, DL517 |
 | 0.21.8 | 2026-12-09 | RELEASE-241 | Cross-reference: delivery now ships test_budget.py (delivery R5.190 to R5.194), a test-minute budget check. | DL495 |
 | 0.21.7 | 2026-12-08 | RELEASE-236 | join.py carries only a branch's own commits past a squash-merged PR (delivery R5.108).<br>The test guardrails step skips gitignored paths (R5.120 of the delivery spec). | DL480, DL481 |
 | 0.21.6 | 2026-12-08 | RELEASE-233 | Shorter static session text (DL475); rules keep their meaning. | DL475 |
@@ -248,6 +249,5 @@ Written by the release fold. Do not edit by hand.
 | 0.16.1 | 2026-11-26 | RELEASE-192 | Train freeze lifts for a run cancelled with cancel_old_run.py; docs and config pushes skip typecheck and lint (see delivery R5.36c to R5.36e). | DL424 |
 | 0.16.0 | 2026-11-26 | RELEASE-184 | The delivery plugin holds no runner rules: the runner-health warning is gone, and ci_watch only reports a job queued over 10 minutes. | DL418 |
 | 0.15.2 | 2026-11-25 | RELEASE-181 | The gate skips every step when the same git tree already passed (delivery R13.36). | DP9 |
-| 0.15.1 | 2026-11-25 | RELEASE-175 | ci_watch no longer reads the pool container cap from Docker; the cap text is unknown. Changes claude/plugins/delivery/.claude-plugin/plugin.json.<br>R5.6, R5.9 and R5.10 no longer cite the removed runner test file. | DS245, DS246 |
 
 Older rows are in [history.md](history.md).
