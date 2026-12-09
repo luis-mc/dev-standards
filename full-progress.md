@@ -1,62 +1,11 @@
 # Full Progress
-**dev-standards** · updated 09 Dec 2026, 00:27 UTC · generated from `docs/project/registry.json` by luismc-docs 2.42.1
+**dev-standards** · updated 09 Dec 2026, 00:36 UTC · generated from `docs/project/registry.json` by luismc-docs 2.42.1
 
-| Waiting | To do | Built | Live | Dropped |
-|:-:|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**6**</sub> | <sub>**3**</sub> | <sub>**972**</sub> | <sub>**28**</sub> |
+| To do | Live | Dropped |
+|:-:|:-:|:-:|
+| <sub>**6**</sub> | <sub>**976**</sub> | <sub>**28**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
-
-## Releases in flight (1)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'doneTaskBkgColor': '#DCEFE4', 'doneTaskBorderColor': '#17784A', 'activeTaskBkgColor': '#FBEBC8', 'activeTaskBorderColor': '#B26A00', 'taskBkgColor': '#DDE6FA', 'taskBorderColor': '#2D46C8', 'taskTextColor': '#141A23', 'taskTextDarkColor': '#141A23', 'taskTextOutsideColor': '#141A23', 'taskTextLightColor': '#141A23', 'todayLineColor': '#C0352B', 'gridColor': '#D5DAE1', 'sectionBkgColor': '#3D63DD', 'altSectionBkgColor': '#9A6BE8', 'sectionBkgColor2': '#3D63DD', 'fontSize': '12px'}, 'gantt': {'barHeight': 18, 'fontSize': 12, 'sectionFontSize': 12}}}%%
-gantt
-  dateFormat YYYY-MM-DDTHH:mm
-  axisFormat %H:%M
-  section RELEASE-240
-  R240 ci :active, r240p0, 2026-12-09T00:27, 2026-12-09T00:57
-  R240 merge :r240p1, 2026-12-09T00:57, 2026-12-09T01:02
-  R240 Live :milestone, r240m, 2026-12-09T01:02, 0m
-```
-
-### RELEASE-240 — CI host contract, stage 3 first pieces (D391)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**09 Dec ~01:02**</sub> | <sub>[PR #357](https://github.com/luis-mc/dev-standards/pull/357)</sub> | <sub>CI 30 min from the 00:27 PR, then the watcher merge</sub> |
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Ci</sub> | <sub>00:27</sub> | <sub>00:57</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>00:57</sub> | <sub>01:02</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-
-| Task | Status | Work | Expected | PR / CI |
-|:--|:--|:--|:--|:--|
-| <sub>`DL490`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Host contract, neutral forge functions, adapter descriptor (D391 A,B,E)</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
-| <sub>`DL491`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Progress branch refreshes on every record change</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
-| <sub>`DL496`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Progress md and html show the same tasks</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
-
-</details>
-
-</details>
-
-## Waiting and on hold (1)
-
-<details>
-<summary><sub>Show / hide</sub></summary>
-
-| Task | Work | Expected | Waiting on |
-|:--|:--|:--|:--|
-| <sub>`DL489`</sub> | <sub>RELEASE-240: CI host contract, stage 3 first pieces (D391)</sub> | <sub>09 Dec ~01:02</sub> | <sub>CI 30 min from the 00:27 PR, then the watcher merge</sub> |
-
-</details>
 
 ## To do (6)
 
@@ -74,13 +23,17 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (34)
+## Shipped in the last 48 hours (38)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`DL489`</sub> | <sub>RELEASE-240: CI host contract, stage 3 first pieces (D391)</sub> | <sub>RELEASE-240</sub> | <sub>09 Dec 00:36</sub> |
+| <sub>`DL490`</sub> | <sub>Host contract, neutral forge functions, adapter descriptor (D391 A,B,E)</sub> | <sub>DL489</sub> | <sub>09 Dec 00:36</sub> |
+| <sub>`DL491`</sub> | <sub>Progress branch refreshes on every record change</sub> | <sub>DL489</sub> | <sub>09 Dec 00:36</sub> |
+| <sub>`DL496`</sub> | <sub>Progress md and html show the same tasks</sub> | <sub>DL489</sub> | <sub>09 Dec 00:36</sub> |
 | <sub>`DL487`</sub> | <sub>RELEASE-239: same-tree gate for CI jobs (D420)</sub> | <sub>RELEASE-239</sub> | <sub>09 Dec 00:17</sub> |
 | <sub>`DL488`</sub> | <sub>Same-tree gate for plugin-smoke, secret-scan, template-build (D420)</sub> | <sub>DL487</sub> | <sub>09 Dec 00:17</sub> |
 | <sub>`DS347`</sub> | <sub>CI-tool neutral core with a GitHub Actions adapter (D391)</sub> | <sub>—</sub> | <sub>09 Dec 00:10</sub> |
@@ -125,7 +78,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>6</sub> | <sub>3</sub> | <sub>471</sub> | <sub>496</sub> | <sub>98%</sub> |
+| <sub>delivery-speed</sub> | <sub>5</sub> | <sub>0</sub> | <sub>475</sub> | <sub>496</sub> | <sub>98%</sub> |
 | <sub>project</sub> | <sub>1</sub> | <sub>0</sub> | <sub>340</sub> | <sub>351</sub> | <sub>99%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
