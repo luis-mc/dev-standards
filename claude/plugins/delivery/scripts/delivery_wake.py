@@ -301,16 +301,16 @@ class Wake:
             return m.group(1), "commit: " + subj.strip()
         return None, line
 
+    def _forge(self, args):
+        """The runner for forge.via: the neutral operations go through the same Shell (DL504)."""
+        return self.sh.run(forge.command(args), cwd=str(self.root), timeout=60)
+
     def pr_verdict(self, branch, sha):
         """Verdict from the body of the pull request whose head is this branch at sha."""
-        rc, out = self.sh.run(forge.command(["pr", "list", "--head", branch, "--state", "all", "--limit", "5", "--json",
-                                           "body,headRefOid"]), cwd=str(self.root), timeout=60)
-        try:
-            prs = json.loads(out or "[]") if rc == 0 else []
-        except ValueError:
-            prs = []
+        with forge.via(self._forge):
+            prs = forge.pr_bodies(branch) or []
         for p in prs:
-            if p.get("headRefOid") == sha:
+            if p.get("head_sha") == sha:
                 v, line = verdict_of(p.get("body") or "")
                 if v:
                     return v, line
@@ -638,39 +638,31 @@ class Wake:
         return news
 
     def ci(self, act=()):
-        rc, out = self.sh.run(forge.command(["pr", "list", "--state", "open", "--limit", "100", "--json",
-                                           "number,headRefName,headRefOid,isDraft"]), cwd=str(self.root), timeout=60)
-        try:
-            prs = json.loads(out or "[]") if rc == 0 else []
-        except ValueError:
-            prs = []
+        with forge.via(self._forge):
+            prs = forge.prs_open() or []
         news = []
         for p in prs:
-            sha = p.get("headRefOid") or ""
+            sha = p.get("head_sha") or ""
             if self.state["told"].get("ci:%s" % p["number"], "").startswith(sha + ":"):
                 continue
-            rc, out = self.sh.run(forge.command(["run", "list", "--commit", sha, "--limit", "100", "--json",
-                                               "name,status,conclusion"]), cwd=str(self.root), timeout=60)
-            try:
-                runs = json.loads(out or "[]") if rc == 0 else []
-            except ValueError:
-                runs = []
+            with forge.via(self._forge):
+                runs = forge.run_names_for(sha) or []
             if not runs or any(r.get("status") != "completed" for r in runs):
                 continue
             # A cancelled run is held (delivery_watch cancels a branch's CI while a train's CI runs and re-runs it
             # after): no result yet, so nothing is told and the head is read again next tick.
             if any(r.get("conclusion") == "cancelled" for r in runs):
                 continue
-            m = TASK_RE.match(p.get("headRefName") or "")
-            quiet = p.get("isDraft") and not (m and m.group(1) in act)   # an old draft is not news
+            m = TASK_RE.match(p.get("head_ref") or "")
+            quiet = p.get("draft") and not (m and m.group(1) in act)   # an old draft is not news
             bad = sorted({r.get("name") for r in runs
                           if r.get("conclusion") not in ("success", "skipped", "neutral")})
             res = ("red: " + ", ".join(bad)) if bad else "green (%d runs)" % len(runs)
             self.state["told"]["ci:%s" % p["number"]] = "%s:%s" % (sha, res)
             if quiet:
                 continue
-            news.append("CI %s %sPR #%s %s %s" % (res, "draft " if p.get("isDraft") else "", p["number"],
-                                                p.get("headRefName"), sha[:9]))
+            news.append("CI %s %sPR #%s %s %s" % (res, "draft " if p.get("draft") else "", p["number"],
+                                                p.get("head_ref"), sha[:9]))
         return news
 
     def events(self, led):

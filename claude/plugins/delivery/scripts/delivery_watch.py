@@ -244,6 +244,38 @@ class Watcher:
         except ValueError:
             return None
 
+    def _forge(self, args):
+        """The runner for forge.via (DL504): a neutral operation goes through the same seams as the raw
+        calls did. Writes go through act (dry run, action list); the rest through read. --repo as before."""
+        args = list(args)
+        if self.repo_args and args[:1] in (["pr"], ["run"]):
+            args += self.repo_args
+        argv = forge.command(args)
+        return self.act(argv) if args[:2] in (["run", "cancel"], ["run", "rerun"]) else self.read(argv)
+
+    def _neutral(self, name, *args):
+        """forge.<name>(*args) through the seams; None when the host failed."""
+        try:
+            with forge.via(self._forge):
+                return getattr(forge, name)(*args)
+        except forge.ForgeError:
+            return None
+
+    def _forge_write(self, name, *args, **kw):
+        """A neutral write through act: (rc, stdout, stderr) as the raw call gave them."""
+        try:
+            with forge.via(self._forge):
+                getattr(forge, name)(*args, **kw)
+            return 0, "", ""
+        except forge.ForgeError as exc:
+            return exc.returncode or 1, exc.stdout or "", exc.stderr or ""
+
+    def _cancel_run(self, run_id):
+        return self._forge_write("run_cancel", run_id)[0]
+
+    def _rerun_run(self, run_id, failed_only=False):
+        return self._forge_write("run_rerun", run_id, failed_only=failed_only)
+
     def mut(self, fn) -> None:
         if not self.dry:
             L.update(self.root, fn, wait=5)
@@ -585,10 +617,10 @@ class Watcher:
     # -- trains --
     def current_head(self, train: dict):
         pr = train.get("pr")
-        data = self.gh_json(["pr", "view", str(pr), "--json", "headRefOid,state", *self.repo_args])
+        data = self._neutral("pr_get", pr)
         if not isinstance(data, dict):
             return None, None
-        return data.get("headRefOid"), data.get("state")
+        return data.get("head_sha"), (data.get("state") or "").upper() or None
 
     def runs_for_commit(self, sha: str, train: dict | None = None, ready_at: datetime | None = None):
         """The runs that count for one commit; None when gh failed. The configured workflows (watcher.ci_workflows)
@@ -750,7 +782,7 @@ class Watcher:
 
     def _run_has_failed_job(self, run_id):
         """DL381: True/False for a failed job in the run; None when `gh run view` fails."""
-        data = self.gh_json(["run", "view", str(run_id), "--json", "jobs", *self.repo_args])
+        data = self._neutral("run_get", run_id)
         if not isinstance(data, dict) or not isinstance(data.get("jobs"), list):
             return None
         return any(isinstance(j, dict) and j.get("conclusion") in ("failure", "timed_out", "startup_failure")
@@ -795,7 +827,7 @@ class Watcher:
                 if red:
                     skip(i, "red_run")
                     continue
-            self.act(forge.command(["run", "cancel", str(i), *self.repo_args]))
+            self._cancel_run(i)
             done.append(i)
         if done:
             self.mut(lambda led: L.add_event(led, "ci.cancel_superseded", "%s %s" % (train["id"], done), "delivery_watch"))
@@ -822,10 +854,10 @@ class Watcher:
         it, for example in a backgrounded command) is compared with the PR head; when they differ the train points
         at the PR head with empty runs, as `_rec_push` does for a re-push. pushed/ci/green/red trains are re-pointed
         by the rest of pass_trains."""
-        data = self.gh_json(["pr", "view", str(train["pr"]), "--json", "headRefOid,state,isDraft", *self.repo_args])
-        if not isinstance(data, dict) or not data.get("headRefOid") or data.get("state") == "MERGED":
+        data = self._neutral("pr_get", train["pr"])
+        if not isinstance(data, dict) or not data.get("head_sha") or data.get("state") == "merged":
             return
-        head = data["headRefOid"]
+        head = data["head_sha"]
         if head == (self._train_ci(train).get("head_sha")):
             return
 
@@ -837,7 +869,7 @@ class Watcher:
                 t["ci"] = {}
             t["ci"].update({"head_sha": head, "run_ids": [], "state": "queued", "started_at": None})
             t["green_at"] = None
-            if not data.get("isDraft") and t.get("state") in ("planned", "joining", "joined"):
+            if not data.get("draft") and t.get("state") in ("planned", "joining", "joined"):
                 t["pushed_at"] = t.get("pushed_at") or L.iso(self.now())
                 L.set_train_state(t, "ci", L.iso(self.now()))
             L.add_event(led, "train.repushed", t["id"], "delivery_watch")
@@ -1056,7 +1088,7 @@ class Watcher:
             return False
         ids = [r["databaseId"] for r in runs if r.get("status") == "completed" and r.get("conclusion") not in OK_CONCLUSIONS]
         for rid in ids:
-            rc, out, err = self.act(forge.command(["run", "rerun", str(rid), "--failed", *self.repo_args]))
+            rc, out, err = self._rerun_run(rid, failed_only=True)
             if rc != 0:
                 self.mut(lambda led: L.add_event(led, "ci.retry_failed", "%s %s %s" % (train["id"], rid, (err or out).strip()[:100]),
                                                  "delivery_watch"))
@@ -1375,8 +1407,7 @@ class Watcher:
                     if r["databaseId"] in seen:
                         continue
                     seen.add(r["databaseId"])
-                    rc, _, _ = self.act(forge.command(["run", "cancel", str(r["databaseId"]), *self.repo_args]))
-                    if rc == 0:
+                    if self._cancel_run(r["databaseId"]) == 0:
                         row = {"id": r["databaseId"], "branch": br, "sha": r.get("headSha"), "at": L.iso(self.now()),
                                "state": "held"}  # DL249: a held run is not a failure
                         print("delivery_watch: HELD run %s on %s (cancelled on purpose while a train's CI runs; "
@@ -1386,7 +1417,7 @@ class Watcher:
         else:
             for h in led.get("held_runs", []):
                 print("delivery_watch: re-running held run %s on %s" % (h["id"], h.get("branch")), flush=True)
-                self.act(forge.command(["run", "rerun", str(h["id"]), *self.repo_args]))
+                self._rerun_run(h["id"])
             if led.get("held_runs"):
                 n = len(led["held_runs"])
                 self.mut(lambda l2: (l2.__setitem__("held_runs", []), L.add_event(l2, "ci.rerun_held", str(n), "delivery_watch")))
