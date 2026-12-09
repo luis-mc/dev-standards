@@ -600,6 +600,15 @@
       "default": "Production smoke",
       "description": "Name of the workflow that `delivery_ledger.py smoke` looks for on the PR's merge commit."
     },
+    "test_budget": {
+      "type": "object",
+      "description": "test_budget.py settings (DL495). warn_pct: warn when a spec file grows by more than this percent of its test-minutes on main. min_delta_min: and by more than this many test-minutes. hard_cap_min: with --strict, fail when a file is over this many test-minutes unless the PR body has a `Test-cost:` line; 0 = no cap.",
+      "properties": {
+        "warn_pct": {"type": "number", "minimum": 0, "default": 25},
+        "min_delta_min": {"type": "number", "minimum": 0, "default": 1},
+        "hard_cap_min": {"type": "number", "minimum": 0, "default": 0}
+      }
+    },
     "ci_watch": {
       "type": "object",
       "description": "ci_watch.py settings (DS30). post_run: project commands run after every watched run finishes, in order, from the repository root; {run_id}, {head}, {conclusion} and {workflow} are filled in. A failing hook is logged and never changes the verdict.",
@@ -617,6 +626,14 @@
           "default": 900
         }
       }
+    },
+    "test_cost": {
+      "type": "object",
+      "description": "DL494: the test cost lint (test_cost_lint.py).",
+      "properties": {
+        "lint": {"type": "string", "enum": ["off", "warn", "strict"], "default": "warn", "description": "DL494: warn prints findings and exits 0; strict exits 1 on any finding (same as --strict); off skips the lint."}
+      },
+      "additionalProperties": false
     },
     "stack": {
       "type": "object",

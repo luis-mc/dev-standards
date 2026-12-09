@@ -20,7 +20,7 @@ import hooklib as H  # noqa: E402
 
 
 RULES_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'rules')
-RULE_FILES = ('clarifying-questions.md',)
+RULE_FILES = ('clarifying-questions.md', 'test-cost.md')
 RULE_TAG_RE = re.compile(r'[ \t]*<!-- (?:check:[^>]*|advice) -->')
 
 
