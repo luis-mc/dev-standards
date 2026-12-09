@@ -36,6 +36,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ci_output as CO  # noqa: E402
 import area_select as AS  # noqa: E402
 
 DEFAULT_MAP = ".delivery/ci-areas.json"
@@ -148,10 +149,8 @@ def main(argv=None) -> int:
         return 2
     res = decide(changed, cmap, a.release, a.all, a.carry)
     print(json.dumps(res, indent=1) if a.json else "\n".join(lines(res)))
-    target = os.environ.get("GITHUB_OUTPUT")
-    if a.github_output and target:
-        with open(target, "a", encoding="utf-8") as fh:
-            fh.write("\n".join(lines(res)) + "\n")
+    if a.github_output:
+        CO.append_output("\n".join(lines(res)) + "\n")
     return 0
 
 
