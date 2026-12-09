@@ -26,6 +26,7 @@ python3 "$S" migrate                                      # existing repo: print
 python3 "$S" migrate --map docs/specs/x.md=docs/architecture/x.md   # override a guessed target
 python3 "$S" migrate --apply                              # git mv, rewrite links, front matter stubs, layout
 python3 "$S" move-record --apply                          # artifacts record to record_dir (docs/project)
+# progress branch answer: python3 "${CLAUDE_PLUGIN_ROOT}/scripts/project_artifacts.py" progress-setting --progress-branch yes|no
 ```
 
 ## Steps for an existing repo
@@ -33,7 +34,7 @@ python3 "$S" move-record --apply                          # artifacts record to 
 1. Confirm no branch is in flight (run between trains, R9.8).
 2. Run `migrate` and read the plan. Lines marked `guess` come from the file name. The owner decides which guesses are wrong, and you pass `--map`.
 3. Run `migrate --apply` on its own branch. Exit 2 means a target already existed. The file was kept; decide by hand.
-4. Ask the owner for the app names and topics, write them into `docs/docs.json` yourself, then run `docs_index.py build` and `docs_check.py`.
+4. Ask the owner for the app names and topics, and in the same round: "Publish Full Progress to a `progress` branch (a no-model page you can open from a clone)? Default Yes". Write the answer with `project_artifacts.py progress-setting --progress-branch yes|no` (`init` takes the same flag). Without an answer write nothing: a missing key stays off. Then write the apps and topics into `docs/docs.json` yourself and run `docs_index.py build` and `docs_check.py`.
 5. Report the gaps list (`docs/features/index.md`, Gaps). Content gaps become tasks. This skill does not rewrite docs (R9.5).
 
 `docs/work/` is never moved. If it holds files, say so in the report. Do not commit generated files by hand: `docs_index.py build` writes them.

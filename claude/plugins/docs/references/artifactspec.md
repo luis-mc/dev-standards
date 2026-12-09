@@ -502,7 +502,7 @@ docs/artifacts/
   `checkout`, `switch`, `stash`, `add`, `worktree add` or `worktree remove`, nor a
   `gh` command that writes. The git calls it makes are read-only: `rev-parse`,
   `symbolic-ref`, `status`, `diff`, `log`, `show`, `ls-files`, `config --get` and
-  `worktree list`. The `gh` calls it makes are read-only too: `pr list`,
+  `worktree list`. The one exception is the progress branch (R4.39). The `gh` calls it makes are read-only too: `pr list`,
   `pr view`, `run list` and `run view`. Verified by `test_writing_commands_change_files_and_leave_git_alone`
   and `test_only_read_only_git_is_run`.
 - **R4.14** — Retired in 1.8.0: the script commits nothing (R4.13). A writing command
@@ -600,7 +600,7 @@ docs/artifacts/
 - **R4.28** — The commands `commit` and `push` are removed: calling either
   exits 1 with `the plugin no longer commits or pushes (ARTIFACTSPEC 1.8.0);
   commit docs/artifacts/ when you choose`. Exit codes 3 and 4 are no longer
-  used. No hook and no `pending` pushes (R4.13). Verified by
+  used. No hook and no `pending` pushes (R4.13), except the `progress` branch (R4.39). Verified by
   `test_commit_and_push_are_removed` and `test_pending_does_not_push`.
 - **R4.29** — Retired in 1.8.0: nothing is fetched or rebased, so the merge of
   concurrent record commits is the project's own git work.
@@ -679,6 +679,9 @@ entry (R4.1). `retire` removes a finished feature cleanly and keeps what history
   dry run that prints the plan and writes nothing. It refuses (exit 1) a NEW_DIR that exists and is not an empty
   folder, and (exit 2) one that contains the current folder or lies inside it. Verified by
   `test_move_record_dry_run_changes_nothing`, `test_move_record_moves_the_folder_and_writes_the_setting`.
+
+- **R4.39** — The plugin never commits or pushes the project's record or any branch of the project. The one exception is the `progress` branch (R4.13, R4.28): with `progress_branch.enabled` true in the manifest, `progress-branch --push` writes and pushes ONLY that orphan branch, from its own worktree, with no model (feature spec R5.43). A missing key is `false`. Verified by `test_progress_branch.py` and `test_dl484_progress_default.py`.
+- **R4.40** — Setup writes `progress_branch.enabled` once, from the owner's answer (default yes), through `init --progress-branch yes|no` or `progress-setting`. Without the flag nothing is written. The schema default `false` describes a missing key and does not change. Verified by `test_dl484_progress_default.py`.
 
 ---
 

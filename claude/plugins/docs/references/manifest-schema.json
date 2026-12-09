@@ -82,7 +82,7 @@
     "deleted": {"type": "array", "default": []},
     "progress_branch": {
       "type": "object",
-      "description": "R5.45: Full Progress goes to an orphan branch instead of claude.ai. Off until `enabled` is true.",
+      "description": "R5.45: Full Progress goes to an orphan branch instead of claude.ai. Off until `enabled` is true. The default describes a MISSING key; setup writes `true` on a yes (R5.54).",
       "properties": {
         "enabled": {"type": "boolean", "default": false},
         "branch": {"type": "string", "default": "progress"},
