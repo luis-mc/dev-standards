@@ -20,7 +20,7 @@ code:
   - claude/plugins/project-setup/tests/test_project_setup_fixes.py
   - claude/plugins/project-setup/tests/test_dl334_pr_allow_rules.py
   - claude/plugins/project-setup/tests/test_check_stack_rust.py
-last_verified: 2026-12-08
+last_verified: 2026-12-09
 ---
 # Project setup (luismc-project-setup)
 

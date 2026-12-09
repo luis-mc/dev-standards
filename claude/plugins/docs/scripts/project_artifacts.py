@@ -1644,6 +1644,9 @@ def build_init(rec, args, project, root):
         'project_prefixes': sorted(set(split_list(','.join(args.project_prefix or [])))),
         'updated': '',
     }
+    pb = getattr(args, 'progress_branch', None)
+    if pb:                                                  # R5.54: only when setup passed the flag
+        rec.manifest['progress_branch'] = {'enabled': pb == 'yes'}
     rec.registry = {'spec': SPEC, 'updated': '', 'tasks': []}
     d = rec.dir / 'content' / FP_NAME
     write_text(d / 'meta.json', dump_json({
@@ -1679,6 +1682,25 @@ def cmd_init(args):
 
 def short(res):
     return 'written to %s/' % current_rel() if res.get('changed') else 'unchanged'
+
+
+def cmd_progress_setting(args):
+    """R5.54: setup writes progress_branch.enabled (true or false) in the manifest of an existing record."""
+    ctx = make_ctx(args)
+    args.default_branch_final = ctx.branch
+    val = args.progress_branch == 'yes'
+
+    def apply(rec):
+        pb = rec.manifest.get('progress_branch')
+        pb = dict(pb) if isinstance(pb, dict) else {}
+        pb['enabled'] = val
+        rec.manifest['progress_branch'] = pb
+        rec.message = ctx.rel + ': progress_branch.enabled ' + str(val).lower()
+        return {'command': 'progress-setting', 'enabled': val}
+
+    res = run_change(ctx, apply)
+    emit(args, res, ['progress_branch.enabled = %s (%s)' % (str(val).lower(), short(res))])
+    return 0
 
 
 def cmd_feature_new(args):
@@ -4292,6 +4314,8 @@ def build_parser():
         s.add_argument('--label')
         s.add_argument('--windows-timezone')
         s.add_argument('--default-branch')
+        s.add_argument('--progress-branch', choices=('yes', 'no'),
+                       help='setup answer: write progress_branch.enabled true or false (R5.54); absent writes nothing')
         s.add_argument('--project-prefix', action='append',
                        help='a prefix owned by the project (repeatable or comma separated)')
 
@@ -4299,6 +4323,10 @@ def build_parser():
     s.add_argument('--project', required=True)
     init_opts(s)
     s.set_defaults(func=cmd_init)
+
+    s = sub.add_parser('progress-setting', parents=[w], help='write progress_branch.enabled in an existing manifest (setup answer)')
+    s.add_argument('--progress-branch', choices=('yes', 'no'), required=True)
+    s.set_defaults(func=cmd_progress_setting)
 
     s = sub.add_parser('feature-new', parents=[w], help='add a feature artifact (runs init when needed)')
     s.add_argument('--key', required=True)
