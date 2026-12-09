@@ -41,7 +41,7 @@ code:
   - claude/plugins/docs/tests/test_render_artifacts.py
   - claude/plugins/delivery/tests/test_artifact_prune.py
   - claude/plugins/docs/tests/test_artifacts_ar*.py
-last_verified: 2026-12-08
+last_verified: 2026-12-09
 ---
 # Project artifacts
 
@@ -245,6 +245,8 @@ flowchart LR
 **R5.49** — The publisher module resolves its log, heartbeat, manifest and registry paths against the repo root (git's top level, else the nearest parent with `docs/project/registry.json` or `.git`), so a session whose working folder is a subfolder makes no stray `.claude/` folder there. Proof: `claude/plugins/docs/tests/test_progress_branch.py`.
 
 **R5.50** — `install` is a release phase (DL481), for the time between merge, tag and self-update. It is the last phase name, after `merge`. `set-task-status --phase` takes `install=HH:MM-HH:MM` and the numbered repeat form (`install2`). The release timeline draws it as its own bar, and its legend and bar titles name it `install`. A release's Expected is the end of its last phase, so it is the end of `install` when one is given. Proof: `claude/plugins/docs/tests/test_dl481_install_phase.py`.
+
+**R5.51** — Both Full Progress pages group tasks the same way (DL496). `progress_groups.py` holds the one grouping: a group per open release (Running, Waiting, To do, Needs you or On hold), with every task that rides it listed under it whatever its own status. `render_artifacts.py` (full-progress.html) and `progress_md.py` (full-progress.md) both call it. A task that rides no open release is listed outside any release in both pages. Proof: `claude/plugins/docs/tests/test_dl496_same_grouping.py`.
 
 ## 6. Non-functional requirements
 
