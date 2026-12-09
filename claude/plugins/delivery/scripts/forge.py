@@ -873,7 +873,7 @@ _RUN_ROW_FIELDS = "name,status,conclusion,url,createdAt,updatedAt,headBranch,eve
 
 
 # DL509
-def _run_row(raw):
+def _run_list_row(raw):
     """A host CI run as {name, status, conclusion, url, created_at, updated_at, head_branch, event}."""
     return {"name": raw.get("name"), "status": raw.get("status"), "conclusion": raw.get("conclusion"),
             "url": raw.get("url"), "created_at": raw.get("createdAt"), "updated_at": raw.get("updatedAt"),
@@ -885,14 +885,14 @@ def ci_runs_for(sha, timeout=40):
     """CI runs on a commit as [{name, status, conclusion, url, created_at, updated_at, head_branch, event}];
     None when the host cannot say."""
     data = _try_json(["run", "list", "--commit", sha, "--json", _RUN_ROW_FIELDS], timeout=timeout)
-    return None if not isinstance(data, list) else [_run_row(r) for r in data if isinstance(r, dict)]
+    return None if not isinstance(data, list) else [_run_list_row(r) for r in data if isinstance(r, dict)]
 
 
 # DL509
 def ci_runs_latest(limit=100, timeout=40):
     """The newest CI runs of the repository, same shape as ci_runs_for; None when the host cannot say."""
     data = _try_json(["run", "list", "--limit", str(limit), "--json", _RUN_ROW_FIELDS], timeout=timeout)
-    return None if not isinstance(data, list) else [_run_row(r) for r in data if isinstance(r, dict)]
+    return None if not isinstance(data, list) else [_run_list_row(r) for r in data if isinstance(r, dict)]
 
 
 # DL509
