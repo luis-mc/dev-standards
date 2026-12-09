@@ -29,7 +29,6 @@ Python 3.11+, standard library only.
 from __future__ import annotations
 
 import argparse
-import json
 import os
 import subprocess
 import sys
@@ -53,45 +52,37 @@ class GhError(Exception):
     pass
 
 
-def gh_json(args: list[str], timeout: float) -> object:
+def _guarded(call, timeout: float):
+    """call(**options) through the forge program, with the failures as GhError."""
     gh = forge.which()
     if gh is None:
         raise GhError("the GitHub CLI (gh) is not installed")
     try:
-        proc = forge.run(args, prog=gh, text=True, encoding="utf-8", errors="replace", timeout=timeout)
+        return call(prog=gh, encoding="utf-8", errors="replace", timeout=timeout)
     except subprocess.TimeoutExpired:
         raise GhError("gh did not answer within %g s" % timeout) from None
     except (OSError, subprocess.SubprocessError) as exc:
         raise GhError("could not run gh: %s" % exc) from exc
-    if proc.returncode != 0:
-        raise GhError(((proc.stderr or proc.stdout).strip().splitlines() or ["gh failed"])[0][:200])
-    try:
-        return json.loads(proc.stdout or "null")
-    except json.JSONDecodeError as exc:
-        raise GhError("gh returned invalid JSON: %s" % exc) from exc
+    except forge.ForgeError as exc:
+        if exc.returncode:
+            raise GhError(((exc.stderr or exc.stdout or "").strip().splitlines() or ["gh failed"])[0][:200]) from exc
+        raise GhError("gh returned invalid JSON or no list: %s" % exc) from exc
 
 
 def find_freeze(branch: str, timeout: float) -> dict | None:
     """The ready PR and its running runs when `branch` is frozen, else None.
     Raises GhError when GitHub cannot say."""
-    prs = gh_json(["pr", "list", "--head", branch, "--state", "open", "--limit", "20",
-                   "--json", "number,isDraft,url,headRefOid"], timeout)
-    if not isinstance(prs, list):
-        raise GhError("gh pr list did not return a list")
-    ready = [p for p in prs if isinstance(p, dict) and not p.get("isDraft")]
+    prs = _guarded(lambda **o: forge.pr_find(None, "open", head=branch, **o), timeout)
+    ready = [p for p in prs if not p.get("draft")]
     if not ready:
         return None
     pr = ready[0]
-    sha = str(pr.get("headRefOid") or "")
+    sha = str(pr.get("head_sha") or "")
     if not sha:
         raise GhError("gh pr list gave no head commit for PR #%s" % pr.get("number"))
-    runs = gh_json(["run", "list", "--commit", sha, "--limit", "50",
-                    "--json", "databaseId,workflowName,status,conclusion"], timeout)
-    if not isinstance(runs, list):
-        raise GhError("gh run list did not return a list")
+    runs = _guarded(lambda **o: forge.runs_of(sha, None, 50, **o), timeout)
     cancelled = cancelled_run_ids()  # DL424: runs cancel_old_run.py cancelled; they may still show as running
-    running = [r for r in runs if isinstance(r, dict) and r.get("status") != "completed"
-               and str(r.get("databaseId")) not in cancelled]
+    running = [r for r in runs if r.get("status") != "completed" and str(r.get("id")) not in cancelled]
     if not running:
         return None
     return {"pr": pr, "sha": sha, "running": running}
@@ -113,8 +104,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     pr, run = frozen["pr"], frozen["running"][0]
     what = "PR #%s (%s): CI is running on %s, run %s (%s, %s)" % (
-        pr.get("number"), pr.get("url"), frozen["sha"][:10], run.get("databaseId"),
-        run.get("workflowName"), run.get("status"))
+        pr.get("number"), pr.get("url"), frozen["sha"][:10], run.get("id"),
+        run.get("workflow"), run.get("status"))
     if os.environ.get("DELIVERY_FREEZE_OVERRIDE") == "1":
         print("pre-push: DELIVERY_FREEZE_OVERRIDE=1: pushing to the frozen branch %s anyway. %s. "
               "The running CI will restart on the new head." % (args.branch, what), file=sys.stderr)

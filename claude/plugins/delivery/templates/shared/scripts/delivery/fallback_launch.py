@@ -175,7 +175,7 @@ def is_hosted(labels: list[str]) -> bool:
 
 
 def waiting_shards(runs: list[dict], shards: list[dict], repo: str | None, now: float,
-                   gh_json, is_hosted=None, wait_marker=None, claimed=None) -> list[dict]:
+                   jobs_of, is_hosted=None, wait_marker=None, claimed=None) -> list[dict]:
     """Shards that wait for a runner now: [{"shard", "wait_min"}].
 
     The core measures the wait (`ci_fallback.shard_wait_minutes`): only a `queued` job counts, a run held back
@@ -183,15 +183,15 @@ def waiting_shards(runs: list[dict], shards: list[dict], repo: str | None, now: 
     GitHub-hosted label is the platform's wait and is left out here.
 
     G6: `wait_marker(shard_id)` gives the `ci-wait` marker of a shard whose job is held for a machine slot, and
-    `claimed(shard_id)` says whether a claim exists. A marker without a claim counts as waiting, from its time."""
-    base = "repos/%s" % repo if repo else "repos/{owner}/{repo}"
-    jobs_of: dict[str, tuple[dict, list[dict], str]] = {}
+    `claimed(shard_id)` says whether a claim exists. A marker without a claim counts as waiting, from its time.
+    `jobs_of(run_id)` gives the jobs of a run with the host's own field names (forge.run_jobs_page)."""
+    shard_jobs: dict[str, tuple[dict, list[dict], str]] = {}
     for run in runs:
         try:
-            data = gh_json(["api", "%s/actions/runs/%s/jobs?per_page=100" % (base, run.get("databaseId"))])
+            jobs = jobs_of(run.get("id"))
         except Exception:  # noqa: BLE001 - a poll error is retried on the next poll
             continue
-        for job in (data.get("jobs", []) if isinstance(data, dict) else []):
+        for job in jobs or []:
             if not isinstance(job, dict):
                 continue
             labels = [str(x) for x in job.get("labels") or []]
@@ -199,9 +199,9 @@ def waiting_shards(runs: list[dict], shards: list[dict], repo: str | None, now: 
                 continue
             shard = job_shard(str(job.get("name") or ""), shards)
             if shard is not None:
-                jobs_of.setdefault(shard["id"], (shard, [], str(run.get("status") or "")))[1].append(job)
+                shard_jobs.setdefault(shard["id"], (shard, [], str(run.get("status") or "")))[1].append(job)
     out = []
-    for shard, jobs, run_status in jobs_of.values():
+    for shard, jobs, run_status in shard_jobs.values():
         sid = shard["id"]
         marker = wait_marker(sid) if wait_marker else None
         wait = ci_fallback.shard_wait_minutes(jobs, datetime.fromtimestamp(now, timezone.utc), run_status,
@@ -247,21 +247,20 @@ def launch_cloud(st: dict, sha: str, shard: dict, post=http_post, env=os.environ
         raise RuntimeError("the routine API answered %s" % code)
 
 
-def run_gh(args: list[str]):
-    return forge.run(args, resolve=True, text=True, check=False)
+def start_workflow(workflow: str, ref: str, inputs: dict, repo: str | None) -> None:
+    """The seam of the hosted launch: start a workflow on a ref (the forge program, by its full path)."""
+    forge.workflow_dispatch(workflow, ref, inputs, repo, resolve=True)
 
 
-def launch_hosted(st: dict, sha: str, shard: dict, repo: str | None, run=run_gh) -> None:
+def launch_hosted(st: dict, sha: str, shard: dict, repo: str | None, start=start_workflow) -> None:
     """Dispatch the hosted-runner workflow for one shard. Raises on failure."""
     wf = st["hosted"].get("workflow") if isinstance(st["hosted"].get("workflow"), str) else "ci-fallback.yml"
     ref = st["hosted"].get("ref") if isinstance(st["hosted"].get("ref"), str) else "main"
-    args = ["workflow", "run", wf, "--ref", ref, "-f", "sha=" + sha, "-f", "shard=" + shard["id"],
-            "-f", "os=" + str(shard.get("os") or "linux")]
-    if repo:
-        args += ["--repo", repo]
-    proc = run(args)
-    if proc.returncode != 0:
-        raise RuntimeError("gh workflow run failed: %s" % (proc.stderr or proc.stdout).strip()[:200])
+    inputs = {"sha": sha, "shard": shard["id"], "os": str(shard.get("os") or "linux")}
+    try:
+        start(wf, ref, inputs, repo)
+    except forge.ForgeError as exc:
+        raise RuntimeError("gh workflow run failed: %s" % ((exc.stderr or exc.stdout or "").strip() or str(exc))[:200]) from exc
 
 
 # ---------------------------------------------------------------- the decision
@@ -271,7 +270,8 @@ class Deps:
 
     def __init__(self, root: str, remote: str = "origin", repo: str | None = None, **over):
         self.root, self.remote, self.repo = root, remote, repo
-        self.gh_json = over.get("gh_json") or self._gh_json
+        self.jobs_of = over.get("jobs_of") or self._jobs_of
+        self.runs_waiting = over.get("runs_waiting") or self._runs_waiting
         self.now = over.get("now") or time.time
         self.cloud = over.get("cloud") or (lambda st, sha, shard: launch_cloud(st, sha, shard))
         self.hosted = over.get("hosted") or (lambda st, sha, shard: launch_hosted(st, sha, shard, repo))
@@ -288,11 +288,12 @@ class Deps:
         self.state: dict = over.get("state") if over.get("state") is not None else {}
         self.is_hosted = over.get("is_hosted") or is_hosted
 
-    def _gh_json(self, args):
-        proc = run_gh(args)
-        if proc.returncode != 0:
-            raise RuntimeError(proc.stderr.strip()[:200])
-        return json.loads(proc.stdout or "null")
+    def _jobs_of(self, run_id):
+        return forge.run_jobs_page(self.repo or "{owner}/{repo}", run_id, resolve=True, text=True)
+
+    def _runs_waiting(self, status):
+        """The runs of one status on the repository: [{id, head_sha, workflow}]."""
+        return forge.runs_list(status=status, limit=100, repo=self.repo, resolve=True, text=True)
 
     def _settled(self, sha: str, shard: str, prefix: str) -> bool:
         """A claim or a result already exists for this shard."""
@@ -312,10 +313,15 @@ class Deps:
             return False
 
     def _ready_pr(self, sha: str) -> bool:
-        base = "repos/%s" % self.repo if self.repo else "repos/{owner}/{repo}"
-        data = self.gh_json(["api", "%s/commits/%s/pulls" % (base, sha)])
-        return isinstance(data, list) and any(
-            isinstance(p, dict) and p.get("state") == "open" and not p.get("draft") for p in data)
+        try:
+            data = forge.commit_pr_states(self.repo or "{owner}/{repo}", sha, resolve=True, text=True)
+        except forge.ForgeError as exc:
+            if exc.returncode:
+                raise RuntimeError(str(exc)[:200]) from exc
+            return False    # the host answered with something that is not a list
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise RuntimeError(str(exc)[:200]) from exc
+        return any(p.get("state") == "open" and not p.get("draft") for p in data)
 
     def _gate(self, st: dict, os_name: str, waited_min: float) -> dict:
         return ci_fallback.fallback_gate(self.root, self.remote, st["cfg"], os_name, waited_min, False,
@@ -336,7 +342,7 @@ def check_and_launch(sha: str, runs: list[dict], deps: Deps, st: dict | None = N
         if force is not None:
             waiting = [{"shard": s, "wait_min": float(st["core"]["after_min"])} for s in force]
         else:
-            waiting = waiting_shards(runs, shards, deps.repo, deps.now(), deps.gh_json, deps.is_hosted,
+            waiting = waiting_shards(runs, shards, deps.repo, deps.now(), deps.jobs_of, deps.is_hosted,
                                      wait_marker=lambda sid: deps.wait_marker(sha, sid),
                                      claimed=lambda sid: deps.claimed(sha, sid))
         return _launch(sha, waiting, deps, st, scoped=force is None)
@@ -421,12 +427,9 @@ def sweep(deps: Deps) -> int:
         return 0
     by_sha: dict[str, list[dict]] = {}
     for status in ("queued", "in_progress"):
-        args = ["run", "list", "--status", status, "--limit", "100", "--json", "databaseId,headSha,workflowName"]
-        if deps.repo:
-            args += ["--repo", deps.repo]
         try:
-            for run in deps.gh_json(args) or []:
-                by_sha.setdefault(str(run.get("headSha")), []).append(run)
+            for run in deps.runs_waiting(status) or []:
+                by_sha.setdefault(str(run.get("head_sha")), []).append(run)
         except Exception as exc:  # noqa: BLE001
             print("fallback_launch: could not list the %s runs (%s)" % (status, exc), file=sys.stderr)
             return 2

@@ -71,8 +71,8 @@ def run_watch(poll_runs, jobs_for):
         used.append(1)
         return next(polls)
 
-    def gh_json(args):
-        return {"jobs": jobs_for}
+    def forge_call(fn, *a, **k):
+        return jobs_for     # run_jobs_timed: the jobs of the run
 
     out = io.StringIO()
     with mock.patch.object(cw.shutil, "which", return_value="gh"), \
@@ -80,8 +80,8 @@ def run_watch(poll_runs, jobs_for):
             mock.patch.object(cw, "resolve_sha", return_value=SHA), \
             mock.patch.object(cw, "list_runs", side_effect=list_runs), \
             mock.patch.object(cw, "add_other_workflows", side_effect=lambda runs, *a, **k: runs), \
-            mock.patch.object(cw, "gh_json", side_effect=gh_json), \
-            mock.patch.object(cw, "gh_text", return_value=""), \
+            mock.patch.object(cw, "forge_call", side_effect=forge_call), \
+            mock.patch.object(cw, "failed_log", return_value=""), \
             mock.patch.object(cw, "warn_queued_jobs"), \
             mock.patch.object(cw.fallback_launch, "check_and_launch"), \
             mock.patch.object(cw, "executed_jobs", return_value=True), \
@@ -96,8 +96,8 @@ def run_watch(poll_runs, jobs_for):
 
 
 def run(rid, name, status, conclusion):
-    return {"databaseId": rid, "workflowName": name, "status": status, "conclusion": conclusion,
-            "event": "push", "headSha": SHA}
+    return {"id": rid, "workflow": name, "status": status, "conclusion": conclusion,
+            "event": "push", "head_sha": SHA}
 
 
 class CiWatchWaits(unittest.TestCase):
@@ -123,8 +123,8 @@ class CiWatchWaits(unittest.TestCase):
         jobs = [{"name": "pkg", "status": "in_progress", "conclusion": None, "steps": []},
                 {"name": "lint", "status": "completed", "conclusion": "failure", "steps": []}]
         out = io.StringIO()
-        with mock.patch.object(cw, "gh_json", return_value={"jobs": jobs}), \
-                mock.patch.object(cw, "gh_text", return_value=""), contextlib.redirect_stdout(out):
+        with mock.patch.object(cw, "forge_call", return_value=jobs), \
+                mock.patch.object(cw, "failed_log", return_value=""), contextlib.redirect_stdout(out):
             cw.print_failed_jobs(run(1, "ci", "completed", "failure"), None)
         self.assertIn("FAILED job: lint", out.getvalue())
         self.assertNotIn("FAILED job: pkg", out.getvalue())

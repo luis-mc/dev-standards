@@ -42,6 +42,7 @@ from __future__ import annotations
 import contextlib
 import json as _json
 import os
+import re
 import shutil
 import subprocess
 
@@ -539,14 +540,17 @@ def commit_date(ref):
 
 
 # DL505
-def runs_of(sha, workflow=None, limit=20):
+def runs_of(sha, workflow=None, limit=20, **options):
     """CI runs on a commit, optionally of one workflow, with the run url: [{id, name, workflow, event,
     status, conclusion, created_at, head_sha, url}]."""
     fields = "databaseId,displayTitle,workflowName,event,status,conclusion,createdAt,headSha,url"
     args = ["run", "list"] + (["--workflow", workflow] if workflow else []) + [
         "--commit", sha, "--limit", str(limit), "--json", fields]
+    data = json(args, **options) or []
+    if not isinstance(data, list):
+        raise ForgeError("run list did not return a list")
     out = []
-    for raw in json(args) or []:
+    for raw in data:
         row = _check(raw)
         row["url"] = raw.get("url")
         out.append(row)
@@ -729,10 +733,12 @@ def _api_pages(path, paginate=True, timeout=None):
 
 
 # DL508
-def repo_name(timeout=None):
-    """OWNER/NAME of the repository of the current directory. ForgeError when there is none."""
-    p = _ok(["repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner"], resolve=True,
-            encoding="utf-8", errors="replace", timeout=timeout)
+def repo_name(timeout=None, **options):
+    """OWNER/NAME of the repository of the current directory. ForgeError when there is none.
+    Options (DL510) replace the defaults: resolve, encoding, errors."""
+    opts = {"resolve": True, "encoding": "utf-8", "errors": "replace", "timeout": timeout}
+    opts.update(options)
+    p = _ok(["repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner"], **opts)
     return (p.stdout or "").strip()
 
 
@@ -942,3 +948,247 @@ def run_head(run_id, cwd=None, timeout=None, prog=None):
     if not isinstance(data, dict):
         return None
     return {"head_branch": data.get("headBranch"), "head_sha": data.get("headSha")}
+
+
+# DL510: the rest of the raw calls of the watcher and the CI scripts. Every function takes `repo`
+# (None: the program's own repository) and run options (timeout, prog, resolve, encoding, ...).
+# A row keeps a host value as it is (an empty conclusion stays empty) and has a key only when the host gave it.
+
+# DL510
+_RUN_PAIRS = (("databaseId", "id"), ("status", "status"), ("conclusion", "conclusion"), ("headSha", "head_sha"),
+              ("headBranch", "head_branch"), ("event", "event"), ("workflowName", "workflow"),
+              ("startedAt", "started_at"), ("updatedAt", "updated_at"), ("createdAt", "created_at"),
+              ("workflowDatabaseId", "workflow_id"))
+
+
+# DL510
+def _renamed(raw, pairs):
+    return {new: raw[old] for old, new in pairs if old in raw}
+
+
+# DL510
+def runs_list(commit=None, branch=None, workflow=None, status=None, limit=100, workflow_ids=False,
+              repo=None, **options):
+    """CI runs of a commit, a branch, a workflow or a status: [{id, status, conclusion, head_sha,
+    head_branch, event, workflow, started_at, updated_at, created_at[, workflow_id]}]. ForgeError when
+    the host fails or does not answer with a list."""
+    fields = ",".join(old for old, _ in _RUN_PAIRS[:-1]) + (",workflowDatabaseId" if workflow_ids else "")
+    args = ["run", "list"]
+    for flag, value in (("--commit", commit), ("--branch", branch), ("--workflow", workflow),
+                        ("--status", status)):
+        if value:
+            args += [flag, value]
+    data = json(_in_repo(args + ["--limit", str(limit), "--json", fields], repo), **options)
+    if not isinstance(data, list):
+        raise ForgeError("run list did not return a list")
+    return [_renamed(r, _RUN_PAIRS) for r in data if isinstance(r, dict)]
+
+
+# DL510
+def pr_facts(number, repo=None, **options):
+    """{created_at, draft} of a pull request, or None when the host gives no object."""
+    raw = json(_in_repo(["pr", "view", str(number), "--json", "createdAt,isDraft"], repo), **options)
+    if not isinstance(raw, dict):
+        return None
+    return {"created_at": raw.get("createdAt"), "draft": raw.get("isDraft")}
+
+
+# DL510
+def pr_ready_stamps(repo, number, **options):
+    """The times a pull request was marked ready for review (text, oldest first as the host lists them).
+    `repo` is OWNER/NAME or the placeholder "{owner}/{repo}". ForgeError on a failure."""
+    p = _ok(["api", "repos/%s/issues/%s/timeline" % (repo, number), "--paginate", "--jq",
+             '.[] | select(.event=="ready_for_review") | .created_at'], **options)
+    return [x.strip().strip('"') for x in (p.stdout or "").splitlines() if x.strip()]
+
+
+# DL510
+def commit_statuses(repo, sha, **options):
+    """The newest status of each context of a commit: [{id, context, state}]. ForgeError when the host
+    fails or gives no status list."""
+    data = json(["api", "repos/%s/commits/%s/status" % (repo, sha)], **options)
+    if not isinstance(data, dict) or not isinstance(data.get("statuses"), list):
+        raise ForgeError("commit status did not return a status list")
+    return [{"id": st.get("id"), "context": st.get("context"), "state": st.get("state")}
+            for st in data["statuses"] if isinstance(st, dict)]
+
+
+# DL510
+def commit_logins(repo, sha, **options):
+    """The lower-case logins of the author and the committer of a commit; [] when it has none.
+    ForgeError when the host fails or gives no object."""
+    data = json(["api", "repos/%s/commits/%s" % (repo, sha)], **options)
+    if not isinstance(data, dict):
+        raise ForgeError("commit did not return an object")
+    out = []
+    for key in ("author", "committer"):
+        who = data.get(key)
+        if isinstance(who, dict) and who.get("login"):
+            out.append(str(who["login"]).lower())
+    return out
+
+
+# DL510
+def commit_full_sha(repo, sha, **options):
+    """The full commit id the host knows for `sha`, or None. ForgeError when the host fails."""
+    data = json(["api", "repos/%s/commits/%s" % (repo, sha)], **options)
+    return str(data.get("sha", "")).lower() if isinstance(data, dict) else None
+
+
+# DL510
+def commit_pr_states(repo, sha, **options):
+    """The pull requests that hold a commit: [{state, draft, head_sha}]. ForgeError when the host fails
+    or gives no list."""
+    data = json(["api", "repos/%s/commits/%s/pulls" % (repo, sha)], **options)
+    if not isinstance(data, list):
+        raise ForgeError("commit pulls did not return a list")
+    return [{"state": p.get("state"), "draft": p.get("draft"), "head_sha": (p.get("head") or {}).get("sha")}
+            for p in data if isinstance(p, dict)]
+
+
+# DL510
+def compare_behind(repo, base, head, **options):
+    """How many commits `base` has that `head` lacks, or None when the host does not say."""
+    data = _api_json_with("repos/%s/compare/%s...%s" % (repo, base, head), **options)
+    value = data.get("behind_by") if isinstance(data, dict) else None
+    return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
+# DL510
+def _api_json_with(endpoint, **options):
+    """`api <endpoint>` parsed as JSON; None on a failure or output that is not JSON."""
+    options.setdefault("text", True)
+    p = run(["api", endpoint], **options)
+    if p.returncode != 0:
+        return None
+    try:
+        return _json.loads(p.stdout or "null")
+    except ValueError:
+        return None
+
+
+# DL510
+def prs_cloud(head=None, search=None, repo=None, **options):
+    """Pull requests of any state by head branch or by search text: [{number, head_ref, head_sha, draft,
+    state, updated_at, commit_dates}]. ForgeError when the host fails or gives no list."""
+    args = ["pr", "list"] + (["--head", head] if head else []) + ["--state", "all"] \
+        + (["--search", search] if search else [])
+    fields = "number,headRefName,headRefOid,isDraft,state,updatedAt,commits"
+    data = json(_in_repo(args + ["--json", fields], repo), **options)
+    if not isinstance(data, list):
+        raise ForgeError("pr list did not return a list")
+    out = []
+    for r in data:
+        if not isinstance(r, dict):
+            continue
+        commits = r.get("commits") if isinstance(r.get("commits"), list) else []
+        out.append({"number": r.get("number"), "head_ref": r.get("headRefName"), "head_sha": r.get("headRefOid"),
+                    "draft": r.get("isDraft"), "state": (r.get("state") or "").lower() or None,
+                    "updated_at": r.get("updatedAt"),
+                    "commit_dates": [c.get("committedDate") for c in commits if isinstance(c, dict)]})
+    return out
+
+
+# DL510
+def pr_merge_try(number, head_sha, repo=None, **options):
+    """Merge with a merge commit if the head is still head_sha. {merged, text}: text is the host's
+    message of a failure. Never raises for a host answer; OSError and TimeoutExpired pass through."""
+    options.setdefault("text", True)
+    p = run(_in_repo(["pr", "merge", str(number), "--merge", "--match-head-commit", head_sha], repo), **options)
+    return {"merged": p.returncode == 0, "text": "" if p.returncode == 0 else (p.stderr or p.stdout or "")}
+
+
+# DL510
+def pr_sync_branch(number, head_sha, repo=None, **options):
+    """Merge the base into the head branch if the head is still head_sha: {ok, text} as pr_merge_try."""
+    options.setdefault("text", True)
+    p = run(_in_repo(["pr", "update-branch", str(number), "--expected-head-sha", head_sha], repo), **options)
+    return {"ok": p.returncode == 0, "text": "" if p.returncode == 0 else (p.stderr or p.stdout or "")}
+
+
+# DL510
+def pr_create_in(branch, base, title, body, repo=None, **options):
+    """Open a pull request: {number, url} (number is None when the host prints no pull request address).
+    ForgeError on a failure."""
+    p = _ok(_in_repo(["pr", "create", "--base", base, "--head", branch, "--title", title, "--body", body], repo),
+            **options)
+    out = p.stdout or ""
+    m = re.search(r"/pull/(\d+)", out)
+    lines = out.strip().splitlines()
+    return {"number": int(m.group(1)) if m else None, "url": lines[-1].strip() if lines else None}
+
+
+# DL510
+def run_log_failed(run_id, repo=None, **options):
+    """The log text of the failed steps of a CI run. ForgeError on a failure."""
+    return _ok(_in_repo(["run", "view", str(run_id), "--log-failed"], repo), **options).stdout or ""
+
+
+# DL510
+def run_jobs_timed(run_id, repo=None, **options):
+    """The jobs of a CI run with their times: [{name, status, conclusion, started_at, completed_at,
+    steps: [{name, status, conclusion, started_at, completed_at}]}]. ForgeError when the host fails."""
+    raw = json(_in_repo(["run", "view", str(run_id), "--json", "jobs"], repo), **options)
+    pairs = (("name", "name"), ("status", "status"), ("conclusion", "conclusion"),
+             ("startedAt", "started_at"), ("completedAt", "completed_at"))
+    out = []
+    for j in (raw.get("jobs") if isinstance(raw, dict) else None) or []:
+        if not isinstance(j, dict):
+            continue
+        row = _renamed(j, pairs)
+        if "steps" in j:
+            row["steps"] = [_renamed(s, pairs) for s in (j.get("steps") or []) if isinstance(s, dict)]
+        out.append(row)
+    return out
+
+
+# DL510
+def run_head_of(run_id, repo=None, **options):
+    """{head_sha, head_branch} of a CI run. ForgeError when the host fails."""
+    raw = json(_in_repo(["run", "view", str(run_id), "--json", "headSha,headBranch"], repo), **options)
+    raw = raw if isinstance(raw, dict) else {}
+    return {"head_sha": raw.get("headSha"), "head_branch": raw.get("headBranch")}
+
+
+# DL510
+def run_jobs_page(repo, run_id, **options):
+    """The first 100 jobs of a CI run with the host's own field names (id, name, status, labels,
+    created_at, started_at, conclusion); [] when the host gives none. ForgeError when it fails."""
+    data = json(["api", "repos/%s/actions/runs/%s/jobs?per_page=100" % (repo, run_id)], **options)
+    jobs = data.get("jobs") if isinstance(data, dict) else None
+    return [j for j in jobs or [] if isinstance(j, dict)]
+
+
+# DL510
+def run_cancel_in(run_id, repo=None, **options):
+    """Cancel a CI run. ForgeError on a failure."""
+    _ok(_in_repo(["run", "cancel", str(run_id)], repo), **options)
+
+
+# DL510
+def workflow_dispatch(workflow, ref, inputs=None, repo=None, **options):
+    """Start a workflow on a ref with inputs. ForgeError on a failure."""
+    args = ["workflow", "run", workflow, "--ref", ref]
+    for key, value in (inputs or {}).items():
+        args += ["-f", "%s=%s" % (key, value)]
+    _ok(_in_repo(args, repo), **options)
+
+
+# DL510
+def workflows_list(repo=None, **options):
+    """The workflows of a repository: [{name, path}]. ForgeError on a failure."""
+    data = json(_in_repo(["workflow", "list", "--all", "--json", "name,path"], repo), **options)
+    return [{"name": w.get("name"), "path": w.get("path")} for w in data if isinstance(w, dict)] \
+        if isinstance(data, list) else []
+
+
+# DL510
+def quota_core(**options):
+    """{remaining, reset} of the core API quota (reset is epoch seconds). ForgeError when the host fails
+    or gives no core quota."""
+    data = json(["api", "rate_limit"], **options)
+    try:
+        core = data["resources"]["core"]
+        return {"remaining": int(core["remaining"]), "reset": float(core["reset"])}
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ForgeError("rate limit has no core quota: %s" % exc) from exc
