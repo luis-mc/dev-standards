@@ -22,6 +22,9 @@
     "claude/plugins/delivery/hooks/hooks.json": [
       "docs/features/delivery/spec.md"
     ],
+    "claude/plugins/delivery/hooks/watcher-pane.tsx": [
+      "docs/features/delivery/spec.md"
+    ],
     "claude/plugins/delivery/references/*.json": [
       "docs/features/delivery/spec.md"
     ],

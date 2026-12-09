@@ -21,6 +21,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 from datetime import datetime, timedelta
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -730,6 +731,25 @@ def findings(root, data, cfg):
     return [(k, m) for k, m in out if H.check_on(cfg, k.split(':')[0])]
 
 
+WAKE_STALE_S = 90
+
+
+def wake_missing(root, sid, cfg):
+    """DL477: one line when a writer is live but this session's wake heartbeat is older than 90 seconds."""
+    import delivery_wake as W
+    if not W.writer_live(root, int((cfg.get('wake') or {}).get('every_s') or W.DEFAULT_EVERY_S)):
+        return None
+    hb = W.state_dir(root) / ('wake-heartbeat-%s' % W.safe_id(sid))
+    try:
+        age = time.time() - hb.stat().st_mtime
+    except OSError:
+        age = None
+    if age is not None and age <= WAKE_STALE_S:
+        return None
+    return ('Start the wake: run `python3 "%s" --wake --session %s` with run_in_background.'
+            % (os.path.join(os.path.dirname(os.path.abspath(__file__)), 'delivery_wake.py'), W.safe_id(sid)))
+
+
 def main():
     if H.hooks_off():
         return 0
@@ -740,6 +760,13 @@ def main():
     cfg = H.load_config(root)
     found = findings(root, data, cfg)
     sid = str(data.get('session_id') or 'default')
+    if os.environ.get('DELIVERY_NO_WAKE_CHECK') != '1' and H.C.enforcement(cfg)['mode'] != 'warn':
+        try:
+            line = wake_missing(root, sid, cfg)
+        except Exception:   # noqa: BLE001 - fail open
+            line = None
+        if line:
+            found = found + [('WAKE:heartbeat', line)]
     save_notes(root, note_line(found))
     found = [(k, m) for k, m in found if k.split(':')[0] not in NOTE_RULES]    # DL475: said at the next prompt
     warns = [m for k, m in found if k.split(':')[0] in WARN_ONLY]       # DS267: said, never blocking
