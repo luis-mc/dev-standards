@@ -1,11 +1,22 @@
 # Full Progress
-**dev-standards** · updated 09 Dec 2026, 10:32 UTC · generated from `docs/project/registry.json` by luismc-docs 2.45.0
+**dev-standards** · updated 09 Dec 2026, 10:33 UTC · generated from `docs/project/registry.json` by luismc-docs 2.45.0
 
-| To do | Live | Dropped |
-|:-:|:-:|:-:|
-| <sub>**12**</sub> | <sub>**995**</sub> | <sub>**28**</sub> |
+| Running | To do | Live | Dropped |
+|:-:|:-:|:-:|:-:|
+| <sub>**1**</sub> | <sub>**12**</sub> | <sub>**995**</sub> | <sub>**28**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
+
+## Running outside a release (1)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Task | Work | Expected | Waiting on |
+|:--|:--|:--|:--|
+| <sub>`DS355`</sub> | <sub>Watch delivery events for this session</sub> | <sub>09 Dec ~18:00</sub> | <sub>runs until the session ends</sub> |
+
+</details>
 
 ## To do (12)
 
@@ -96,7 +107,7 @@
 
 </details>
 
-## All tasks by feature (1035)
+## All tasks by feature (1036)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -104,7 +115,7 @@
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>delivery-speed</sub> | <sub>10</sub> | <sub>0</sub> | <sub>494</sub> | <sub>520</sub> | <sub>98%</sub> |
-| <sub>project</sub> | <sub>2</sub> | <sub>0</sub> | <sub>340</sub> | <sub>352</sub> | <sub>99%</sub> |
+| <sub>project</sub> | <sub>3</sub> | <sub>0</sub> | <sub>340</sub> | <sub>353</sub> | <sub>99%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
 | <sub>delivery-plugin-review</sub> | <sub>0</sub> | <sub>0</sub> | <sub>16</sub> | <sub>17</sub> | <sub>100%</sub> |
