@@ -1,9 +1,9 @@
 # Full Progress
-**dev-standards** · updated 09 Dec 2026, 10:00 UTC · generated from `docs/project/registry.json` by luismc-docs 2.45.0
+**dev-standards** · updated 09 Dec 2026, 10:02 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.0
 
 | Needs you | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**3**</sub> | <sub>**6**</sub> | <sub>**988**</sub> | <sub>**28**</sub> |
+| <sub>**1**</sub> | <sub>**12**</sub> | <sub>**6**</sub> | <sub>**988**</sub> | <sub>**28**</sub> |
 
 ![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `DL503` RELEASE-244: D391 callers C1 to C6 on neutral forge
 
@@ -50,14 +50,23 @@ gantt
 
 </details>
 
-## To do (1)
+## To do (10)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
+| <sub>`DL513`</sub> | <sub>CI report: gate time, cache fallback count, shard max/mean ratio</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`DL514`</sub> | <sub>Shard check fails above 1.25 and refreshes weights</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`DL515`</sub> | <sub>Lint: silent \|\| fallback and upload with no download</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`DL516`</sub> | <sub>PR test-budget line on by default</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`DL517`</sub> | <sub>Check the timing artifact is uploaded</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`DL518`</sub> | <sub>Test-cost guidance: six lines from the peer study</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`DL519`</sub> | <sub>Template ci.yml: release runs start slow jobs at once</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`DL520`</sub> | <sub>Lint: test removal needs a Dup-test line</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`DS346`</sub> | <sub>Study: design-system parts proposed by a project</sub> | <sub>09 Dec ~05:00</sub> | <sub>after RELEASE-242 merges; read-only study 30 min</sub> |
+| <sub>`DS354`</sub> | <sub>Full Progress md and html: one clock, one bucket set, same counters</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
 
@@ -121,15 +130,15 @@ gantt
 
 </details>
 
-## All tasks by feature (1026)
+## All tasks by feature (1035)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>3</sub> | <sub>6</sub> | <sub>487</sub> | <sub>512</sub> | <sub>98%</sub> |
-| <sub>project</sub> | <sub>1</sub> | <sub>0</sub> | <sub>340</sub> | <sub>351</sub> | <sub>99%</sub> |
+| <sub>delivery-speed</sub> | <sub>11</sub> | <sub>6</sub> | <sub>487</sub> | <sub>520</sub> | <sub>96%</sub> |
+| <sub>project</sub> | <sub>2</sub> | <sub>0</sub> | <sub>340</sub> | <sub>352</sub> | <sub>99%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
 | <sub>delivery-plugin-review</sub> | <sub>0</sub> | <sub>0</sub> | <sub>16</sub> | <sub>17</sub> | <sub>100%</sub> |
