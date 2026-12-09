@@ -76,6 +76,7 @@ except ImportError as _e:
     _RENDER_ERROR = str(_e)
 
 SPEC = 'ARTIFACTSPEC 1.0.0'
+DEFAULT_TIMEZONE = 'Europe/Lisbon'    # DL500: the manifest-schema.json default of `timezone`
 FP_NAME = 'full-progress'
 RECORD_REL = 'docs/artifacts'       # the old record folder (the old record worktree held it); the default is docs/project (current_rel)
 WAITS_ON = ('owner', 'work')   # R5.34a: who a Waiting or On hold task waits on; absent means work
@@ -1627,8 +1628,8 @@ def build_init(rec, args, project, root):
     iana, win = local_zone_guess()
     zone = args.timezone or iana
     if not zone:
-        warn('cannot tell the machine\'s time zone; using UTC (pass --timezone)')
-        zone = 'UTC'
+        warn('cannot tell the machine\'s time zone; using %s (pass --timezone)' % DEFAULT_TIMEZONE)
+        zone = DEFAULT_TIMEZONE
     win = args.windows_timezone if args.windows_timezone is not None else (WINDOWS_ZONES.get(zone) or win or '')
     label = args.label or zone.split('/')[-1].replace('_', ' ')
     title = 'Full Progress: %s' % project
