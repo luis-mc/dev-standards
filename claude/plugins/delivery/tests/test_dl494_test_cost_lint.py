@@ -29,6 +29,7 @@ class LintTests(unittest.TestCase):
     def setUp(self):
         self.d = tempfile.TemporaryDirectory()
         self.root = Path(self.d.name)
+        self.put(".delivery/config.json", json.dumps({"test_cost": {"lint": "warn"}}))  # DL498: the default is strict
 
     def tearDown(self):
         self.d.cleanup()

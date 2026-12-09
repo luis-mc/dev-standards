@@ -21,6 +21,12 @@ Read this when you add or change tests, or when CI test time grows. The goal: ru
 - Keep tables small. A table over about 20 rows is split or justified. It is often a cross product in disguise.
 - Unit first. A check that needs no browser is a unit test. End-to-end tests are for flows and what only a real page shows.
 
+## Allow comment and defaults
+
+- `test_cost.lint` is `strict` by default: any finding fails the gate. Set `warn` to print only, `off` to skip.
+- When a cost is justified, put `test-cost: allow <reason>` in a comment on that line or the line above (`#`, `//` or `/* */`). The reason must say why. An allow with no reason is reported as TC-0 and exempts nothing.
+- A write-time hook runs the lint on each test file you write and returns the findings in the same turn. Fix them there.
+
 ## The measured case
 
 One project, per-test durations summed across shards (test minutes, not wall time).
