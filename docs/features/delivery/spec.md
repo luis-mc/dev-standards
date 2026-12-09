@@ -14,6 +14,7 @@ code:
   - claude/plugins/delivery/skills/*/SKILL.md
   - claude/plugins/delivery/.claude-plugin/plugin.json
   - claude/plugins/delivery/references/*.json
+  - claude/plugins/delivery/adapters/github-actions/*.json
   - claude/plugins/delivery/references/design-gate.md
   - claude/plugins/delivery/templates/shared/scripts/delivery/*.py
   - claude/plugins/delivery/templates/**
@@ -729,3 +730,5 @@ Older rows are in [history.md](history.md).
 **R5.281** — Seams of the moved scripts (DL508). The tests of `ci_rerun_first.py` replace `fetch_runs`, `fetch_jobs` and `forge.commit_status_set` instead of `gh_api` and `run`; the page-reading and `--paginate` mutants of `test_artifact_prune.py` mutate the `forge.py` copy that sits beside the mutant script. Every assertion of those tests is the same. Proof: `claude/plugins/delivery/tests/test_dl508_forge_callers.py`.
 
 **R5.290** — The forge holds the neutral reads the docs plugin's hooks use (DL509, D391 stage 3 piece C6). `forge.py` adds `ci_runs_for(sha)`, `ci_runs_latest(limit)`, `pr_commits(number)`, `prs_all(limit, cwd, timeout, prog)` and `run_head(run_id, cwd, timeout, prog)`. They answer in neutral names (`created_at`, `head_branch`, `head_sha`, `merge_sha`, `head_ref`, `merged_at`), return `None` (or raise `ForgeError` for `prs_all`) when the host cannot say, and call no model. The three copies of `forge.py` stay byte-equal. Proof: `DL509Reads` in `claude/plugins/delivery/tests/test_forge.py`.
+
+**R5.300** — The hooks match host commands from the adapter (DL521, D391 stage 3 piece D). `adapters/<service>/commands.json` lists the command words the hooks match: `programs`, `pr_group`, `pr_create`, `pr_ready`, `pr_merge`, `pr_edit`, `pr_checks`, `run_watch`, `run_cancel`, `api` and `cancel_api_re`. `hook_pre_tool.py`, `hook_post_tool.py` and the docs plugin's `hook_post_tool_use.py` read it through `adapter_commands.py`, for the service named by config `ci.service` (default `github-actions`), once per hook run. A missing or unknown service falls back to `github-actions`; an empty table matches nothing, so the hook allows. `DELIVERY_ADAPTERS_DIR` names another adapters folder (tests). The docs plugin keeps equal copies of `adapter_commands.py` and the `github-actions` `commands.json`; a test keeps them equal. Every allow and deny case is unchanged. No model call. Proof: `claude/plugins/delivery/tests/test_dl521_hook_commands.py` and `claude/plugins/docs/tests/test_dl521_hook_commands.py`.

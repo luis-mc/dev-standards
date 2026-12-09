@@ -36,6 +36,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import forge  # noqa: E402
+import adapter_commands as AC  # noqa: E402  the host command words (DL521)
 
 try:
     import artifact_retire as AR
@@ -538,23 +539,62 @@ def trusted_code(code):
 NOT_TRUSTED = object()
 
 
+CMDS = None  # the command table of config ci.service, read once per run (DL521)
+
+
+def cmds():
+    global CMDS
+    if CMDS is None:
+        CMDS = AC.load()
+    return CMDS
+
+
+def load_cmds(data):
+    """Read `ci.service` from the nearest .delivery/config.json above the hook's cwd (no git call), once."""
+    global CMDS
+    cwd = data.get('cwd') if isinstance(data.get('cwd'), str) else os.getcwd()
+    cfg = None
+    here = os.path.abspath(cwd)
+    while True:
+        path = os.path.join(here, '.delivery', 'config.json')
+        if os.path.isfile(path):
+            try:
+                with open(path, encoding='utf-8') as f:
+                    cfg = json.load(f)
+            except (OSError, ValueError):
+                cfg = None
+            break
+        up = os.path.dirname(here)
+        if up == here:
+            break
+        here = up
+    CMDS = AC.for_config(cfg)
+
+
+def is_cmd(tokens, key):
+    """True when the segment starts with the adapter command `key`; the program name may carry a path."""
+    w = AC.words(cmds(), key)
+    if not w or len(tokens) < len(w) or posixpath.basename(tokens[0]).lower() != w[0].lower():
+        return False
+    return tuple(tokens[1:len(w)]) == tuple(w[1:])
+
+
 def classify_segment(tokens, code):
     """List of (suggested status or MERGED, event) for one command segment."""
     if not tokens:
         return []
     head = posixpath.basename(tokens[0]).lower()
-    if head == 'gh' and len(tokens) >= 3:
-        sub = tuple(tokens[1:3])
-        if code == 0 and sub == ('pr', 'create'):
+    if is_cmd(tokens, 'pr_group') and len(tokens) >= 3:
+        if code == 0 and is_cmd(tokens, 'pr_create'):
             return [('Running', 'gh pr create')]
-        if code == 0 and sub == ('pr', 'ready'):
+        if code == 0 and is_cmd(tokens, 'pr_ready'):
             return [('Waiting', 'gh pr ready')]
-        if code == 0 and sub == ('pr', 'merge'):
+        if code == 0 and is_cmd(tokens, 'pr_merge'):
             if '--auto' in tokens or '--disable-auto' in tokens:
                 return []   # merge is only scheduled, not done
             return [(MERGED, 'gh pr merge')]
-        if sub == ('run', 'watch') and trusted_code(code):
-            return [('Failed', 'gh run watch failed')] if code else [('Waiting', 'gh run watch passed')]
+    if is_cmd(tokens, 'run_watch') and trusted_code(code):
+        return [('Failed', 'gh run watch failed')] if code else [('Waiting', 'gh run watch passed')]
     if head == 'ci_watch.py' and trusted_code(code):
         return [('Failed', 'ci_watch failed')] if code else [('Waiting', 'ci_watch passed')]
     if code == 0:
@@ -606,8 +646,8 @@ def watch_args(command):
         head = posixpath.basename(tokens[0]).lower()
         if head == 'ci_watch.py':
             kind, rest = 'ci_watch', tokens[1:]
-        elif head == 'gh' and tuple(tokens[1:3]) == ('run', 'watch'):
-            kind, rest = 'gh run watch', tokens[3:]
+        elif is_cmd(tokens, 'run_watch'):
+            kind, rest = 'gh run watch', tokens[len(AC.words(cmds(), 'run_watch')):]
         else:
             continue
         arg = next((t for t in rest if not t.startswith('-')), None)
@@ -747,6 +787,7 @@ def queue_events(data):
     code = exit_code(data)
     if code is None:
         return 0
+    load_cmds(data)
     events = classify(command, code)
     if not events:
         return 0
