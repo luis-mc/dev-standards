@@ -1,11 +1,11 @@
 # Full Progress
-**dev-standards** · updated 09 Dec 2026, 17:19 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 09 Dec 2026, 17:20 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
-| Running | Waiting | Built | Live | Dropped |
-|:-:|:-:|:-:|:-:|:-:|
-| <sub>**2**</sub> | <sub>**1**</sub> | <sub>**2**</sub> | <sub>**1014**</sub> | <sub>**28**</sub> |
+| Needs you | Running | Waiting | Built | Live | Dropped |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| <sub>**1**</sub> | <sub>**1**</sub> | <sub>**1**</sub> | <sub>**2**</sub> | <sub>**1014**</sub> | <sub>**28**</sub> |
 
-![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
+![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `DS356` RELEASE: Full Progress md and html agree
 
 ## Releases in flight (1)
 
@@ -31,7 +31,7 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**09 Dec ~16:20**</sub> | <sub>[PR #377](https://github.com/luis-mc/dev-standards/pull/377)</sub> | <sub>PR #377 CI ~20 min</sub> |
+| <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>**09 Dec ~16:20**</sub> | <sub>[PR #377](https://github.com/luis-mc/dev-standards/pull/377)</sub> | <sub>PR #377 CI ~20 min</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
