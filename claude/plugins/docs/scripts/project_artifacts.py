@@ -3301,7 +3301,19 @@ def cmd_mark_deleted(args):
     def apply(rec):
         fp = rec.manifest.get('full_progress_artifact')
         if isinstance(fp, dict) and fp.get('url') == url:
-            raise Fail(1, 'that is the Full Progress URL: Full Progress is published, not retired')
+            if not progress_enabled(rec.manifest):
+                raise Fail(1, 'that is the Full Progress URL: Full Progress is published, not retired')
+            # DS357: the progress branch is on, so the claude.ai page is no longer used; record it deleted and clear it
+            entry = {'key': fp.get('key', FP_NAME), 'url': url, 'deleted': rec.now().iso}
+            if args.gone:
+                entry['gone'] = True
+            if not isinstance(rec.manifest.get('deleted'), list):
+                rec.manifest['deleted'] = []
+            rec.manifest['deleted'].append(entry)
+            for k in ('url', 'published_sha256', 'published_fingerprint'):
+                fp.pop(k, None)
+            rec.message = ctx.rel + ': deleted the old claude.ai Full Progress page (the progress branch is on)'
+            return {'command': 'mark-deleted', 'key': entry['key'], 'url': url, 'gone': bool(args.gone)}
         try:
             entry = AR.mark_deleted(rec.manifest, url, args.key, rec.now().iso, args.gone)
         except ValueError as ex:
