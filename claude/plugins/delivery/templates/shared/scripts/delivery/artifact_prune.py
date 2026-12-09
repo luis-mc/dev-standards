@@ -75,6 +75,7 @@ import sys
 sys.dont_write_bytecode = True
 
 import argparse
+import functools
 import json
 import os
 import re
@@ -266,7 +267,7 @@ def newest_run_succeeded(repo: str, workflow: str) -> bool:
 
     No run, a run in progress, any other conclusion, or any error reading it: False (hold)."""
     try:
-        runs = call_retry("newest run", forge.workflow_runs, repo, workflow, limit=1, timeout=60)
+        runs = call_retry("newest run", functools.partial(forge.workflow_runs, limit=1), repo, workflow, timeout=60)
     except GhError:
         return False
     if not runs:
@@ -472,7 +473,7 @@ def held_workflow_runs(runs: list[dict], now: datetime | None = None,
 
 def held_runs_of(repo: str, workflow: str) -> set:
     """Ids held by `held_workflow_runs` for one workflow file. Any failure raises."""
-    runs = call_retry(f"list {workflow} runs", forge.workflow_runs, repo, workflow, paginate=True)
+    runs = call_retry(f"list {workflow} runs", functools.partial(forge.workflow_runs, paginate=True), repo, workflow)
     return held_workflow_runs(runs)
 
 

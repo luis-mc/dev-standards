@@ -137,7 +137,7 @@ def forge_call(fn, *args, **kw):
     if not forge.available():
         raise GhError("gh is not installed")
     try:
-        return fn(*args, text=True, encoding="utf-8", errors="replace", timeout=120, **kw)
+        return fn(*args, text=True, encoding="utf-8", errors="replace", timeout=120, resolve=True, **kw)
     except forge.ForgeError as exc:
         raise GhError(str(exc)) from exc
     except (OSError, subprocess.SubprocessError) as exc:

@@ -74,6 +74,12 @@ def forge_call(fn, *args, **kw):
         raise Undecided(f"could not run {forge.program()}: {exc}") from exc
 
 
+
+def gh_api(path: str, **query: str) -> object:
+    """A REST GET on the host, parsed; query parameters go as fields (no shell metacharacter).
+    Kept for the repository's own CI tools (tools/same_tree_gate.py). Raises Undecided."""
+    return forge_call(forge.json, forge.api_get_args(path, **query))
+
 def workflow_path(ref: str, repo: str) -> str:
     """`owner/repo/.github/workflows/ci.yml@refs/heads/main` -> `.github/workflows/ci.yml`."""
     path = ref.split("@", 1)[0]

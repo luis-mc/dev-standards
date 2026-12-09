@@ -72,7 +72,7 @@ def forge_call(fn, *args, **kw):
     if not forge.available():
         raise GhFailure("gh is not installed")
     try:
-        return fn(*args, text=True, encoding="utf-8", errors="replace", timeout=120, **kw)
+        return fn(*args, text=True, encoding="utf-8", errors="replace", timeout=120, resolve=True, **kw)
     except forge.ForgeError as exc:
         raise GhFailure(str(exc)) from exc
     except (OSError, subprocess.SubprocessError) as exc:
@@ -187,7 +187,7 @@ def collect(root: Path, repo: str | None, pr: int, tips: dict[str, str]) -> dict
         warn(str(exc))
     head = pr_data.get("head_sha") or ""
     mc = pr_data.get("merge_commit")
-    info["merge_commit"] = mc.get("oid") if isinstance(mc, dict) else None
+    info["merge_commit"] = mc if isinstance(mc, str) and mc else None
     info["head_branch"] = pr_data.get("head_ref")
     info["merged_at"] = pr_data.get("merged_at")
     ci: dict = {"ci_start": None, "ci_end": None, "queued_s": None}
