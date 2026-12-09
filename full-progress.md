@@ -18,15 +18,15 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-245
-  R245 ci :active, r245p0, 2026-12-09T15:40, 2026-12-09T16:00
-  R245 merge :r245p1, 2026-12-09T16:00, 2026-12-09T16:05
-  R245 install :r245p2, 2026-12-09T16:05, 2026-12-09T16:10
-  R245 Live :milestone, r245m, 2026-12-09T16:10, 0m
+  R245 ci :active, r245p0, 2026-12-09T15:44, 2026-12-09T16:05
+  R245 merge :r245p1, 2026-12-09T16:05, 2026-12-09T16:10
+  R245 install :r245p2, 2026-12-09T16:10, 2026-12-09T16:15
+  R245 Live :milestone, r245m, 2026-12-09T16:15, 0m
   section RELEASE-247
-  R247 ci :active, r247p0, 2026-12-09T15:42, 2026-12-09T16:05
-  R247 merge :r247p1, 2026-12-09T16:05, 2026-12-09T16:10
-  R247 install :r247p2, 2026-12-09T16:10, 2026-12-09T16:15
-  R247 Live :milestone, r247m, 2026-12-09T16:15, 0m
+  R247 ci :active, r247p0, 2026-12-09T15:49, 2026-12-09T16:10
+  R247 merge :r247p1, 2026-12-09T16:10, 2026-12-09T16:15
+  R247 install :r247p2, 2026-12-09T16:15, 2026-12-09T16:20
+  R247 Live :milestone, r247m, 2026-12-09T16:20, 0m
 ```
 
 ### RELEASE-245 — RELEASE: D391 stage 3 rest (C rest, D, F, H, I, G)
@@ -36,13 +36,13 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**09 Dec ~16:10**</sub> | <sub>[PR #376](https://github.com/luis-mc/dev-standards/pull/376)</sub> | <sub>PR #376 CI rerun after scaffold fix ~20 min</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**09 Dec ~16:15**</sub> | <sub>[PR #376](https://github.com/luis-mc/dev-standards/pull/376)</sub> | <sub>PR #376 CI rerun after scaffold fix ~20 min</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Ci</sub> | <sub>15:40</sub> | <sub>16:00</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>16:00</sub> | <sub>16:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>16:05</sub> | <sub>16:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>15:44</sub> | <sub>16:05</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>16:05</sub> | <sub>16:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>16:10</sub> | <sub>16:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -65,13 +65,13 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**09 Dec ~16:15**</sub> | <sub>[PR #377](https://github.com/luis-mc/dev-standards/pull/377)</sub> | <sub>PR #377 CI ~20 min</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**09 Dec ~16:20**</sub> | <sub>[PR #377](https://github.com/luis-mc/dev-standards/pull/377)</sub> | <sub>PR #377 CI ~20 min</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Ci</sub> | <sub>15:42</sub> | <sub>16:05</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>16:05</sub> | <sub>16:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>16:10</sub> | <sub>16:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>15:49</sub> | <sub>16:10</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>16:10</sub> | <sub>16:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>16:15</sub> | <sub>16:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
