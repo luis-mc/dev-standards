@@ -218,6 +218,8 @@ def new_scaffold(c: Checker) -> None:
     c.say(f"scaffold: {c.root}")
     shutil.copytree(TOOLING / c.track, c.root, dirs_exist_ok=True)
     shutil.copytree(TEMPLATES / c.track, c.root, dirs_exist_ok=True)
+    # DL522: the track scripts import the shared ci_output helper, which a real install ships beside them.
+    shutil.copy2(TEMPLATES / "shared/scripts/delivery/ci_output.py", c.root / "scripts/delivery/ci_output.py")
     # The guards find the repository root by its .git, as in a real product.
     subprocess.run(["git", "init", "-q", str(c.root)], check=True)
 
