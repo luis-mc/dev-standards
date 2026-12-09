@@ -39,6 +39,7 @@ Python 3.9+, standard library only.
 """
 from __future__ import annotations
 
+import contextlib
 import json as _json
 import os
 import shutil
@@ -376,3 +377,86 @@ _default = GitHubForge()
 for _name in OPERATIONS:
     globals()[_name] = getattr(_default, _name)
 del _name
+
+
+# DL505: callers that keep a test seam (a function that answers a forge argv) run neutral operations through scoped().
+# DL505
+@contextlib.contextmanager
+def scoped(runner=None, cwd=None, timeout=None, prog=None):
+    """Within the block every start of the program goes through `runner(args) -> (code, stdout)` when given;
+    otherwise it runs for real with `cwd`, `timeout` and `prog` as defaults. One thread at a time."""
+    global run
+    real = run
+
+    def patched(args, **options):
+        if runner is not None:
+            out = runner(list(args))
+            code, text = out if out else (1, "")
+            return subprocess.CompletedProcess(command(args), code, text or "", "")
+        if cwd is not None:
+            options.setdefault("cwd", str(cwd))
+        if prog is not None:
+            options.setdefault("prog", prog)
+        if timeout is not None and options.get("timeout") is None:
+            options["timeout"] = timeout
+        return real(args, **options)
+
+    run = patched
+    try:
+        yield
+    finally:
+        run = real
+
+
+# DL505
+def pr_merge_info(number):
+    """{merge_sha, base_ref, head_sha} of a pull request; merge_sha is None until it is merged."""
+    raw = json(["pr", "view", str(number), "--json", "mergeCommit,baseRefName,headRefOid"]) or {}
+    return {"merge_sha": (raw.get("mergeCommit") or {}).get("oid"), "base_ref": raw.get("baseRefName"),
+            "head_sha": raw.get("headRefOid")}
+
+
+# DL505
+def commit_tree(sha):
+    """The tree id of a commit, or None."""
+    data = json(["api", "repos/{owner}/{repo}/git/commits/" + str(sha), "--jq", "{tree: .tree.sha}"]) or {}
+    return data.get("tree")
+
+
+# DL505
+def commit_date(ref):
+    """The committer date (ISO text) of the newest commit on a branch or sha, or None."""
+    p = run(["api", "repos/{owner}/{repo}/commits/%s" % ref, "--jq", ".commit.committer.date"], text=True)
+    return (p.stdout or "").strip() or None if p.returncode == 0 else None
+
+
+# DL505
+def runs_of(sha, workflow=None, limit=20):
+    """CI runs on a commit, optionally of one workflow, with the run url: [{id, name, workflow, event,
+    status, conclusion, created_at, head_sha, url}]."""
+    fields = "databaseId,displayTitle,workflowName,event,status,conclusion,createdAt,headSha,url"
+    args = ["run", "list"] + (["--workflow", workflow] if workflow else []) + [
+        "--commit", sha, "--limit", str(limit), "--json", fields]
+    out = []
+    for raw in json(args) or []:
+        row = _check(raw)
+        row["url"] = raw.get("url")
+        out.append(row)
+    return out
+
+
+# DL505
+def run_brief(run_id):
+    """One CI run with its url: {id, name, workflow, event, status, conclusion, created_at, head_sha, url}."""
+    raw = json(["run", "view", str(run_id), "--json",
+                "databaseId,displayTitle,workflowName,event,status,conclusion,createdAt,headSha,url"]) or {}
+    row = _check(raw)
+    row["url"] = raw.get("url")
+    return row
+
+
+# DL505
+def prs_for_head(branch, state="open", limit=20):
+    """Pull requests of one head branch, in the contract shape of pr_list."""
+    args = ["pr", "list", "--head", branch, "--state", state, "--json", _PR_FIELDS, "--limit", str(limit)]
+    return [_pr(r) for r in (json(args) or [])]
