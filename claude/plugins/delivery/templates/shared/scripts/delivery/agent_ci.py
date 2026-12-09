@@ -242,16 +242,13 @@ def ci_ref(branch: str, base: str, cfg: dict, push: bool = True) -> str | None:
 
 def started_for_ci(branch: str, sha: str, cfg: dict) -> bool:
     """A workflow_dispatch run on ci/<task> whose head commit's first parent is `sha` is already started."""
-    out = forge.run(
-        ["run", "list", "--workflow", cfg["workflow"], "--branch", ci_branch(branch, cfg), "--event",
-         "workflow_dispatch", "--limit", "20", "--json", "headSha"],
-        text=True, encoding="utf-8",
-    ).stdout
+    runs = forge.runs_on_branch(cfg["workflow"], ci_branch(branch, cfg), event="workflow_dispatch", limit=20)
+    if runs is None:
+        return True  # unsure: never start a second run
     try:
-        runs = json.loads(out or "[]")
-        return any(git("rev-parse", "--verify", "-q", f"{r.get('headSha')}^1").strip() == sha
-                   for r in runs if r.get("headSha"))
-    except (json.JSONDecodeError, AttributeError):
+        return any(git("rev-parse", "--verify", "-q", f"{r['head_sha']}^1").strip() == sha
+                   for r in runs if r.get("head_sha"))
+    except (AttributeError, TypeError):
         return True  # unsure: never start a second run
 
 
@@ -310,9 +307,11 @@ def one_pass(cfg: dict, dry_run: bool = False, said: dict | None = None, tasks: 
         if dry_run:
             print(f"{stamp} would start CI on {ref} = {branch} ({sha[:9]}) + {base}", flush=True)
         else:
-            r = forge.run(["workflow", "run", cfg["workflow"], "--ref", ref], text=True)
-            print(f"{stamp} CI started on {ref} = {branch} ({sha[:9]}) + {base}" if r.returncode == 0
-                  else f"{stamp} {branch}: could not start CI on {ref}: {r.stderr.strip()}", flush=True)
+            try:
+                forge.run_start(cfg["workflow"], ref)
+                print(f"{stamp} CI started on {ref} = {branch} ({sha[:9]}) + {base}", flush=True)
+            except forge.ForgeError as exc:
+                print(f"{stamp} {branch}: could not start CI on {ref}: {(exc.stderr or '').strip()}", flush=True)
         started.append(branch)
     return started
 

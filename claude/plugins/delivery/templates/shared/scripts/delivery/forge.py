@@ -568,3 +568,29 @@ def prs_for_head(branch, state="open", limit=20):
     """Pull requests of one head branch, in the contract shape of pr_list."""
     args = ["pr", "list", "--head", branch, "--state", state, "--json", _PR_FIELDS, "--limit", str(limit)]
     return [_pr(r) for r in (json(args) or [])]
+
+# DL506
+def pr_head_name(number, repo=None, cwd=None, timeout=None):
+    """The head branch name of a pull request (of `repo` when given), or None when the host gives
+    none. Does not look at the exit code: an unknown pull request gives None. OSError and
+    TimeoutExpired pass through."""
+    where = ["-R", repo] if repo else []
+    p = run(["pr", "view", str(number), *where, "--json", "headRefName", "-q", ".headRefName"],
+            cwd=cwd, text=True, timeout=timeout)
+    return (p.stdout or "").strip() or None
+
+
+# DL506
+def runs_on_branch(workflow, branch, event=None, limit=20):
+    """CI runs of a workflow on a branch (optionally of one event) as [{head_sha}], newest first.
+    None when the host's answer cannot be read as a list. An empty answer is an empty list."""
+    args = ["run", "list", "--workflow", workflow, "--branch", branch]
+    if event:
+        args += ["--event", event]
+    args += ["--limit", str(limit), "--json", "headSha"]
+    out = run(args, text=True, encoding="utf-8").stdout
+    try:
+        data = _json.loads(out or "[]")
+        return [{"head_sha": r.get("headSha")} for r in data]
+    except (ValueError, AttributeError, TypeError):
+        return None
