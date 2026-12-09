@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · updated 09 Dec 2026, 08:49 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.0
+**dev-standards** · updated 09 Dec 2026, 08:50 UTC · generated from `docs/project/registry.json` by luismc-docs 2.45.0
 
 | Running | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|
@@ -18,7 +18,7 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-244
-  R244 ci :active, r244p0, 2026-12-09T08:38, 2026-12-09T08:50
+  R244 ci :done, r244p0, 2026-12-09T08:38, 2026-12-09T08:50
   R244 Live :milestone, r244m, 2026-12-09T08:50, 0m
 ```
 
@@ -33,7 +33,7 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Ci</sub> | <sub>08:38</sub> | <sub>08:50</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>08:38</sub> | <sub>08:50</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
