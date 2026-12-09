@@ -1,9 +1,9 @@
 # Full Progress
-**dev-standards** · updated 09 Dec 2026, 18:29 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 09 Dec 2026, 18:29 UTC · generated from `docs/project/registry.json` by luismc-docs 2.45.0
 
-| Running | Waiting | Live | Dropped |
-|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**1**</sub> | <sub>**1017**</sub> | <sub>**28**</sub> |
+| Running | Waiting | To do | Live | Dropped |
+|:-:|:-:|:-:|:-:|:-:|
+| <sub>**1**</sub> | <sub>**1**</sub> | <sub>**2**</sub> | <sub>**1017**</sub> | <sub>**28**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -26,6 +26,18 @@
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`DS346`</sub> | <sub>Study: design-system parts proposed by a project</sub> | <sub>16 Dec ~10:00</sub> | <sub>weekly check whether the proposing project built its parts (owner, 09 Dec)</sub> |
+
+</details>
+
+## To do (2)
+
+<details>
+<summary><sub>Show / hide</sub></summary>
+
+| Task | Work | Expected | Waiting on |
+|:--|:--|:--|:--|
+| <sub>`DL530`</sub> | <sub>Test watchers leak: stray delivery_wake/watch daemons</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`DS358`</sub> | <sub>One Full Progress writer: module and watcher fight</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
 
@@ -118,15 +130,15 @@
 
 </details>
 
-## All tasks by feature (1047)
+## All tasks by feature (1049)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>0</sub> | <sub>0</sub> | <sub>513</sub> | <sub>529</sub> | <sub>100%</sub> |
-| <sub>project</sub> | <sub>2</sub> | <sub>0</sub> | <sub>343</sub> | <sub>355</sub> | <sub>99%</sub> |
+| <sub>delivery-speed</sub> | <sub>1</sub> | <sub>0</sub> | <sub>513</sub> | <sub>530</sub> | <sub>99%</sub> |
+| <sub>project</sub> | <sub>3</sub> | <sub>0</sub> | <sub>343</sub> | <sub>356</sub> | <sub>99%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
 | <sub>delivery-plugin-review</sub> | <sub>0</sub> | <sub>0</sub> | <sub>16</sub> | <sub>17</sub> | <sub>100%</sub> |
