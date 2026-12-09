@@ -241,7 +241,7 @@ details.glance-group > summary:hover { background: var(--surface-2); }
 .badge-value { font-weight: 600; color: var(--ink); }
 .badge-running { border-left-color: var(--running-mark); background: var(--running-bg); }
 .badge-built, .badge-live-24h, .badge-last-live { border-left-color: var(--live); }
-.badge-waiting, .badge-to-do, .badge-on-hold { border-left-style: dashed; }
+.badge-waiting, .badge-to-do { border-left-style: dashed; }
 .badge-alert { border-color: var(--signal); border-left-color: var(--signal); background: var(--waiting-bg); }
 .badge-alert .badge-label, .badge-alert .badge-value { color: var(--signal); }
 .badge-fail { border-color: var(--failed); border-left-color: var(--failed); background: var(--waiting-bg); }
