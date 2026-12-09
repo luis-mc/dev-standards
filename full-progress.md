@@ -1,11 +1,11 @@
 # Full Progress
-**dev-standards** · updated 09 Dec 2026, 14:31 UTC · generated from `docs/project/registry.json` by luismc-docs 2.45.0
+**dev-standards** · updated 09 Dec 2026, 14:32 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
-| Needs you | Running | Waiting | To do | Live | Dropped |
-|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**3**</sub> | <sub>**16**</sub> | <sub>**1**</sub> | <sub>**3**</sub> | <sub>**995**</sub> | <sub>**28**</sub> |
+| Needs you | Running | To do | Live | Dropped |
+|:-:|:-:|:-:|:-:|:-:|
+| <sub>**4**</sub> | <sub>**16**</sub> | <sub>**3**</sub> | <sub>**995**</sub> | <sub>**28**</sub> |
 
-![Needs you](https://img.shields.io/badge/3%20need%20you-cf222e?style=flat-square) `DL518` Test-cost guidance: six lines from the peer study; `DL524` D391 piece H: claude-setup path for another CI service; `DS357` Clear the deleted Full Progress URL from the manifest
+![Needs you](https://img.shields.io/badge/4%20need%20you-cf222e?style=flat-square) `DL518` Test-cost guidance: six lines from the peer study; `DL524` D391 piece H: claude-setup path for another CI service; `DS346` Study: design-system parts proposed by a project; `DS357` Clear the deleted Full Progress URL from the manifest
 
 ## Releases in flight (3)
 
@@ -126,6 +126,17 @@ gantt
 
 </details>
 
+## Needs you (1)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Task | Work | Expected | Waiting on |
+|:--|:--|:--|:--|
+| <sub>`DS346`</sub> | <sub>Study: design-system parts proposed by a project</sub> | <sub>09 Dec ~05:00</sub> | <sub>after RELEASE-242 merges; read-only study 30 min</sub> |
+
+</details>
+
 ## Running outside a release (1)
 
 <details open>
@@ -134,17 +145,6 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`DS355`</sub> | <sub>Watch delivery events for this session</sub> | <sub>09 Dec ~18:00</sub> | <sub>runs until the session ends</sub> |
-
-</details>
-
-## Waiting and on hold (1)
-
-<details>
-<summary><sub>Show / hide</sub></summary>
-
-| Task | Work | Expected | Waiting on |
-|:--|:--|:--|:--|
-| <sub>`DS346`</sub> | <sub>Study: design-system parts proposed by a project</sub> | <sub>09 Dec ~05:00</sub> | <sub>after RELEASE-242 merges; read-only study 30 min</sub> |
 
 </details>
 
