@@ -400,3 +400,7 @@ The Kind, "The check reads" and Today columns of section 1, the ledger writers i
 | No runner variable set | the GitHub-hosted default runner for the OS |
 
 The delivery feature spec describes the runner variables in R5.63 (per OS and size) and R5.64 (per job).
+
+## 8. Host contract
+
+The rules in section 1 need a pull request host. The host contract lists what that host must offer: one operation per need, with neutral result names. It is in `references/host-contract.md`. The operations and the check that an adapter covers each are in `scripts/forge_contract.py`. The GitHub Actions adapter of section 7 is the one shipped today. A host with no pull requests is out of scope.

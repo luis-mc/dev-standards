@@ -79,9 +79,9 @@ hook, language guard tests). tech-stack-setup and claude-setup carry no CI or de
 
 `.delivery/*` (local results and step logs) is added to the generated `.gitignore`, with `!.delivery/config.json`: the config is shared policy and is committed.
 
-Repository setting, applied by tech-stack-setup with
-`gh api -X PATCH repos/{owner}/{repo} -F delete_branch_on_merge=true`: the
-platform deletes a merged pull request's head branch. `train-cleanup.yml` covers
+Repository setting, applied by tech-stack-setup (GitHub Actions adapter: with
+`gh api -X PATCH repos/{owner}/{repo} -F delete_branch_on_merge=true`): the
+host deletes a merged pull request's head branch. `train-cleanup.yml` covers
 the branches that setting cannot see (drafts merged into an integration branch).
 
 Exit codes are shared by every script: `0` pass, `1` checks failed or result not
@@ -224,7 +224,7 @@ timed out. A script never exits 0 when it could not decide.
   for one `branch_gate.py` run, setup included.
 - Temporary agent docs (DOCSPEC R10.3): after the last merge `join.py` runs the luismc-docs `docs_work.py strip --apply` when that plugin is present (`$LUISMC_DOCS_WORK`, the plugin cache, or the marketplace checkout), commits the removal, and records each report summary in `join-result.json` (`docs_summaries`, `docs`) and `.delivery/docs-summaries.md` for the ready pull request body; without the plugin it skips and says so.
 - Join conflicts and last steps (DL444): `join.py` resolves a merge conflict in a generated doc (`docs/index.html`, `docs/llms.txt`, `docs/features/index.md`, `docs/docs-map.json`, `docs/architecture/decisions.md`, `docs/reference/`, any `review-visuals/index.html`) by taking the integration branch's side, and one in `docs/**/CHANGES.md`, `docs/features/*/spec.md` or `docs/design-system/next-version/*.md` by a union merge. Any other conflicting file aborts that branch's merge and is named. The last steps of a full join are: strip `docs/work`, build the docs index, rebuild the next-version gallery (when `docs/design-system/next-version` exists) and run `docs_check.py --strict` on a detached HEAD, as CI sees it. A failing strict check exits 1 and pushes nothing. A step whose script is not in the project is skipped with a printed reason.
-- Task PRs after the push (DL449): once the join has pushed the integration branch, it closes the open pull request of each joined task branch with `gh pr close` (no comment, branch kept; cleanup deletes it after the release). It never closes a pull request based on the default branch. A forge failure prints `join: could not close PR for <branch>: <reason>` and changes neither the exit code nor the push. `join-result.json` lists them under `closed_prs`.
+- Task PRs after the push (DL449): once the join has pushed the integration branch, it closes the open pull request of each joined task branch through the host contract (GitHub Actions adapter: `gh pr close`) (no comment, branch kept; cleanup deletes it after the release). It never closes a pull request based on the default branch. A forge failure prints `join: could not close PR for <branch>: <reason>` and changes neither the exit code nor the push. `join-result.json` lists them under `closed_prs`.
 - DL480: `join.py` carries only a branch's own commits when the branch is built on a squash-merged PR head (`git rebase --onto`), and with `--create` prints that a pnpm worktree with no `node_modules` needs `pnpm install --frozen-lockfile`; `.delivery/config.json` `join_pnpm_install: true` runs it (default false).
 - `join_guards` (optional, boolean, default `true`): whether `join.py`'s light check also runs
   the `pre_push` steps (`fast_guards.py`). A step's optional `"join": true|false` adds it to,
@@ -382,16 +382,15 @@ reads the ref lines once and feeds both); a non-zero exit fails the push.
 **Train freeze** (`train_freeze.py --branch NAME`, called by the hook for every pushed
 `refs/heads/*` ref before the guards). A branch is *frozen* when an open, non-draft pull
 request has it as head (an integration branch, `*-integration`, or whatever head the ready
-pull request has) and a workflow run of that pull request's head commit has not completed.
+pull request has) and a CI run of that pull request's head commit has not completed.
 A frozen branch refuses the push (exit 1), naming the pull request and the run. Allowed:
 CI finished, passed or failed (fix forward works); the ready pull request closed unmerged
 (the train is abandoned); a draft pull request; no pull request; no run listed yet. When
-GitHub cannot say (offline, `gh` missing, an API error, no answer within 8 s) the push is
+the host cannot say (offline, host CLI missing, an API error, no answer within 8 s) the push is
 allowed with a warning (D4): the ready pull request's CI still decides the merge.
 `DELIVERY_FREEZE_OVERRIDE=1` allows the push and prints that the running CI will restart
-(D9). A branch that is late rides the next train. The hook stays fast: one `gh pr list
---head NAME --state open` call, and a second, `gh run list --commit SHA`, only when a ready
-pull request exists. Tags, deletions and refs outside `refs/heads/` are not checked.
+(D9). A branch that is late rides the next train. The hook stays fast: one call that lists the open pull requests of the branch, and a second, for the CI runs of the commit, only when a ready
+pull request exists (GitHub Actions adapter: `gh pr list --head NAME --state open` and `gh run list --commit SHA`). Tags, deletions and refs outside `refs/heads/` are not checked.
 `pre-push.local` is the project's own pre-push check, moved there at install so
 the template never overwrites it.
 
@@ -456,10 +455,10 @@ holds it, or the only worktree holding it is clean; agent tools leave such
 branches behind (e.g. `worktree-agent-<id>`). It is removed locally only (it was
 never pushed); a scaffolding branch whose name exists on the remote is
 classified like any other branch. Every mode that touches local branches
-(default, `--local`) removes them, also without `gh`, since the rule needs no
+(default, `--local`) removes them, also without the host CLI, since the rule needs no
 pull-request state.
 
-**Closing a release's PRs and sweeping stale branches (DL448, D404-D406).** `cleanup.py --pr N` closes every open pull request whose base is the merged head branch with `gh pr close <n> --delete-branch`, never with a comment; a head on the keep list is closed without `--delete-branch`; a `gh` error keeps the pull request. `cleanup.py --sweep` (also run by `--pr N`, never with `--local`) deletes remote branches whose task is Live in `docs/project/registry.json` (and has no open pull request), and for a Dropped task closes its open pull requests first; without the record it does nothing. Keep list: the default branch, `ci-pass-records`, the names or `*` globs in `.delivery/config.json` `cleanup.keep_branches`, and any branch linked from `docs/project/` or `.claude/artifacts-publish/`. On-main check: pull requests into a swept branch are closed only when the branch's changes are on the default branch; otherwise the row is `kept: N file(s) not on <default>`. New rows: `pr #N closed`, `would close pr #N`.
+**Closing a release's PRs and sweeping stale branches (DL448, D404-D406).** `cleanup.py --pr N` closes every open pull request whose base is the merged head branch and deletes its branch, never with a comment (GitHub Actions adapter: `gh pr close <n> --delete-branch`); a head on the keep list is closed without deleting the branch; a host error keeps the pull request. `cleanup.py --sweep` (also run by `--pr N`, never with `--local`) deletes remote branches whose task is Live in `docs/project/registry.json` (and has no open pull request), and for a Dropped task closes its open pull requests first; without the record it does nothing. Keep list: the default branch, `ci-pass-records`, the names or `*` globs in `.delivery/config.json` `cleanup.keep_branches`, and any branch linked from `docs/project/` or `.claude/artifacts-publish/`. On-main check: pull requests into a swept branch are closed only when the branch's changes are on the default branch; otherwise the row is `kept: N file(s) not on <default>`. New rows: `pr #N closed`, `would close pr #N`.
 
 **Stale reports (DL450).** `agent-check` closes an open agent row whose task is Live or Dropped in the record (`done_by` `task-live` or `task-dropped`, event `agent.closed_by_record`). The doctor check `stale-prs-branches` counts open pull requests and remote branches of Live or Dropped tasks (the keep list above is skipped) and warns with the fix `cleanup.py --sweep`; the SessionStart summary adds one line when the count is above 0 (cached in .delivery/stale-cache.json for 60 minutes).
 
@@ -472,7 +471,7 @@ no longer knows it). Rows: `push-check <name>  deleted` or `kept: <reason>`.
 
 Never touches the default branch, a detached worktree (such as
 `.claude/worktrees/artifacts-record`), the main working tree, or a branch it
-cannot classify (an error from `gh` keeps the branch). With `--pr N` only the
+cannot classify (a host error keeps the branch). With `--pr N` only the
 train of that pull request is considered (exit 2 unless N is merged into the
 default branch) (its head branch and every
 branch whose pull request had that head as base, and every **joined** branch:
@@ -480,12 +479,12 @@ a remote or local branch whose tip is an ancestor of the merged pull request's
 head commit, `headRefOid`, which is not the default branch, not an ancestor of
 `<remote>/<default>` (a branch with no work of its own), and has no open pull
 request; a branch with any commit outside that head, on the remote or locally, is
-not touched, and a `gh` error keeps it. A squash merge leaves the integration
+not touched, and a host error keeps it. A squash merge leaves the integration
 branch's joined branches behind otherwise. They are then removed like any
 finished branch, worktree rules included); without it, every branch on
 the remote. `--local` treats only local branches and worktrees: after
 `git fetch --prune`, a local branch is finished when its pull request is merged.
-Without a working `gh`, `--local` deletes nothing: it lists each branch whose
+Without a working host CLI (GitHub Actions adapter: `gh`), `--local` deletes nothing: it lists each branch whose
 upstream is gone as `would delete (needs gh to confirm)` and exits 0.
 Prints one row per branch: `deleted`, `kept: <reason>`, or `would delete` with
 `--dry-run`. Exit 0 when it ran (kept branches are not a failure), 1 when a
@@ -494,23 +493,23 @@ deletion it attempted failed, 2 usage or no repository.
 ```
 artifact_prune.py [--repo OWNER/NAME] [--keep 1] [--dry-run] [--json]
 ```
-Lists the repository's build artifacts with
-`gh api --paginate "repos/{repo}/actions/artifacts?per_page=100"`, ignores
+Lists the repository's CI build artifacts (GitHub Actions adapter: with
+`gh api --paginate "repos/{repo}/actions/artifacts?per_page=100"`), ignores
 expired ones, groups the rest by `name`, keeps the newest `--keep` of each name
-(by `created_at`, then `id`, descending) and deletes the others with
-`gh api --method DELETE repos/{repo}/actions/artifacts/{id}`. `--repo`
+(by `created_at`, then `id`, descending) and deletes the others (GitHub Actions adapter: with
+`gh api --method DELETE repos/{repo}/actions/artifacts/{id}`). `--repo`
 defaults to `GITHUB_REPOSITORY`, then `gh repo view --json nameWithOwner`.
 Prints one row per name: kept id(s), deleted count, bytes freed. Exit 0 done,
-1 a deletion failed, 2 `gh` failed to list, or usage.
+1 a deletion failed, 2 the host failed to list, or usage.
 
 ```
 ci_watch.py SHA [--workflow ci.yml] [--timeout 3600] [--interval 30] [--repo OWNER/NAME]
 ```
-Polls `gh run list --workflow WORKFLOW --commit SHA --json databaseId,workflowName,status,conclusion,event,headSha`.
+Polls the CI runs of the commit for one workflow (GitHub Actions adapter: `gh run list --workflow WORKFLOW --commit SHA --json databaseId,workflowName,status,conclusion,event,headSha`).
 Waits until at least one run of the workflow exists for SHA and every run of it
 for SHA is completed. Exit 0 all `success` (or `skipped`), 1 any other
-conclusion (prints the failed jobs from `gh run view --json jobs`), 2 after 5
-consecutive `gh` failures, 4 timeout. It never reads a pull request's check list.
+conclusion (prints the failed jobs; GitHub Actions adapter: `gh run view --json jobs`), 2 after 5
+consecutive host failures, 4 timeout. It never reads a pull request's check list.
 Post-run hooks (DS30): when the verdict is decided (exit 0 or 1), the commands in
 `.delivery/config.json` `ci_watch.post_run` (list of strings; `ci_watch.post_run_timeout_seconds`,
 default 900) run for each run, in list order, from the repository root. A command is split with
@@ -522,7 +521,7 @@ Red runs finish (DL378, replaces the DL306 default; D105, DL-97): ci_watch never
 default. On the first failed job (`failure`, `timed_out` or `cancelled`) of any run for SHA it prints the
 job at once, keeps waiting until every job of every run for SHA has completed, then prints every failed job
 with its failed steps and exits 1. `ci_watch.cancel_on_red: true` or `--cancel-on-red` cancels again
-(`gh run cancel RUN_ID` for every other run of SHA that is not completed, never other commits or branches),
+(it cancels every other run of SHA that is not completed, never other commits or branches; GitHub Actions adapter: `gh run cancel RUN_ID`),
 but only when SHA is a train head (branch matching top-level `train_branch_re`, default `^release/`) and the
 failed job or failed step matches `ci_watch.blocking_job_re` (default `setup|install|lockfile|build|checkout`,
 case-insensitive). Any other failure warns that D105 keeps the run going and waits. The push freeze is read
@@ -530,17 +529,17 @@ from the live runs, so it lifts when the runs complete or the cancelled runs end
 cancelled. `--no-cancel-on-red` never cancels.
 A run that executed no job (conclusion `skipped`, or a push run whose jobs were all skipped, "already
 tested on the pull request") is not a pass when SHA is the head of an open pull request
-(`gh api repos/{owner}/{repo}/commits/SHA/pulls`, read only when such a run is the whole answer): it keeps
+(the host's pull requests of the commit, read only when such a run is the whole answer; GitHub Actions adapter: `gh api repos/{owner}/{repo}/commits/SHA/pulls`): it keeps
 waiting ("no real run yet", exit 4 on timeout) until a run that executed jobs, the pull_request run,
 has completed. Green needs every executed run to succeed and at least one to have executed; without an
 open pull request `skipped` still counts as success.
 While it waits (`--queue-warn-seconds`, default 600) it reads the jobs of each unfinished run
-(`gh api repos/{owner}/{repo}/actions/runs/ID/jobs`) and warns **once per job** that has been
-queued longer, that the job has been queued 10+ min. GitHub-hosted label sets are not reported.
+(GitHub Actions adapter: `gh api repos/{owner}/{repo}/actions/runs/ID/jobs`) and warns **once per job** that has been
+queued longer, that the job has been queued 10+ min. Host-provided runner label sets are not reported.
 A warning never changes the exit code (D5).
 Slowest job (TC8): once every run is complete, whether it passed or not, it prints one summary
 after the verdict: per run, the wall time (first job start to last job end), the slowest job with
-its share of the wall time, and that job's two slowest steps, from `gh run view ID --json jobs`.
+its share of the wall time, and that job's two slowest steps (GitHub Actions adapter: from `gh run view ID --json jobs`).
 It is information for §13.1's split-the-dominant-job advice; it never changes the exit code,
 and when the jobs cannot be read or lack times it prints nothing extra.
 
@@ -741,7 +740,7 @@ in `.delivery/config.json` `ci.options` (`self-hosted` = Option 1, `github-hoste
 - **Result JSON**, written by `cloud_shard.py`: `schema` (1), `shard`, `context`, `os`, `sha` (all 40 characters),
   `state` (`success`, `failure`, `error`), `started`, `finished`, `commands` (`command`, `exit`, `seconds`, `tail`),
   `summary`. `error` means the shard could not run (wrong OS, wrong HEAD, bad table); it is never a pass.
-- **Commit status.** The one GitHub dependency: `POST /repos/{owner}/{repo}/statuses/{sha}` with `context` = the
+- **Commit status.** The one host dependency (GitHub Actions adapter: `POST /repos/{owner}/{repo}/statuses/{sha}`) with `context` = the
   shard's context, `state` = the result's state, `description` = the summary (140 characters). The token is read from
   the environment variable named by `ci.cloud.status_token_env`; the owner creates a statuses-only token. A status is
   posted only for the sha in the result, never for a branch name or a later head.
@@ -773,7 +772,7 @@ call `pass_records.py check|write` itself.
 ### Reading results
 
 `delivery_watch.py` counts a train green when, for the PR head, the newest result of every required check is
-`success`: each workflow of `watcher.ci_workflows` (a, b) and each cloud context from the shard table (c). A missing
+`success`: each CI workflow of `watcher.ci_workflows` (a, b) and each cloud context from the shard table (c). A missing
 result is not green. `ci_watch.py SHA --context NAME ...` waits for statuses with the same exit codes as the
 workflow watch (0, 1, 4).
 
@@ -894,7 +893,7 @@ values. The shipped `tools.json` carries real values for 8.30.1.
 
 ### U5 / U6 — runners as a setting
 
-Every workflow template's `runs-on` (the GitHub Actions adapter, `adapters/github-actions/`) reads repository variables, in this order:
+Every workflow template's runner choice (GitHub Actions adapter: `runs-on`, in `adapters/github-actions/`) reads repository variables, in this order:
 first the per-job variable `RUNNER_JOB_<JOB>` (then its earlier name `CRSP_<JOB>`), then the variable for the job's OS (`RUNNER_LINUX`, `RUNNER_WINDOWS`, `RUNNER_MACOS`; a Windows job that declares a size reads `RUNNER_WINDOWS_<SIZE>` first; then the earlier names `CRSP_RUNS_ON_*`), then the oldest variable (`CI_RUNS_ON`, `CI_RUNS_ON_WINDOWS`), then the GitHub-hosted default:
 `runs-on: ${{ fromJSON(vars.RUNNER_JOB_LINT || vars.CRSP_LINT || vars.RUNNER_LINUX || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}`
 for a job whose key is `lint`. `<JOB>` is the workflow job key uppercased with every non-alphanumeric
