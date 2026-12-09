@@ -3269,10 +3269,7 @@ def check_html(html: str, key: str, manifest: dict, registry: dict, plugin_dir: 
                                                for b in shown.values()):
                 add('R5.61', 'the status badges need a Needs you badge, and every badge a label and a value')
             valid = [t for t in mine if t.get('status') in STATUSES]
-            want = {}
-            for gkey, _label, g_shown, g_found, g_more in glance_groups(valid, decisions, ref):
-                want[dict((g, k) for g, k, _l in BADGE_COUNTS).get(gkey, 'live-24h')] = len(g_shown) + len(g_found) + g_more
-            want['to-do'] = sum(1 for t in valid if t['status'] == 'To do')
+            want = {k: n for k, _l, n in PG.counters(valid, ref, len(open_decisions(decisions)), False)}   # DS354
             for key, n in want.items():
                 got = shown.get(key)
                 if (n or key == 'needs-you') and (got is None or text_of(find(got, 'span', 'badge-value')) != str(n)):
