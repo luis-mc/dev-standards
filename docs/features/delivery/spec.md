@@ -15,8 +15,10 @@ code:
   - claude/plugins/delivery/.claude-plugin/plugin.json
   - claude/plugins/delivery/references/*.json
   - claude/plugins/delivery/references/design-gate.md
+  - claude/plugins/delivery/references/host-contract.md
   - claude/plugins/delivery/templates/shared/scripts/delivery/*.py
   - claude/plugins/delivery/templates/**
+  - claude/plugins/delivery/adapters/shell-runner/*
   - claude/plugins/delivery/templates/shared/scripts/delivery/CONTRACT.md
   - claude/plugins/delivery/tests/test_delivery_*.py
   - claude/plugins/delivery/tests/*.py
@@ -729,3 +731,7 @@ Older rows are in [history.md](history.md).
 **R5.281** — Seams of the moved scripts (DL508). The tests of `ci_rerun_first.py` replace `fetch_runs`, `fetch_jobs` and `forge.commit_status_set` instead of `gh_api` and `run`; the page-reading and `--paginate` mutants of `test_artifact_prune.py` mutate the `forge.py` copy that sits beside the mutant script. Every assertion of those tests is the same. Proof: `claude/plugins/delivery/tests/test_dl508_forge_callers.py`.
 
 **R5.290** — The forge holds the neutral reads the docs plugin's hooks use (DL509, D391 stage 3 piece C6). `forge.py` adds `ci_runs_for(sha)`, `ci_runs_latest(limit)`, `pr_commits(number)`, `prs_all(limit, cwd, timeout, prog)` and `run_head(run_id, cwd, timeout, prog)`. They answer in neutral names (`created_at`, `head_branch`, `head_sha`, `merge_sha`, `head_ref`, `merged_at`), return `None` (or raise `ForgeError` for `prs_all`) when the host cannot say, and call no model. The three copies of `forge.py` stay byte-equal. Proof: `DL509Reads` in `claude/plugins/delivery/tests/test_forge.py`.
+
+**R5.310** — A reference host with no vendor (DL525, D391 stage 3 piece I). `adapters/shell-runner/shell_runner.py` implements every operation of `references/host-contract.md` from local files: pull requests, CI runs, statuses, variables and releases are JSON files in one folder (`$SHELL_RUNNER_DIR`, default `.delivery/shell-runner`), and git gives the refs and makes the merge commit with plumbing (`merge-tree`, `commit-tree`, `update-ref`), so the host repository can be bare. `adapters/shell-runner/adapter.json` has the same keys as the GitHub one. `forge_contract.missing()` reports nothing for `ShellRunner`.
+
+**R5.311** — The shell runner is plugged in only by configuration (DL525). `shell_runner.py --make-launcher DIR` writes a small program file (`.cmd` on Windows, a Python script elsewhere); `DELIVERY_FORGE_BIN` names it. The program reads the `gh`-style arguments the scripts still send and answers in `gh`'s JSON for the commands the watcher uses (pull requests, runs, `api` reads for compare, commit status, timeline, rules and artifacts, variables, releases). A command it does not serve exits 1 with `not served`. `forge.py` is not changed. `tests/test_shell_adapter.py` runs the watcher's merge-on-green path and the release fold on a temporary git repository with it.
