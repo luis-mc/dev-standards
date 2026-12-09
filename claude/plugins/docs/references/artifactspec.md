@@ -1,7 +1,7 @@
 # ARTIFACTSPEC — Project Artifacts Specification
 
 **Status:** Normative
-**Version:** 1.38.0
+**Version:** 1.38.1
 **Applies to:** every project that keeps feature artifacts and a full-progress artifact with the `luismc-docs` plugin
 **Audience:** Claude Code sessions in those projects, and the implementers of `luismc-docs`
 **Owner:** Luis Carvalho
@@ -105,6 +105,10 @@ sections are never renumbered to close a gap. Invariants are numbered
 
 ### 0.4 What changed in 1.1.0
 
+**1.38.1 — 2026-12-09.**
+
+- R4.21: mark-deleted retires the old claude.ai Full Progress page when the progress branch is on; with it off, the refusal stays.
+
 **1.38.0 — 2026-12-09.**
 
 - `project_artifacts.py init` and `feature-new` take `--progress-branch yes|no`; new `progress-setting` writes `progress_branch.enabled` in an existing manifest. The docs-setup and full-progress-artifact-new skills ask the question (default yes). A missing key stays off. ARTIFACTSPEC R4.13 and R4.28 name the `progress` branch as the one exception; new R4.39, R4.40.
@@ -181,10 +185,6 @@ sections are never renumbered to close a gap. Invariants are numbered
 **1.24.0 — 2026-11-19.**
 
 - A `--phase` list with no dates takes its day from the occurrence of its first time nearest now, so a release begun the evening before keeps its date (R5.52). A phase far ahead of a past one warns, and two refusals name the fix.
-
-**1.23.0 — 2026-11-19.**
-
-- Full Progress is published once after a burst of record changes: a settle window (`full_progress.settle_sec`, default 60) in `pending`, `mark-published` and the end-of-turn hook, and an unchanged copy is not asked for outside the hourly fail-safe (R9.13, R9.14).
 
 Older entries are in [artifactspec.history.md](artifactspec.history.md).
 

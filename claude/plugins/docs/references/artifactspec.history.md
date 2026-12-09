@@ -2,6 +2,10 @@
 
 The oldest change-log entries of [artifactspec.md](artifactspec.md), newest first. The release fold moves them here when the doc holds more than 20 (DOCSPEC R7.7). Do not edit by hand.
 
+**1.23.0 — 2026-11-19.**
+
+- Full Progress is published once after a burst of record changes: a settle window (`full_progress.settle_sec`, default 60) in `pending`, `mark-published` and the end-of-turn hook, and an unchanged copy is not asked for outside the hourly fail-safe (R9.13, R9.14).
+
 **1.22.0 — 2026-11-19.**
 
 - Adds R9.12 (the publish copy follows the record; render wording; the three-step publish order) and R6.15 (task-add warns when a task has no release to ride).

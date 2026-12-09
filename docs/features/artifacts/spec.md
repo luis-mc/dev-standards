@@ -4,7 +4,7 @@ title: Project artifacts
 apps: [luismc-docs]
 topics: [artifacts]
 status: live
-version: 0.35.1
+version: 0.35.2
 owner: agents
 type: reference
 code:
@@ -410,6 +410,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.35.2 | 2026-12-09 | RELEASE-247 | Full Progress html and md share one counter list (Needs you, Running, Built, Waiting, On hold, To do, Live in 24 h) and one Last update clock, the last record change (R5.54a).<br>mark-deleted retires the old claude.ai Full Progress page when the progress branch is on (R4.21). | DS354, DS357 |
 | 0.35.1 | 2026-12-09 | RELEASE-245 | The docs plugin post-tool hook reads host command words from adapters/<service>/commands.json through an equal copy of adapter_commands.py (delivery R5.301). Behaviour is unchanged. | DL521 |
 | 0.35.0 | 2026-12-09 | RELEASE-243 | Setup asks whether to publish Full Progress to a progress branch (default yes) and writes progress_branch.enabled; a missing key stays off (R5.54). | DL484 |
 | 0.34.0 | 2026-12-09 | RELEASE-242 | New manifest-schema.json: required keys and defaults of the record manifest, timezone Europe/Lisbon, progress_branch defaults (R5.53). | DL500 |
@@ -429,6 +430,5 @@ Written by the release fold. Do not edit by hand.
 | 0.27.2 | 2026-11-29 | RELEASE-213 | Name the record folder as record_dir (default docs/project); drop the retired artifact page and the old plugin history line. | DS324 |
 | 0.27.1 | 2026-11-27 | RELEASE-211 | Test paths only: the tests that lived in tools/ now sit in their plugin's tests/ folder (DS307). No requirement changes. | DS307 |
 | 0.27.0 | 2026-11-27 | RELEASE-210 | mark-deferred keeps the local page path and opened flag in the git-ignored .claude/artifacts-local.json, not the manifest; the R5.9a proof names the folded cases in test_project_artifacts.py (U5, U11). Past-due Expected follows ARTIFACTSPEC R8.19 (R5.25, owner C12). The spec cites ARTIFACTSPEC for statuses, section 0, hooks, the record folder and the charset and token rules instead of restating them (D19). The session hook is scripts/hook_session_start_artifacts.py (S4); the before-command script and the CI-runs mockup are gone (U4, U10). | DS304 |
-| 0.26.0 | 2026-11-27 | RELEASE-207 | Full Progress shows live CI runs: each release row lists the PR link and the workflow runs (name, state, link, UTC start, duration or elapsed); a task row with a PR or a pushed branch shows the same compact list. pending --refresh and render store the runs as ci_runs (R5.39 to R5.41). | DS295 |
 
 Older rows are in [history.md](history.md).
