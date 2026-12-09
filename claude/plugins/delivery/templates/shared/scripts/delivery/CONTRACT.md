@@ -43,6 +43,7 @@ hook, language guard tests). tech-stack-setup and claude-setup carry no CI or de
 | `scripts/delivery/ci-scope.json` | `templates/ts/scripts/delivery/` (release PR pattern, `full_files`, `ci_files`, `docs`, `smoke`, `agent_ci`; the project edits it; deleting it opts out) | ci |
 | `scripts/delivery/agent_ci.py` | same (starts one `workflow_dispatch` CI run per agent branch head when its report has a `CODE DONE` line; that run is the agent's gate; DL-81, DS26) | ci |
 | `scripts/delivery/ci_run_times.py` | same (the last CI job: wall time and per-job queue/run times as a job summary and the artifact `ci-run-times`; report only; DL-82, DS26) | ci |
+| `scripts/delivery/test_budget.py` | same (two per-test timing files, base and head: tests and test-minutes per spec file, WARN on growth, the PR-body line `tests: N (+d), test-min: M (+d) vs main`, `--strict` hard cap unless `Test-cost:`; config `test_budget`; DL495) | ci |
 | `scripts/delivery/ci-areas.json`, `scripts/delivery/ci-timings.json` | `templates/ts/scripts/delivery/` (the area map and the shard timings; the project edits them) | ci |
 | `.github/workflows/nightly-full.yml` (ts only) | `adapters/github-actions/ts/workflows/nightly-full.yml` | ci |
 | `scripts/delivery/delivery_log.py` | same | cleanup |
