@@ -676,6 +676,13 @@
         "head_file": {"type": "string", "default": "", "description": "DL498: path of the timing file from the branch."}
       }
     },
+    "ci_report": {
+      "type": "object",
+      "description": "CI report settings (DL514). shard_ratio_max: `shard_balance.py check` fails when a sharded job's slowest shard over its mean is above this.",
+      "properties": {
+        "shard_ratio_max": {"type": "number", "minimum": 1, "default": 1.25}
+      }
+    },
     "ci_watch": {
       "type": "object",
       "description": "ci_watch.py settings (DS30). post_run: project commands run after every watched run finishes, in order, from the repository root; {run_id}, {head}, {conclusion} and {workflow} are filled in. A failing hook is logged and never changes the verdict.",
