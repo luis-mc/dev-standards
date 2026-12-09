@@ -1,13 +1,13 @@
 # Full Progress
-**dev-standards** · updated 09 Dec 2026, 15:49 UTC · generated from `docs/project/registry.json` by luismc-docs 2.45.0
+**dev-standards** · updated 09 Dec 2026, 15:50 UTC · generated from `docs/project/registry.json` by luismc-docs 2.45.0
 
 | Running | Waiting | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**3**</sub> | <sub>**1**</sub> | <sub>**11**</sub> | <sub>**1004**</sub> | <sub>**28**</sub> |
+| <sub>**2**</sub> | <sub>**1**</sub> | <sub>**2**</sub> | <sub>**1014**</sub> | <sub>**28**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
-## Releases in flight (2)
+## Releases in flight (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -17,46 +17,12 @@
 gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
-  section RELEASE-245
-  R245 ci :active, r245p0, 2026-12-09T15:44, 2026-12-09T16:05
-  R245 merge :r245p1, 2026-12-09T16:05, 2026-12-09T16:10
-  R245 install :r245p2, 2026-12-09T16:10, 2026-12-09T16:15
-  R245 Live :milestone, r245m, 2026-12-09T16:15, 0m
   section RELEASE-247
   R247 ci :active, r247p0, 2026-12-09T15:49, 2026-12-09T16:10
   R247 merge :r247p1, 2026-12-09T16:10, 2026-12-09T16:15
   R247 install :r247p2, 2026-12-09T16:15, 2026-12-09T16:20
   R247 Live :milestone, r247m, 2026-12-09T16:20, 0m
 ```
-
-### RELEASE-245 — RELEASE: D391 stage 3 rest (C rest, D, F, H, I, G)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**09 Dec ~16:15**</sub> | <sub>[PR #376](https://github.com/luis-mc/dev-standards/pull/376)</sub> | <sub>PR #376 CI rerun after scaffold fix ~20 min</sub> |
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Ci</sub> | <sub>15:44</sub> | <sub>16:05</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>16:05</sub> | <sub>16:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>16:10</sub> | <sub>16:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-
-| Task | Status | Work | Expected | PR / CI |
-|:--|:--|:--|:--|:--|
-| <sub>`DL510`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>C1 rest: delivery_watch raw gh calls to neutral</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
-| <sub>`DL511`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>C3 rest: seams to neutral shapes, then move 4 scripts</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
-| <sub>`DL521`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>D391 piece D: hook command matching from an adapter table</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
-| <sub>`DL522`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>D391 piece F: one ci_output helper for step outputs</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
-| <sub>`DL523`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>D391 piece G: spec wording neutral, host contract section</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
-| <sub>`DL524`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>D391 piece H: claude-setup path for another CI service</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
-| <sub>`DL525`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>D391 piece I: shell-runner adapter</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
-| <sub>`DL528`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Fold commit names the release, not the train ID</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
-| <sub>`DL529`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>False 'ended with no push' for background agents</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
-
-</details>
 
 ### RELEASE-247 — RELEASE: Full Progress md and html agree
 
@@ -104,13 +70,23 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (66)
+## Shipped in the last 48 hours (76)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`DL510`</sub> | <sub>C1 rest: delivery_watch raw gh calls to neutral</sub> | <sub>DL526</sub> | <sub>09 Dec 15:50</sub> |
+| <sub>`DL511`</sub> | <sub>C3 rest: seams to neutral shapes, then move 4 scripts</sub> | <sub>DL526</sub> | <sub>09 Dec 15:50</sub> |
+| <sub>`DL521`</sub> | <sub>D391 piece D: hook command matching from an adapter table</sub> | <sub>DL526</sub> | <sub>09 Dec 15:50</sub> |
+| <sub>`DL522`</sub> | <sub>D391 piece F: one ci_output helper for step outputs</sub> | <sub>DL526</sub> | <sub>09 Dec 15:50</sub> |
+| <sub>`DL523`</sub> | <sub>D391 piece G: spec wording neutral, host contract section</sub> | <sub>DL526</sub> | <sub>09 Dec 15:50</sub> |
+| <sub>`DL524`</sub> | <sub>D391 piece H: claude-setup path for another CI service</sub> | <sub>DL526</sub> | <sub>09 Dec 15:50</sub> |
+| <sub>`DL525`</sub> | <sub>D391 piece I: shell-runner adapter</sub> | <sub>DL526</sub> | <sub>09 Dec 15:50</sub> |
+| <sub>`DL526`</sub> | <sub>RELEASE: D391 stage 3 rest (C rest, D, F, H, I, G)</sub> | <sub>RELEASE-245</sub> | <sub>09 Dec 15:50</sub> |
+| <sub>`DL528`</sub> | <sub>Fold commit names the release, not the train ID</sub> | <sub>DL526</sub> | <sub>09 Dec 15:50</sub> |
+| <sub>`DL529`</sub> | <sub>False 'ended with no push' for background agents</sub> | <sub>DL526</sub> | <sub>09 Dec 15:50</sub> |
 | <sub>`DL517`</sub> | <sub>Check the timing artifact is uploaded</sub> | <sub>DL527</sub> | <sub>09 Dec 15:07</sub> |
 | <sub>`DL518`</sub> | <sub>Test-cost guidance: six lines from the peer study</sub> | <sub>DL527</sub> | <sub>09 Dec 15:07</sub> |
 | <sub>`DL519`</sub> | <sub>Template ci.yml: release runs start slow jobs at once</sub> | <sub>DL527</sub> | <sub>09 Dec 15:07</sub> |
@@ -187,7 +163,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>1</sub> | <sub>9</sub> | <sub>503</sub> | <sub>529</sub> | <sub>98%</sub> |
+| <sub>delivery-speed</sub> | <sub>0</sub> | <sub>0</sub> | <sub>513</sub> | <sub>529</sub> | <sub>100%</sub> |
 | <sub>project</sub> | <sub>3</sub> | <sub>2</sub> | <sub>340</sub> | <sub>355</sub> | <sub>98%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
