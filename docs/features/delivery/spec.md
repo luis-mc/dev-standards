@@ -21,7 +21,7 @@ code:
   - claude/plugins/delivery/tests/test_delivery_*.py
   - claude/plugins/delivery/tests/*.py
   - claude/plugins/delivery/tests/test_delivery_cloud.py
-last_verified: 2026-12-08
+last_verified: 2026-12-09
 ---
 # Delivery guard rails
 
@@ -664,3 +664,7 @@ Older rows are in [history.md](history.md).
 **R5.126** — Hooks start and check the wake (DL477). SessionStart tells the session to start `delivery_wake.py --wake --session <id>` with `run_in_background`, and starts the writer when no live lock exists. The Stop hook blocks the end of a turn with one line when a writer lock is live and this session's `wake-heartbeat-<id>` is missing or older than 90 seconds.
 
 **R5.140** — The Watcher pane runs the checks and wakes the session (DL477). `hooks/watcher-pane.tsx` runs `delivery_wake.py --root <repo root> --once` at session start and every 5 minutes, with a busy guard (a tick is skipped while one runs) and the python3-then-python fallback. After each run it runs `--read-events --session <id>`, joins the events of the cycle into one `$.prompt.submit` text (never `asUser`) that names `claim --seq <n> --session <id>`, and submits at most once per cycle. It submits nothing while an earlier submit is unanswered: a `turn.complete` or 10 minutes clears that. A missing script, missing python or failed call draws one dim line in the pane and never throws. The red colouring, the toasts and the `wake-status.log` lines are unchanged, and the events file is not drawn. The module was proven in a test mod; its checks read the source as text. Proof: `claude/plugins/delivery/tests/test_dl477_pane_wake.py`.
+
+**R5.160** — A CI job skips work on a tree already proven (DL488, D420). The jobs of the plugin-smoke, secret-scan and template-build workflows run `tools/same_tree_gate.py` after checkout. It takes `git rev-parse HEAD^{tree}` and looks at the newest successful runs of the same workflow file. It writes `passed=true` when an earlier run on the same tree completed with `success` and had a job that passed and none that failed. The later steps carry `if: steps.same.outputs.passed != 'true'`, so the job still ends green and branch protection holds. The job names do not change. It reuses the helpers of `ci_skip_check.py` and the `passed` and `reason` keys of `same_tree_pass.py`.
+
+**R5.161** — The gate fails closed (DL488). A failed, cancelled or running earlier run never counts, nor does the run itself or a run whose jobs all skipped. A different tree, a `gh` or `git` error or a missing variable gives `passed=false` and the work runs. The script always exits 0. Proof: `tools/test_same_tree_gate.py`, run by the profiles job of `spec-lint.yml`. CI behaviour on a real second run is proven only by CI.

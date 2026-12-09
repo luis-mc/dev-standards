@@ -53,6 +53,7 @@ concurrency:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   go:
@@ -71,14 +72,24 @@ jobs:
         with:
           python-version: '3.13'
 
+      # DL488 (D420): skip the work when an earlier green run of this workflow proved this tree.
+      # The job still ends green, so branch protection holds. Any doubt runs the work.
+      - name: Same tree already proven
+        id: same
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/same_tree_gate.py
+
       # The scaffold's go.mod is written by the check, so there is no
       # go-version-file to read; the version is pinned here and in that go.mod.
       - uses: actions/setup-go@v5
+        if: steps.same.outputs.passed != 'true'
         with:
           go-version: '1.23'
           cache: false
 
       - name: Scaffold the Go template and run its guard and setup checks
+        if: steps.same.outputs.passed != 'true'
         run: python tools/template_build_check.py --track go
 
   rust:
@@ -97,13 +108,23 @@ jobs:
         with:
           python-version: '3.13'
 
+      # DL488 (D420): skip the work when an earlier green run of this workflow proved this tree.
+      # The job still ends green, so branch protection holds. Any doubt runs the work.
+      - name: Same tree already proven
+        id: same
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/same_tree_gate.py
+
       # An exact version, so the check does not change under an unrelated pull
       # request. clippy is installed because the gate's lint step runs it.
       - uses: dtolnay/rust-toolchain@1.85.0
+        if: steps.same.outputs.passed != 'true'
         with:
           components: clippy
 
       - name: Scaffold the Rust template and run its guard and setup checks
+        if: steps.same.outputs.passed != 'true'
         run: python tools/template_build_check.py --track rust
 
   dotnet:
@@ -122,11 +143,21 @@ jobs:
         with:
           python-version: '3.13'
 
+      # DL488 (D420): skip the work when an earlier green run of this workflow proved this tree.
+      # The job still ends green, so branch protection holds. Any doubt runs the work.
+      - name: Same tree already proven
+        id: same
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/same_tree_gate.py
+
       # The scaffold's global.json pins the 8.0 feature band, as the starter's
       # TargetFramework (net8.0) requires.
       - uses: actions/setup-dotnet@v4
+        if: steps.same.outputs.passed != 'true'
         with:
           dotnet-version: '8.0.x'
 
       - name: Scaffold the .NET template and run its guard and setup checks
+        if: steps.same.outputs.passed != 'true'
         run: python tools/template_build_check.py --track dotnet
