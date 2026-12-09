@@ -1,52 +1,11 @@
 # Full Progress
-**dev-standards** · updated 09 Dec 2026, 18:24 UTC · generated from `docs/project/registry.json` by luismc-docs 2.45.0
+**dev-standards** · updated 09 Dec 2026, 18:27 UTC · generated from `docs/project/registry.json` by luismc-docs 2.45.0
 
-| Needs you | Running | Waiting | Built | Live | Dropped |
-|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**1**</sub> | <sub>**1**</sub> | <sub>**2**</sub> | <sub>**1014**</sub> | <sub>**28**</sub> |
+| Running | Waiting | Live | Dropped |
+|:-:|:-:|:-:|:-:|
+| <sub>**1**</sub> | <sub>**1**</sub> | <sub>**1017**</sub> | <sub>**28**</sub> |
 
-![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `DS356` RELEASE: Full Progress md and html agree
-
-## Releases in flight (1)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'doneTaskBkgColor': '#DCEFE4', 'doneTaskBorderColor': '#17784A', 'activeTaskBkgColor': '#FBEBC8', 'activeTaskBorderColor': '#B26A00', 'taskBkgColor': '#DDE6FA', 'taskBorderColor': '#2D46C8', 'taskTextColor': '#141A23', 'taskTextDarkColor': '#141A23', 'taskTextOutsideColor': '#141A23', 'taskTextLightColor': '#141A23', 'todayLineColor': '#C0352B', 'gridColor': '#D5DAE1', 'sectionBkgColor': '#3D63DD', 'altSectionBkgColor': '#9A6BE8', 'sectionBkgColor2': '#3D63DD', 'fontSize': '12px'}, 'gantt': {'barHeight': 18, 'fontSize': 12, 'sectionFontSize': 12}}}%%
-gantt
-  dateFormat YYYY-MM-DDTHH:mm
-  axisFormat %H:%M
-  section RELEASE-247
-  R247 ci :done, r247p0, 2026-12-09T15:49, 2026-12-09T16:10
-  R247 merge :done, r247p1, 2026-12-09T16:10, 2026-12-09T16:15
-  R247 install :done, r247p2, 2026-12-09T16:15, 2026-12-09T16:20
-  R247 Live :milestone, r247m, 2026-12-09T16:20, 0m
-```
-
-### RELEASE-247 — RELEASE: Full Progress md and html agree
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>**09 Dec ~16:20**</sub> | <sub>[PR #377](https://github.com/luis-mc/dev-standards/pull/377)</sub> | <sub>PR #377 CI ~20 min</sub> |
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Ci</sub> | <sub>15:49</sub> | <sub>16:10</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>16:10</sub> | <sub>16:15</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>16:15</sub> | <sub>16:20</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-
-| Task | Status | Work | Expected | PR / CI |
-|:--|:--|:--|:--|:--|
-| <sub>`DS354`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Full Progress md and html: one clock, one bucket set, same counters</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
-| <sub>`DS357`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Clear the deleted Full Progress URL from the manifest</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
-
-</details>
-
-</details>
+![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
 ## Running outside a release (1)
 
@@ -70,13 +29,16 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (76)
+## Shipped in the last 48 hours (79)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`DS354`</sub> | <sub>Full Progress md and html: one clock, one bucket set, same counters</sub> | <sub>DS356</sub> | <sub>09 Dec 18:25</sub> |
+| <sub>`DS356`</sub> | <sub>RELEASE: Full Progress md and html agree</sub> | <sub>RELEASE-247</sub> | <sub>09 Dec 18:25</sub> |
+| <sub>`DS357`</sub> | <sub>Clear the deleted Full Progress URL from the manifest</sub> | <sub>DS356</sub> | <sub>09 Dec 18:25</sub> |
 | <sub>`DL510`</sub> | <sub>C1 rest: delivery_watch raw gh calls to neutral</sub> | <sub>DL526</sub> | <sub>09 Dec 15:50</sub> |
 | <sub>`DL511`</sub> | <sub>C3 rest: seams to neutral shapes, then move 4 scripts</sub> | <sub>DL526</sub> | <sub>09 Dec 15:50</sub> |
 | <sub>`DL521`</sub> | <sub>D391 piece D: hook command matching from an adapter table</sub> | <sub>DL526</sub> | <sub>09 Dec 15:50</sub> |
@@ -164,7 +126,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>delivery-speed</sub> | <sub>0</sub> | <sub>0</sub> | <sub>513</sub> | <sub>529</sub> | <sub>100%</sub> |
-| <sub>project</sub> | <sub>3</sub> | <sub>2</sub> | <sub>340</sub> | <sub>355</sub> | <sub>98%</sub> |
+| <sub>project</sub> | <sub>2</sub> | <sub>0</sub> | <sub>343</sub> | <sub>355</sub> | <sub>99%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
 | <sub>delivery-plugin-review</sub> | <sub>0</sub> | <sub>0</sub> | <sub>16</sub> | <sub>17</sub> | <sub>100%</sub> |
