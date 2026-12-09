@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · updated 09 Dec 2026, 14:39 UTC · generated from `docs/project/registry.json` by luismc-docs 2.45.0
+**dev-standards** · updated 09 Dec 2026, 14:43 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Needs you | Running | To do | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|
@@ -18,21 +18,21 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-245
-  R245 agents :r245p0, 2026-12-09T14:40, 2026-12-09T17:00
+  R245 agents :active, r245p0, 2026-12-09T14:40, 2026-12-09T17:00
   R245 join :r245p1, 2026-12-09T17:00, 2026-12-09T17:20
   R245 ci :r245p2, 2026-12-09T17:20, 2026-12-09T17:40
   R245 merge :r245p3, 2026-12-09T17:40, 2026-12-09T17:45
   R245 install :r245p4, 2026-12-09T17:45, 2026-12-09T17:50
   R245 Live :milestone, r245m, 2026-12-09T17:50, 0m
   section RELEASE-246
-  R246 agents :r246p0, 2026-12-09T14:40, 2026-12-09T16:00
+  R246 agents :active, r246p0, 2026-12-09T14:40, 2026-12-09T16:00
   R246 join :r246p1, 2026-12-09T16:00, 2026-12-09T16:15
   R246 ci :r246p2, 2026-12-09T16:15, 2026-12-09T16:35
   R246 merge :r246p3, 2026-12-09T16:35, 2026-12-09T16:40
   R246 install :r246p4, 2026-12-09T16:40, 2026-12-09T16:45
   R246 Live :milestone, r246m, 2026-12-09T16:45, 0m
   section RELEASE-247
-  R247 agents :r247p0, 2026-12-09T14:40, 2026-12-09T15:45
+  R247 agents :active, r247p0, 2026-12-09T14:40, 2026-12-09T15:45
   R247 join :r247p1, 2026-12-09T15:45, 2026-12-09T15:55
   R247 ci :r247p2, 2026-12-09T15:55, 2026-12-09T16:10
   R247 merge :r247p3, 2026-12-09T16:10, 2026-12-09T16:15
@@ -51,7 +51,7 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>14:40</sub> | <sub>17:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>14:40</sub> | <sub>17:00</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>17:00</sub> | <sub>17:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>17:20</sub> | <sub>17:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>17:40</sub> | <sub>17:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
@@ -80,7 +80,7 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>14:40</sub> | <sub>16:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>14:40</sub> | <sub>16:00</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>16:00</sub> | <sub>16:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>16:15</sub> | <sub>16:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>16:35</sub> | <sub>16:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
@@ -111,7 +111,7 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>14:40</sub> | <sub>15:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>14:40</sub> | <sub>15:45</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>15:45</sub> | <sub>15:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>15:55</sub> | <sub>16:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>16:10</sub> | <sub>16:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
