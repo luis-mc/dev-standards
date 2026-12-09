@@ -1,4 +1,4 @@
-"""One task grouping for both Full Progress pages (R5.51). Standard library only, no model.
+"""One task grouping for both Full Progress pages (R5.52). Standard library only, no model.
 
 `group_by_release(tasks, order_by=None)` returns `(groups, rest)`. `groups` is a list of `(release row, riders)`
 for each open release, whatever its status among the open ones (Running, Waiting, To do, Needs you, On hold).

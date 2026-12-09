@@ -979,7 +979,7 @@ def release_groups(tasks: list, ref: datetime) -> list:
         row = _release_row(t, ref, tasks) if t.get('release_waits_on') else None     # R5.56
         return (0, row['exp_dt']) if row is not None else _soonest(t, ref)
     groups, rest = PG.group_by_release(
-        tasks, lambda t: (eta(t), release_number(t) or 0, _id_key(t)))     # R5.51: the one grouping both pages use
+        tasks, lambda t: (eta(t), release_number(t) or 0, _id_key(t)))     # R5.52: the one grouping both pages use
     out = [('release-%s' % (release_number(rel) or rel['id']), _release_heading(rel, ref, tasks), [rel] + riders, [])
            for rel, riders in groups]
     now = sorted([t for t in rest if t['status'] in ('Running', 'Waiting', 'To do')], key=lambda t: _soonest(t, ref))

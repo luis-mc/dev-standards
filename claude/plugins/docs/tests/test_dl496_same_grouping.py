@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for DL496 (R5.51): full-progress.md and full-progress.html group tasks the same way.
+"""Tests for DL496 (R5.52): full-progress.md and full-progress.html group tasks the same way.
 
 Run:  python -I claude/plugins/docs/tests/test_dl496_same_grouping.py
 """

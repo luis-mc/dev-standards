@@ -117,7 +117,7 @@ def build(reg, repo=None, now=None, name=None):
     def close_section():
         out.append("</details>\n")
 
-    groups, rest = PG.group_by_release(tasks)     # R5.51: the grouping the HTML page uses
+    groups, rest = PG.group_by_release(tasks)     # R5.52: the grouping the HTML page uses
     riders = {rel["id"]: rs for rel, rs in groups}
     c = Counter(x.get("status") for x in tasks)
     label = name or (repo.split("/")[-1] if repo else reg.get("project") or "project")
