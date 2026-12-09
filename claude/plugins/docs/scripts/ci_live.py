@@ -1,18 +1,17 @@
 #!/usr/bin/env python3
 """ci_live: live CI runs for open releases and tasks in Full Progress (DS295, R5.39 to R5.41).
 
-`refresh(tasks, runner, now_iso)` asks gh for the workflow runs of a pull request's head commit, of its merge commit
+`refresh(tasks, adapter, now_iso)` asks the host (through forge.py) for the workflow runs of a pull request's head commit, of its merge commit
 and of a release tag, and stores them on the task as `ci_runs`. The render reads only what is stored. A missing gh,
-no network or any error keeps the runs stored last. Tests pass a `runner`; `CLAUDE_ARTIFACTS_NO_GH=1` skips the fetch.
+no network or any error keeps the runs stored last. Tests pass an `adapter` with the neutral functions of forge.py; `CLAUDE_ARTIFACTS_NO_GH=1` skips the fetch.
 Standard library only.
 """
-import json
 import os
 import re
-import subprocess
 from datetime import datetime, timezone
 
-RUN_FIELDS = 'name,status,conclusion,url,createdAt,updatedAt,headBranch,event'
+import forge  # the neutral host operations (DL509); a test passes its own adapter
+
 CLOSED = ('Live', 'Dropped')
 STATES = ('queued', 'running', 'passed', 'failed', 'cancelled')
 FAILED = ('failure', 'timed_out', 'startup_failure', 'action_required')
@@ -22,26 +21,8 @@ def skipped() -> bool:
     return os.environ.get('CLAUDE_ARTIFACTS_NO_GH') == '1'
 
 
-def default_runner(args):
-    """(returncode, stdout) of `gh <args>`; (1, '') when gh is missing or slow."""
-    try:
-        r = subprocess.run(['gh'] + list(args), capture_output=True, text=True, timeout=40)
-    except (OSError, subprocess.TimeoutExpired):
-        return 1, ''
-    return r.returncode, r.stdout
-
-
-def _json(runner, args):
-    """Parsed JSON of a gh call, or None on any failure."""
-    try:
-        rc, out = runner(args)
-        return json.loads(out) if rc == 0 and out and out.strip() else None
-    except Exception:
-        return None
-
-
 def state_of(status, conclusion) -> str:
-    """queued / running / passed / failed / cancelled from gh's status and conclusion."""
+    """queued / running / passed / failed / cancelled from the host's status and conclusion."""
     if status == 'completed':
         if conclusion == 'cancelled':
             return 'cancelled'
@@ -50,29 +31,36 @@ def state_of(status, conclusion) -> str:
 
 
 def parse_runs(data, kind) -> list:
-    """The stored form of a `gh run list --json` array; a malformed item is dropped."""
+    """The stored form of the neutral run rows (forge.ci_runs_for); a malformed item is dropped."""
     out = []
     for r in data if isinstance(data, list) else []:
         if not isinstance(r, dict) or not r.get('name') or not r.get('url'):
             continue
         out.append({'name': str(r['name']), 'state': state_of(r.get('status'), r.get('conclusion')), 'url': str(r['url']),
-                    'created': str(r.get('createdAt') or ''), 'updated': str(r.get('updatedAt') or ''),
-                    'branch': str(r.get('headBranch') or ''), 'event': str(r.get('event') or ''), 'kind': kind})
+                    'created': str(r.get('created_at') or ''), 'updated': str(r.get('updated_at') or ''),
+                    'branch': str(r.get('head_branch') or ''), 'event': str(r.get('event') or ''), 'kind': kind})
     return out
 
 
-def runs_for(runner, sha, kind) -> list:
-    data = _json(runner, ['run', 'list', '--commit', sha, '--json', RUN_FIELDS])
+def _ask(call, *args):
+    """What the adapter gives, or None on any failure."""
+    try:
+        return call(*args)
+    except Exception:
+        return None
+
+
+def runs_for(adapter, sha, kind) -> list:
+    data = _ask(adapter.ci_runs_for, sha)
     return None if data is None else parse_runs(data, kind)
 
 
-def pr_commits(runner, number):
-    """(head sha, merge commit sha or '') of a pull request, or None when gh cannot say."""
-    data = _json(runner, ['pr', 'view', str(number), '--json', 'headRefOid,mergeCommit'])
-    if not isinstance(data, dict) or not data.get('headRefOid'):
+def pr_commits(adapter, number):
+    """(head sha, merge commit sha or '') of a pull request, or None when the host cannot say."""
+    got = _ask(adapter.pr_commits, number)
+    if not isinstance(got, dict) or not got.get('head_sha'):
         return None
-    merge = data.get('mergeCommit')
-    return data['headRefOid'], (merge.get('oid') or '') if isinstance(merge, dict) else ''
+    return got['head_sha'], got.get('merge_sha') or ''
 
 
 def wants_runs(task) -> bool:
@@ -83,12 +71,12 @@ def tag_of(task) -> str:
     return str(task.get('tag') or task.get('version_tag') or '')
 
 
-def refresh(tasks, runner=None, now_iso='') -> int:
+def refresh(tasks, adapter=None, now_iso='') -> int:
     """Store `ci_runs` on every open task that has a pull request, a release tag or a pushed `<id>-*` branch.
     Returns how many tasks were updated. A task whose fetch failed keeps what it had."""
     if skipped():
         return 0
-    runner = runner or default_runner
+    adapter = adapter or forge
     open_tasks = [t for t in tasks if wants_runs(t)]
     if not open_tasks:
         return 0
@@ -96,7 +84,7 @@ def refresh(tasks, runner=None, now_iso='') -> int:
 
     def all_runs():
         if 'v' not in recent:
-            data = _json(runner, ['run', 'list', '--limit', '100', '--json', RUN_FIELDS])
+            data = _ask(adapter.ci_runs_latest, 100)
             recent['v'] = parse_runs(data, 'branch') if data is not None else None
         return recent['v']
 
@@ -106,9 +94,9 @@ def refresh(tasks, runner=None, now_iso='') -> int:
         pr = t.get('pr') if isinstance(t.get('pr'), int) else None
         if pr:
             if pr not in by_pr:
-                got = pr_commits(runner, pr)
-                by_pr[pr] = None if got is None else (runs_for(runner, got[0], 'pr'),
-                                                      runs_for(runner, got[1], 'merge') if got[1] else [])
+                got = pr_commits(adapter, pr)
+                by_pr[pr] = None if got is None else (runs_for(adapter, got[0], 'pr'),
+                                                      runs_for(adapter, got[1], 'merge') if got[1] else [])
             if by_pr[pr] and by_pr[pr][0] is not None:
                 runs += by_pr[pr][0] + (by_pr[pr][1] or [])
                 ok = True
