@@ -21,7 +21,7 @@ code:
   - claude/plugins/delivery/tests/test_delivery_*.py
   - claude/plugins/delivery/tests/*.py
   - claude/plugins/delivery/tests/test_delivery_cloud.py
-last_verified: 2026-12-08
+last_verified: 2026-12-09
 ---
 # Delivery guard rails
 
@@ -664,3 +664,9 @@ Older rows are in [history.md](history.md).
 **R5.126** — Hooks start and check the wake (DL477). SessionStart tells the session to start `delivery_wake.py --wake --session <id>` with `run_in_background`, and starts the writer when no live lock exists. The Stop hook blocks the end of a turn with one line when a writer lock is live and this session's `wake-heartbeat-<id>` is missing or older than 90 seconds.
 
 **R5.140** — The Watcher pane runs the checks and wakes the session (DL477). `hooks/watcher-pane.tsx` runs `delivery_wake.py --root <repo root> --once` at session start and every 5 minutes, with a busy guard (a tick is skipped while one runs) and the python3-then-python fallback. After each run it runs `--read-events --session <id>`, joins the events of the cycle into one `$.prompt.submit` text (never `asUser`) that names `claim --seq <n> --session <id>`, and submits at most once per cycle. It submits nothing while an earlier submit is unanswered: a `turn.complete` or 10 minutes clears that. A missing script, missing python or failed call draws one dim line in the pane and never throws. The red colouring, the toasts and the `wake-status.log` lines are unchanged, and the events file is not drawn. The module was proven in a test mod; its checks read the source as text. Proof: `claude/plugins/delivery/tests/test_dl477_pane_wake.py`.
+
+**R5.170** — The host contract (DL490). `references/host-contract.md` lists the operations a pull request host must offer and the neutral fields they return (`head_sha`, `conclusion`, never the host's own JSON names). Scope is hosts with pull requests. The contract is a Python class; the GitHub adapter is `GitHubForge` in `scripts/forge.py`, which keeps the `gh` command line. Data a host does not give is `None`. `scripts/forge_contract.py` lists the operations, and `tests/test_host_contract.py` checks that the adapter covers every one. No script calls the operations yet; callers still use `forge.run` and `forge.json`.
+
+**R5.171** — Three equal copies of `forge.py` (DL490). The plugin copy, the project copy in `templates/shared/scripts/delivery/` and the docs plugin copy in `claude/plugins/docs/scripts/` are byte-equal. A test fails when they differ.
+
+**R5.172** — The adapter descriptor and `ci.service` (DL490). `adapters/<service>/adapter.json` holds the static facts of one CI service (`workflow_dir`, `ci_file`, `output_env`, `summary_env`, `pr_ref`, `merge_subject_re`, `required_check_source`). The config key `ci.service` names the adapter and declares the default `github-actions`. No script reads the descriptor yet.
