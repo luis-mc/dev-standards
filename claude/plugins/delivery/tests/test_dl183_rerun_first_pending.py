@@ -81,12 +81,15 @@ class WorkflowText(unittest.TestCase):
 
 class ScriptStatus(unittest.TestCase):
     def test_set_status_posts_the_context(self):
-        with mock.patch.object(R, "run") as run:
+        # DL508: the status goes through the neutral forge function; its arguments carry the same facts.
+        with mock.patch.object(R.forge, "commit_status_set") as post:
             R.post_status("acme/widget", SHA, "success", "held jobs passed", "http://x/1")
-        cmd = run.call_args[0][0]
-        self.assertIn(f"repos/acme/widget/statuses/{SHA}", cmd)
-        self.assertIn("context=rerun-first/held", cmd)
-        self.assertIn("state=success", cmd)
+        args = post.call_args[0]
+        self.assertEqual(args[0], "acme/widget")
+        self.assertEqual(args[1], SHA)
+        self.assertEqual(args[2], "success")
+        self.assertEqual(args[3], "rerun-first/held")
+        self.assertEqual(args[5], "http://x/1")
 
     def test_bad_state_is_refused(self):
         with self.assertRaises(R.Undecided):

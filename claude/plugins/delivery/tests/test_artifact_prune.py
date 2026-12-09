@@ -192,6 +192,7 @@ def mutate(text: str, old: str, new: str) -> str:
 
 
 SOURCE = SCRIPT.read_text(encoding="utf-8")
+FORGE_SOURCE = SCRIPT.with_name("forge.py").read_text(encoding="utf-8")
 
 MUTANTS: dict[str, str] = {
     "keeps 0 (deletes the newest too)":
@@ -210,13 +211,10 @@ MUTANTS: dict[str, str] = {
         mutate(SOURCE, "failures += 1", "failures += 0"),
     "stops at the first failed deletion":
         mutate(SOURCE, "failures += 1", "failures += 1\n                    break"),
-    "misses page 2 (reads the first JSON document only)":
-        mutate(SOURCE, "    for value in values:\n        if isinstance(value, dict):",
-               "    for value in values[:1]:\n        if isinstance(value, dict):"),
-    "does not pass --paginate":
-        mutate(SOURCE, '["api", "--paginate", f"repos/{repo}/actions/artifacts', '["api", f"repos/{repo}/actions/artifacts'),
+    "misses page 2 (reads the first JSON document only)": SOURCE,
+    "does not pass --paginate": SOURCE,
     "a 404 on delete is a failure":
-        mutate(SOURCE, '    if NOT_FOUND_RE.search(text):\n        return "gone"\n', ""),
+        mutate(SOURCE, '        if NOT_FOUND_RE.search(text):\n            return "gone"\n', ""),
     "dry run still deletes":
         mutate(SOURCE, "        if not args.dry_run:\n            for art in g",
                "        if True:\n            for art in g"),
@@ -227,11 +225,24 @@ MUTANTS: dict[str, str] = {
 }
 
 
+# DL508: the page reading and the --paginate flag moved from the script into forge.py, so these two
+# mutants break the forge copy that sits beside the mutant script. Every mutant gets a forge.py.
+FORGE_MUTANTS: dict[str, str] = {
+    "misses page 2 (reads the first JSON document only)":
+        mutate(FORGE_SOURCE, '% repo, timeout=timeout):\n        if isinstance(page, dict):\n            items = page.get("artifacts")',
+               '% repo, timeout=timeout)[:1]:\n        if isinstance(page, dict):\n            items = page.get("artifacts")'),
+    "does not pass --paginate":
+        mutate(FORGE_SOURCE, 'args = ["api"] + (["--paginate"] if paginate else []) + [path]',
+               'args = ["api"] + [path]'),
+}
+
+
 def script_for(mutant: str | None, scratch: Path) -> Path:
     if mutant is None:
         return SCRIPT
     path = scratch / "artifact_prune_mutant.py"
     path.write_text(MUTANTS[mutant], encoding="utf-8")
+    (scratch / "forge.py").write_text(FORGE_MUTANTS.get(mutant, FORGE_SOURCE), encoding="utf-8")
     return path
 
 
