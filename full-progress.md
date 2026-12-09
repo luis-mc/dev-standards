@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · updated 09 Dec 2026, 16:14 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 09 Dec 2026, 16:16 UTC · generated from `docs/project/registry.json` by luismc-docs 2.45.0
 
 | Running | Waiting | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|
@@ -19,8 +19,8 @@ gantt
   axisFormat %H:%M
   section RELEASE-247
   R247 ci :done, r247p0, 2026-12-09T15:49, 2026-12-09T16:10
-  R247 merge :active, r247p1, 2026-12-09T16:10, 2026-12-09T16:15
-  R247 install :r247p2, 2026-12-09T16:15, 2026-12-09T16:20
+  R247 merge :done, r247p1, 2026-12-09T16:10, 2026-12-09T16:15
+  R247 install :active, r247p2, 2026-12-09T16:15, 2026-12-09T16:20
   R247 Live :milestone, r247m, 2026-12-09T16:20, 0m
 ```
 
@@ -36,8 +36,8 @@ gantt
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
 | <sub>Ci</sub> | <sub>15:49</sub> | <sub>16:10</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>16:10</sub> | <sub>16:15</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>16:15</sub> | <sub>16:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>16:10</sub> | <sub>16:15</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>16:15</sub> | <sub>16:20</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
