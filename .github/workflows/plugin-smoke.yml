@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   smoke:
@@ -22,10 +23,20 @@ jobs:
         with:
           python-version: '3.12'
 
+      # DL488 (D420): skip the work when an earlier green run of this workflow proved this tree.
+      # The job still ends green, so branch protection holds. Any doubt runs the work.
+      - name: Same tree already proven
+        id: same
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/same_tree_gate.py
+
       - name: Smoke every plugin
+        if: steps.same.outputs.passed != 'true'
         run: python tools/plugin_smoke.py
 
       - uses: actions/setup-node@v4
+        if: steps.same.outputs.passed != 'true'
         with:
           node-version: '22'
 
@@ -34,6 +45,7 @@ jobs:
       # (TS5097 and missing node types) on its hooks/ and tests/ files, which this step
       # does not fix. Add --strict to it once those warnings are gone.
       - name: Validate the marketplace and every plugin
+        if: steps.same.outputs.passed != 'true'
         env:
           CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1'
         run: |

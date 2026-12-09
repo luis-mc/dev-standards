@@ -48,6 +48,7 @@
     {"name": "questions-stop", "full": "python claude/plugins/project-setup/tests/test_questions_stop.py", "cases": ""},
     {"name": "setup-pattern", "full": "python claude/plugins/project-setup/tests/test_setup_pattern.py", "cases": ""},
     {"name": "plugin-smoke", "full": "python tools/test_plugin_smoke.py", "cases": ""},
+    {"name": "same-tree-gate", "full": "python tools/test_same_tree_gate.py", "cases": ""},
     {"name": "model-profiles", "full": "python claude/plugins/project-setup/tests/test_model_profiles.py", "cases": ""},
     {"name": "preflight", "full": "python claude/plugins/project-setup/tests/test_preflight.py", "cases": ""},
     {"name": "rule-tags", "full": "python claude/plugins/delivery/tests/test_rule_tags.py", "cases": ""},
