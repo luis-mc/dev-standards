@@ -4,7 +4,7 @@ title: Project setup (luismc-project-setup)
 apps: [luismc-project-setup]
 topics: [stack, auth, delivery, models, testing, ci]
 status: live
-version: 0.23.0
+version: 0.24.0
 owner: agents
 type: reference
 code:
@@ -221,6 +221,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.24.0 | 2026-12-09 | RELEASE-245 | claude-setup gets an other-CI-service branch: references/ci-checks.md and the --service other install (R5.30). | DL524 |
 | 0.23.0 | 2026-12-09 | RELEASE-243 | Setup asks whether to publish Full Progress to a progress branch (default yes) and writes progress_branch.enabled; a missing key stays off (R5.54). | DL484 |
 | 0.22.4 | 2026-12-08 | RELEASE-233 | The model profiles list the new delivery questions skill (mechanical). | DL475 |
 | 0.22.3 | 2026-12-08 | RELEASE-228 | statusline.sh: shows the short watcher status (wake-status-short.txt) when it exists. | DL462 |
@@ -240,6 +241,5 @@ Written by the release fold. Do not edit by hand.
 | 0.14.3 | 2026-11-25 | RELEASE-175 | The tooling README no longer describes the runner_plan script. Plugin file claude/plugins/project-setup/.claude-plugin/plugin.json. | DS246 |
 | 0.14.2 | 2026-11-24 | RELEASE-172 | The shipped delivery guide says release instead of train. Plugin: claude/plugins/project-setup/.claude-plugin/plugin.json. | MP11 |
 | 0.14.1 | 2026-11-24 | RELEASE-171 | Mechanical skills move to the haiku model profile; claude-setup asks overwrite, merge or keep for a differing rules file and copies the delivery guide. Plugin: claude/plugins/project-setup/.claude-plugin/plugin.json. | MP10 |
-| 0.14.0 | 2026-11-24 | RELEASE-169 | claude-setup template: model sonnet, auto-compact window 150000; rule files at project level only; Token cost note. Touches claude/plugins/project-setup/.claude-plugin/plugin.json. | MP8 |
 
 Older rows are in [history.md](history.md).

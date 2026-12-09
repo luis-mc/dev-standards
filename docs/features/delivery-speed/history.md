@@ -4,6 +4,7 @@ The oldest rows of the Versions table of [spec.md](spec.md), newest first. The r
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.15.2 | 2026-11-25 | RELEASE-181 | The gate skips every step when the same git tree already passed (delivery R13.36). | DP9 |
 | 0.15.1 | 2026-11-25 | RELEASE-175 | ci_watch no longer reads the pool container cap from Docker; the cap text is unknown. Changes claude/plugins/delivery/.claude-plugin/plugin.json.<br>R5.6, R5.9 and R5.10 no longer cite the removed runner test file. | DS245, DS246 |
 | 0.15.0 | 2026-11-24 | RELEASE-167 | rerun_tests.py accepts the runner cypress: failed spec files are rerun with one --spec list (delivery R5.68). | DL410 |
 | 0.14.3 | 2026-11-22 | RELEASE-165 | Workflow templates read the per-job variable CRSP_<JOB> first (DL399). | DL399 |

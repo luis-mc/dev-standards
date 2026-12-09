@@ -4,7 +4,7 @@ title: Documentation standard plugin (luismc-docs)
 apps: [luismc-docs]
 topics: [docs, hooks]
 status: live
-version: 1.23.1
+version: 1.23.2
 owner: agents
 type: reference
 code:
@@ -216,6 +216,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 1.23.2 | 2026-12-09 | RELEASE-245 | The docs plugin post-tool hook reads host command words from adapters/<service>/commands.json through an equal copy of adapter_commands.py (delivery R5.301). Behaviour is unchanged. | DL521 |
 | 1.23.1 | 2026-12-09 | T-2026-12-09-06 | The docs hooks ci_live, session start and post tool use read the host through the neutral forge functions (R5.30). | DL509 |
 | 1.23.0 | 2026-12-09 | RELEASE-242 | New docs-config-schema.json: defaults of docs.json, artifacts.json and the change-note config, kept equal to the code by a test (R5.29). | DL500 |
 | 1.22.2 | 2026-12-09 | RELEASE-240 | The plugin carries a copy of forge.py, kept equal to the delivery plugin's copy by a test. No script uses it yet.<br>The Full Progress publisher hook writes the progress branch once the record has settled (see features/artifacts R5.51).<br>The docs plugin groups tasks for both Full Progress pages with one shared function (progress_groups.py); see artifacts R5.51. | DL490, DL491, DL496 |
@@ -235,6 +236,5 @@ Written by the release fold. Do not edit by hand.
 | 1.18.0 | 2026-11-27 | RELEASE-208 | Fonts in every page the docs plugin renders are 90% of the DL239 sizes; the root now carries the scale, so rem sizes shrink too (R5.18). | DS289 |
 | 1.17.1 | 2026-11-26 | RELEASE-203 | The artifacts spec gains R5.41a and R5.42c: a Running or Waiting release has phases or a --no-phases reason. | DS278 |
 | 1.17.0 | 2026-11-26 | RELEASE-202 | R5.27: fold --release folds only the notes of that release's tasks; --all folds every note (DL-128). | DS274 |
-| 1.16.2 | 2026-11-26 | RELEASE-199 | The lifecycle schema and template allow `inputs` on each target and a `no_target` list (DL-125). | DS269 |
 
 Older rows are in [history.md](history.md).

@@ -1,7 +1,7 @@
 {
   "name": "luismc-project-setup",
   "description": "Set up a project: pick a tech stack and generate a repository to STACKSPEC, add auth to AUTHSPEC, and apply an opinionated Claude Code config. Two skills also audit a repo.",
-  "version": "1.28.0",
+  "version": "1.29.0",
   "author": {
     "name": "Luis Carvalho",
     "url": "https://github.com/luis-mc"

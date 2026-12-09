@@ -4,6 +4,7 @@ The oldest rows of the Versions table of [spec.md](spec.md), newest first. The r
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.25.3 | 2026-11-27 | RELEASE-209 | The description under a page's title fills the header width instead of wrapping at 46em. | DS291 |
 | 0.25.2 | 2026-11-27 | RELEASE-208 | Full Progress and feature pages use 90% of the previous font sizes (docs R5.18). | DS289 |
 | 0.25.1 | 2026-11-27 | RELEASE-206 | open_local also skips when CLAUDE_ARTIFACTS_NO_OPEN is set; the artifact tests set it, so local test runs no longer open browser tabs (R5.9a). | DS283 |
 | 0.25.0 | 2026-11-26 | RELEASE-203 | A Running or Waiting release must have phases or a --no-phases reason; a release with no phases is an outline diamond marked no phases (R5.37, R5.38). | DS278 |
