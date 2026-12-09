@@ -1,13 +1,13 @@
 # Full Progress
-**dev-standards** · updated 09 Dec 2026, 00:16 UTC · generated from `docs/project/registry.json` by luismc-docs 2.42.1
+**dev-standards** · updated 09 Dec 2026, 00:27 UTC · generated from `docs/project/registry.json` by luismc-docs 2.42.1
 
-| Running | Waiting | To do | Built | Live | Dropped |
-|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**2**</sub> | <sub>**1**</sub> | <sub>**2**</sub> | <sub>**2**</sub> | <sub>**970**</sub> | <sub>**28**</sub> |
+| Waiting | To do | Built | Live | Dropped |
+|:-:|:-:|:-:|:-:|:-:|
+| <sub>**1**</sub> | <sub>**6**</sub> | <sub>**3**</sub> | <sub>**972**</sub> | <sub>**28**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
-## Releases in flight (2)
+## Releases in flight (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -17,45 +17,11 @@
 gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
-  section RELEASE-239
-  R239 ci :active, r239p0, 2026-12-09T00:10, 2026-12-09T00:40
-  R239 merge :r239p1, 2026-12-09T00:40, 2026-12-09T00:45
-  R239 Live :milestone, r239m, 2026-12-09T00:45, 0m
   section RELEASE-240
-  R240 agents :active, r240p0, 2026-12-09T00:15, 2026-12-09T00:50
-  R240 join :r240p1, 2026-12-09T00:50, 2026-12-09T00:55
-  R240 ci :r240p2, 2026-12-09T00:55, 2026-12-09T01:25
-  R240 merge :r240p3, 2026-12-09T01:25, 2026-12-09T01:30
-  R240 Live :milestone, r240m, 2026-12-09T01:30, 0m
+  R240 ci :active, r240p0, 2026-12-09T00:27, 2026-12-09T00:57
+  R240 merge :r240p1, 2026-12-09T00:57, 2026-12-09T01:02
+  R240 Live :milestone, r240m, 2026-12-09T01:02, 0m
 ```
-
-### RELEASE-239 — same-tree gate for CI jobs (D420)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**09 Dec ~00:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>CI 30 min from the 00:10 PR, then the watcher merge</sub> |
-
-| CI workflow | State | Started | Time | Run |
-|:--|:--|:-:|--:|:-:|
-| <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>00:09 UTC</sub> | <sub>0m 22s</sub> | <sub>[secret-scan run 48193476181 · pull request on DL487-integration](https://github.com/luis-mc/dev-standards/actions/runs/48193476181 "secret-scan run 48193476181 · pull request on DL487-integration")</sub> |
-| <sub>spec-lint</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>00:09 UTC</sub> | <sub>6m 31s</sub> | <sub>[spec-lint run 48193476205 · pull request on DL487-integration](https://github.com/luis-mc/dev-standards/actions/runs/48193476205 "spec-lint run 48193476205 · pull request on DL487-integration")</sub> |
-| <sub>template-build</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>00:09 UTC</sub> | <sub>1m 18s</sub> | <sub>[template-build run 48193476124 · pull request on DL487-integration](https://github.com/luis-mc/dev-standards/actions/runs/48193476124 "template-build run 48193476124 · pull request on DL487-integration")</sub> |
-
-<sub>CI as of 09 Dec 00:16 UTC · CI 3 workflows: 3 passed</sub>
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Ci</sub> | <sub>00:10</sub> | <sub>00:40</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>00:40</sub> | <sub>00:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-
-| Task | Status | Work | Expected | PR / CI |
-|:--|:--|:--|:--|:--|
-| <sub>`DL488`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Same-tree gate for plugin-smoke, secret-scan, template-build (D420)</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
-
-</details>
 
 ### RELEASE-240 — CI host contract, stage 3 first pieces (D391)
 
@@ -64,19 +30,18 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**09 Dec ~01:30**</sub> | <sub>own run (not opened yet)</sub> | <sub>agent 35 min from 00:15, CI 30 min after the join</sub> |
+| <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**09 Dec ~01:02**</sub> | <sub>[PR #357](https://github.com/luis-mc/dev-standards/pull/357)</sub> | <sub>CI 30 min from the 00:27 PR, then the watcher merge</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>00:15</sub> | <sub>00:50</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>00:50</sub> | <sub>00:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>00:55</sub> | <sub>01:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>01:25</sub> | <sub>01:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>00:27</sub> | <sub>00:57</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>00:57</sub> | <sub>01:02</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`DL490`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Host contract, neutral forge functions, adapter descriptor (D391 A,B,E)</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
-| <sub>`DL491`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Progress branch refreshes on every record change</sub> | <sub>09 Dec ~00:50</sub> | <sub>—</sub> |
+| <sub>`DL491`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Progress branch refreshes on every record change</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
+| <sub>`DL496`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Progress md and html show the same tasks</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
 
 </details>
 
@@ -89,11 +54,11 @@ gantt
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`DL487`</sub> | <sub>RELEASE-239: same-tree gate for CI jobs (D420)</sub> | <sub>09 Dec ~00:45</sub> | <sub>CI 30 min from the 00:10 PR, then the watcher merge</sub> |
+| <sub>`DL489`</sub> | <sub>RELEASE-240: CI host contract, stage 3 first pieces (D391)</sub> | <sub>09 Dec ~01:02</sub> | <sub>CI 30 min from the 00:27 PR, then the watcher merge</sub> |
 
 </details>
 
-## To do (2)
+## To do (6)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -101,17 +66,23 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`DL484`</sub> | <sub>Progress branch on by default, asked in plugin setup (D433)</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`DL492`</sub> | <sub>RELEASE-241: fewer and cheaper tests guidance</sub> | <sub>09 Dec ~02:50</sub> | <sub>starts after RELEASE-240 merges about 01:30; agents 40 min, CI 30 min</sub> |
+| <sub>`DL493`</sub> | <sub>Test-cost guidance: rule and reference for fewer, cheaper tests</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`DL494`</sub> | <sub>Test-cost lint: cross-product tests, time waits, tier timeouts</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`DL495`</sub> | <sub>Test budget from timing artifacts and PR test line</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`DS346`</sub> | <sub>Study: design-system parts proposed by a project</sub> | <sub>09 Dec ~06:00</sub> | <sub>decided D419; after DS347</sub> |
 
 </details>
 
-## Shipped in the last 48 hours (32)
+## Shipped in the last 48 hours (34)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`DL487`</sub> | <sub>RELEASE-239: same-tree gate for CI jobs (D420)</sub> | <sub>RELEASE-239</sub> | <sub>09 Dec 00:17</sub> |
+| <sub>`DL488`</sub> | <sub>Same-tree gate for plugin-smoke, secret-scan, template-build (D420)</sub> | <sub>DL487</sub> | <sub>09 Dec 00:17</sub> |
 | <sub>`DS347`</sub> | <sub>CI-tool neutral core with a GitHub Actions adapter (D391)</sub> | <sub>—</sub> | <sub>09 Dec 00:10</sub> |
 | <sub>`DL477`</sub> | <sub>Wake split: one writer per repo, per-session event reads</sub> | <sub>DL486</sub> | <sub>09 Dec 00:09</sub> |
 | <sub>`DL486`</sub> | <sub>RELEASE-238: wake split, one writer per repo</sub> | <sub>RELEASE-238</sub> | <sub>09 Dec 00:09</sub> |
@@ -147,14 +118,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1005)
+## All tasks by feature (1010)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>4</sub> | <sub>2</sub> | <sub>469</sub> | <sub>491</sub> | <sub>98%</sub> |
+| <sub>delivery-speed</sub> | <sub>6</sub> | <sub>3</sub> | <sub>471</sub> | <sub>496</sub> | <sub>98%</sub> |
 | <sub>project</sub> | <sub>1</sub> | <sub>0</sub> | <sub>340</sub> | <sub>351</sub> | <sub>99%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
