@@ -2022,10 +2022,6 @@ HAPPEN_LIVE_RELEASES = 3        # R5.62: last Live releases
 BADGE_RELEASES_MAX = 4          # R5.61: active-release badges
 NAME_MAX, NAMES_MAX = 50, 3     # R5.62: one failed job name, and how many names a bullet lists
 HAPPEN_NONE = 'No release is active.'
-BADGE_COUNTS = (('you', 'needs-you', 'Needs you'), ('running', 'running', 'Running'), ('built', 'built', 'Built'),
-                ('waiting', 'waiting', 'Waiting'))
-
-
 def _pr_number(task, train):
     """The carrier PR of a release: its own `pr` (a number or `#N`), else the train's."""
     for value in (task.get('pr'), (train or {}).get('pr')):
@@ -2219,19 +2215,10 @@ def status_badges(tasks: list, decisions, ledger: dict, ci_runs, ref: datetime, 
     """R5.61: the badge row of Full Progress: counts by status, the active releases with their Live ETA, the carrier
     PRs, the CI runs, the agents running and the last Live release. A needs-you or failing badge is marked."""
     trains, agents = (ledger or {}).get('trains') or {}, (ledger or {}).get('agents') or []
-    counts = {}
-    for gkey, _label, shown, found, more in glance_groups(tasks, decisions, ref):
-        counts[gkey] = len(shown) + len(found) + more
+    # DS354: the one counter list both Full Progress pages call (progress_groups.counters).
     out = []
-    for gkey, key, label in BADGE_COUNTS:
-        n = counts.get(gkey, 0)
-        if gkey == 'you' or n:
-            out.append(_badge(key, label, n, 'badge-alert' if gkey == 'you' and n else ''))
-    todo = sum(1 for t in tasks if t['status'] == 'To do')
-    if todo:
-        out.append(_badge('to-do', 'To do', todo))
-    if counts.get('live'):
-        out.append(_badge('live-24h', 'Live in 24 h', counts['live']))
+    for key, label, n in PG.counters(tasks, ref, len(open_decisions(decisions))):
+        out.append(_badge(key, label, n, 'badge-alert' if key == 'needs-you' and n else ''))
     opens = sorted(open_releases(tasks), key=lambda t: (_release_number_key(t), _id_key(t)))
     for rel in opens[:BADGE_RELEASES_MAX]:
         out.append(_badge('release', 'Active release', _release_heading(rel, ref, tasks)))
@@ -3282,10 +3269,7 @@ def check_html(html: str, key: str, manifest: dict, registry: dict, plugin_dir: 
                                                for b in shown.values()):
                 add('R5.61', 'the status badges need a Needs you badge, and every badge a label and a value')
             valid = [t for t in mine if t.get('status') in STATUSES]
-            want = {}
-            for gkey, _label, g_shown, g_found, g_more in glance_groups(valid, decisions, ref):
-                want[dict((g, k) for g, k, _l in BADGE_COUNTS).get(gkey, 'live-24h')] = len(g_shown) + len(g_found) + g_more
-            want['to-do'] = sum(1 for t in valid if t['status'] == 'To do')
+            want = {k: n for k, _l, n in PG.counters(valid, ref, len(open_decisions(decisions)), False)}   # DS354
             for key, n in want.items():
                 got = shown.get(key)
                 if (n or key == 'needs-you') and (got is None or text_of(find(got, 'span', 'badge-value')) != str(n)):
