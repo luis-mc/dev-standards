@@ -255,6 +255,22 @@ def publisher_paths_are_resolved_against_the_repo_root():
     assert "$.fs.stat('docs/docs.json')" not in ts
 
 
+@case
+def publisher_settles_then_writes_the_branch_while_the_session_is_open():
+    # DL491 R5.71: settle timer, busy guard, unchanged-hash skip (source text: the module runs inside Claude Code)
+    ts = open(os.path.join(HERE, '..', 'hooks', 'full-progress-publisher.ts'), encoding='utf-8').read()
+    tick = ts[ts.index('async function settleTick'):ts.index('async function pushBranch')]
+    assert 'settle_sec' in ts and 'SETTLE_DEFAULT_SEC = 60' in ts
+    assert 'now - dirtyAt < (await settleMs($))' in tick
+    assert 'busy' in tick and tick.index('busy') < tick.index('pushBranch(')
+    assert 'h === lastHash' in tick and tick.index('h === lastHash') < tick.index('pushBranch(')
+    assert 'catch' in tick and 'throw' not in tick
+    assert 'if (await progressOn($)) await settleTick($, moved)' in ts
+    assert "else if (moved && !busy) void publish($, 'change')" in ts    # the claude.ai path is untouched
+    body = ts[ts.index('async function pushBranch'):ts.index('async function publish(')]
+    assert 'if (busy || !script) return' in body and 'get_artifact' not in body and 'mcp.call' not in body
+
+
 def main():
     passed = failed = 0
     for fn in TESTS:
