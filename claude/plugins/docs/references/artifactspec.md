@@ -551,9 +551,14 @@ docs/artifacts/
   with that URL to `deleted` (stamped with the time), so it is never listed
   again, also not by the history recovery. `--gone` records a page that no
   longer exists (404) and has the same effect, with `"gone": true`. It refuses
-  a URL that is not retired, a KEY that is not the entry's, and Full Progress's
-  URL, and changes nothing. Verified by
-  `test_mark_deleted_removes_the_page_for_good` and `test_mark_deleted_gone`.
+  a URL that is not retired, a KEY that is not the entry's, and, while the
+  progress branch is off, Full Progress's URL, and changes nothing. With
+  `progress_branch.enabled` true, Full Progress's URL is accepted: the old
+  claude.ai page is recorded in `deleted` and `full_progress_artifact.url` (and
+  its published hashes) is cleared, so `pending` lists no claude.ai publish.
+  Verified by `test_mark_deleted_removes_the_page_for_good`,
+  `test_mark_deleted_gone` and
+  `test_mark_deleted_retires_full_progress_url_when_progress_branch_on`.
 - **R4.22** — `pending` lists every retired page, with its title and URL and
   the instruction to ask the owner to confirm, delete it with the Artifact tool
   (`action: delete`) and run `mark-deleted`; in `--json` they are the `retired`
