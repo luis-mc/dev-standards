@@ -61,16 +61,19 @@ BREAKS = [
     ("ts", "playwright.config.ts", "export default { timeout: 600000 }\n", "G1"),
     ("ts", "playwright.config.ts", "export default { timeout: 60000,\n  retries: process.env.CI ? 2 : 0 }\n", "G3"),
     ("py", "pytest.ini", "[pytest]\n", "G1"),
+    # test-cost: allow fixture text for the G4 sleep detector, not run
     ("py", "tests/test_a.py", "import time\ndef test_a():\n    time.sleep(1)\n", "G4"),
     ("py", "tests/test_a.py", "import pytest\n@pytest.mark.parametrize('x', [%s])\ndef test_a(x):\n    pass\n"
      % ",".join(str(i) for i in range(25)), "G5"),
     ("py", "pytest.ini", "[pytest]\ntimeout = 5\naddopts = --reruns 2\n", "G3"),
     ("go", "Makefile", "test:\n\tgo test ./...\n", "G1"),
+    # test-cost: allow fixture text for the G4 sleep detector, not run
     ("go", "a_test.go", "package a\nfunc TestA(t *testing.T) {\n\ttime.Sleep(time.Second)\n}\n", "G4"),
     ("go", "a_test.go", "package a\nfunc TestA(t *testing.T) {\n\ttests := []struct{n int}{\n%s\t}\n}\n"
      % "".join("\t\t{%d},\n" % i for i in range(30)), "G5"),
     ("rust-nextest", ".config/nextest.toml", '[profile.default]\nslow-timeout = { period = "5s" }\n', "G1"),
     ("rust-nextest", ".config/nextest.toml", '[profile.default]\nslow-timeout = { period = "5s", terminate-after = 2 }\nretries = 2\n', "G3"),
+    # test-cost: allow fixture text for the G4 sleep detector, not run
     ("rust-nextest", "tests/a.rs", "#[test]\nfn a() { std::thread::sleep(d); }\n", "G4"),
     ("rust-nextest", "tests/a.rs", "#[rstest]\n%sfn a() {}\n" % "".join("#[case(%d)]\n" % i for i in range(22)), "G5"),
     ("ts", ".github/workflows/ci.yml", WF_OK.replace("    timeout-minutes: 20\n", ""), "G2"),
@@ -134,6 +137,7 @@ class Fixtures(unittest.TestCase):
     def test_offenders_are_capped_at_ten(self):
         files = dict(GOOD["py"])
         for i in range(14):
+            # test-cost: allow fixture text for the G4 sleep detector, not run
             files["tests/test_s%d.py" % i] = "import time\ndef test_a():\n    time.sleep(1)\n"
         root = self.make(files)
         code, out = run(root)
@@ -145,6 +149,7 @@ class Fixtures(unittest.TestCase):
 
 class Modes(unittest.TestCase):
     def setUp(self):
+        # test-cost: allow fixture text for the G4 sleep detector, not run
         files = dict(GOOD["py"], **{"tests/test_a.py": "import time\ndef test_a():\n    time.sleep(1)\n"})
         self.root = build(files)
         self.addCleanup(shutil.rmtree, self.root, True)
@@ -221,6 +226,7 @@ class Modes(unittest.TestCase):
 
 class Wiring(unittest.TestCase):
     def test_fast_guards_warns_or_blocks(self):
+        # test-cost: allow fixture text for the G4 sleep detector, not run
         root = build(dict(GOOD["py"], **{"tests/test_a.py": "import time\ndef test_a():\n    time.sleep(1)\n"}))
         self.addCleanup(shutil.rmtree, root, True)
         with contextlib.redirect_stdout(io.StringIO()) as out:

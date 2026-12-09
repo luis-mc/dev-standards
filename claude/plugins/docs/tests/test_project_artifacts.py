@@ -3398,6 +3398,7 @@ def test_mark_published_refuses_a_stale_or_edited_copy(env):
     import time
     p = env.baseline()
     a = p.run('pending', '--json').json()['artifacts'][0]
+    # test-cost: allow the record change must get a later file mtime than the copy; the clock has to advance
     time.sleep(0.05)
     # the record changes after the copy was written, by hand (a command would refresh the copy, R9.12)
     reg = p.clone / 'docs/artifacts/registry.json'
