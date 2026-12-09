@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · updated 09 Dec 2026, 14:21 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 09 Dec 2026, 14:22 UTC · generated from `docs/project/registry.json` by luismc-docs 2.45.0
 
 | Running | To do | Live | Dropped |
 |:-:|:-:|:-:|:-:|
@@ -32,6 +32,10 @@
 |:--|:--|:--|:--|
 | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>**—**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
 
+| Task | Status | Work | Expected | PR / CI |
+|:--|:--|:--|:--|:--|
+| <sub>`DL518`</sub> | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>Test-cost guidance: six lines from the peer study</sub> | <sub>—</sub> | <sub>—</sub> |
+
 </details>
 
 ### RELEASE-247 — RELEASE: Full Progress md and html agree
@@ -58,7 +62,7 @@
 
 </details>
 
-## To do (17)
+## To do (16)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -72,7 +76,6 @@
 | <sub>`DL515`</sub> | <sub>Lint: silent \|\| fallback and upload with no download</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`DL516`</sub> | <sub>PR test-budget line on by default</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`DL517`</sub> | <sub>Check the timing artifact is uploaded</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`DL518`</sub> | <sub>Test-cost guidance: six lines from the peer study</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`DL519`</sub> | <sub>Template ci.yml: release runs start slow jobs at once</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`DL520`</sub> | <sub>Lint: test removal needs a Dup-test line</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`DL521`</sub> | <sub>D391 piece D: hook command matching from an adapter table</sub> | <sub>—</sub> | <sub>—</sub> |
