@@ -1,11 +1,11 @@
 # Full Progress
-**dev-standards** · updated 09 Dec 2026, 15:02 UTC · generated from `docs/project/registry.json` by luismc-docs 2.45.0
+**dev-standards** · updated 09 Dec 2026, 15:04 UTC · generated from `docs/project/registry.json` by luismc-docs 2.45.0
 
-| Running | Waiting | Built | Live | Dropped |
-|:-:|:-:|:-:|:-:|:-:|
-| <sub>**7**</sub> | <sub>**1**</sub> | <sub>**16**</sub> | <sub>**995**</sub> | <sub>**28**</sub> |
+| Needs you | Running | Waiting | Built | Live | Dropped |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| <sub>**1**</sub> | <sub>**6**</sub> | <sub>**1**</sub> | <sub>**16**</sub> | <sub>**995**</sub> | <sub>**28**</sub> |
 
-![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
+![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `DL529` False 'ended with no push' for background agents
 
 ## Releases in flight (3)
 
@@ -58,7 +58,7 @@ gantt
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`DL523`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>D391 piece G: spec wording neutral, host contract section</sub> | <sub>09 Dec ~16:00</sub> | <sub>—</sub> |
-| <sub>`DL529`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>False 'ended with no push' for background agents</sub> | <sub>09 Dec ~16:15</sub> | <sub>—</sub> |
+| <sub>`DL529`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>False 'ended with no push' for background agents</sub> | <sub>09 Dec ~16:15</sub> | <sub>—</sub> |
 | <sub>`DL510`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>C1 rest: delivery_watch raw gh calls to neutral</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
 | <sub>`DL511`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>C3 rest: seams to neutral shapes, then move 4 scripts</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
 | <sub>`DL521`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>D391 piece D: hook command matching from an adapter table</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
