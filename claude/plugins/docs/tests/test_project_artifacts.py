@@ -3002,6 +3002,24 @@ def test_mark_deleted_removes_the_page_for_good(env):
 
 
 @case
+def test_mark_deleted_retires_full_progress_url_when_progress_branch_on(env):
+    """DS357: with the progress branch on, mark-deleted records the old claude.ai Full Progress page deleted
+    and clears its url; with it off, the refusal stays."""
+    p = published_project(env)
+    r = p.run('mark-deleted', '--url', FP_URL)
+    assert r.code == 1 and 'Full Progress' in r.err, r.all          # off: refused
+    assert p.man()['full_progress_artifact']['url'] == FP_URL
+    p.ok('progress-setting', '--progress-branch', 'yes')
+    p.ok('mark-deleted', '--url', FP_URL)
+    m = p.man()
+    fp = m['full_progress_artifact']
+    assert fp['url'] == '' and fp['published_sha256'] == '', fp
+    assert [(e['key'], e['url']) for e in m['deleted']] == [('full-progress', FP_URL)], m
+    assert FP_URL not in json.dumps(p.run('pending', '--json').json())
+    assert p.run('mark-deleted', '--url', FP_URL).code == 1          # not recorded twice
+
+
+@case
 def test_mark_deleted_gone(env):
     """R4.21: `--gone` records a page that no longer exists, with the same effect."""
     p = published_project(env)

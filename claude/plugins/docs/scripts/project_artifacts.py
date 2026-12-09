@@ -3301,7 +3301,20 @@ def cmd_mark_deleted(args):
     def apply(rec):
         fp = rec.manifest.get('full_progress_artifact')
         if isinstance(fp, dict) and fp.get('url') == url:
-            raise Fail(1, 'that is the Full Progress URL: Full Progress is published, not retired')
+            if not progress_enabled(rec.manifest):
+                raise Fail(1, 'that is the Full Progress URL: Full Progress is published, not retired')
+            # DS357: the progress branch is on, so the claude.ai page is no longer used; record it deleted and clear it
+            entry = {'key': fp.get('key', FP_NAME), 'url': url, 'deleted': rec.now().iso}
+            if args.gone:
+                entry['gone'] = True
+            if not isinstance(rec.manifest.get('deleted'), list):
+                rec.manifest['deleted'] = []
+            rec.manifest['deleted'].append(entry)
+            fp['url'] = ''                       # an empty string is a valid "not published" (R4.3)
+            fp['published_sha256'] = ''
+            fp.pop('published_fingerprint', None)
+            rec.message = ctx.rel + ': deleted the old claude.ai Full Progress page (the progress branch is on)'
+            return {'command': 'mark-deleted', 'key': entry['key'], 'url': url, 'gone': bool(args.gone)}
         try:
             entry = AR.mark_deleted(rec.manifest, url, args.key, rec.now().iso, args.gone)
         except ValueError as ex:
@@ -4099,7 +4112,13 @@ def cmd_progress_branch(args):
     if not page.is_file():
         raise Fail(1, 'the Full Progress page is not rendered yet; run render')
     html = page.read_text(encoding='utf-8')
-    md = PM.build(rec.registry, repo_slug(ctx.root), name=str(rec.manifest.get('project') or ctx.root.name))
+    try:     # DS354: the same open decisions the HTML counters count
+        fp_content = rec.render_contents().get(fp.get('key', 'full-progress')) or {}
+        decs = R.open_decisions(fp_content.get('decisions') or [])
+    except Exception:
+        decs = []
+    md = PM.build(rec.registry, repo_slug(ctx.root), name=str(rec.manifest.get('project') or ctx.root.name),
+                  open_decisions=len(decs))
     try:
         res = PB.write(str(ctx.root), md, html, cfg['clone_dir'], cfg['branch'], push=bool(getattr(args, 'push_branch', False)))
     except (RuntimeError, OSError, subprocess.SubprocessError) as e:
