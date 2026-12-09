@@ -1,9 +1,9 @@
 # Full Progress
-**dev-standards** · updated 09 Dec 2026, 15:19 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 09 Dec 2026, 15:20 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Running | Waiting | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**4**</sub> | <sub>**1**</sub> | <sub>**10**</sub> | <sub>**1004**</sub> | <sub>**28**</sub> |
+| <sub>**3**</sub> | <sub>**1**</sub> | <sub>**11**</sub> | <sub>**1004**</sub> | <sub>**28**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -79,8 +79,8 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`DS357`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Clear the deleted Full Progress URL from the manifest</sub> | <sub>09 Dec ~15:20</sub> | <sub>—</sub> |
 | <sub>`DS354`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Full Progress md and html: one clock, one bucket set, same counters</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
+| <sub>`DS357`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Clear the deleted Full Progress URL from the manifest</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
 
 </details>
 
@@ -192,7 +192,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>delivery-speed</sub> | <sub>1</sub> | <sub>9</sub> | <sub>503</sub> | <sub>529</sub> | <sub>98%</sub> |
-| <sub>project</sub> | <sub>4</sub> | <sub>1</sub> | <sub>340</sub> | <sub>355</sub> | <sub>98%</sub> |
+| <sub>project</sub> | <sub>3</sub> | <sub>2</sub> | <sub>340</sub> | <sub>355</sub> | <sub>98%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
 | <sub>delivery-plugin-review</sub> | <sub>0</sub> | <sub>0</sub> | <sub>16</sub> | <sub>17</sub> | <sub>100%</sub> |
