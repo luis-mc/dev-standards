@@ -383,6 +383,7 @@ Ledger fields: `trains`, `agents`, `jobs`, `installs`, `publishes`, `runners`, `
 | R13.1 to R13.9 | `claude/plugins/delivery/tests/test_ci_options.py`, `claude/plugins/delivery/tests/test_delivery_cloud.py` |
 | R5.13, R5.14 | `claude/plugins/delivery/tests/test_delivery_gate.py`, `claude/plugins/delivery/tests/test_delivery_ci.py`, `claude/plugins/delivery/tests/test_delivery_cleanup.py`, `claude/plugins/delivery/tests/test_session_guard.py` |
 | R5.180, R5.181, R5.182 | `claude/plugins/delivery/tests/test_dl494_test_cost_lint.py` |
+| R5.200, R5.201, R5.202, R5.203, R5.204 | `claude/plugins/delivery/tests/test_dl498_test_cost_gate.py` |
 
 Run: `python3 -I -m unittest discover -s claude/plugins/delivery/tests -t claude/plugins/delivery/tests` and `python3 -I claude/plugins/delivery/tests/test_delivery_hooks.py`. The shared script tests are in `claude/plugins/delivery/tests/`.
 
@@ -691,3 +692,18 @@ Older rows are in [history.md](history.md).
 **R5.193** — Never a crash on input (DL495). A missing or unreadable timing file gives a note and counts as no tests.
 
 **R5.194** — Unmapped paths guard (DL495). `--unmapped-count N --unmapped-base M` warns when N is above M, so path map coverage does not shrink. It is a plain numeric compare.
+
+**R5.200** — Strict by default (DL498, D444). The config key `test_cost.lint` now declares the default `"strict"` in `references/config-schema.json` and `test_cost_lint.py` uses it when the key is missing. `"warn"` and `"off"` still work. This supersedes the default in R5.182; the exit rules there are unchanged.
+
+**R5.201** — The allow comment (DL498). A line, or the line below a line, carrying `test-cost: allow <reason>` in any comment style (`#`, `//`, `/* */`) is exempt from every rule. An allow with an empty reason exempts nothing and is reported as `TC-0 allow comment without a reason`. The TC-2 hint names the fix (wait on the page's ready signal or a condition, never on time or `networkidle`). The TC-3 hints name the exact key or flag to add (`timeout-minutes`, `-timeout`, `testTimeout`).
+
+**R5.202** — The write-time hook (DL498). A PostToolUse hook for Write, Edit and MultiEdit (`scripts/hook_test_cost.py`, standard library, no model call) runs the lint on that one file when it is a test file. When there are findings and `test_cost.lint` is `warn` or `strict`, it returns them as additional context so the agent fixes them in the same turn. It is silent when the file is clean or not a test file, when the lint is off, when there is no `.delivery/` folder, and on any error.
+
+**R5.203** — The gate runs the lint (DL498). `branch_gate.py` runs `test_cost_lint.py` over all files of the project on a full gate run. In strict mode a finding adds a failed step `test-cost-lint` and the gate exits 1; in warn mode the findings print and are kept in `gate-result.json` as `test_cost_findings`.
+
+**R5.204** — The gate prints the test budget (DL498). When `test_budget.base_file` and `test_budget.head_file` (both default `""`) name two timing files that exist, `branch_gate.py` runs `test_budget.py --pr-line` on them, prints the line and writes it to `gate-result.json` as `test_budget`. With either key empty or a file missing it does nothing.
+
+
+**R5.230** — Every config key declares its default (DL500). `references/config-schema.json` gives each optional key of `.delivery/config.json` a `default`: `null` for a cap or a fallback, `""` for a string or a command, `[]` and `{}` for a list or a map, `false` for a switch. `tz` defaults to `Europe/Lisbon`. A key that has no sensible default is marked required and has no `default`: `ci.cloud.repo` (once an OS is cloud), `install_state_files[].product` and `.path`. The keys the code reads but the schema lacked now have entries: `check_interval_min`, `watcher.check_interval_min`, `watcher.lost_after_min`, `release_branches`, `ci_watch.cancel_on_red` and `full_progress.settle_sec`. The keys `eta_table`, `outbound_deny` and `registry_open` are removed; no script read them, and a config that still has them only gets the unknown-key warning. Proof: `test_every_leaf_declares_a_default`, `test_dead_keys_are_gone`, `test_tz_is_lisbon_everywhere`, `test_required_keys_are_marked` in `claude/plugins/delivery/tests/test_dl500_schema_defaults.py`.
+
+**R5.231** — Schema and code agree (DL500). The code still holds its default constants. `test_schema_defaults_match_code` fails when a schema default differs from the constant the code uses, and `test_config_keys_read_by_scripts_have_a_schema_entry` fails with the key name when a script reads a config key the schema does not list. Neither test calls a model.

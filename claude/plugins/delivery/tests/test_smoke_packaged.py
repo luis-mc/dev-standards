@@ -47,7 +47,7 @@ mode, pidfile = sys.argv[1], sys.argv[2]
 # record our own pid before anything is printed: the smoke may stop the tree as soon as a worker is ready
 open(pidfile, "a").write(str(os.getpid()) + "\n")
 worker = "import os, sys, time\nopen(sys.argv[1], 'a').write(str(os.getpid()) + '\\n')\n" \
-         "print('worker-queue ready', flush=True)\ntime.sleep(60)\n"
+         "print('worker-queue ready', flush=True)\ntime.sleep(60)\n"  # test-cost: allow fixture worker stays up until the smoke stops it
 if mode == "exit":
     print("starting", flush=True)
     sys.exit(3)
@@ -59,9 +59,9 @@ if mode == "all":
 elif mode == "noisy":
     print("worker-mail failed to start: connection refused", flush=True)
 if mode == "crash-after":
-    time.sleep(1)
+    time.sleep(1)  # test-cost: allow fixture program crashes 1 s after start, the case under test
     sys.exit(1)
-time.sleep(60)
+time.sleep(60)  # test-cost: allow fixture program stays up until the smoke stops it
 '''
 
 
@@ -96,6 +96,13 @@ def alive_pids(pidfile: Path) -> list[int]:
     return [p for p in (int(x) for x in pidfile.read_text().split()) if pid_alive(p)]
 
 
+def wait_stopped(pidfile, timeout=10.0):
+    """Poll until no recorded pid is alive, or the timeout passes."""
+    end = time.monotonic() + timeout
+    while time.monotonic() < end and alive_pids(pidfile):
+        time.sleep(0.05)  # test-cost: allow the poll interval of the bounded wait itself
+
+
 class Repo:
     def __init__(self, shared: Path) -> None:
         self.root = Path(tempfile.mkdtemp(prefix="repo-", dir=_TMP))
@@ -124,7 +131,7 @@ def sc_workers(t: T, shared: Path) -> None:
     res = r.smoke()
     t.check("every worker reports: exit 0", res.code == 0, res.text)
     t.has("... says passed", res.out, "smoke: passed")
-    time.sleep(0.5)
+    wait_stopped(r.pids)
     t.eq("... and the program and both workers are stopped", alive_pids(r.pids), [])
     reap(r.pids)
 
@@ -135,7 +142,7 @@ def sc_workers(t: T, shared: Path) -> None:
     t.eq("a worker that never reports: exit 4 (timed out)", res.code, 4)
     t.has("... names the missing worker", res.err, "worker-mail ready")
     t.check("... and does not name the ones that came up", "line: api ready" not in res.err and "line: worker-queue ready" not in res.err, res.err)
-    time.sleep(0.5)
+    wait_stopped(r.pids)
     t.eq("... the tree is stopped on failure too", alive_pids(r.pids), [])
     reap(r.pids)
 
@@ -145,7 +152,7 @@ def sc_workers(t: T, shared: Path) -> None:
     res = r.smoke()
     t.check("a worker that logs a failure instead of ready: fails", res.code != 0, res.text)
     t.has("... shows the output so the cause is visible", res.err, "connection refused")
-    time.sleep(0.5)
+    wait_stopped(r.pids)
     reap(r.pids)
 
     # the program itself exits first
@@ -171,7 +178,7 @@ def sc_stop_tree(t: T, shared: Path) -> None:
     t.check("the program and its workers wrote their pids", len(pids) >= 3, str(pids))
     deadline = time.monotonic() + 10
     while time.monotonic() < deadline and any(pid_alive(p) for p in pids):
-        time.sleep(0.2)
+        time.sleep(0.2)  # test-cost: allow poll interval of the bounded wait for pids to exit
     t.eq("none of them is running afterwards", [p for p in pids if pid_alive(p)], [])
     reap(r.pids)
 

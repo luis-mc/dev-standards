@@ -74,10 +74,12 @@ class Selenium(unittest.TestCase):
     def test_js(self):
         f = {"e2e/a.test.js": "await driver.wait(until.elementLocated(x), 300000)\n"}
         self.assertTrue(any("Selenium" in h for h in hits(f, "G1")))
+        # test-cost: allow fixture text for the G4 detector, not run
         f = {"e2e/a.test.js": "await driver.sleep(500)\n"}
         self.assertTrue(any("a.test.js" in h for h in hits(f, "G4")))
 
     def test_time_sleep(self):
+        # test-cost: allow fixture text for the G4 detector, not run
         self.assertTrue(any("test_a.py" in h for h in hits(self.py("time.sleep(2)"), "G4")))
 
 

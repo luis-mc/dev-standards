@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "luismc-docs/docs-config-schema.json",
+  "title": "luismc-docs docs/docs.json",
+  "description": "Schema of a project's docs/docs.json (DOCSPEC). Every key is optional and declares its default here; docs_lib.py DEFAULTS holds the same values, and a test keeps the two equal. Unknown keys are ignored. The `$defs` hold two other settings files the docs plugin reads: .claude/artifacts.json and the change-note config (docs_fold.py).",
+  "type": "object",
+  "properties": {
+    "schema": {"type": "integer", "minimum": 1, "default": 1, "description": "Version of this file's layout."},
+    "docspec": {"type": "string", "default": null, "x-default-from": "claude/plugins/docs/references/docspec.md (its **Version:** line)", "description": "DOCSPEC version the project follows. When unset, the version of the DOCSPEC this plugin ships; that value moves with each DOCSPEC release, so it is named here, not copied."},
+    "apps": {"type": "array", "items": {"type": "string"}, "default": [], "description": "App names a feature spec may list in its `apps` front matter."},
+    "topics": {"type": "array", "items": {"type": "string"}, "default": [], "description": "Topic names a feature spec may list in its `topics` front matter."},
+    "record_dir": {"type": "string", "default": "docs/project", "description": "The record folder, relative to the repository root (D182)."},
+    "default_branch": {"type": "string", "default": "main", "description": "The default branch."},
+    "stale_days": {"type": "integer", "minimum": 0, "default": 90, "description": "Days after `last_verified` before a live doc is stale."},
+    "binding": {"type": "array", "items": {"type": "string"}, "default": ["docs/features", "docs/architecture", "docs/design-system"], "description": "Folders whose docs carry a version and need a change note."},
+    "generated_reference": {
+      "type": "array",
+      "default": [],
+      "description": "Reference pages built by a command.",
+      "items": {
+        "type": "object",
+        "required": ["name", "command", "output"],
+        "properties": {
+          "name": {"type": "string"},
+          "command": {"type": "string"},
+          "output": {"type": "string"}
+        }
+      }
+    },
+    "code_roots": {"type": "array", "items": {"type": "string"}, "default": [], "description": "Code folders the code-root check reads. Empty = the check is skipped."}
+  },
+  "$defs": {
+    "artifacts_config": {
+      "type": "object",
+      "description": ".claude/artifacts.json (artifact_queue.py record_rel).",
+      "properties": {
+        "record_dir": {"type": "string", "default": "docs/artifacts", "description": "The record folder when this file exists and names no record_dir."}
+      }
+    },
+    "change_notes_config": {
+      "type": "object",
+      "description": "The change-note config of docs_fold.py (`--config`, for example tools/change-notes.json, or scripts/delivery/gate.json without it).",
+      "properties": {
+        "default_branch": {"type": "string", "default": "main"},
+        "specs": {"type": "array", "items": {"type": "string"}, "default": ["docs/specs/*.md"], "description": "Globs of the shipped specs."},
+        "release_branches": {"type": "array", "items": {"type": "string"}, "default": ["*-integration", "release/*"]},
+        "changelog_heading": {"type": "string", "default": "What changed"},
+        "changelog_headings": {"type": "object", "default": {}, "additionalProperties": {"type": "string"}, "description": "Spec path to change-log heading."},
+        "plugins": {"type": "array", "items": {"type": "string"}, "default": [], "description": "plugin.json paths whose version the fold writes."},
+        "known_lists": {"type": "array", "items": {"type": "string"}, "default": ["scripts/design/*.known.json"]},
+        "notes_dir": {"type": "string", "default": "docs/specs/changes", "description": "Relative folder of the note files."},
+        "plugin_notes_required": {"type": "boolean", "default": false, "description": "A change to a plugin's files needs a note that names its plugin.json."},
+        "plugin_note_exempt": {"type": "array", "items": {"type": "string"}, "default": [], "description": "Globs of plugin files that need no note."}
+      }
+    }
+  }
+}

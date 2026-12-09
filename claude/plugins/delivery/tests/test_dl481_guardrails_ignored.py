@@ -9,6 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "templates" / "shared" / "scripts" / "delivery"))
 import test_guardrails as tg  # noqa: E402
 
+# test-cost: allow fixture text the guardrail scan must flag or ignore, not run
 BAD = "import time\n\ndef test_a():\n    time.sleep(5)\n"
 
 

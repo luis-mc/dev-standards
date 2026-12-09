@@ -29,6 +29,7 @@ class LintTests(unittest.TestCase):
     def setUp(self):
         self.d = tempfile.TemporaryDirectory()
         self.root = Path(self.d.name)
+        self.put(".delivery/config.json", json.dumps({"test_cost": {"lint": "warn"}}))  # DL498: the default is strict
 
     def tearDown(self):
         self.d.cleanup()
@@ -59,8 +60,11 @@ class LintTests(unittest.TestCase):
         self.put("test_a.py", "for a in [1, 2]:\n    for b in range(3):\n        t.Run('x', f)\n")
         self.assertIn("TC-1", self.run_lint()[1])
 
+    # test-cost: allow fixture text the TC-2 lint must flag, not run
     def test_sleep_and_networkidle_flagged(self):
+        # test-cost: allow fixture text the TC-2 lint must flag, not run
         self.put("b.spec.ts", "await page.waitForTimeout(500);\nawait page.goto(u, {waitUntil: 'networkidle'});\n")
+        # test-cost: allow fixture text the TC-2 lint must flag, not run
         self.put("c_test.go", "func TestX(t *testing.T) {\n\ttime.Sleep(time.Second)\n}\n")
         code, out = self.run_lint()
         self.assertEqual(code, 0)
