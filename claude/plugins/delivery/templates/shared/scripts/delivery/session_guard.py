@@ -261,10 +261,8 @@ def check_pr(root: Path, toks: list[str]) -> str | None:
         target = next((a for a in args if not a.startswith("-") and a != repo), None)
         if target:
             try:
-                where = ["-R", repo] if repo else []  # the pull request of the repository named, not this one
-                p = forge.run(["pr", "view", target, *where, "--json", "headRefName", "-q", ".headRefName"],
-                              cwd=root, text=True, timeout=15)
-                head = p.stdout.strip() or None
+                # the pull request of the repository named, not this one
+                head = forge.pr_head_name(target, repo, cwd=root, timeout=15)
             except (OSError, subprocess.TimeoutExpired):
                 head = None
     head = (head or current_branch(root)).split(":")[-1]
