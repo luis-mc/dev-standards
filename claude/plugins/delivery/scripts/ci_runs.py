@@ -255,14 +255,9 @@ class Collector:
         self.slot_log = slot_log if slot_log is not None else os.path.join(machine_dir(), "slot-log.jsonl")
         self.claims = claims or self.default_claims
 
-    def gh(self, endpoint):
-        rc, out, _ = self.sh.run(forge.command(["api", endpoint]), cwd=str(self.root))
-        if rc != 0:
-            return None
-        try:
-            return json.loads(out or "null")
-        except ValueError:
-            return None
+    def _forge(self, args):
+        """The runner for forge.via: the neutral operations go through the same Shell (DL504)."""
+        return self.sh.run(forge.command(args), cwd=str(self.root))
 
     def find_repo(self):
         if self.repo:
@@ -312,18 +307,18 @@ class Collector:
         repo = self.find_repo()
         if not repo:
             return None
-        meta = self.gh("repos/%s" % repo) or {}
+        with forge.via(self._forge):
+            meta = forge.repo_get(repo) or {}
+            runs = forge.runs_recent(repo, RUNS_PER_PAGE)
         default_branch = meta.get("default_branch") or "main"
-        listing = self.gh("repos/%s/actions/runs?per_page=%d" % (repo, RUNS_PER_PAGE))
-        if not isinstance(listing, dict):
+        if runs is None:
             return None
-        runs = listing.get("workflow_runs") or []
         slots = read_slot_log(self.slot_log)
         now, after, cache = self._now(), self.after_min(), self.previous()
 
         def jobs_of(run):
-            data = self.gh("repos/%s/actions/runs/%s/jobs?per_page=100&filter=latest" % (repo, run["id"]))
-            return (data or {}).get("jobs") or [] if isinstance(data, dict) else []
+            with forge.via(self._forge):
+                return forge.run_jobs(repo, run["id"])
 
         active = []
         for run in runs:

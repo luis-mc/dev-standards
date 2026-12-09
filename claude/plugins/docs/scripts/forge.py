@@ -46,6 +46,7 @@ import subprocess
 
 BIN_ENV = "DELIVERY_FORGE_BIN"
 DEFAULT_BIN = "gh"
+_via = None     # a caller's own seam while `via()` is active (DL504)
 
 
 class ForgeError(RuntimeError):
@@ -105,6 +106,8 @@ def run(args, *, timeout=None, check=False, capture=True, prog=None, resolve=Fal
     subprocess.run unchanged. Errors (OSError, TimeoutExpired, CalledProcessError) are the
     caller's to handle, as before.
     """
+    if _via is not None:
+        return _via_run(args)
     kw = {}
     if capture:
         kw["capture_output"] = True
@@ -376,3 +379,109 @@ _default = GitHubForge()
 for _name in OPERATIONS:
     globals()[_name] = getattr(_default, _name)
 del _name
+
+
+# --- through a caller's seam (DL504) ------------------------------------------------------------
+# A caller that has its own seam (a Shell that tests replace, a dry-run) runs the neutral
+# operations through it: `with forge.via(runner): forge.pr_get(5)`. The runner takes the
+# arguments (no program name) and returns (returncode, stdout, stderr). Nothing else changes.
+
+def _via_run(args):
+    global _via
+    runner, _via = _via, None      # the runner may call run() itself: no loop
+    try:
+        res = runner(list(args))
+    finally:
+        _via = runner
+    rc, out = res[0], res[1]
+    err = res[2] if len(res) > 2 else ""
+    return subprocess.CompletedProcess(command(args), rc, out or "", err or "")
+
+
+class via:
+    """Context manager: run() goes through `runner(args) -> (rc, stdout, stderr)` inside the block."""
+
+    def __init__(self, runner):
+        self.runner = runner
+
+    def __enter__(self):
+        global _via
+        self._old, _via = _via, self.runner
+        return self
+
+    def __exit__(self, *exc):
+        global _via
+        _via = self._old
+        return False
+
+
+def _api_json(endpoint):
+    """`api <endpoint>` parsed as JSON; None on a failure or output that is not JSON."""
+    p = run(["api", endpoint], text=True)
+    if p.returncode != 0:
+        return None
+    try:
+        return _json.loads(p.stdout or "null")
+    except ValueError:
+        return None
+
+
+def repo_get(repo):
+    """{default_branch} of a repository, or None when the host cannot say."""
+    data = _api_json("repos/%s" % repo)
+    return {"default_branch": data.get("default_branch")} if isinstance(data, dict) else None
+
+
+def runs_recent(repo, limit=30):
+    """The newest CI runs of a repository, or None when the host cannot say. Each run keeps
+    the host's field names (id, name, status, conclusion, run_attempt, head_branch, head_sha,
+    event, pull_requests, created_at, run_started_at, updated_at)."""
+    data = _api_json("repos/%s/actions/runs?per_page=%d" % (repo, limit))
+    return (data.get("workflow_runs") or []) if isinstance(data, dict) else None
+
+
+def run_jobs(repo, run_id):
+    """The jobs (with steps and their times) of the latest attempt of a run; [] when unknown."""
+    data = _api_json("repos/%s/actions/runs/%s/jobs?per_page=100&filter=latest" % (repo, run_id))
+    return (data.get("jobs") or []) if isinstance(data, dict) else []
+
+
+def pr_bodies(head, state="all", limit=5):
+    """Pull requests of a head branch with their text: [{head_sha, body}]; None on a failure."""
+    p = run(["pr", "list", "--head", head, "--state", state, "--limit", str(limit), "--json",
+             "body,headRefOid"], text=True)
+    if p.returncode != 0:
+        return None
+    try:
+        raw = _json.loads(p.stdout or "[]")
+    except ValueError:
+        return []
+    return [{"head_sha": r.get("headRefOid"), "body": r.get("body") or ""} for r in raw if isinstance(r, dict)]
+
+
+def prs_open(limit=100):
+    """Open pull requests: [{number, head_ref, head_sha, draft}]; None on a failure."""
+    p = run(["pr", "list", "--state", "open", "--limit", str(limit), "--json",
+             "number,headRefName,headRefOid,isDraft"], text=True)
+    if p.returncode != 0:
+        return None
+    try:
+        raw = _json.loads(p.stdout or "[]")
+    except ValueError:
+        return []
+    return [{"number": r.get("number"), "head_ref": r.get("headRefName"), "head_sha": r.get("headRefOid"),
+             "draft": r.get("isDraft")} for r in raw if isinstance(r, dict)]
+
+
+def run_names_for(sha, limit=100):
+    """CI runs on a commit by run name: [{name, status, conclusion}]; None on a failure."""
+    p = run(["run", "list", "--commit", sha, "--limit", str(limit), "--json", "name,status,conclusion"],
+            text=True)
+    if p.returncode != 0:
+        return None
+    try:
+        raw = _json.loads(p.stdout or "[]")
+    except ValueError:
+        return []
+    return [{"name": r.get("name"), "status": r.get("status"), "conclusion": _none(r.get("conclusion"))}
+            for r in raw if isinstance(r, dict)]
