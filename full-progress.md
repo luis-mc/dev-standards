@@ -1,32 +1,81 @@
 # Full Progress
-**dev-standards** · updated 09 Dec 2026, 01:07 UTC · generated from `docs/project/registry.json` by luismc-docs 2.42.1
+**dev-standards** · updated 09 Dec 2026, 08:33 UTC · generated from `docs/project/registry.json` by luismc-docs 2.45.0
 
-| To do | Live | Dropped |
-|:-:|:-:|:-:|
-| <sub>**3**</sub> | <sub>**985**</sub> | <sub>**28**</sub> |
+| Needs you | To do | Built | Live | Dropped |
+|:-:|:-:|:-:|:-:|:-:|
+| <sub>**1**</sub> | <sub>**4**</sub> | <sub>**5**</sub> | <sub>**987**</sub> | <sub>**28**</sub> |
 
-![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
+![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `DL507` C4 join, cleanup, delivery_log, ci_skip_check on neutral forge
 
-## To do (3)
+## Releases in flight (1)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+```mermaid
+%%{init: {'theme': 'base', 'themeVariables': {'doneTaskBkgColor': '#DCEFE4', 'doneTaskBorderColor': '#17784A', 'activeTaskBkgColor': '#FBEBC8', 'activeTaskBorderColor': '#B26A00', 'taskBkgColor': '#DDE6FA', 'taskBorderColor': '#2D46C8', 'taskTextColor': '#141A23', 'taskTextDarkColor': '#141A23', 'taskTextOutsideColor': '#141A23', 'taskTextLightColor': '#141A23', 'todayLineColor': '#C0352B', 'gridColor': '#D5DAE1', 'sectionBkgColor': '#3D63DD', 'altSectionBkgColor': '#9A6BE8', 'sectionBkgColor2': '#3D63DD', 'fontSize': '12px'}, 'gantt': {'barHeight': 18, 'fontSize': 12, 'sectionFontSize': 12}}}%%
+gantt
+  dateFormat YYYY-MM-DDTHH:mm
+  axisFormat %H:%M
+  section RELEASE-244
+  R244 agents :done, r244p0, 2026-12-09T01:20, 2026-12-09T02:15
+  R244 join :done, r244p1, 2026-12-09T02:15, 2026-12-09T02:25
+  R244 ci :done, r244p2, 2026-12-09T02:25, 2026-12-09T02:55
+  R244 merge :done, r244p3, 2026-12-09T02:55, 2026-12-09T03:00
+  R244 Live :milestone, r244m, 2026-12-09T03:00, 0m
+```
+
+### RELEASE-244 — D391 callers C1 to C3 on neutral forge
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>**09 Dec ~03:00**</sub> | <sub>own run (not opened yet)</sub> | <sub>3 agents ~55 min from 01:20, CI 30 min after the join</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Agents</sub> | <sub>01:20</sub> | <sub>02:15</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>02:15</sub> | <sub>02:25</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>02:25</sub> | <sub>02:55</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>02:55</sub> | <sub>03:00</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+
+| Task | Status | Work | Expected | PR / CI |
+|:--|:--|:--|:--|:--|
+| <sub>`DL510`</sub> | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>C1 rest: delivery_watch raw gh calls to neutral</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`DL511`</sub> | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>C3 rest: seams to neutral shapes, then move 4 scripts</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`DL507`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>C4 join, cleanup, delivery_log, ci_skip_check on neutral forge</sub> | <sub>09 Dec ~01:45</sub> | <sub>—</sub> |
+| <sub>`DL504`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>C1 watcher: delivery_watch, ci_runs, delivery_wake on neutral forge</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
+| <sub>`DL505`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>C2 hooks: hook_stop, hooklib, delivery_ledger on neutral forge</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
+| <sub>`DL506`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>C3 template scripts on neutral forge</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
+| <sub>`DL508`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>C5 artifact_prune, carry_plan, ci_rerun_first on neutral forge</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
+| <sub>`DL509`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>C6 docs plugin ci_live, session start, pr_links on forge</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
+
+</details>
+
+</details>
+
+## To do (1)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`DL484`</sub> | <sub>Progress branch on by default, asked in plugin setup (D433)</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`DL501`</sub> | <sub>RELEASE-243: progress branch on by default</sub> | <sub>09 Dec ~04:05</sub> | <sub>starts after RELEASE-242 merges about 02:35; agent 40 min, CI 30 min</sub> |
 | <sub>`DS346`</sub> | <sub>Study: design-system parts proposed by a project</sub> | <sub>09 Dec ~05:00</sub> | <sub>after RELEASE-242 merges; read-only study 30 min</sub> |
 
 </details>
 
-## Shipped in the last 48 hours (47)
+## Shipped in the last 48 hours (49)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`DL484`</sub> | <sub>Progress branch on by default, asked in plugin setup (D433)</sub> | <sub>DL501</sub> | <sub>09 Dec 01:18</sub> |
+| <sub>`DL501`</sub> | <sub>RELEASE-243: progress branch on by default</sub> | <sub>RELEASE-243</sub> | <sub>09 Dec 01:18</sub> |
 | <sub>`DL497`</sub> | <sub>RELEASE-242: wire test-cost checks, config defaults</sub> | <sub>RELEASE-242</sub> | <sub>09 Dec 01:07</sub> |
 | <sub>`DL498`</sub> | <sub>Wire test-cost lint (strict) and budget into the gate and a write-time hook</sub> | <sub>DL497</sub> | <sub>09 Dec 01:07</sub> |
 | <sub>`DL499`</sub> | <sub>Clear the 36 existing test-cost findings</sub> | <sub>DL497</sub> | <sub>09 Dec 01:07</sub> |
@@ -77,14 +126,14 @@
 
 </details>
 
-## All tasks by feature (1016)
+## All tasks by feature (1025)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>2</sub> | <sub>0</sub> | <sub>484</sub> | <sub>502</sub> | <sub>99%</sub> |
+| <sub>delivery-speed</sub> | <sub>4</sub> | <sub>5</sub> | <sub>486</sub> | <sub>511</sub> | <sub>98%</sub> |
 | <sub>project</sub> | <sub>1</sub> | <sub>0</sub> | <sub>340</sub> | <sub>351</sub> | <sub>99%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
