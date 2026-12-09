@@ -4099,7 +4099,13 @@ def cmd_progress_branch(args):
     if not page.is_file():
         raise Fail(1, 'the Full Progress page is not rendered yet; run render')
     html = page.read_text(encoding='utf-8')
-    md = PM.build(rec.registry, repo_slug(ctx.root), name=str(rec.manifest.get('project') or ctx.root.name))
+    try:     # DS354: the same open decisions the HTML counters count
+        fp_content = rec.render_contents().get(fp.get('key', 'full-progress')) or {}
+        decs = R.open_decisions(fp_content.get('decisions') or [])
+    except Exception:
+        decs = []
+    md = PM.build(rec.registry, repo_slug(ctx.root), name=str(rec.manifest.get('project') or ctx.root.name),
+                  open_decisions=len(decs))
     try:
         res = PB.write(str(ctx.root), md, html, cfg['clone_dir'], cfg['branch'], push=bool(getattr(args, 'push_branch', False)))
     except (RuntimeError, OSError, subprocess.SubprocessError) as e:

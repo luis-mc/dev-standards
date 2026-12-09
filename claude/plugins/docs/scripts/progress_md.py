@@ -76,7 +76,7 @@ def plugin_stamp():
         return ""
 
 
-def build(reg, repo=None, now=None, name=None):
+def build(reg, repo=None, now=None, name=None, open_decisions=0):
     tasks = [t for t in reg.get("tasks", []) if isinstance(t, dict)]
     now = now or dt.datetime.now(dt.timezone.utc)
     out = []
@@ -123,10 +123,11 @@ def build(reg, repo=None, now=None, name=None):
     label = name or (repo.split("/")[-1] if repo else reg.get("project") or "project")
 
     out.append("# Full Progress")
-    out.append(f"**{label}** · updated {now:%d %b %Y, %H:%M} UTC · generated from `docs/project/registry.json`" + (" by " + plugin_stamp() if plugin_stamp() else "") + "\n")
-    shown = [k for k in ORDER if c[k]]
+    changed = PG.last_change(reg, now)      # DS354: the one clock of both pages, the last record change
+    out.append(f"**{label}** · last update {changed:%d %b %Y, %H:%M} UTC · generated from `docs/project/registry.json`" + (" by " + plugin_stamp() if plugin_stamp() else "") + "\n")
+    shown = PG.counters(tasks, now, open_decisions)      # DS354: the same list the HTML header calls
     if shown:
-        table(shown, [[f"**{c[k]}**" for k in shown]], [":-:"] * len(shown))
+        table([lab for _k, lab, _n in shown], [[f"**{n}**" for _k, _l, n in shown]], [":-:"] * len(shown))
     needs = [x for x in tasks if x.get("status") == "Needs you"]
     if needs:
         out.append(f"{badge('Needs you', f'{len(needs)} need you')} "

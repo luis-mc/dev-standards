@@ -254,6 +254,8 @@ flowchart LR
 
 **R5.53** — The record manifest has a schema (DL500): `references/manifest-schema.json`. `spec`, `project` and `updated` are required and have no default. Every other key declares one: `timezone` `Europe/Lisbon`, `timezone_label` `Lisbon`, `windows_timezone` `GMT Standard Time`, `design` `default`, `default_branch` `main`, `merged_status` `Live`, `project_prefixes`, `feature_artifacts`, `retired_features`, `retired` and `deleted` `[]`, `pr_links` and `full_progress_artifact` `null`. `pr_links.provider` is required when `pr_links` is set. `progress_branch` declares `enabled` false, `branch` `progress` and `clone_dir` `../<repo>-progress`, the values `progress_settings` uses. `project_artifacts.py init` writes `Europe/Lisbon` when it cannot tell the machine's zone. Validation (R4.2 of ARTIFACTSPEC) still reports a missing key. Proof: `test_manifest_required_and_defaults`, `test_manifest_defaults_match_code`, `test_manifest_keys_read_by_scripts_have_a_schema_entry` in `claude/plugins/docs/tests/test_dl500_schema_defaults.py`.
 
+**R5.54a** — The HTML and Markdown Full Progress pages built from one record agree (DS354). Both call `progress_groups.counters`, so the header counters have the same names, order and numbers: Needs you, Running, Built, Waiting, On hold, To do, Live in 24 h (zero counters are left out, except Needs you). Waiting and On hold are separate buckets. Both pages show one clock, the last record change (the registry `updated` time), as "Last update" (HTML) and "last update" (Markdown); the Markdown page no longer shows its build time. Proof: `claude/plugins/docs/tests/test_dl496_same_grouping.py`.
+
 ## 6. Non-functional requirements
 
 **R6.1** — Implements ARTIFACTSPEC R4.13 (read-only git and `gh` calls only).
