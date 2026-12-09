@@ -855,3 +855,90 @@ def commit_status_set(repo, sha, state, context, description, target_url="", tim
     if target_url:
         args += ["-f", "target_url=%s" % target_url]
     _ok(args, resolve=True, encoding="utf-8", errors="replace", timeout=timeout)
+
+# DL509
+def _try_json(args, **options):
+    """`args` parsed as JSON; None on any failure (no program, non-zero exit, empty or invalid output)."""
+    try:
+        p = run(args, text=True, **options)
+        if p.returncode != 0 or not (p.stdout or "").strip():
+            return None
+        return _json.loads(p.stdout)
+    except Exception:
+        return None
+
+
+# DL509
+_RUN_ROW_FIELDS = "name,status,conclusion,url,createdAt,updatedAt,headBranch,event"
+
+
+# DL509
+def _run_row(raw):
+    """A host CI run as {name, status, conclusion, url, created_at, updated_at, head_branch, event}."""
+    return {"name": raw.get("name"), "status": raw.get("status"), "conclusion": raw.get("conclusion"),
+            "url": raw.get("url"), "created_at": raw.get("createdAt"), "updated_at": raw.get("updatedAt"),
+            "head_branch": raw.get("headBranch"), "event": raw.get("event")}
+
+
+# DL509
+def ci_runs_for(sha, timeout=40):
+    """CI runs on a commit as [{name, status, conclusion, url, created_at, updated_at, head_branch, event}];
+    None when the host cannot say."""
+    data = _try_json(["run", "list", "--commit", sha, "--json", _RUN_ROW_FIELDS], timeout=timeout)
+    return None if not isinstance(data, list) else [_run_row(r) for r in data if isinstance(r, dict)]
+
+
+# DL509
+def ci_runs_latest(limit=100, timeout=40):
+    """The newest CI runs of the repository, same shape as ci_runs_for; None when the host cannot say."""
+    data = _try_json(["run", "list", "--limit", str(limit), "--json", _RUN_ROW_FIELDS], timeout=timeout)
+    return None if not isinstance(data, list) else [_run_row(r) for r in data if isinstance(r, dict)]
+
+
+# DL509
+def pr_commits(number, timeout=40):
+    """{head_sha, merge_sha} of a pull request (merge_sha is '' until merged); None when the host cannot say."""
+    data = _try_json(["pr", "view", str(number), "--json", "headRefOid,mergeCommit"], timeout=timeout)
+    if not isinstance(data, dict) or not data.get("headRefOid"):
+        return None
+    merge = data.get("mergeCommit")
+    return {"head_sha": data["headRefOid"], "merge_sha": (merge.get("oid") or "") if isinstance(merge, dict) else ""}
+
+
+# DL509
+def prs_all(limit=200, cwd=None, timeout=None, prog=None):
+    """Every pull request, any state: [{head_ref, state, merged_at}]. ForgeError when the host fails
+    (returncode is the exit code) or prints output that is not JSON (returncode 0); OSError and
+    TimeoutExpired pass through."""
+    options = {"encoding": "utf-8", "errors": "replace", "stdin": subprocess.DEVNULL}
+    if cwd is not None:
+        options["cwd"] = cwd
+    p = run(["pr", "list", "--state", "all", "--json", "headRefName,state,mergedAt", "--limit", str(limit)],
+            timeout=timeout, prog=prog, text=True, **options)
+    if p.returncode != 0:
+        raise ForgeError("pr list failed (%s)" % p.returncode, p.returncode, p.stdout, p.stderr)
+    try:
+        raw = _json.loads(p.stdout)
+    except ValueError as exc:
+        raise ForgeError("pr list returned invalid JSON: %s" % exc, 0, p.stdout, p.stderr) from exc
+    if not isinstance(raw, list):
+        return []
+    return [{"head_ref": r.get("headRefName"), "state": r.get("state"), "merged_at": r.get("mergedAt")}
+            for r in raw if isinstance(r, dict)]
+
+
+# DL509
+def run_head(run_id, cwd=None, timeout=None, prog=None):
+    """{head_branch, head_sha} of a CI run; None when the host cannot say. Either value may be None."""
+    options = {"encoding": "utf-8", "errors": "replace", "stdin": subprocess.DEVNULL}
+    if cwd is not None:
+        options["cwd"] = cwd
+    try:
+        p = run(["run", "view", str(run_id), "--json", "headBranch,headSha"], timeout=timeout, prog=prog,
+                text=True, **options)
+        data = _json.loads(p.stdout) if p.returncode == 0 else None
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return None
+    if not isinstance(data, dict):
+        return None
+    return {"head_branch": data.get("headBranch"), "head_sha": data.get("headSha")}

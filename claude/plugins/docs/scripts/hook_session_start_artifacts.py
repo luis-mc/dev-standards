@@ -23,9 +23,12 @@ Disable: CLAUDE_ARTIFACTS_HOOKS=off. Standard library only.
 """
 import json
 import os
+import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import forge  # noqa: E402
 
 from hook_post_tool_use import (RULE_HEADING, RULE_PATH, TASK_ID_RE, command_for, context_text, record_rel_of,  # noqa: E402,F401
                                 hook_root, hooks_off, load_manifest, mark_delivered,
@@ -54,20 +57,19 @@ def load_registry(root, branch):
     return parse_json(text, 'registry.json')
 
 
-def list_pull_requests(root):
-    """(prs, None) or (None, reason it was skipped)."""
-    r = run(gh_command() + ['pr', 'list', '--state', 'all', '--json',
-                            'headRefName,state,mergedAt', '--limit', '200'], root, GH_TIMEOUT)
-    if r is None:
-        return None, 'gh is not installed or did not answer'
-    rc, out, _err = r
-    if rc != 0:
-        return None, 'gh is not signed in or failed (exit %d)' % rc
+def list_pull_requests(root, adapter=None):
+    """(prs, None) or (None, reason it was skipped). `adapter` has forge.prs_all (tests pass a fake)."""
+    adapter = adapter or forge
     try:
-        prs = json.loads(out)
-    except ValueError:
+        prs = adapter.prs_all(200, cwd=root, timeout=GH_TIMEOUT, prog=gh_command())
+    except forge.ForgeError as ex:
+        if ex.returncode:
+            return None, 'gh is not signed in or failed (exit %d)' % ex.returncode
         return None, 'gh printed output that is not JSON'
-    return [p for p in prs if isinstance(p, dict)] if isinstance(prs, list) else [], None
+    except (OSError, subprocess.SubprocessError):
+        return None, 'gh is not installed or did not answer'
+    return [{'headRefName': p.get('head_ref'), 'state': p.get('state'), 'mergedAt': p.get('merged_at')}
+            for p in prs], None
 
 
 def outcomes_by_task(prs):

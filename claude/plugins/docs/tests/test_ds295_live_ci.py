@@ -26,18 +26,40 @@ TAG_RUN = {"name": "publish", "status": "queued", "conclusion": "", "url": "http
            "createdAt": "2026-10-10T12:20:00Z", "updatedAt": "2026-10-10T12:20:00Z", "headBranch": "v1.2.0", "event": "push"}
 
 
+def neutral(raw):
+    """A host run as the neutral row of forge.ci_runs_for."""
+    return {"name": raw["name"], "status": raw["status"], "conclusion": raw["conclusion"], "url": raw["url"],
+            "created_at": raw["createdAt"], "updated_at": raw["updatedAt"], "head_branch": raw["headBranch"],
+            "event": raw["event"]}
+
+
+class Adapter:
+    """A fake adapter answering with the neutral shapes of forge.py (DL509)."""
+
+    def __init__(self, calls=None, fail=False, by_commit=None, latest=None):
+        self.calls, self.fail = calls, fail
+        self.by_commit = [neutral(r) for r in RUNS] if by_commit is None else by_commit
+        self.latest = [neutral(TAG_RUN)] if latest is None else latest
+
+    def _note(self, *call):
+        if self.calls is not None:
+            self.calls.append(list(call))
+
+    def pr_commits(self, number):
+        self._note("pr_commits", number)
+        return None if self.fail else {"head_sha": "abc", "merge_sha": ""}
+
+    def ci_runs_for(self, sha):
+        self._note("ci_runs_for", sha)
+        return None if self.fail else self.by_commit
+
+    def ci_runs_latest(self, limit=100):
+        self._note("ci_runs_latest", limit)
+        return None if self.fail else self.latest
+
+
 def fake(calls=None, fail=False):
-    def run(args):
-        if calls is not None:
-            calls.append(list(args))
-        if fail:
-            return 1, ""
-        if args[:2] == ["pr", "view"]:
-            return 0, json.dumps({"headRefOid": "abc", "mergeCommit": None})
-        if "--commit" in args:
-            return 0, json.dumps(RUNS)
-        return 0, json.dumps([TAG_RUN])
-    return run
+    return Adapter(calls, fail)
 
 
 def release():
@@ -58,13 +80,23 @@ class LiveCi(unittest.TestCase):
     def test_fetch_parses_gh_json_and_stores_ci_runs(self):
         calls, t = [], release()
         self.assertEqual(CL.refresh([t], fake(calls), NOW), 1)
-        self.assertIn(["pr", "view", "7", "--json", "headRefOid,mergeCommit"], calls)
-        self.assertTrue(any(c[:4] == ["run", "list", "--commit", "abc"] for c in calls))
+        self.assertIn(["pr_commits", 7], calls)
+        self.assertIn(["ci_runs_for", "abc"], calls)
         stored = t["ci_runs"]
         self.assertEqual(stored["fetched_at"], NOW)
         states = {r["name"]: r["state"] for r in stored["runs"]}
         self.assertEqual(states, {"ci": "passed", "lint": "running", "deploy": "failed", "publish": "queued"})
         self.assertEqual([r["kind"] for r in stored["runs"] if r["name"] == "publish"], ["tag"])
+
+    def test_fake_adapter_gives_what_gh_json_gave(self):
+        """The stored runs for neutral rows equal the old parse of `gh run list --json` rows (DL509)."""
+        t = release()
+        CL.refresh([t], Adapter(), NOW)
+        by_name = {r["name"]: r for r in t["ci_runs"]["runs"]}
+        self.assertEqual(by_name["ci"], {"name": "ci", "state": "passed", "url": "https://github.com/o/r/actions/runs/1",
+                                         "created": "2026-10-10T12:00:00Z", "updated": "2026-10-10T12:04:30Z",
+                                         "branch": "DS9-x", "event": "pull_request", "kind": "pr"})
+        self.assertEqual(by_name["publish"]["branch"], "v1.2.0")
 
     def test_states(self):
         self.assertEqual(CL.state_of("completed", "cancelled"), "cancelled")
@@ -94,8 +126,8 @@ class LiveCi(unittest.TestCase):
 
     def test_branch_task_without_pr_takes_runs_of_its_branch(self):
         t = {"id": "DS9", "status": "Running", "item": "x"}
-        data = [dict(RUNS[0]), dict(RUNS[1], headBranch="other")]
-        n = CL.refresh([t], lambda a: (0, json.dumps(data)), NOW)
+        data = [neutral(RUNS[0]), neutral(dict(RUNS[1], headBranch="other"))]
+        n = CL.refresh([t], Adapter(latest=data), NOW)
         self.assertEqual(n, 1)
         self.assertEqual([r["name"] for r in t["ci_runs"]["runs"]], ["ci"])
 
@@ -113,9 +145,12 @@ class LiveCi(unittest.TestCase):
         CL.refresh([t], fake(), NOW)
         before = json.dumps(t["ci_runs"])
 
-        def boom(args):
+        def boom(*args):
             raise OSError("no gh")
-        CL.refresh([t], boom, "2026-10-10T13:00:00+00:00")
+
+        class Boom:
+            pr_commits = ci_runs_for = ci_runs_latest = staticmethod(boom)
+        CL.refresh([t], Boom(), "2026-10-10T13:00:00+00:00")
         self.assertEqual(json.dumps(t["ci_runs"]), before)
 
     def test_no_gh_skips_the_fetch(self):

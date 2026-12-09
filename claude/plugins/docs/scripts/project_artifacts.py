@@ -3009,14 +3009,14 @@ def cmd_design(args):
     return 0
 
 
-def refresh_ci_runs(ctx, runner=None):
+def refresh_ci_runs(ctx, adapter=None):
     """DS295 (R5.39): store the live CI runs of open tasks and releases in the record (`ci_runs`). Any failure keeps
     the stored runs and never stops the caller. CLAUDE_ARTIFACTS_NO_GH=1 skips it."""
     if CL is None or CL.skipped():
         return 0
     try:
         def apply(rec):
-            n = CL.refresh(rec.tasks(), runner, rec.now().iso)
+            n = CL.refresh(rec.tasks(), adapter, rec.now().iso)
             if not n:
                 rec.noop = True
                 return {'command': 'ci-refresh'}

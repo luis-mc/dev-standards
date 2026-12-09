@@ -35,6 +35,8 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import forge  # noqa: E402
+
 try:
     import artifact_retire as AR
 except ImportError:   # a broken install: the hooks still queue and block as before
@@ -628,26 +630,19 @@ def branch_names_at(root, sha):
     return names
 
 
-def watched_task_id(root, kind, arg):
+def watched_task_id(root, kind, arg, adapter=None):
     """The task of the head a watch looked at: this checkout's task when the head is its own head, else the
     task of a branch whose head is it. None when the head maps to no task branch (never the current branch)."""
     names = []
     if kind == 'gh run watch':
         if not arg.isdigit():
             return None
-        r = run(list(command_for(os.environ.get('CLAUDE_ARTIFACTS_GH') or 'gh')) + [
-            'run', 'view', arg, '--json', 'headBranch,headSha'], root, 20)
-        if not r or r[0] != 0:
+        info = (adapter or forge).run_head(arg, cwd=root, timeout=20, prog=command_for(os.environ.get('CLAUDE_ARTIFACTS_GH') or 'gh'))
+        if not info or not isinstance(info.get('head_sha'), str):
             return None
-        try:
-            info = json.loads(r[1])
-        except ValueError:
-            return None
-        if not isinstance(info, dict) or not isinstance(info.get('headSha'), str):
-            return None
-        sha = info['headSha']
-        if isinstance(info.get('headBranch'), str):
-            names.append(info['headBranch'])
+        sha = info['head_sha']
+        if isinstance(info.get('head_branch'), str):
+            names.append(info['head_branch'])
     else:
         r = git(root, 'rev-parse', '--verify', '-q', arg + '^{commit}')
         if not r or r[0] != 0 or not r[1].strip():
