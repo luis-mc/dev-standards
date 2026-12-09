@@ -4,7 +4,7 @@ title: Project artifacts
 apps: [luismc-docs]
 topics: [artifacts]
 status: live
-version: 0.34.0
+version: 0.35.0
 owner: agents
 type: reference
 code:
@@ -408,6 +408,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.35.0 | 2026-12-09 | RELEASE-243 | Setup asks whether to publish Full Progress to a progress branch (default yes) and writes progress_branch.enabled; a missing key stays off (R5.54). | DL484 |
 | 0.34.0 | 2026-12-09 | RELEASE-242 | New manifest-schema.json: required keys and defaults of the record manifest, timezone Europe/Lisbon, progress_branch defaults (R5.53). | DL500 |
 | 0.33.0 | 2026-12-09 | RELEASE-240 | R5.51: the publisher module writes the progress branch while a session is open, once the record has settled, with a busy guard and an unchanged-hash skip.<br>Both Full Progress pages (md and html) group tasks by release with one shared function, so a task riding a To do release shows in both (R5.52). | DL491, DL496 |
 | 0.32.0 | 2026-12-08 | RELEASE-236 | R5.50: install is a release phase after merge, for the time between merge, tag and self-update. | DL481 |
@@ -427,6 +428,5 @@ Written by the release fold. Do not edit by hand.
 | 0.27.0 | 2026-11-27 | RELEASE-210 | mark-deferred keeps the local page path and opened flag in the git-ignored .claude/artifacts-local.json, not the manifest; the R5.9a proof names the folded cases in test_project_artifacts.py (U5, U11). Past-due Expected follows ARTIFACTSPEC R8.19 (R5.25, owner C12). The spec cites ARTIFACTSPEC for statuses, section 0, hooks, the record folder and the charset and token rules instead of restating them (D19). The session hook is scripts/hook_session_start_artifacts.py (S4); the before-command script and the CI-runs mockup are gone (U4, U10). | DS304 |
 | 0.26.0 | 2026-11-27 | RELEASE-207 | Full Progress shows live CI runs: each release row lists the PR link and the workflow runs (name, state, link, UTC start, duration or elapsed); a task row with a PR or a pushed branch shows the same compact list. pending --refresh and render store the runs as ci_runs (R5.39 to R5.41). | DS295 |
 | 0.25.3 | 2026-11-27 | RELEASE-209 | The description under a page's title fills the header width instead of wrapping at 46em. | DS291 |
-| 0.25.2 | 2026-11-27 | RELEASE-208 | Full Progress and feature pages use 90% of the previous font sizes (docs R5.18). | DS289 |
 
 Older rows are in [history.md](history.md).

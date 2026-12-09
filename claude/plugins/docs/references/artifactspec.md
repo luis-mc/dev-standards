@@ -1,7 +1,7 @@
 # ARTIFACTSPEC — Project Artifacts Specification
 
 **Status:** Normative
-**Version:** 1.37.0
+**Version:** 1.38.0
 **Applies to:** every project that keeps feature artifacts and a full-progress artifact with the `luismc-docs` plugin
 **Audience:** Claude Code sessions in those projects, and the implementers of `luismc-docs`
 **Owner:** Luis Carvalho
@@ -105,6 +105,10 @@ sections are never renumbered to close a gap. Invariants are numbered
 
 ### 0.4 What changed in 1.1.0
 
+**1.38.0 — 2026-12-09.**
+
+- `project_artifacts.py init` and `feature-new` take `--progress-branch yes|no`; new `progress-setting` writes `progress_branch.enabled` in an existing manifest. The docs-setup and full-progress-artifact-new skills ask the question (default yes). A missing key stays off. ARTIFACTSPEC R4.13 and R4.28 name the `progress` branch as the one exception; new R4.39, R4.40.
+
 **1.37.0 — 2026-11-30.**
 
 - R5.68 now asks the host for CI runs and keeps the `gh` calls as the GitHub form, and section 5 says another CI service meets the rule through its own adapter.
@@ -181,10 +185,6 @@ sections are never renumbered to close a gap. Invariants are numbered
 **1.23.0 — 2026-11-19.**
 
 - Full Progress is published once after a burst of record changes: a settle window (`full_progress.settle_sec`, default 60) in `pending`, `mark-published` and the end-of-turn hook, and an unchanged copy is not asked for outside the hourly fail-safe (R9.13, R9.14).
-
-**1.22.0 — 2026-11-19.**
-
-- Adds R9.12 (the publish copy follows the record; render wording; the three-step publish order) and R6.15 (task-add warns when a task has no release to ride).
 
 Older entries are in [artifactspec.history.md](artifactspec.history.md).
 

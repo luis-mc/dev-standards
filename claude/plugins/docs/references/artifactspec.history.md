@@ -2,6 +2,10 @@
 
 The oldest change-log entries of [artifactspec.md](artifactspec.md), newest first. The release fold moves them here when the doc holds more than 20 (DOCSPEC R7.7). Do not edit by hand.
 
+**1.22.0 — 2026-11-19.**
+
+- Adds R9.12 (the publish copy follows the record; render wording; the three-step publish order) and R6.15 (task-add warns when a task has no release to ride).
+
 **1.21.0 — 2026-11-13.**
 
 - R6.12, R6.13: in Full Progress every checklist group and every At a glance group starts closed, so the page opens as a list of headings with counts; feature artifacts keep their open rule (DL313).
