@@ -557,6 +557,7 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
           HEAD_REF: ${{ github.head_ref }}
         run: |
+          # test-cost: allow a full clone has nothing to unshallow, so the failure is expected and harmless
           git fetch --no-tags --quiet --unshallow || true
           git fetch --no-tags --quiet origin "+refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}"
           python3 claude/plugins/delivery/templates/shared/scripts/delivery/change_notes.py check \

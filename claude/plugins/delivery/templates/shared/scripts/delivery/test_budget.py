@@ -17,11 +17,17 @@ Exit 0, unless `--strict`: then exit 1 when a file is over `test_budget.hard_cap
 no cap), unless the `--pr-body` text has a line starting `Test-cost:`.
 
 `--unmapped-count N --unmapped-base M` warns when N > M (the path map must not lose coverage).
+
+Removed tests (DL520): `--dup-check REF` runs `git diff REF...HEAD` and prints a WARN (never a failure) for each
+test function or case a test file loses, unless the `--pr-body` text (or a commit message since REF) has a line
+`Dup-test: <removed> = <twin>` naming it. With --dup-check the two timing files are not needed.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -118,10 +124,81 @@ def has_test_cost(body):
     return any(ln.strip().startswith("Test-cost:") for ln in (body or "").splitlines())
 
 
+TEST_FILE = re.compile(r"(?:\.(?:spec|test)\.[jt]sx?$|_test\.go$|(?:^|/)test_[^/]*\.py$|_test\.py$)")
+TEST_DEF = (
+    re.compile(r"^\s*(?:async\s+)?def\s+(test\w*)\s*\("),
+    re.compile(r"^\s*func\s+(Test\w+)\s*\("),
+    re.compile(r"""^\s*(?:test|it)(?:\.\w+)*\s*\(\s*[`'"]([^`'"]+)[`'"]"""),
+    re.compile(r"""\bt\.Run\(\s*"([^"]+)\""""),
+)
+
+
+def _test_name(line):
+    for rx in TEST_DEF:
+        m = rx.search(line)
+        if m:
+            return m.group(1)
+    return None
+
+
+def removed_tests(diff):
+    """Names of tests whose definition line is removed in a unified diff of test files and not added back
+    anywhere in the same diff (a move or a rename of the file keeps the name). Returns a sorted list."""
+    removed, added, cur = {}, set(), None
+    for line in (diff or "").splitlines():
+        if line.startswith("+++ "):
+            cur = line[4:].strip()
+            cur = cur[2:] if cur.startswith("b/") else cur
+        elif line.startswith("--- "):
+            if cur is None or not line.startswith("--- a/"):
+                continue
+            cur = line[6:].strip()
+        elif line.startswith("-") and cur and TEST_FILE.search(cur):
+            n = _test_name(line[1:])
+            if n:
+                removed.setdefault(n, cur)
+        elif line.startswith("+") and not line.startswith("+++"):
+            n = _test_name(line[1:])
+            if n:
+                added.add(n)
+    return sorted((n, f) for n, f in removed.items() if n not in added)
+
+
+def dup_lines(text):
+    out = []
+    for ln in (text or "").splitlines():
+        m = re.match(r"\s*Dup-test:\s*(.+?)\s*=\s*(.+?)\s*$", ln)
+        if m:
+            out.append((m.group(1), m.group(2)))
+    return out
+
+
+def dup_warnings(removed, text):
+    """One WARN per removed test with no `Dup-test: <removed> = <twin>` line in text. Never a failure."""
+    named = [r for r, _t in dup_lines(text)]
+    return ["WARN: %s: test %s is removed with no `Dup-test: %s = <twin>` line in the PR text (only a proven duplicate "
+            "may be deleted; name its twin)" % (f, n, n) for n, f in removed if not any(n == r or n in r for r in named)]
+
+
+def git_text(args):
+    try:
+        p = subprocess.run(["git", *args], capture_output=True, timeout=60)
+        return p.stdout.decode("utf-8", "replace") if p.returncode == 0 else ""
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+
+
+def dup_check(ref, body):
+    """Warnings for tests removed between ref and HEAD. The commit messages since ref count as PR text."""
+    diff = git_text(["diff", "-U0", "--no-color", ref + "...HEAD"])
+    return dup_warnings(removed_tests(diff), (body or "") + "\n" + git_text(["log", "--format=%B", ref + "..HEAD"]))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("base")
-    ap.add_argument("head")
+    ap.add_argument("base", nargs="?")
+    ap.add_argument("head", nargs="?")
+    ap.add_argument("--dup-check", metavar="REF", help="DL520: warn for tests removed since REF with no Dup-test line")
     ap.add_argument("--config", default=".delivery/config.json")
     ap.add_argument("--pr-line", action="store_true")
     ap.add_argument("--strict", action="store_true")
@@ -129,6 +206,18 @@ def main(argv=None):
     ap.add_argument("--unmapped-count", type=int)
     ap.add_argument("--unmapped-base", type=int)
     a = ap.parse_args(argv)
+    if a.dup_check:
+        body = a.pr_body
+        if body.startswith("@"):
+            try:
+                body = Path(body[1:]).read_text(encoding="utf-8")
+            except OSError:
+                body = ""
+        for w in dup_check(a.dup_check, body):
+            print(w)
+        return 0
+    if not (a.base and a.head):
+        ap.error("base and head are required without --dup-check")
     cfg = load_config(a.config)
     notes = []
     base = sums(read_file(a.base, notes))

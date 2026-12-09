@@ -384,6 +384,7 @@ Ledger fields: `trains`, `agents`, `jobs`, `installs`, `publishes`, `runners`, `
 | R5.13, R5.14 | `claude/plugins/delivery/tests/test_delivery_gate.py`, `claude/plugins/delivery/tests/test_delivery_ci.py`, `claude/plugins/delivery/tests/test_delivery_cleanup.py`, `claude/plugins/delivery/tests/test_session_guard.py` |
 | R5.180, R5.181, R5.182 | `claude/plugins/delivery/tests/test_dl494_test_cost_lint.py` |
 | R5.200, R5.201, R5.202, R5.203, R5.204 | `claude/plugins/delivery/tests/test_dl498_test_cost_gate.py` |
+| R5.210, R5.211, R5.212 | `claude/plugins/delivery/tests/test_dl515_test_cost_lints.py` |
 
 Run: `python3 -I -m unittest discover -s claude/plugins/delivery/tests -t claude/plugins/delivery/tests` and `python3 -I claude/plugins/delivery/tests/test_delivery_hooks.py`. The shared script tests are in `claude/plugins/delivery/tests/`.
 
@@ -701,8 +702,14 @@ Older rows are in [history.md](history.md).
 
 **R5.203** — The gate runs the lint (DL498). `branch_gate.py` runs `test_cost_lint.py` over all files of the project on a full gate run. In strict mode a finding adds a failed step `test-cost-lint` and the gate exits 1; in warn mode the findings print and are kept in `gate-result.json` as `test_cost_findings`.
 
-**R5.204** — The gate prints the test budget (DL498). When `test_budget.base_file` and `test_budget.head_file` (both default `""`) name two timing files that exist, `branch_gate.py` runs `test_budget.py --pr-line` on them, prints the line and writes it to `gate-result.json` as `test_budget`. With either key empty or a file missing it does nothing.
+**R5.204** — The gate prints the test budget (DL498). When `test_budget.base_file` and `test_budget.head_file` (defaults changed by R5.211) name two timing files that exist, `branch_gate.py` runs `test_budget.py --pr-line` on them, prints the line and writes it to `gate-result.json` as `test_budget`. With either key empty or a file missing it does nothing.
 
+
+**R5.210** — Two more lint findings (DL515, D446). `test_cost_lint.py` reports TC-4 for a workflow `run:` step that has a `|| <fallback>` (not `|| exit` or `|| return`) and never prints the marker `delivery-cache: fallback`, and TC-5 for an `upload-artifact` name that no `download-artifact` step in any workflow takes (a download with no name or a `pattern` takes all). The `test-cost: allow <reason>` comment exempts a line. Text checks, no model.
+
+**R5.211** — The budget line runs by default (DL516, D448). `test_budget.base_file` and `test_budget.head_file` default to `test-results/timings-main.json` and `test-results/timings-head.json` in `references/config-schema.json`. `branch_gate.py` uses them when the keys are empty. A set key still overrides. A missing file means no line, as in R5.204.
+
+**R5.212** — A removed test warns (DL520, D445). `test_budget.py --dup-check REF` finds test functions and cases that a test file loses between `REF` and `HEAD` (Python `def test`, Go `func Test`, `test(` and `it(` titles, `t.Run`), skipping names added back in the same diff. Each one gets a WARN unless the PR text or a commit message since `REF` has a line `Dup-test: <removed> = <twin>`. The gate prints the WARN lines. It never fails.
 
 **R5.230** — Every config key declares its default (DL500). `references/config-schema.json` gives each optional key of `.delivery/config.json` a `default`: `null` for a cap or a fallback, `""` for a string or a command, `[]` and `{}` for a list or a map, `false` for a switch. `tz` defaults to `Europe/Lisbon`. A key that has no sensible default is marked required and has no `default`: `ci.cloud.repo` (once an OS is cloud), `install_state_files[].product` and `.path`. The keys the code reads but the schema lacked now have entries: `check_interval_min`, `watcher.check_interval_min`, `watcher.lost_after_min`, `release_branches`, `ci_watch.cancel_on_red` and `full_progress.settle_sec`. The keys `eta_table`, `outbound_deny` and `registry_open` are removed; no script read them, and a config that still has them only gets the unknown-key warning. Proof: `test_every_leaf_declares_a_default`, `test_dead_keys_are_gone`, `test_tz_is_lisbon_everywhere`, `test_required_keys_are_marked` in `claude/plugins/delivery/tests/test_dl500_schema_defaults.py`.
 
@@ -729,3 +736,7 @@ Older rows are in [history.md](history.md).
 **R5.281** — Seams of the moved scripts (DL508). The tests of `ci_rerun_first.py` replace `fetch_runs`, `fetch_jobs` and `forge.commit_status_set` instead of `gh_api` and `run`; the page-reading and `--paginate` mutants of `test_artifact_prune.py` mutate the `forge.py` copy that sits beside the mutant script. Every assertion of those tests is the same. Proof: `claude/plugins/delivery/tests/test_dl508_forge_callers.py`.
 
 **R5.290** — The forge holds the neutral reads the docs plugin's hooks use (DL509, D391 stage 3 piece C6). `forge.py` adds `ci_runs_for(sha)`, `ci_runs_latest(limit)`, `pr_commits(number)`, `prs_all(limit, cwd, timeout, prog)` and `run_head(run_id, cwd, timeout, prog)`. They answer in neutral names (`created_at`, `head_branch`, `head_sha`, `merge_sha`, `head_ref`, `merged_at`), return `None` (or raise `ForgeError` for `prs_all`) when the host cannot say, and call no model. The three copies of `forge.py` stay byte-equal. Proof: `DL509Reads` in `claude/plugins/delivery/tests/test_forge.py`.
+
+**R5.291** — The test cost guidance gains five short lines (DL518). `references/test-cost-guidance.md` section A says: do not run a suite less often to save time; a gate that applies to some runs is two callers, since `needs:` waits whatever `if:` says; a cache key carries a family and a time bucket; an expensive fixture becomes a once-per-process template; a duplicate is deleted only after its trigger paths map to the copy that stays; read per-job times and the shard max/mean ratio when CI time grows. The shipped rule `rules/test-cost.md` is unchanged.
+
+**R5.292** — The shipped `ci.yml` starts slow jobs at once (DL519, D447). In all four tracks the slow jobs (`integration`, `e2e-shard`) wait only on `decide`, `plan` or `carry`, never on `verify` (lint, types, unit tests). Only the aggregate job (`e2e` or `carry-ok`) reads `verify`, so branch protection still sees every check on every run and nothing is skipped. Proof: `claude/plugins/delivery/tests/test_dl519_ci_job_graph.py`.

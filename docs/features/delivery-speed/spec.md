@@ -136,6 +136,12 @@ flowchart LR
 
 **R5.34** — Every CI workflow skips draft pull requests and gates pushes to the default branch (D409, task DL455). A workflow with a `pull_request` trigger has a draft guard on each job: a job-level `if` with `!github.event.pull_request.draft` or `github.event.pull_request.draft == false`, or a `needs` on a guarded gate job. A workflow with a `push` trigger that reaches the default branch runs `same_tree_pass.py` or `ci_skip_check.py`, unless `ci.same_tree_allow` in `.delivery/config.json` lists it (publish workflows; default `package.yml`, `release.yml`). `ci.draft_guard_allow` lists pull-request workflows that may run on drafts. `delivery_doctor.py` check `workflow-guards` fails with one line per workflow and the fix; with no `.github/workflows` it is skipped with the reason. The workflows the plugin installs pass. Contract: `CONTRACT.md` (`### DL455`), DELIVERYSPEC DL-134.
 
+**R5.35** — The CI report adds three figures (DL513, D446). `ci_run_times.py` writes gate time per job (the latest end of its `needs` minus the run start; the `needs` come from the workflow file), the cache fallback count (warning annotations that carry the constant `FALLBACK_MARKER`, `delivery-cache: fallback`, which a fallback path prints as `::warning::delivery-cache: fallback <what>`) and the max/mean time ratio of every sharded job (job names ending in `K/N`). All three go into `ci-run-times.json` and the job summary. The script still never fails the run.
+
+**R5.36** — `shard_balance.py check` fails an unbalanced shard set (DL514, D449). It reads the shard ratios of `ci-run-times.json`, prints max/mean per sharded job and exits 1 when one is above `ci_report.shard_ratio_max` (default 1.25), strict on every run. `update` still refreshes the weights from the last timing artifact.
+
+**R5.37** — A run that should upload a timing artifact and did not is reported (DL517). When a run has sharded jobs and no artifact whose name holds `timings`, the CI report prints a `::warning::` line and sets `timingArtifact.missing`. An unreadable artifact list gives no warning.
+
 ## 6. Non-functional requirements
 
 **R6.1** — Every script is Python standard library only and exits 0 pass, 1 failed, 2 usage, 3 join conflict, 4 timed out. `ci_watch.py` and `join.py` also exit 5 (the delivery feature's R5.56 and R5.57).
@@ -178,6 +184,7 @@ The scripts live in `luismc-delivery` (`templates/shared/scripts/delivery/`). It
 | R5.31 | `claude/plugins/delivery/tests/test_dl452_docs_index_guard.py`, `claude/plugins/delivery/tests/test_brief_template.py` |
 | R5.33 | `claude/plugins/delivery/tests/test_delivery_ci.py` (`same_tree_*`, `workflow_checker_detects_each_defect`), `claude/plugins/delivery/tests/test_doctor.py` |
 | R5.34 | `claude/plugins/delivery/tests/test_dl455_workflow_guards.py`, `claude/plugins/delivery/tests/test_doctor.py` |
+| R5.35, R5.36, R5.37 | `claude/plugins/delivery/tests/test_dl513_ci_report.py` |
 
 ## 10. Decisions
 

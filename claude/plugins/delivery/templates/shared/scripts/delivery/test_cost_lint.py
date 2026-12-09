@@ -9,6 +9,10 @@ Rules (one output line per finding: `file:line: TC-n message`):
   TC-3  a test job with no time limit: a workflow job that runs tests without timeout-minutes,
         `go test` without -timeout, a vitest config without testTimeout (best effort text checks).
 
+  TC-4  a workflow step with a silent `|| <fallback>` that prints no `delivery-cache: fallback` marker (DL515).
+        A cache or install that quietly falls back looks like a hit. Print the marker, or use `|| exit`.
+  TC-5  an upload-artifact name that no download-artifact step in any workflow fetches (DL515).
+
 Files come from `.delivery/config.json` stack.test_globs and stack.e2e_spec_globs when present, else
 *.spec.ts, *.test.ts, *_test.go and test_*.py under the root. Workflow files (.github/workflows) and
 vitest configs are read for TC-3. A file that cannot be read is skipped with a NOTE line.
@@ -147,6 +151,89 @@ def check_jobs(rel, lines):
     return out
 
 
+FALLBACK_MARKER = "delivery-cache: fallback"
+FALLBACK = re.compile(r"\|\|\s*(?!exit\b|return\b|\(?\s*exit\b|\{\s*(?:echo|printf)[^}]*exit)(\S)")
+DASH = re.compile(r"^(\s*)-\s+\S")
+
+
+def _step_bounds(lines, i):
+    """Line range [start, end) of the workflow step that holds line i (text based, no YAML parser)."""
+    start, ind = 0, indent(lines[i])
+    for j in range(i, -1, -1):
+        m = DASH.match(lines[j])
+        if m and (len(m.group(1)) < ind or (j == i and len(m.group(1)) == ind)):
+            start, ind = j, len(m.group(1))
+            break
+    end = len(lines)
+    for j in range(start + 1, len(lines)):
+        if lines[j].strip() and indent(lines[j]) <= ind:
+            end = j
+            break
+    return start, end
+
+
+def check_fallbacks(rel, lines):
+    """TC-4: a `|| <fallback>` on a run line, in a step that never prints the fallback marker."""
+    out, in_run, key = [], False, 0
+    for i, line in enumerate(lines):
+        st = line.strip()
+        m = re.match(r"^(\s*)(?:-\s+)?run:\s*(.*)$", line)
+        if m:
+            in_run, key = True, len(m.group(1)) + (2 if st.startswith("-") else 0)
+            text = m.group(2)
+        elif in_run and (not st or indent(line) > key):
+            text = line
+        else:
+            in_run, text = False, ""
+        if not in_run or not text.strip() or text.strip().startswith("#"):
+            continue
+        code = re.sub(r"\$\{\{.*?\}\}", "", text.split(" #", 1)[0])
+        if not FALLBACK.search(code):
+            continue
+        a, b = _step_bounds(lines, i)
+        if FALLBACK_MARKER not in "\n".join(lines[a:b]):
+            out.append("%s:%d: TC-4 silent `||` fallback; print `%s` in this step (echo \"::warning::%s\") so a miss is counted"
+                       % (rel, i + 1, FALLBACK_MARKER, FALLBACK_MARKER))
+    return out
+
+
+def artifact_names(lines, action):
+    """(line_no, name or None) for each `uses: actions/<action>` step; None means no name (all artifacts)."""
+    out = []
+    for i, line in enumerate(lines):
+        if not re.search(r"uses:\s*actions/%s@" % action, line):
+            continue
+        key = indent(line) + (2 if line.lstrip().startswith("-") else 0)
+        a, b = _step_bounds(lines, i)
+        name = None
+        for ln in lines[a:b]:
+            m = re.match(r"^\s*(name|pattern):\s*[\"']?([^\"'#]+?)[\"']?\s*(?:#.*)?$", ln)
+            if m and indent(ln) > key:
+                name = "*" if m.group(1) == "pattern" else m.group(2).strip()
+        out.append((i + 1, name))
+    return out
+
+
+def check_orphan_uploads(texts):
+    """TC-5 over {rel: lines}: an upload whose name no download takes. A download without a name takes all."""
+    ups, downs = [], []
+    for rel, lines in texts.items():
+        ups += [(rel, n, name) for n, name in artifact_names(lines, "upload-artifact")]
+        downs += [name for _n, name in artifact_names(lines, "download-artifact")]
+    if any(d is None or d == "*" for d in downs):
+        return []
+    out = []
+    for rel, n, name in ups:
+        if not name:
+            continue
+        stem = name.split("${{", 1)[0]
+        if not any((d.split("${{", 1)[0] and (stem.startswith(d.split("${{", 1)[0]) or d.split("${{", 1)[0].startswith(stem)))
+                   or d == name for d in downs):
+            out.append("%s:%d: TC-5 artifact `%s` is uploaded but no job downloads it; add a download-artifact step or drop the upload"
+                       % (rel, n, name))
+    return out
+
+
 def load_config(root):
     try:
         data = json.loads((root / ".delivery" / "config.json").read_text(encoding="utf-8"))
@@ -216,11 +303,19 @@ def main(argv=None):
             continue
         rel = rel_of(root, p)
         findings += apply_allow(rel, lines, check_loops(rel, lines) + check_waits(rel, lines))
+    flows = {}
     for p in sorted([] if a.file else config_files(root)):
         lines = read(p, notes, root)
         if lines is not None:
             rel = rel_of(root, p)
-            findings += apply_allow(rel, lines, check_limits(rel, lines))
+            checks = check_limits(rel, lines)
+            if p.suffix in (".yml", ".yaml"):
+                flows[rel] = lines
+                checks = checks + check_fallbacks(rel, lines)
+            findings += apply_allow(rel, lines, checks)
+    orphans = check_orphan_uploads(flows)
+    for rel, lines in flows.items():
+        findings += [f for f in apply_allow(rel, lines, [o for o in orphans if o.startswith(rel + ":")]) if "TC-0" not in f]
     for line in notes + findings:
         print(line)
     return 1 if strict and findings else 0

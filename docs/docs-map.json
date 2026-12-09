@@ -34,6 +34,9 @@
     "claude/plugins/delivery/references/release-asset-names.md": [
       "docs/features/delivery-speed/spec.md"
     ],
+    "claude/plugins/delivery/references/test-cost-guidance.md": [
+      "docs/features/test-cost/spec.md"
+    ],
     "claude/plugins/delivery/scripts/*.py": [
       "docs/features/delivery/spec.md"
     ],

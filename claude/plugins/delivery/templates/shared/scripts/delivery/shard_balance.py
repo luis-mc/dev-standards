@@ -4,6 +4,7 @@
     shard_balance.py --shard K/N [--timings FILE] [--glob PATTERN]... [--files-from FILE|-] [FILE...]
     shard_balance.py --table FILE --shard-id ID [--root DIR] [--join SEP]
     shard_balance.py update --report FILE... [--timings FILE] [--format auto|vitest|playwright]
+    shard_balance.py check [--report ci-run-times.json] [--threshold R] [--config FILE]
 
 Split: the test files come from the arguments, `--files-from` (one per line, `-` is stdin) and
 `--glob` patterns (`**` allowed, relative to `--root`, default the current directory). They are
@@ -25,7 +26,12 @@ file. A file seen in several reports is averaged; a file the reports did not mea
 figure; with `--prune-missing` files that no longer exist under `--root` are dropped. Run it on
 the reports the shards upload, then commit the file.
 
-Exit: 0 ok; 2 usage error or an unreadable report/timings file; 3 `--glob` matched nothing and no
+Check (DL514): `check` reads the timing report `ci_run_times.py` writes (`ci-run-times.json`, key `shards`), prints
+max/mean per sharded job and exits 1 when any ratio is above the threshold (strict on every run, D449). The threshold
+is `--threshold`, else `ci_report.shard_ratio_max` of `.delivery/config.json`, else 1.25. A report with no sharded
+job passes. Then refresh the weights with `update`.
+
+Exit: 0 ok; 1 `check` found an unbalanced job; 2 usage error or an unreadable report/timings file; 3 `--glob` matched nothing and no
 file was given.
 Python 3.8+, standard library only.
 """
@@ -41,6 +47,8 @@ import sys
 from pathlib import Path
 
 DEFAULT_TIMINGS = "scripts/delivery/ci-timings.json"
+DEFAULT_RATIO_MAX = 1.25
+EXIT_UNBALANCED = 1
 EXIT_USAGE = 2
 EXIT_NO_FILES = 3
 
@@ -202,6 +210,30 @@ def cmd_update(args: argparse.Namespace) -> int:
     return 0
 
 
+# --------------------------------------------------------------------------- check
+
+
+def cmd_check(args: argparse.Namespace) -> int:
+    limit = args.threshold
+    try:
+        if limit is None:
+            cfg = Path(args.config)
+            conf = json.loads(cfg.read_text(encoding="utf-8")) if cfg.exists() else {}
+            limit = float((conf.get("ci_report") or {}).get("shard_ratio_max", DEFAULT_RATIO_MAX))
+        shards = json.loads(Path(args.report).read_text(encoding="utf-8")).get("shards") or {}
+    except (OSError, ValueError, AttributeError) as e:
+        print(f"shard_balance: {e}", file=sys.stderr)
+        return EXIT_USAGE
+    bad = 0
+    for name, v in sorted(shards.items()):
+        over = v["ratio"] > limit
+        bad += over
+        print(f"shard_balance: {name}: max/mean {v['ratio']:.2f} (limit {limit:g}) {'FAIL' if over else 'ok'}")
+    if not shards:
+        print("shard_balance: no sharded job in the report")
+    return EXIT_UNBALANCED if bad else 0
+
+
 # --------------------------------------------------------------------------- split
 
 
@@ -248,6 +280,12 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--root", default=".")
         p.add_argument("--prune-missing", action="store_true")
         return cmd_update(p.parse_args(argv[1:]))
+    if argv and argv[0] == "check":
+        p = argparse.ArgumentParser(prog="shard_balance.py check", description="fail when shards are unbalanced")
+        p.add_argument("--report", default="ci-run-times.json")
+        p.add_argument("--threshold", type=float, default=None)
+        p.add_argument("--config", default=".delivery/config.json")
+        return cmd_check(p.parse_args(argv[1:]))
     p = argparse.ArgumentParser(description="print the test files of one balanced shard")
     p.add_argument("--shard", help="K/N, 1-based")
     p.add_argument("--table", help="shard table; with --shard-id print that shard's files (any suite, by timings)")
