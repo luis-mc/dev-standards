@@ -245,11 +245,13 @@ def on_hold(train, at):
 
 
 _RELEASE_MAP = {}
+_RECORD_LOADED = [False]
 
 
 def use_record(root):
     """DS275: read the project record's task -> release numbers for release_name (an unreadable record: none)."""
     _RELEASE_MAP.clear()
+    _RECORD_LOADED[0] = True
     for rel in (os.path.join(record_dir(root), 'registry.json'), os.path.join('docs', 'artifacts', 'registry.json')):
         reg = read_json(os.path.join(root, rel))
         tasks = reg.get('tasks') if isinstance(reg, dict) else None
@@ -270,12 +272,25 @@ def use_record(root):
         return
 
 
+def _branch_task(branch):
+    """DL528: the task id at the start of a branch name (DL503-integration -> DL503); a branch with none: ''."""
+    m = re.match(r'^([A-Za-z]+[0-9]+)(?:[-_/]|$)', str(branch or ''))
+    return m.group(1) if m else ''
+
+
 def release_numbers(train):
-    """DS275: every release number a pull request carries: the entry's own and one per cargo task in the record."""
+    """DS275: every release number a pull request carries: the entry's own, one per cargo task in the record, and
+    (DL528) the one of the task its branch is named for, for an entry planned without a release number or cargo."""
+    if not _RECORD_LOADED[0] and not _RELEASE_MAP:      # DL528: the watcher never calls use_record; read the cwd's
+        try:
+            use_record(find_root({}) or os.getcwd())
+        except Exception:
+            pass
     nums = set()
     if train.get('release_no') is not None:
         nums.add(train['release_no'])
     tasks = [c.get('task') for c in train.get('cargo') or [] if isinstance(c, dict)] + list(train.get('tasks') or [])
+    tasks.append(_branch_task(train.get('branch')))
     for task in tasks:
         if task and str(task) in _RELEASE_MAP:
             nums.add(_RELEASE_MAP[str(task)])
