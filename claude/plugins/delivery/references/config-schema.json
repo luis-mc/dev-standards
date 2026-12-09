@@ -606,7 +606,9 @@
       "properties": {
         "warn_pct": {"type": "number", "minimum": 0, "default": 25},
         "min_delta_min": {"type": "number", "minimum": 0, "default": 1},
-        "hard_cap_min": {"type": "number", "minimum": 0, "default": 0}
+        "hard_cap_min": {"type": "number", "minimum": 0, "default": 0},
+        "base_file": {"type": "string", "default": "", "description": "DL498: path of the timing file from main; with head_file, branch_gate.py runs test_budget.py on the two and prints the PR line."},
+        "head_file": {"type": "string", "default": "", "description": "DL498: path of the timing file from the branch."}
       }
     },
     "ci_watch": {
@@ -631,7 +633,7 @@
       "type": "object",
       "description": "DL494: the test cost lint (test_cost_lint.py).",
       "properties": {
-        "lint": {"type": "string", "enum": ["off", "warn", "strict"], "default": "warn", "description": "DL494: warn prints findings and exits 0; strict exits 1 on any finding (same as --strict); off skips the lint."}
+        "lint": {"type": "string", "enum": ["off", "warn", "strict"], "default": "strict", "description": "DL494, DL498: strict (default) exits 1 on any finding (same as --strict); warn prints findings and exits 0; off skips the lint. A line is exempt with a `test-cost: allow <reason>` comment."}
       },
       "additionalProperties": false
     },

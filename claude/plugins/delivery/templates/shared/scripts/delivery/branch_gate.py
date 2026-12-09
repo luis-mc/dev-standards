@@ -16,12 +16,14 @@ Exit: 0 pass, 1 a step failed (or nothing ran), 2 usage/configuration error,
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import platform
 import re
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 sys.dont_write_bytecode = True  # keep scripts/delivery/ free of __pycache__ (a clean tree is required)
 
@@ -141,6 +143,38 @@ def csharp_check(root, files, run=subprocess.run, which=shutil.which, system=Non
             tail = decode_log_bytes(p.stdout or b"").strip().splitlines()[-5:]
             failures.append("%s: dotnet build failed: %s" % (proj, " | ".join(tail)))
     return warnings, failures
+
+
+def test_cost_checks(root, run=subprocess.run):
+    """DL498: the test cost lint over every test file, and the test budget line when two timing files exist.
+    Returns (lint_lines, lint_failed, budget_line). No model; both are plain scripts next to this one.
+    The lint decides strict or warn itself from config test_cost.lint (default strict); off prints nothing."""
+    here = Path(__file__).resolve().parent
+    lint_lines, failed, budget = [], False, ""
+    lint = here / "test_cost_lint.py"
+    if lint.is_file():
+        try:
+            p = run([sys.executable, str(lint), "--root", str(root)], capture_output=True, timeout=120)
+            lint_lines = [l for l in decode_log_bytes(p.stdout or b"").splitlines() if l.strip()]
+            failed = p.returncode != 0
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            lint_lines = ["NOTE test cost lint skipped: %s" % type(exc).__name__]
+    try:
+        cfg = json.loads((root / ".delivery" / "config.json").read_text(encoding="utf-8"))
+        tb = cfg.get("test_budget") if isinstance(cfg, dict) else None
+        base, head = (str(tb.get(k) or "") for k in ("base_file", "head_file")) if isinstance(tb, dict) else ("", "")
+    except (OSError, ValueError):
+        base = head = ""
+    budget_script = here / "test_budget.py"
+    if base and head and (root / base).is_file() and (root / head).is_file() and budget_script.is_file():
+        try:
+            p = run([sys.executable, str(budget_script), str(root / base), str(root / head), "--pr-line",
+                     "--config", str(root / ".delivery" / "config.json")], capture_output=True, timeout=60)
+            out = decode_log_bytes(p.stdout or b"").strip().splitlines()
+            budget = out[-1] if out else ""
+        except (OSError, subprocess.TimeoutExpired):
+            budget = ""
+    return lint_lines, failed, budget
 
 
 def publish_result(root, remote: str, branch: str, result_file) -> str:
@@ -327,6 +361,14 @@ def main(argv: list[str] | None = None) -> int:
         entries.append({"name": "csharp-build", "outcome": "fail", "seconds": 0.0, "command": "dotnet build",
                         "reason": msg, "exit_code": 1})
 
+    tc_lines, tc_failed, tc_budget = ([], False, "")
+    if only is None and not skip and not reused:
+        tc_lines, tc_failed, tc_budget = test_cost_checks(root)
+    if tc_failed:
+        entries.append({"name": "test-cost-lint", "outcome": "fail", "seconds": 0.0, "command": "test_cost_lint.py",
+                        "reason": "%d test cost finding(s); fix them or add `test-cost: allow <reason>`"
+                                  % sum(1 for l in tc_lines if not l.startswith("NOTE")), "exit_code": 1})
+
     ok = dc.overall_pass(entries, timed_out)
     result = {
         "schema": dc.SCHEMA,
@@ -352,6 +394,10 @@ def main(argv: list[str] | None = None) -> int:
     }
     if reused:
         result["reused_from"] = {"sha": reused.get("sha"), "branch": reused.get("branch")}
+    if tc_budget:
+        result["test_budget"] = tc_budget
+    if tc_lines:
+        result["test_cost_findings"] = tc_lines
     if cs_warnings:
         result["warnings"] = cs_warnings  # only present when a C# change was not compiled (DL141)
     result_file = root / dc.GATE_RESULT_PATH
@@ -360,6 +406,10 @@ def main(argv: list[str] | None = None) -> int:
     print("\n" + dc.summary_table(entries))
     for w in cs_warnings:
         print("warning : %s" % w)
+    for l in tc_lines:
+        print("%s: %s" % ("test-cost" if tc_failed else "test-cost (warn)", l))
+    if tc_budget:
+        print("test-budget: %s" % tc_budget)
     dc.print_failures(entries, root)
     if any(e["name"] == dc.SETUP_STEP and e["outcome"] == "fail" and not timed_out for e in entries):
         setup_entry = next(e for e in entries if e["name"] == dc.SETUP_STEP)
