@@ -510,6 +510,7 @@
         "guided": {"type": "boolean", "description": "CIR10 S6: true when /delivery-ci-setup wrote this block. The doctor then checks every by-hand item the setup printed."},
         "confirmed": {"type": "array", "items": {"type": "string"}, "description": "By-hand item ids the owner confirmed with `delivery_ci_setup.py confirm` (only for items the doctor cannot read)."},
         "serial": {"type": "boolean", "description": "Option 1: ready-PR runs queue one at a time (the CI_SERIAL variable)."},
+        "service": {"type": "string", "default": "github-actions", "description": "DL490: the CI service whose adapter folder under adapters/ the scripts read (adapter.json). Only github-actions exists today."},
         "wait_min": {"type": "number", "minimum": 1, "description": "Option 1: minutes a job may wait before the owner adds a runner on another machine."},
         "same_tree_allow": {"description": "DL455 (D409): workflow file names that may run on a push to the default branch without the same-tree gate (publish workflows). A list of strings; default [\"package.yml\", \"release.yml\"]. delivery_config.py checks the type."},
         "draft_guard_allow": {"description": "DL455 (D409): workflow file names with a pull_request trigger that may run on draft pull requests. A list of strings; default empty. delivery_config.py checks the type."},
