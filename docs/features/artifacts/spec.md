@@ -248,6 +248,8 @@ flowchart LR
 
 **R5.51** — With `progress_branch.enabled` true, the publisher module also writes the progress branch while a session is open, once a record change has settled: the registry unchanged for `full_progress.settle_sec` (default 60 s, R9.13 of ARTIFACTSPEC), checked on the 30 s watch tick, not only at turn end. It starts no run while another is busy, and none when the hash of the registry and manifest is the one last written. A failure is a log line, never a throw. With the switch off the claude.ai path is unchanged, and the progress path still never calls `get_artifact` or `publish_files` (R5.48). Proof: `publisher_settles_then_writes_the_branch_while_the_session_is_open` in `claude/plugins/docs/tests/test_progress_branch.py`.
 
+**R5.51** — Both Full Progress pages group tasks the same way (DL496). `progress_groups.py` holds the one grouping: a group per open release (Running, Waiting, To do, Needs you or On hold), with every task that rides it listed under it whatever its own status. `render_artifacts.py` (full-progress.html) and `progress_md.py` (full-progress.md) both call it. A task that rides no open release is listed outside any release in both pages. Proof: `claude/plugins/docs/tests/test_dl496_same_grouping.py`.
+
 ## 6. Non-functional requirements
 
 **R6.1** — Implements ARTIFACTSPEC R4.13 (read-only git and `gh` calls only).

@@ -35,6 +35,7 @@ import gen_badge as BADGE  # noqa: E402
 import ci_live  # noqa: E402
 import ledger_links  # noqa: E402
 import pr_links as PRL  # noqa: E402
+import progress_groups as PG  # noqa: E402
 
 STATUSES = ('Live', 'Built', 'Running', 'Needs you', 'Waiting', 'To do', 'On hold', 'Failed', 'Dropped')
 OPEN_STATUSES = ('Running', 'Waiting', 'To do', 'Needs you', 'On hold')  # R6.6
@@ -974,22 +975,13 @@ def _release_heading(task: dict, ref: datetime, tasks: list) -> str:
 def release_groups(tasks: list, ref: datetime) -> list:
     """R5.46: [(group key, title, shown, folded)] of the full-progress checklist: a group per open release (the
     release row, then the tasks riding it), Not in a release yet, Needs you, failed or on hold, Live or built."""
-    opens = [t for t in tasks if is_release(t) and t.get('status') in OPEN_STATUSES]
     def eta(t):
         row = _release_row(t, ref, tasks) if t.get('release_waits_on') else None     # R5.56
         return (0, row['exp_dt']) if row is not None else _soonest(t, ref)
-    opens.sort(key=lambda t: (eta(t), release_number(t) or 0, _id_key(t)))
-    open_ids = {t['id'] for t in opens}
-    out, placed = [], set()
-    for rel in opens:
-        riders = [t for t in tasks if t.get('rides') == rel['id'] and t['id'] != rel['id'] and not is_release(t)]
-        riders += [t for t in tasks if t.get('rides') == rel['id'] and t['id'] != rel['id'] and is_release(t)
-                   and t['id'] not in open_ids]
-        riders.sort(key=lambda t: (RIDER_ORDER.index(t['status']), _id_key(t)))
-        shown = [rel] + riders
-        placed.update(t['id'] for t in shown)
-        out.append(('release-%s' % (release_number(rel) or rel['id']), _release_heading(rel, ref, tasks), shown, []))
-    rest = [t for t in tasks if t['id'] not in placed]
+    groups, rest = PG.group_by_release(
+        tasks, lambda t: (eta(t), release_number(t) or 0, _id_key(t)))     # R5.51: the one grouping both pages use
+    out = [('release-%s' % (release_number(rel) or rel['id']), _release_heading(rel, ref, tasks), [rel] + riders, [])
+           for rel, riders in groups]
     now = sorted([t for t in rest if t['status'] in ('Running', 'Waiting', 'To do')], key=lambda t: _soonest(t, ref))
     you = sorted([t for t in rest if t['status'] in YOU_ORDER], key=lambda t: YOU_ORDER.index(t['status']))
     floor = datetime.min.replace(tzinfo=timezone.utc)
