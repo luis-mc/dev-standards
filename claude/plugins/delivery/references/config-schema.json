@@ -618,6 +618,14 @@
         }
       }
     },
+    "test_cost": {
+      "type": "object",
+      "description": "DL494: the test cost lint (test_cost_lint.py).",
+      "properties": {
+        "lint": {"type": "string", "enum": ["off", "warn", "strict"], "default": "warn", "description": "DL494: warn prints findings and exits 0; strict exits 1 on any finding (same as --strict); off skips the lint."}
+      },
+      "additionalProperties": false
+    },
     "stack": {
       "type": "object",
       "description": "DL406 (owner decision D316): the project's declared tools. A tool found in the files that delivery cannot check, and that is not listed here, fails `delivery_doctor.py` (check stack.tools) at once, whatever enforcement.mode says. A declared tool the plugin cannot judge is ok; delivery runs its commands but does not judge them. Closed list of fields. With no block, the track preset (ts, go, rust, dotnet) stands as the declaration.",

@@ -382,6 +382,7 @@ Ledger fields: `trains`, `agents`, `jobs`, `installs`, `publishes`, `runners`, `
 | R13.36 | `claude/plugins/delivery/tests/test_delivery_records.py` (TreeKeyTests) |
 | R13.1 to R13.9 | `claude/plugins/delivery/tests/test_ci_options.py`, `claude/plugins/delivery/tests/test_delivery_cloud.py` |
 | R5.13, R5.14 | `claude/plugins/delivery/tests/test_delivery_gate.py`, `claude/plugins/delivery/tests/test_delivery_ci.py`, `claude/plugins/delivery/tests/test_delivery_cleanup.py`, `claude/plugins/delivery/tests/test_session_guard.py` |
+| R5.180, R5.181, R5.182 | `claude/plugins/delivery/tests/test_dl494_test_cost_lint.py` |
 
 Run: `python3 -I -m unittest discover -s claude/plugins/delivery/tests -t claude/plugins/delivery/tests` and `python3 -I claude/plugins/delivery/tests/test_delivery_hooks.py`. The shared script tests are in `claude/plugins/delivery/tests/`.
 
@@ -674,3 +675,9 @@ Older rows are in [history.md](history.md).
 **R5.171** — Three equal copies of `forge.py` (DL490). The plugin copy, the project copy in `templates/shared/scripts/delivery/` and the docs plugin copy in `claude/plugins/docs/scripts/` are byte-equal. A test fails when they differ.
 
 **R5.172** — The adapter descriptor and `ci.service` (DL490). `adapters/<service>/adapter.json` holds the static facts of one CI service (`workflow_dir`, `ci_file`, `output_env`, `summary_env`, `pr_ref`, `merge_subject_re`, `required_check_source`). The config key `ci.service` names the adapter and declares the default `github-actions`. No script reads the descriptor yet.
+
+**R5.180** — The test cost lint (DL494). `scripts/delivery/test_cost_lint.py` (project templates, standard library, no model) scans test files and prints one line per finding, `file:line: TC-n message`. Files come from `stack.test_globs` and `stack.e2e_spec_globs` in `.delivery/config.json`, else `*.spec.ts`, `*.test.ts`, `*_test.go`, `test_*.py`. A file it cannot read is skipped with a `NOTE` line; it never crashes.
+
+**R5.181** — The rules (DL494). TC-1: a `test(`, `it(`, `t.Run(` or `parametrize(` call inside two or more loops (a cross product); the fix is the loop inside one test. TC-2: `waitForTimeout`, `setTimeout`, `sleep(`, `time.Sleep`, `networkidle`. TC-3 (best effort text checks): a workflow job that runs tests without `timeout-minutes`, `go test` without `-timeout`, a vitest config without `testTimeout`.
+
+**R5.182** — Warn by default (DL494). Exit 0 on findings; exit 1 on any finding only with `--strict` or `test_cost.lint` set to `"strict"`. The config key `test_cost.lint` is `"off"`, `"warn"` or `"strict"` and declares the default `"warn"` in `references/config-schema.json`. Proof: `claude/plugins/delivery/tests/test_dl494_test_cost_lint.py`.
