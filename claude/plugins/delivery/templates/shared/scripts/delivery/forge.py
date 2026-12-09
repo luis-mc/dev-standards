@@ -376,3 +376,112 @@ _default = GitHubForge()
 for _name in OPERATIONS:
     globals()[_name] = getattr(_default, _name)
 del _name
+
+
+# DL507: reads and writes for the delivery scripts that pass `--repo` or their own run options.
+# Each takes `repo` (None: the program's own repository) and run options (cwd, timeout, ...).
+
+# DL507
+def _in_repo(args, repo):
+    return list(args) + (["--repo", repo] if repo else [])
+
+
+# DL507
+def pr_find(repo=None, state="open", head=None, base=None, **options):
+    """Pull requests of a state with one head or one base branch, as the contract shape.
+    ForgeError when the host fails or does not answer with a list."""
+    args = ["pr", "list", "--state", state, "--limit", "200", "--json", _PR_FIELDS]
+    args += ["--head", head] if head else (["--base", base] if base else [])
+    data = json(_in_repo(args, repo), **options)
+    if not isinstance(data, list):
+        raise ForgeError("pr list did not return a list")
+    return [_pr(r) for r in data if isinstance(r, dict)]
+
+
+# DL507
+def pr_close_in(number, repo=None, delete_branch=False, **options):
+    """Close a pull request, never with a comment; delete_branch also deletes its branch."""
+    _ok(_in_repo(["pr", "close", str(number)] + (["--delete-branch"] if delete_branch else []), repo),
+        **options)
+
+
+# DL507
+def pr_get_in(number, repo=None, **options):
+    """One pull request as the contract shape; ForgeError when the host fails."""
+    return _pr(json(_in_repo(["pr", "view", str(number), "--json", _PR_FIELDS], repo), **options) or {})
+
+
+# DL507
+def pr_train(number, repo=None, **options):
+    """The facts of a pull request for the delivery log: {number, head_ref, head_sha, merged_at,
+    merge_commit, created_at}, or None when the host gives no object."""
+    fields = "number,headRefName,headRefOid,mergedAt,mergeCommit,createdAt"
+    raw = json(_in_repo(["pr", "view", str(number), "--json", fields], repo), **options)
+    if not isinstance(raw, dict):
+        return None
+    mc = raw.get("mergeCommit")
+    return {"number": raw.get("number"), "head_ref": raw.get("headRefName"),
+            "head_sha": raw.get("headRefOid"), "merged_at": raw.get("mergedAt"),
+            "merge_commit": mc.get("oid") if isinstance(mc, dict) else None,
+            "created_at": raw.get("createdAt")}
+
+
+# DL507
+def runs_timed(commit=None, branch=None, repo=None, limit=100, **options):
+    """CI runs of a commit or a branch with their times: [{id, workflow, status, conclusion,
+    created_at, started_at, updated_at}]; None when the host does not answer with a list."""
+    fields = "databaseId,workflowName,status,conclusion,createdAt,startedAt,updatedAt"
+    args = ["run", "list"] + (["--commit", commit] if commit else ["--branch", branch])
+    data = json(_in_repo(args + ["--limit", str(limit), "--json", fields], repo), **options)
+    if not isinstance(data, list):
+        return None
+    return [{"id": r.get("databaseId"), "workflow": r.get("workflowName"), "status": r.get("status"),
+             "conclusion": _none(r.get("conclusion")), "created_at": r.get("createdAt"),
+             "started_at": r.get("startedAt"), "updated_at": r.get("updatedAt")}
+            for r in data if isinstance(r, dict)]
+
+
+# DL507
+def release_body(tag, repo=None, **options):
+    """{tag, body} of a release; ForgeError when it does not exist or the host fails."""
+    raw = json(_in_repo(["release", "view", tag, "--json", "body,tagName"], repo), **options)
+    if not isinstance(raw, dict):
+        return None
+    return {"tag": raw.get("tagName"), "body": raw.get("body") or ""}
+
+
+# DL507
+def release_write(tag, notes_file, repo=None, create=False, title=None, target=None, **options):
+    """Set the notes of a release from a file; create=True makes the release first (with title
+    and, for a tag that does not exist yet, the target commit). ForgeError on a failure."""
+    if create:
+        args = ["release", "create", tag, "--title", title or tag, "--notes-file", str(notes_file)]
+        if target:
+            args += ["--target", target]
+    else:
+        args = ["release", "edit", tag, "--notes-file", str(notes_file)]
+    _ok(_in_repo(args, repo), **options)
+
+
+# DL507
+def commit_pulls(repo, sha, **options):
+    """The pull requests that hold a commit, with the host's own field names (number, head.sha)."""
+    return json(api_get_args("repos/%s/commits/%s/pulls" % (repo, sha)), **options)
+
+
+# DL507
+def runs_of_head(repo, head_sha, event="pull_request", status="success", **options):
+    """CI runs on a head commit by event and status, with the host's own field names (id, path,
+    head_sha); [] when none."""
+    data = json(api_get_args("repos/%s/actions/runs" % repo, head_sha=head_sha, event=event,
+                             status=status), **options)
+    return [r for r in ((data or {}).get("workflow_runs") or []) if isinstance(r, dict)] \
+        if isinstance(data, dict) else []
+
+
+# DL507
+def run_conclusions(repo, run_id, **options):
+    """The job conclusions of a CI run; [] when it has no jobs."""
+    data = json(api_get_args("repos/%s/actions/runs/%s/jobs" % (repo, run_id), per_page="100"), **options)
+    jobs = data.get("jobs", []) if isinstance(data, dict) else []
+    return [j.get("conclusion") for j in jobs if isinstance(j, dict)]

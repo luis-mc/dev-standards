@@ -125,16 +125,13 @@ def close_task_prs(root: Path, joined: list[str], default_branch: str) -> list[d
     closed: list[dict] = []
     for branch in joined:
         try:
-            prs = forge.json(["pr", "list", "--head", branch, "--state", "open", "--json", "number,baseRefName"],
-                             cwd=root, timeout=60) or []
+            prs = forge.pr_find(state="open", head=branch, cwd=root, timeout=60)
             for pr in prs:
-                if not isinstance(pr, dict) or pr.get("number") is None:
+                if pr.get("number") is None:
                     continue
-                if pr.get("baseRefName") == default_branch:
+                if pr.get("base_ref") == default_branch:
                     continue
-                p = forge.run(["pr", "close", str(pr["number"])], cwd=root, text=True, timeout=60)
-                if p.returncode != 0:
-                    raise forge.ForgeError((p.stderr or p.stdout or "exit %d" % p.returncode).strip()[:300])
+                forge.pr_close_in(pr["number"], cwd=root, timeout=60)
                 closed.append({"branch": branch, "pr": pr["number"]})
                 print("join: closed pull request #%s of %s" % (pr["number"], branch), flush=True)
         except (forge.ForgeError, OSError, subprocess.TimeoutExpired) as exc:
@@ -654,7 +651,7 @@ def merged_pr_head(root: Path, remote: str, branch_ref: str, base_ref: str, limi
     for n in seen:
         ref = "refs/remotes/%s/pull/%s/head" % (remote, n)
         if dc.rev(ref, root) is None:
-            dc.run_git(["fetch", "--quiet", remote, "+refs/pull/%s/head:%s" % (n, ref)], cwd=root, check=False)
+            dc.run_git(["fetch", "--quiet", remote, "+%s:%s" % (forge.pr_head_ref(n), ref)], cwd=root, check=False)
         head = dc.rev(ref, root)
         if head is None:
             continue
