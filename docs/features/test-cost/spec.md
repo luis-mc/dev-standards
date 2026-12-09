@@ -13,7 +13,7 @@ code:
   - .github/workflows/nightly.yml
   - tools/test_ci_areas.py
   - claude/plugins/delivery/tests/test_delivery_gate.py
-last_verified: 2026-12-06
+last_verified: 2026-12-09
 ---
 # Test and validation cost
 
@@ -163,6 +163,10 @@ flowchart LR
 
 **R5.9** — `python tools/ci_areas.py --branch-advice` prints `light` or `heavy` for the branch.
 
+**R5.10** — The delivery plugin gives every project guidance to run fewer tests per CI run and to write tests that cost less. The detail is `claude/plugins/delivery/references/test-cost-guidance.md`. It is read only when needed. (DL493)
+
+**R5.11** — A tiny rule file, `claude/plugins/delivery/rules/test-cost.md`, points at that guidance. It has at most 4 lines and every rule line carries a check tag. SessionStart injects it with the other delivery rules, so a project that installs the plugin receives it. (DL493)
+
 ## 6. Non-functional requirements
 
 **R6.1** — A ready PR that changes one area finishes in about the time of that area's slowest job (3.0 minutes for the delivery area after sharding).
@@ -188,6 +192,7 @@ Areas: `specs`, `delivery`, `artifacts`, `profiles`, `transcript-folds`, `docs`.
 | R5.4, R5.7 | `claude/plugins/delivery/tests/test_delivery_gate.py`, `claude/plugins/delivery/tests/test_delivery_cleanup.py` |
 | R5.6 | `claude/plugins/delivery/tests/test_ci_speedups.py` |
 | R6.2 | `claude/plugins/delivery/tests/test_rule_tags.py` |
+| R5.10, R5.11 | `claude/plugins/delivery/tests/test_rule_tags.py`, `claude/plugins/delivery/tests/test_delivery_hooks.py` |
 
 ## 10. Decisions
 
