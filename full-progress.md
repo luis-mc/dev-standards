@@ -1,11 +1,11 @@
 # Full Progress
-**dev-standards** · updated 09 Dec 2026, 00:12 UTC · generated from `docs/project/registry.json` by luismc-docs 2.42.1
+**dev-standards** · updated 09 Dec 2026, 00:16 UTC · generated from `docs/project/registry.json` by luismc-docs 2.42.1
 
-| Needs you | Running | Waiting | To do | Built | Live | Dropped |
-|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**1**</sub> | <sub>**1**</sub> | <sub>**2**</sub> | <sub>**1**</sub> | <sub>**970**</sub> | <sub>**28**</sub> |
+| Running | Waiting | To do | Built | Live | Dropped |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| <sub>**2**</sub> | <sub>**1**</sub> | <sub>**2**</sub> | <sub>**2**</sub> | <sub>**970**</sub> | <sub>**28**</sub> |
 
-![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `DL490` Host contract, neutral forge functions, adapter descriptor (D391 A,B,E)
+![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
 ## Releases in flight (2)
 
@@ -22,7 +22,7 @@ gantt
   R239 merge :r239p1, 2026-12-09T00:40, 2026-12-09T00:45
   R239 Live :milestone, r239m, 2026-12-09T00:45, 0m
   section RELEASE-240
-  R240 agents :r240p0, 2026-12-09T00:15, 2026-12-09T00:50
+  R240 agents :active, r240p0, 2026-12-09T00:15, 2026-12-09T00:50
   R240 join :r240p1, 2026-12-09T00:50, 2026-12-09T00:55
   R240 ci :r240p2, 2026-12-09T00:55, 2026-12-09T01:25
   R240 merge :r240p3, 2026-12-09T01:25, 2026-12-09T01:30
@@ -41,10 +41,10 @@ gantt
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
 | <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>00:09 UTC</sub> | <sub>0m 22s</sub> | <sub>[secret-scan run 48193476181 · pull request on DL487-integration](https://github.com/luis-mc/dev-standards/actions/runs/48193476181 "secret-scan run 48193476181 · pull request on DL487-integration")</sub> |
-| <sub>spec-lint</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>00:09 UTC</sub> | <sub>elapsed 2m 47s</sub> | <sub>[spec-lint run 48193476205 · pull request on DL487-integration](https://github.com/luis-mc/dev-standards/actions/runs/48193476205 "spec-lint run 48193476205 · pull request on DL487-integration")</sub> |
+| <sub>spec-lint</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>00:09 UTC</sub> | <sub>6m 31s</sub> | <sub>[spec-lint run 48193476205 · pull request on DL487-integration](https://github.com/luis-mc/dev-standards/actions/runs/48193476205 "spec-lint run 48193476205 · pull request on DL487-integration")</sub> |
 | <sub>template-build</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>00:09 UTC</sub> | <sub>1m 18s</sub> | <sub>[template-build run 48193476124 · pull request on DL487-integration](https://github.com/luis-mc/dev-standards/actions/runs/48193476124 "template-build run 48193476124 · pull request on DL487-integration")</sub> |
 
-<sub>CI as of 09 Dec 00:12 UTC · CI 3 workflows: 1 running, 2 passed</sub>
+<sub>CI as of 09 Dec 00:16 UTC · CI 3 workflows: 3 passed</sub>
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
@@ -68,27 +68,17 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>00:15</sub> | <sub>00:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>00:15</sub> | <sub>00:50</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>00:50</sub> | <sub>00:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>00:55</sub> | <sub>01:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>01:25</sub> | <sub>01:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`DL490`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Host contract, neutral forge functions, adapter descriptor (D391 A,B,E)</sub> | <sub>09 Dec ~00:40</sub> | <sub>—</sub> |
+| <sub>`DL490`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Host contract, neutral forge functions, adapter descriptor (D391 A,B,E)</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
+| <sub>`DL491`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Progress branch refreshes on every record change</sub> | <sub>09 Dec ~00:50</sub> | <sub>—</sub> |
 
 </details>
-
-</details>
-
-## Needs you (1)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Task | Work | Expected | Waiting on |
-|:--|:--|:--|:--|
-| <sub>`DL490`</sub> | <sub>Host contract, neutral forge functions, adapter descriptor (D391 A,B,E)</sub> | <sub>09 Dec ~00:40</sub> | <sub>default ETA, other: 30 min</sub> |
 
 </details>
 
@@ -157,14 +147,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1004)
+## All tasks by feature (1005)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>4</sub> | <sub>1</sub> | <sub>469</sub> | <sub>490</sub> | <sub>98%</sub> |
+| <sub>delivery-speed</sub> | <sub>4</sub> | <sub>2</sub> | <sub>469</sub> | <sub>491</sub> | <sub>98%</sub> |
 | <sub>project</sub> | <sub>1</sub> | <sub>0</sub> | <sub>340</sub> | <sub>351</sub> | <sub>99%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
