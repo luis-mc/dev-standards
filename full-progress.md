@@ -1,13 +1,13 @@
 # Full Progress
-**dev-standards** · updated 09 Dec 2026, 19:00 UTC · generated from `docs/project/registry.json` by luismc-docs 2.45.0
+**dev-standards** · updated 09 Dec 2026, 19:04 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
-| Running | Waiting | To do | Live | Dropped |
+| Needs you | Waiting | To do | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|
 | <sub>**1**</sub> | <sub>**1**</sub> | <sub>**4**</sub> | <sub>**1017**</sub> | <sub>**28**</sub> |
 
-![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
+![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `DS355` Watch delivery events for this session
 
-## Running outside a release (1)
+## Needs you (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
