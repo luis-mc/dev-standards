@@ -1363,6 +1363,13 @@ def ensure_tzdata(root: str, interactive=None, ask=input) -> None:
         print("time zone %r still does not load; check the `tz` key or restart the shell." % name)
 
 
+# D391: printed by `--service other`. The steps themselves are in claude-setup's references/ci-checks.md.
+OTHER_SERVICE_LIST = """other CI service: no .github/ file was written. By hand:
+  1. In your CI service, run the checks in ci-checks.md (claude-setup, references/ci-checks.md) on every pull request and on the default branch.
+  2. Make that check required for merges.
+  3. Give the scripts in scripts/delivery/ their inputs by plain files and environment values; they need no GitHub tool."""
+
+
 def only_steps(root: str, only: set, action: str, dry_run: bool) -> int:
     if "config" in only:
         src = os.path.join(TEMPLATES, "shared", ".delivery", "config.json")
@@ -1386,6 +1393,8 @@ def main(argv=None) -> int:
     ap.add_argument("--only", default=None, help="config,settings: write only .delivery/config.json and/or the session_guard settings entry")
     ap.add_argument("--root", default=".", help="the project root (default: the current folder)")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--service", choices=["github-actions", "other"], default="github-actions",
+                    help="the CI service (D391): `other` installs only the neutral scripts, writes no .github/ file and prints the by-hand list")
     args = ap.parse_args(argv)
     only = set(args.only.split(",")) if args.only else None
     if only is not None and not only <= {"config", "settings"}:
@@ -1427,6 +1436,8 @@ def main(argv=None) -> int:
         skip = set(skip) | set(PACKAGE_FILES)
     old_state, had_state = load_state(root)
     items = plan(tracks, root, args.action, keep, skip, omit)
+    if args.service == "other":
+        items = [i for i in items if not i[0].startswith(ADAPTER_PREFIX)]   # D391: no CI-service file
     for note in TRACK_NOTES:
         print("note: " + note)
     if no_package:
@@ -1497,6 +1508,8 @@ def main(argv=None) -> int:
         if not args.dry_run and not had_state:
             print("No install record was found, so this first update after DL201 is careful: every file that "
                   "differs from the template was kept.")
+    if args.service == "other":
+        print(OTHER_SERVICE_LIST)
     loose = untracked(items, root)
     if loose:
         print("not in git yet (commit them):")
