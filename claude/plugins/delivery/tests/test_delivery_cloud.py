@@ -89,6 +89,7 @@ class ShardTests(unittest.TestCase):
         self.assertIn("names a test", S.run_shard(table, "unit", str(work), sha, None)["summary"])
 
     def test_timeout_is_a_failure(self):
+        # test-cost: allow the 30 s sleep is the slow shard the 0.01 s timeout must cut off
         work, _r, sha = make_project({"shards": [{"id": "slow", "os": THIS, "commands": [f'"{PY}" -c "import time; time.sleep(30)"']}]})
         table = S.load_table(str(work / "scripts/delivery/ci-shards.json"))
         res = S.run_shard(table, "slow", str(work), sha, 0.01)

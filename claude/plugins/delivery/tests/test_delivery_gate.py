@@ -211,6 +211,7 @@ class Box:
         "        print('noise line %03d' % i, flush=True)\n"
         "if os.environ.get('GATE_TEST_MARK'):\n"
         "    print('mark ' + os.environ['GATE_TEST_MARK'], flush=True)\n"
+        # test-cost: allow fixture script holds the step open (GATE_TEST_HOLD) so a second push can collide with it
         "time.sleep(float(os.environ.get('GATE_TEST_HOLD', '0')))\n"
         "sys.exit(1 if name in os.environ.get('GATE_TEST_FAIL', '').split(',') else 0)\n"
     )
@@ -231,6 +232,7 @@ class Box:
         "for _ in range(300):\n"
         "    with open('.delivery/child.beat', 'a') as f:\n"
         "        f.write('x')\n"
+        # test-cost: allow fixture child writes a heartbeat every 0.1 s; the test checks it stops when killed
         "    time.sleep(0.1)\n"
     )
     # Fails (exit 1) the way a frozen install does when the lockfile is stale.
@@ -946,6 +948,7 @@ def sc_timeout(t: T, shared: Path) -> None:
     beat = box.work / ".delivery/child.beat"
     before = beat.stat().st_size if beat.exists() else 0
     t.check("the step's child did run", before > 0)
+    # test-cost: allow proves a negative: waits so a surviving child would show a growing heartbeat
     time.sleep(1.5)
     after = beat.stat().st_size if beat.exists() else 0
     t.eq("... and was killed with the step (its heartbeat stopped)", after, before)
@@ -1799,6 +1802,7 @@ def sc_push_check(t: T, shared: Path) -> None:
             pc = box.work / ".delivery/push-check"
             deadline = time.monotonic() + 20
             while time.monotonic() < deadline and not (pc.is_dir() and any(pc.iterdir())):
+                # test-cost: allow no ready signal exists for the step's slow child; lets it start before the signal is sent
                 time.sleep(0.1)
             time.sleep(1.5)  # inside the slow step now
             proc.send_signal(sig)
@@ -2071,6 +2075,7 @@ def sc_fast_report(t: T, shared: Path) -> None:
     t.eq("... the next step still ran", [x[0] for x in box.ran()], ["secret-scan"])
     beat = box.work / ".delivery/child.beat"
     before = beat.stat().st_size if beat.exists() else 0
+    # test-cost: allow proves a negative: waits so a surviving child would show a growing heartbeat
     time.sleep(1.5)
     t.check("... and the child ran, then was killed with the step",
             before > 0 and (beat.stat().st_size if beat.exists() else 0) == before)
@@ -2086,6 +2091,7 @@ def sc_fast_report(t: T, shared: Path) -> None:
             stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 
     first = start("AAA", "4")
+    # test-cost: allow no ready signal for the guards step; lets the first push enter it before the second starts
     time.sleep(1.5)  # the first is inside its guards step now
     second = start("BBB", "0")
     out_b = second.communicate()[0].decode("utf-8", "replace")

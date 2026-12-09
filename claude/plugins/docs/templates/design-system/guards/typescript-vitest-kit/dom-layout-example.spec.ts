@@ -14,6 +14,7 @@ const SCREENS: { name: string; path: string; primary?: string }[] = [
 for (const screen of SCREENS) {
   test(`layout: ${screen.name}`, async ({ page }) => {
     await page.goto(screen.path);
+    // test-cost: allow template has no known ready element; a project swaps in its own selector
     await page.waitForLoadState('networkidle');
     await expectDomLayout(page, screen.name, { known: KNOWN, primary: screen.primary });
   });

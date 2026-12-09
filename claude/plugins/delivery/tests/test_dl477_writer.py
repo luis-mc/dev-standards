@@ -21,6 +21,19 @@ def make_root():
     return tmp
 
 
+def wait_for(cond, timeout=20.0, step=0.05):
+    """Poll a real condition; stop at the timeout and let the caller's assert fail."""
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        try:
+            if cond():
+                return True
+        except (OSError, ValueError):
+            pass
+        time.sleep(step)  # test-cost: allow the poll interval of the bounded wait itself
+    return False
+
+
 def writer_cmd(root, every=1):
     return [sys.executable, str(Path(SCRIPTS) / "delivery_wake.py"), "--root", str(root), "--writer",
             "--no-takeover", "--every", str(every)]
@@ -46,7 +59,7 @@ class WriterTest(unittest.TestCase):
 
     def test_two_writers_started_together_leave_one(self):
         a, b = self.start(), self.start()
-        time.sleep(4)
+        wait_for(lambda: a.poll() is not None or b.poll() is not None)
         alive = [p for p in (a, b) if p.poll() is None]
         self.assertEqual(len(alive), 1)
         dead = [p for p in (a, b) if p.poll() is not None][0]
@@ -57,14 +70,15 @@ class WriterTest(unittest.TestCase):
 
     def test_killed_writers_stale_lock_is_taken_over(self):
         a = self.start()
-        time.sleep(3)
+        lock_file = self.root / ".delivery/state/writer.lock"
+        wait_for(lambda: lock_file.exists() and json.loads(lock_file.read_text() or "{}").get("pid") == a.pid)
         a.kill()
         a.wait()
         self.assertFalse(DW.pid_alive(a.pid))
         lock_file = self.root / ".delivery/state/writer.lock"
         self.assertEqual(json.loads(lock_file.read_text())["pid"], a.pid)
         b = self.start()
-        time.sleep(3)
+        wait_for(lambda: json.loads(lock_file.read_text() or "{}").get("pid") == b.pid)
         self.assertIsNone(b.poll())
         self.assertEqual(json.loads(lock_file.read_text())["pid"], b.pid)
 
@@ -121,7 +135,8 @@ class WriterTest(unittest.TestCase):
         p = subprocess.Popen([sys.executable, str(Path(SCRIPTS) / "delivery_wake.py"), "--root", str(self.root),
                               "--wake", "--session", "S", "--poll", "0.3"], stdout=subprocess.PIPE, text=True)
         self.procs.append(p)
-        time.sleep(1.5)
+        hb = self.root / ".delivery/state/wake-heartbeat-S"
+        wait_for(lambda: hb.exists() or p.poll() is not None)
         self.assertIsNone(p.poll())
         self.assertTrue((self.root / ".delivery/state/wake-heartbeat-S").exists())
         DW.append_events(self.root, ["READY T1 b s: x"])

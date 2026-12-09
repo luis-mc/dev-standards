@@ -2468,6 +2468,7 @@ def watch_failing_post_run_hook_is_logged_and_does_not_change_the_verdict():
 def watch_post_run_hook_timeout_is_logged_and_does_not_change_the_verdict():
     sb, log = hook_sandbox([], post_run_timeout_seconds=1)
     try:
+        # test-cost: allow the 30 s sleeper is the hung hook the 1 s post_run timeout must kill
         sleeper = f'"{Path(sys.executable).as_posix()}" -c "import time; time.sleep(30)"'
         cfg = {"ci_watch": {"post_run": [sleeper, hook_cmd(sb, "after", 0)],
                             "post_run_timeout_seconds": 1}}
