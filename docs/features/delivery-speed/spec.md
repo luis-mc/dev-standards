@@ -4,7 +4,7 @@ title: Delivery speed
 apps: [luismc-delivery, luismc-project-setup]
 topics: [delivery, ci]
 status: live
-version: 0.21.7
+version: 0.21.8
 owner: agents
 type: explanation
 code:
@@ -222,6 +222,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.21.8 | 2026-12-09 | RELEASE-241 | Cross-reference: delivery now ships test_budget.py (delivery R5.190 to R5.194), a test-minute budget check. | DL495 |
 | 0.21.7 | 2026-12-08 | RELEASE-236 | join.py carries only a branch's own commits past a squash-merged PR (delivery R5.108).<br>The test guardrails step skips gitignored paths (R5.120 of the delivery spec). | DL480, DL481 |
 | 0.21.6 | 2026-12-08 | RELEASE-233 | Shorter static session text (DL475); rules keep their meaning. | DL475 |
 | 0.21.5 | 2026-12-08 | RELEASE-230 | The watcher's close pass (watcher.auto_close) records cleanup and smoke for merged PRs; tests cover it. | DL467 |
@@ -241,6 +242,5 @@ Written by the release fold. Do not edit by hand.
 | 0.16.0 | 2026-11-26 | RELEASE-184 | The delivery plugin holds no runner rules: the runner-health warning is gone, and ci_watch only reports a job queued over 10 minutes. | DL418 |
 | 0.15.2 | 2026-11-25 | RELEASE-181 | The gate skips every step when the same git tree already passed (delivery R13.36). | DP9 |
 | 0.15.1 | 2026-11-25 | RELEASE-175 | ci_watch no longer reads the pool container cap from Docker; the cap text is unknown. Changes claude/plugins/delivery/.claude-plugin/plugin.json.<br>R5.6, R5.9 and R5.10 no longer cite the removed runner test file. | DS245, DS246 |
-| 0.15.0 | 2026-11-24 | RELEASE-167 | rerun_tests.py accepts the runner cypress: failed spec files are rerun with one --spec list (delivery R5.68). | DL410 |
 
 Older rows are in [history.md](history.md).
