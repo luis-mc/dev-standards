@@ -1,11 +1,11 @@
 # Full Progress
-**dev-standards** · updated 09 Dec 2026, 08:35 UTC · generated from `docs/project/registry.json` by luismc-docs 2.45.0
+**dev-standards** · updated 09 Dec 2026, 08:39 UTC · generated from `docs/project/registry.json` by luismc-docs 2.45.0
 
-| Needs you | To do | Built | Live | Dropped |
+| Running | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**4**</sub> | <sub>**5**</sub> | <sub>**987**</sub> | <sub>**28**</sub> |
+| <sub>**1**</sub> | <sub>**3**</sub> | <sub>**6**</sub> | <sub>**987**</sub> | <sub>**28**</sub> |
 
-![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `DL507` C4 join, cleanup, delivery_log, ci_skip_check on neutral forge
+![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
 ## Releases in flight (1)
 
@@ -18,37 +18,31 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-244
-  R244 agents :done, r244p0, 2026-12-09T01:20, 2026-12-09T02:15
-  R244 join :done, r244p1, 2026-12-09T02:15, 2026-12-09T02:25
-  R244 ci :done, r244p2, 2026-12-09T02:25, 2026-12-09T02:55
-  R244 merge :done, r244p3, 2026-12-09T02:55, 2026-12-09T03:00
-  R244 Live :milestone, r244m, 2026-12-09T03:00, 0m
+  R244 ci :active, r244p0, 2026-12-09T08:38, 2026-12-09T08:50
+  R244 Live :milestone, r244m, 2026-12-09T08:50, 0m
 ```
 
-### RELEASE-244 — D391 callers C1 to C3 on neutral forge
+### RELEASE-244 — D391 callers C1 to C6 on neutral forge
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>**09 Dec ~03:00**</sub> | <sub>own run (not opened yet)</sub> | <sub>3 agents ~55 min from 01:20, CI 30 min after the join</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**09 Dec ~08:50**</sub> | <sub>[PR #361](https://github.com/luis-mc/dev-standards/pull/361)</sub> | <sub>PR #361 CI, heavy areas delivery+artifacts+docs, ~10 min measured</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>01:20</sub> | <sub>02:15</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>02:15</sub> | <sub>02:25</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>02:25</sub> | <sub>02:55</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>02:55</sub> | <sub>03:00</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>08:38</sub> | <sub>08:50</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`DL510`</sub> | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>C1 rest: delivery_watch raw gh calls to neutral</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`DL511`</sub> | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>C3 rest: seams to neutral shapes, then move 4 scripts</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`DL507`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>C4 join, cleanup, delivery_log, ci_skip_check on neutral forge</sub> | <sub>09 Dec ~01:45</sub> | <sub>—</sub> |
 | <sub>`DL504`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>C1 watcher: delivery_watch, ci_runs, delivery_wake on neutral forge</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
 | <sub>`DL505`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>C2 hooks: hook_stop, hooklib, delivery_ledger on neutral forge</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
 | <sub>`DL506`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>C3 template scripts on neutral forge</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
+| <sub>`DL507`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>C4 join, cleanup, delivery_log, ci_skip_check on neutral forge</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
 | <sub>`DL508`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>C5 artifact_prune, carry_plan, ci_rerun_first on neutral forge</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
 | <sub>`DL509`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>C6 docs plugin ci_live, session start, pr_links on forge</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
 
@@ -133,7 +127,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>4</sub> | <sub>5</sub> | <sub>486</sub> | <sub>511</sub> | <sub>98%</sub> |
+| <sub>delivery-speed</sub> | <sub>3</sub> | <sub>6</sub> | <sub>486</sub> | <sub>511</sub> | <sub>98%</sub> |
 | <sub>project</sub> | <sub>1</sub> | <sub>0</sub> | <sub>340</sub> | <sub>351</sub> | <sub>99%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
