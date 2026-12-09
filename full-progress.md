@@ -1,13 +1,13 @@
 # Full Progress
-**dev-standards** · updated 08 Dec 2026, 23:31 UTC · generated from `docs/project/registry.json` by luismc-docs 2.42.1
+**dev-standards** · updated 09 Dec 2026, 00:02 UTC · generated from `docs/project/registry.json` by luismc-docs 2.42.1
 
-| Needs you | Waiting | Built | Live | Dropped |
-|:-:|:-:|:-:|:-:|:-:|
-| <sub>**2**</sub> | <sub>**2**</sub> | <sub>**2**</sub> | <sub>**963**</sub> | <sub>**28**</sub> |
+| Running | Waiting | To do | Built | Live | Dropped |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| <sub>**3**</sub> | <sub>**1**</sub> | <sub>**2**</sub> | <sub>**1**</sub> | <sub>**967**</sub> | <sub>**28**</sub> |
 
-![Needs you](https://img.shields.io/badge/2%20need%20you-cf222e?style=flat-square) `DS346` Study: design-system parts proposed by a project; `DS347` CI-tool neutral core with a GitHub Actions adapter (D391)
+![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
-## Releases in flight (1)
+## Releases in flight (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -17,73 +17,114 @@
 gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
-  section RELEASE-236
-  R236 ci :active, r236p0, 2026-12-08T23:18, 2026-12-08T23:48
-  R236 merge :r236p1, 2026-12-08T23:48, 2026-12-08T23:53
-  R236 Live :milestone, r236m, 2026-12-08T23:53, 0m
+  section RELEASE-238
+  R238 ci :active, r238p0, 2026-12-08T23:58, 2026-12-09T00:28
+  R238 merge :r238p1, 2026-12-09T00:28, 2026-12-09T00:33
+  R238 Live :milestone, r238m, 2026-12-09T00:33, 0m
+  section RELEASE-239
+  R239 agents :r239p0, 2026-12-09T00:05, 2026-12-09T00:35
+  R239 join :r239p1, 2026-12-09T00:35, 2026-12-09T00:40
+  R239 ci :r239p2, 2026-12-09T00:40, 2026-12-09T01:10
+  R239 merge :r239p3, 2026-12-09T01:10, 2026-12-09T01:15
+  R239 Live :milestone, r239m, 2026-12-09T01:15, 0m
 ```
 
-### RELEASE-236 — join after a squash merge, fast_guards, install phase
+### RELEASE-238 — wake split, one writer per repo
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**08 Dec ~23:53**</sub> | <sub>[PR #353](https://github.com/luis-mc/dev-standards/pull/353)</sub> | <sub>CI 30 min from the 23:18 PR, then the watcher merge</sub> |
+| <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**09 Dec ~00:33**</sub> | <sub>own run (not opened yet)</sub> | <sub>CI 30 min from the 23:58 PR, then the watcher merge</sub> |
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>secret-scan</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>23:29 UTC</sub> | <sub>elapsed 1m 50s</sub> | <sub>[secret-scan run 48187140403 · pull request on DL482-integration](https://github.com/luis-mc/dev-standards/actions/runs/48187140403 "secret-scan run 48187140403 · pull request on DL482-integration")</sub> |
-| <sub>spec-lint</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>23:29 UTC</sub> | <sub>elapsed 1m 50s</sub> | <sub>[spec-lint run 48187140373 · pull request on DL482-integration](https://github.com/luis-mc/dev-standards/actions/runs/48187140373 "spec-lint run 48187140373 · pull request on DL482-integration")</sub> |
+| <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>23:58 UTC</sub> | <sub>0m 21s</sub> | <sub>[secret-scan run 48191757362 · pull request on DL486-integration](https://github.com/luis-mc/dev-standards/actions/runs/48191757362 "secret-scan run 48191757362 · pull request on DL486-integration")</sub> |
+| <sub>spec-lint</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>23:58 UTC</sub> | <sub>elapsed 3m 59s</sub> | <sub>[spec-lint run 48191757368 · pull request on DL486-integration](https://github.com/luis-mc/dev-standards/actions/runs/48191757368 "spec-lint run 48191757368 · pull request on DL486-integration")</sub> |
 
-<sub>CI as of 08 Dec 23:29 UTC · CI 2 workflows: 1 running, 1 queued</sub>
+<sub>CI as of 09 Dec 00:02 UTC · CI 2 workflows: 1 running, 1 passed</sub>
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Ci</sub> | <sub>23:18</sub> | <sub>23:48</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>23:48</sub> | <sub>23:53</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>23:58</sub> | <sub>00:28</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>00:28</sub> | <sub>00:33</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`DL480`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>join.py: own commits after a squash merge; install hint (peer 3, 5)</sub> | <sub>08 Dec</sub> | <sub>—</sub> |
-| <sub>`DL481`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>fast_guards skips ignored tools; install phase name (peer 4, 6)</sub> | <sub>08 Dec</sub> | <sub>—</sub> |
+| <sub>`DL477`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Wake split: one writer per repo, per-session event reads</sub> | <sub>08 Dec</sub> | <sub>—</sub> |
+
+</details>
+
+### RELEASE-239 — same-tree gate for CI jobs (D420)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**09 Dec ~01:15**</sub> | <sub>own run (not opened yet)</sub> | <sub>agent 30 min from 00:05, CI 30 min after the join</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Agents</sub> | <sub>00:05</sub> | <sub>00:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>00:35</sub> | <sub>00:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>00:40</sub> | <sub>01:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>01:10</sub> | <sub>01:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+
+| Task | Status | Work | Expected | PR / CI |
+|:--|:--|:--|:--|:--|
+| <sub>`DL488`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Same-tree gate for plugin-smoke, secret-scan, template-build (D420)</sub> | <sub>09 Dec ~00:35</sub> | <sub>—</sub> |
 
 </details>
 
 </details>
 
-## Needs you (2)
+## Running outside a release (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`DS346`</sub> | <sub>Study: design-system parts proposed by a project</sub> | <sub>07 Dec ~09:00</sub> | <sub>proposal ready; waits on owner choice</sub> |
-| <sub>`DS347`</sub> | <sub>CI-tool neutral core with a GitHub Actions adapter (D391)</sub> | <sub>03 Dec ~00:30</sub> | <sub>stages 1 and 2 live; any stage 3 needs the owner's go</sub> |
+| <sub>`DS347`</sub> | <sub>CI-tool neutral core with a GitHub Actions adapter (D391)</sub> | <sub>09 Dec ~00:30</sub> | <sub>study agent 25 min from 00:05; read-only</sub> |
 
 </details>
 
-## Waiting and on hold (2)
+## Waiting and on hold (1)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`DL477`</sub> | <sub>Wake split: one writer per repo, per-session event reads</sub> | <sub>08 Dec ~22:30</sub> | <sub>RELEASE-236 merge, then spec; pane also shows waiting on you</sub> |
-| <sub>`DL482`</sub> | <sub>RELEASE-236: join after a squash merge, fast_guards, install phase</sub> | <sub>08 Dec ~23:53</sub> | <sub>CI 30 min from the 23:18 PR, then the watcher merge</sub> |
+| <sub>`DL486`</sub> | <sub>RELEASE-238: wake split, one writer per repo</sub> | <sub>09 Dec ~00:33</sub> | <sub>CI 30 min from the 23:58 PR, then the watcher merge</sub> |
 
 </details>
 
-## Shipped in the last 48 hours (25)
+## To do (2)
+
+<details>
+<summary><sub>Show / hide</sub></summary>
+
+| Task | Work | Expected | Waiting on |
+|:--|:--|:--|:--|
+| <sub>`DL484`</sub> | <sub>Progress branch on by default, asked in plugin setup (D433)</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`DS346`</sub> | <sub>Study: design-system parts proposed by a project</sub> | <sub>09 Dec ~06:00</sub> | <sub>decided D419; after DS347</sub> |
+
+</details>
+
+## Shipped in the last 48 hours (29)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`DL485`</sub> | <sub>Audit: every config key has a declared default (D434)</sub> | <sub>—</sub> | <sub>08 Dec 23:59</sub> |
+| <sub>`DL480`</sub> | <sub>join.py: own commits after a squash merge; install hint (peer 3, 5)</sub> | <sub>DL482</sub> | <sub>08 Dec 23:37</sub> |
+| <sub>`DL481`</sub> | <sub>fast_guards skips ignored tools; install phase name (peer 4, 6)</sub> | <sub>DL482</sub> | <sub>08 Dec 23:37</sub> |
+| <sub>`DL482`</sub> | <sub>RELEASE-236: join after a squash merge, fast_guards, install phase</sub> | <sub>RELEASE-236</sub> | <sub>08 Dec 23:37</sub> |
 | <sub>`DL483`</sub> | <sub>RELEASE-237: project record commit (docs only)</sub> | <sub>RELEASE-237</sub> | <sub>08 Dec 23:26</sub> |
 | <sub>`DL478`</sub> | <sub>RELEASE-235: Full Progress publisher uses the progress branch, repo-root paths</sub> | <sub>RELEASE-235</sub> | <sub>08 Dec 22:32</sub> |
 | <sub>`DL479`</sub> | <sub>join.py: carry only own commits after a squash merge; install hint (peer 3, 5)</sub> | <sub>DL478</sub> | <sub>08 Dec 22:32</sub> |
@@ -112,14 +153,14 @@ gantt
 
 </details>
 
-## All tasks by feature (997)
+## All tasks by feature (1002)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>2</sub> | <sub>2</sub> | <sub>463</sub> | <sub>483</sub> | <sub>99%</sub> |
+| <sub>delivery-speed</sub> | <sub>4</sub> | <sub>1</sub> | <sub>467</sub> | <sub>488</sub> | <sub>98%</sub> |
 | <sub>project</sub> | <sub>2</sub> | <sub>0</sub> | <sub>339</sub> | <sub>351</sub> | <sub>99%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
