@@ -122,6 +122,8 @@ Skills: `docs-setup`, `feature-spec-new`, `docs-index`, `docs-check`, `docs-note
 
 **R5.28** — `docs_fold.py note` runs the docs index build (`docs_index.py build`) in the same working tree after it writes the note (DL452, D407). A note sets `last_verified`, which `features/index.md` shows, so the build keeps it fresh. `project_artifacts.py` does the same after any command that wrote files, when a generated file would change: `edit-content`, `decisions-migrate` and any other writer whose change makes `docs/architecture/decisions.md` or another generated file stale. Each prints one line saying the index was rebuilt. A failed build keeps the writer's change, prints the error and exits 1. The note `run docs_index.py build: ...` stays only where no rebuild is possible: the project has no `docs/docs.json`, or `docs_index.py` cannot be loaded. The line then names that reason. Nothing is committed or pushed.
 
+**R5.29** — `docs/docs.json` has a schema (DL500): `references/docs-config-schema.json`. Every key declares its default there (`schema` 1, `apps` and `topics` `[]`, `record_dir` `docs/project`, `default_branch` `main`, `stale_days` 90, `binding` the three binding folders, `generated_reference` and `code_roots` `[]`). The same file holds the defaults of `.claude/artifacts.json` and of the change-note config read by `docs_fold.py`. `docs_lib.py` keeps its constants; a test fails when the two differ. Proof: `test_docs_json_defaults_match_code`, `test_docs_json_every_key_has_a_default`, `test_artifacts_json_and_change_notes_defaults_match_code`, `test_docs_json_keys_read_by_scripts_have_a_schema_entry` in `claude/plugins/docs/tests/test_dl500_schema_defaults.py`.
+
 **R6.1** — Implements DOCSPEC R12.4.
 
 **R6.2** — Implements DOCSPEC R8.4.
@@ -163,6 +165,7 @@ Settings live in the project's `docs/docs.json` (DOCSPEC R12.3). The plugin work
 | R5.23 | `claude/plugins/docs/tests/test_ds252_fold_stale_notice.py` |
 | R5.27 | `claude/plugins/docs/tests/test_ds274_fold_release.py` |
 | R5.28 | `claude/plugins/docs/tests/test_dl452_index_fresh.py` |
+| R5.29 | `claude/plugins/docs/tests/test_dl500_schema_defaults.py` |
 | R5.10, R5.11 | `claude/plugins/docs/tests/test_check.py` |
 | R5.12 | `claude/plugins/docs/tests/test_work.py`, `claude/plugins/docs/tests/test_ds193_strip.py`, `claude/plugins/docs/tests/test_check.py` |
 | R5.13 | `claude/plugins/docs/tests/test_hooks.py` |

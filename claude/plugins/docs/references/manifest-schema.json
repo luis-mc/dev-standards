@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "luismc-docs/manifest-schema.json",
+  "title": "luismc-docs docs/project/manifest.json",
+  "description": "Schema of the record manifest (ARTIFACTSPEC R4.2). `spec`, `project` and `updated` have no default and are required. Every other key declares its default here: the value `project_artifacts.py init` writes, or what the code uses when the key is absent. Validation (R4.2) still reports a missing key; it does not fill the default in. Unknown keys are ignored.",
+  "type": "object",
+  "required": ["spec", "project", "updated"],
+  "properties": {
+    "spec": {"type": "string", "description": "The ARTIFACTSPEC version, for example `ARTIFACTSPEC 1.0.0`. No default."},
+    "project": {"type": "string", "description": "The project name. No default."},
+    "updated": {"type": "string", "description": "ISO time with offset of the last record write. No default."},
+    "timezone": {"type": "string", "default": "Europe/Lisbon", "description": "IANA zone of the owner; times on the pages use it."},
+    "timezone_label": {"type": "string", "default": "Lisbon", "description": "Short name of the zone, written after a time. `init` derives it from the zone: the last part of the name, underscores as spaces."},
+    "windows_timezone": {"type": "string", "default": "GMT Standard Time", "description": "The Windows zone id of `timezone`."},
+    "design": {"type": "string", "enum": ["default", "design.css"], "default": "default"},
+    "default_branch": {"type": "string", "default": "main"},
+    "merged_status": {"type": "string", "enum": ["Live", "Built"], "default": "Live"},
+    "project_prefixes": {"type": "array", "items": {"type": "string", "pattern": "^[A-Z]{2,5}$"}, "default": [], "description": "Task id prefixes of the project."},
+    "feature_artifacts": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "object",
+        "required": ["key", "title", "file", "prefix", "apps", "updated"],
+        "properties": {
+          "key": {"type": "string"},
+          "title": {"type": "string"},
+          "file": {"type": "string"},
+          "prefix": {"type": "string"},
+          "apps": {"type": "array", "items": {"type": "string"}},
+          "updated": {"type": "string"},
+          "url": {"type": "string", "default": ""},
+          "published_sha256": {"type": "string", "default": ""},
+          "deferred_until": {"type": ["string", "null"], "default": null}
+        }
+      }
+    },
+    "full_progress_artifact": {
+      "type": ["object", "null"],
+      "default": null,
+      "description": "The one Full Progress page. Absent = no page.",
+      "properties": {
+        "key": {"type": "string", "default": "full-progress"},
+        "title": {"type": "string", "default": ""},
+        "file": {"type": "string", "default": ""},
+        "url": {"type": "string", "default": ""},
+        "published_sha256": {"type": "string", "default": ""},
+        "published_at": {"type": "string", "default": ""},
+        "published_fingerprint": {"type": "string", "default": ""},
+        "deferred_until": {"type": ["string", "null"], "default": null}
+      }
+    },
+    "pr_links": {
+      "type": ["object", "null"],
+      "default": null,
+      "description": "Where pull requests live (R5.65). Absent = no PR links. `provider` is required when this is set.",
+      "required": ["provider"],
+      "properties": {
+        "provider": {"type": "string", "enum": ["github", "gitlab", "custom"], "description": "No default."},
+        "repo": {"type": "string", "default": ""},
+        "host": {"type": "string", "default": "github.com", "description": "github.com for github, gitlab.com for gitlab."},
+        "template": {"type": "string", "default": "", "description": "Custom provider only."}
+      }
+    },
+    "retired_features": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "object",
+        "required": ["key", "title", "prefix", "retired", "url", "decisions"],
+        "properties": {
+          "key": {"type": "string"},
+          "title": {"type": "string"},
+          "prefix": {"type": "string"},
+          "retired": {"type": "string"},
+          "url": {"type": "string"},
+          "decisions": {"type": "string"}
+        }
+      }
+    },
+    "retired": {"type": "array", "default": []},
+    "deleted": {"type": "array", "default": []},
+    "progress_branch": {
+      "type": "object",
+      "description": "R5.45: Full Progress goes to an orphan branch instead of claude.ai. Off until `enabled` is true.",
+      "properties": {
+        "enabled": {"type": "boolean", "default": false},
+        "branch": {"type": "string", "default": "progress"},
+        "clone_dir": {"type": "string", "default": "../<repo>-progress", "description": "Where the branch is checked out, relative to the repository root; <repo> is the repository folder name."}
+      }
+    }
+  }
+}

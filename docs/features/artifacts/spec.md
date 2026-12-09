@@ -250,6 +250,8 @@ flowchart LR
 
 **R5.52** — Both Full Progress pages group tasks the same way (DL496). `progress_groups.py` holds the one grouping: a group per open release (Running, Waiting, To do, Needs you or On hold), with every task that rides it listed under it whatever its own status. `render_artifacts.py` (full-progress.html) and `progress_md.py` (full-progress.md) both call it. A task that rides no open release is listed outside any release in both pages. Proof: `claude/plugins/docs/tests/test_dl496_same_grouping.py`.
 
+**R5.53** — The record manifest has a schema (DL500): `references/manifest-schema.json`. `spec`, `project` and `updated` are required and have no default. Every other key declares one: `timezone` `Europe/Lisbon`, `timezone_label` `Lisbon`, `windows_timezone` `GMT Standard Time`, `design` `default`, `default_branch` `main`, `merged_status` `Live`, `project_prefixes`, `feature_artifacts`, `retired_features`, `retired` and `deleted` `[]`, `pr_links` and `full_progress_artifact` `null`. `pr_links.provider` is required when `pr_links` is set. `progress_branch` declares `enabled` false, `branch` `progress` and `clone_dir` `../<repo>-progress`, the values `progress_settings` uses. `project_artifacts.py init` writes `Europe/Lisbon` when it cannot tell the machine's zone. Validation (R4.2 of ARTIFACTSPEC) still reports a missing key. Proof: `test_manifest_required_and_defaults`, `test_manifest_defaults_match_code`, `test_manifest_keys_read_by_scripts_have_a_schema_entry` in `claude/plugins/docs/tests/test_dl500_schema_defaults.py`.
+
 ## 6. Non-functional requirements
 
 **R6.1** — Implements ARTIFACTSPEC R4.13 (read-only git and `gh` calls only).
@@ -337,6 +339,7 @@ flowchart TB
 | R5.41 | `test_task_row_shows_pr_link_and_runs`, `test_branch_task_without_pr_takes_runs_of_its_branch` in `claude/plugins/docs/tests/test_ds295_live_ci.py` |
 | R5.50 | `test_phase_flag_accepts_install_and_numbered_form`, `test_expected_is_the_end_of_install`, `test_timeline_labels_and_legend_name_install` in `claude/plugins/docs/tests/test_dl481_install_phase.py` |
 | R5.51 | `publisher_settles_then_writes_the_branch_while_the_session_is_open` in `claude/plugins/docs/tests/test_progress_branch.py` |
+| R5.53 | `test_manifest_required_and_defaults`, `test_manifest_defaults_match_code` in `claude/plugins/docs/tests/test_dl500_schema_defaults.py` |
 | R6.1 | `test_writing_commands_change_files_and_leave_git_alone`, `test_only_read_only_git_is_run` in `claude/plugins/docs/tests/test_project_artifacts.py`; `hooks_never_write_record`, `start_runs_no_git_write` in `claude/plugins/docs/tests/test_project_artifacts_hooks.py` |
 | R6.3 | `after_finishes_in_under_two_seconds`, `stop_does_nothing_without_a_manifest` in `claude/plugins/docs/tests/test_project_artifacts_hooks.py` |
 | R6.4 | `stop_fails_open_when_pending_cannot_be_read`, `stop_lets_go_after_three_unchanged_blocks_with_a_system_message` in `claude/plugins/docs/tests/test_project_artifacts_hooks.py` |
