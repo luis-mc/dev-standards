@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · updated 10 Dec 2026, 19:09 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 10 Dec 2026, 19:40 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Waiting | Live | Dropped |
 |:-:|:-:|:-:|
@@ -18,7 +18,7 @@
 
 </details>
 
-## Shipped in the last 48 hours (93)
+## Shipped in the last 48 hours (92)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -117,7 +117,6 @@
 | <sub>`DL462`</sub> | <sub>Join: peer cloud reader, status line, publisher module</sub> | <sub>DL461</sub> | <sub>08 Dec 19:40</sub> |
 | <sub>`DL463`</sub> | <sub>Ship the Full Progress publisher module in luismc-docs</sub> | <sub>DL461</sub> | <sub>08 Dec 19:40</sub> |
 | <sub>`DL466`</sub> | <sub>Release: token plan, part 2</sub> | <sub>RELEASE-230</sub> | <sub>08 Dec 19:40</sub> |
-| <sub>`DL460`</sub> | <sub>Token plan: no model turn when nothing changed</sub> | <sub>DL461</sub> | <sub>08 Dec 19:39</sub> |
 
 </details>
 
