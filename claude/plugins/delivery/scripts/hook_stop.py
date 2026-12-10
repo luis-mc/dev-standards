@@ -594,9 +594,11 @@ def check_fold(ledger):
     for t in ledger['trains']:
         f = t.get('fold') if isinstance(t.get('fold'), dict) else {}
         if f.get('state') == 'pending':
-            out.append((FOLD_PREFIX + str(t.get('id')), 'DL-133 the release fold of %s is pending (%s): run the fold '
-                        'commands on the default branch and push the fold commit.' % (
-                            H.release_name(t), f.get('detail') or 'no detail')))
+            how = ('the watcher stopped retrying after 24 h' if f.get('exhausted')
+                   else 'the watcher retries it')       # DL531
+            out.append((FOLD_PREFIX + str(t.get('id')), 'DL-133 the release fold of %s is pending (%s; %s): run the '
+                        'fold commands on the default branch and push the fold commit.' % (
+                            H.release_name(t), f.get('detail') or 'no detail', how)))
     return out
 
 
