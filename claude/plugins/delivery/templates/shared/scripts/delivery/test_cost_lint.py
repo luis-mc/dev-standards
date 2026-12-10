@@ -355,12 +355,14 @@ def changed_lines(root, base=None):
     """{rel: set of new-side line numbers} the change touched: committed since the merge base of `base` (or of
     origin/$GITHUB_BASE_REF) plus uncommitted edits; with no base, uncommitted edits against HEAD. None when git
     cannot say (then every baseline entry keeps its cover)."""
+    from_env = False
     if not base and os.environ.get("GITHUB_BASE_REF"):
-        base = "origin/" + os.environ["GITHUB_BASE_REF"]
+        base, from_env = "origin/" + os.environ["GITHUB_BASE_REF"], True
     ref = "HEAD"
     if base:
         mb = _git(root, ["merge-base", base, "HEAD"])
-        ref = mb.strip() if mb and mb.strip() else base
+        # A base taken from the CI environment that this checkout cannot resolve falls back to HEAD.
+        ref = mb.strip() if mb and mb.strip() else ("HEAD" if from_env else base)
     out = _git(root, ["diff", "-U0", "--no-color", "--no-ext-diff", "--relative", ref, "--"])
     if out is None:
         return None

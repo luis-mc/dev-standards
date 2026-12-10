@@ -31,6 +31,9 @@ class Base(unittest.TestCase):
         self.root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.root, True)
         self.put(".delivery/config.json", "{}")  # strict by default
+        # CI sets GITHUB_BASE_REF; these temporary repos have no origin, so the lint must fall back to HEAD.
+        os.environ["GITHUB_BASE_REF"] = "main"
+        self.addCleanup(os.environ.pop, "GITHUB_BASE_REF", None)
 
     def put(self, rel, text):
         p = self.root / rel
