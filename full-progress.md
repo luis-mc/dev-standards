@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · updated 10 Dec 2026, 17:09 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 10 Dec 2026, 18:39 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Waiting | Live | Dropped |
 |:-:|:-:|:-:|
@@ -18,7 +18,7 @@
 
 </details>
 
-## Shipped in the last 48 hours (98)
+## Shipped in the last 48 hours (95)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -120,9 +120,6 @@
 | <sub>`DL460`</sub> | <sub>Token plan: no model turn when nothing changed</sub> | <sub>DL461</sub> | <sub>08 Dec 19:39</sub> |
 | <sub>`DL464`</sub> | <sub>Release: tracker gap</sub> | <sub>RELEASE-229</sub> | <sub>08 Dec 19:05</sub> |
 | <sub>`DL465`</sub> | <sub>Tracker: --release none and merge-into</sub> | <sub>DL464</sub> | <sub>08 Dec 19:05</sub> |
-| <sub>`DL458`</sub> | <sub>Wake: cloud run check and shared-branch agents</sub> | <sub>DL457</sub> | <sub>08 Dec 18:32</sub> |
-| <sub>`DL459`</sub> | <sub>Join: peer wake status, Watcher pane, corner window</sub> | <sub>DL457</sub> | <sub>08 Dec 18:32</sub> |
-| <sub>`DL457`</sub> | <sub>Release: wake run check</sub> | <sub>RELEASE-227</sub> | <sub>08 Dec 18:31</sub> |
 
 </details>
 
