@@ -39,7 +39,8 @@ What it catches, for any project with a .delivery/ folder:
   --status   prints the whole status in one line and exits: the last check line and whether Full Progress is pending.
   events     ledger events of the kinds in `wake.kinds` (default: agent.needs_you, agent.stalled, agent.lost,
              agent.head_mismatch, train.green, train.red, train.merged, merge.failed, push.failed,
-             post_merge.failed, install.failed, install.done).
+             post_merge.failed, install.failed, install.done). Each ledger event is told once (DL543): its key
+             (time, kind, ref, writer) is kept in wake.json and in the events.jsonl line that told it.
   watcher    when no delivery_watch is alive for this root, it runs one watcher pass itself each tick
              (--no-takeover turns that off), so trains still merge and the ledger stays current.
 
@@ -733,6 +734,9 @@ class Wake:
             self.state["event_seen"] = [json.dumps(e, sort_keys=True) for e in evs if e.get("at") == self.state["event_cursor"]]
             return []
         seen = set(self.state.get("event_seen") or [])
+        # DL543: each ledger event is told once, whatever happens to the cursor (another wake process saving an older
+        # state, a restarted writer). Its key is kept in wake.json and in the events.jsonl line that told it.
+        told = set(self.state.get("event_told") or []) | logged_event_keys(self.root)
         news = []
         # The session's own closing of an agent (agent-done --by session) already tells it the result; the watcher's
         # needs_you that follows for the same task within 10 minutes is no news and must not wake it.
@@ -749,12 +753,15 @@ class Wake:
             at_dt = parse_iso(at)
             if own and at_dt and 0 <= (at_dt - own).total_seconds() <= 600:
                 pass
-            elif e.get("kind") in self.kinds:
-                news.append("EVENT %s %s" % (e.get("kind"), e.get("ref") or ""))
+            elif e.get("kind") in self.kinds and event_key(e) not in told:
+                told.add(event_key(e))
+                news.append(News("EVENT %s %s" % (e.get("kind"), e.get("ref") or ""), event_key(e)))
             if at > cur:
                 cur, seen = at, set()
             seen.add(sig)
         self.state["event_cursor"], self.state["event_seen"] = cur, sorted(seen)
+        live = {event_key(e) for e in evs}
+        self.state["event_told"] = sorted(k for k in told if k in live)    # only events the ledger still holds
         return news
 
     # -- what the owner sees, with no model --
@@ -1062,6 +1069,24 @@ def classify(text):
     return kind, kind not in NO_WAKE_KINDS
 
 
+class News(str):
+    """DL543: a news line that tells one ledger event; `key` names that event (event_key)."""
+    def __new__(cls, text, key=None):
+        obj = super().__new__(cls, text)
+        obj.key = key
+        return obj
+
+
+def event_key(e) -> str:
+    """DL543: one ledger event's identity: its time, kind, ref and writer."""
+    return "%s|%s|%s|%s" % (e.get("at") or "", e.get("kind") or "", e.get("ref") or "", e.get("by") or "")
+
+
+def logged_event_keys(root) -> set:
+    """DL543: the ledger events already told in events.jsonl."""
+    return {e["event"] for e in read_events(root) if isinstance(e.get("event"), str)}
+
+
 def read_events(root):
     out = []
     try:
@@ -1107,8 +1132,10 @@ def append_events(root, news, now=None) -> int:
     for text in news:
         seq += 1
         kind, wake = classify(text)
-        lines.append(json.dumps({"seq": seq, "at": iso(now or utcnow()), "kind": kind, "wake": wake,
-                                 "text": text}, ensure_ascii=False))
+        row = {"seq": seq, "at": iso(now or utcnow()), "kind": kind, "wake": wake, "text": str(text)}
+        if getattr(text, "key", None):
+            row["event"] = text.key           # DL543: the ledger event this line tells
+        lines.append(json.dumps(row, ensure_ascii=False))
     with open(path, "a", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     return len(lines)
