@@ -15,6 +15,9 @@ import forge  # the neutral host operations (DL509); a test passes its own adapt
 CLOSED = ('Live', 'Dropped')
 STATES = ('queued', 'running', 'passed', 'failed', 'cancelled')
 FAILED = ('failure', 'timed_out', 'startup_failure', 'action_required')
+STALE_AFTER_S = 600      # R5.71: a CI snapshot older than this, against the render time, is marked stale
+REFRESH_AFTER_S = 120    # R5.75: progress-branch asks the host again when a snapshot with an unfinished run is older
+UNFINISHED = ('queued', 'running')
 
 
 def skipped() -> bool:
@@ -142,13 +145,77 @@ def span(seconds) -> str:
     return '%dm %02ds' % (s // 60, s % 60) if s >= 60 else '%ds' % s
 
 
-def timing(run, fetched_at) -> str:
-    """`HH:MM UTC` plus the duration of a finished run or the elapsed time of a running one (as of fetch)."""
+def age_s(fetched_at, now):
+    """Seconds from the fetch to `now`, or None when either is unknown."""
+    if isinstance(now, datetime):
+        b = now.astimezone(timezone.utc) if now.tzinfo else now.replace(tzinfo=timezone.utc)
+    else:
+        b = _dt(now) if now else None
+    a = _dt(fetched_at)
+    return None if a is None or b is None else max(0, int((b - a).total_seconds()))
+
+
+def is_stale(fetched_at, now) -> bool:
+    """R5.71: the snapshot is older than STALE_AFTER_S at `now`; False when `now` is unknown."""
+    age = age_s(fetched_at, now)
+    return age is not None and age > STALE_AFTER_S
+
+
+def age_text(seconds) -> str:
+    s = max(0, int(seconds))
+    return '%d h old' % (s // 3600) if s >= 3600 else '%d min old' % (s // 60)
+
+
+def snapshot_note(fetched_at, now=None, label='') -> str:
+    """R5.71, R5.74: the one line both pages show under a run list: `[RELEASE-n ]CI as of 11:31 UTC`, or
+    `[RELEASE-n ]CI stale: as of 11:31 UTC, 3 h old` when the snapshot is stale at `now`."""
+    head = (label + ' ' if label else '') + 'CI'
+    if is_stale(fetched_at, now):
+        return '%s stale: as of %s UTC, %s' % (head, clock(fetched_at), age_text(age_s(fetched_at, now)))
+    return '%s as of %s UTC' % (head, clock(fetched_at))
+
+
+def run_time(run, fetched_at, now=None) -> str:
+    """R5.72: the time cell of one run. A finished run: its duration. A running run: elapsed up to the fetch, never
+    the render time; when the snapshot is stale, `running at HH:MM UTC` (the fetch time). Queued: `queued` likewise."""
+    state = run.get('state')
+    start = _dt(run.get('created'))
+    if state in UNFINISHED:
+        if is_stale(fetched_at, now):
+            return '%s at %s UTC' % (state, clock(fetched_at))
+        end = _dt(fetched_at)
+        if state == 'running' and start is not None and end is not None:
+            return 'elapsed ' + span((end - start).total_seconds())
+        return ''
+    end = _dt(run.get('updated'))
+    return 'in ' + span((end - start).total_seconds()) if start is not None and end is not None else ''
+
+
+def timing(run, fetched_at, now=None) -> str:
+    """`HH:MM UTC` plus the duration of a finished run or the elapsed time of a running one (as of fetch, R5.72)."""
     start = _dt(run.get('created'))
     if start is None:
         return clock(run.get('created'))
-    end = _dt(run.get('updated')) if run.get('state') in ('passed', 'failed', 'cancelled') else _dt(fetched_at)
-    tail = ''
-    if end is not None and run.get('state') != 'queued':
-        tail = ' %s %s' % ('elapsed' if run.get('state') == 'running' else 'in', span((end - start).total_seconds()))
-    return '%s UTC%s' % (start.strftime('%H:%M'), tail)
+    tail = run_time(run, fetched_at, now)
+    return '%s UTC%s' % (start.strftime('%H:%M'), ' ' + tail if tail else '')
+
+
+def due(tasks, now) -> bool:
+    """R5.75: True when an open task holds a snapshot with a queued or running run older than REFRESH_AFTER_S, or any
+    snapshot that is stale, so progress-branch asks the host again. Never True for tasks with no stored runs."""
+    for t in tasks:
+        stored = t.get('ci_runs') if wants_runs(t) else None
+        if not isinstance(stored, dict) or not stored.get('runs'):
+            continue
+        age = age_s(stored.get('fetched_at'), now)
+        if age is None:
+            continue
+        if age > STALE_AFTER_S or (age > REFRESH_AFTER_S and any(r.get('state') in UNFINISHED for r in stored['runs'])):
+            return True
+    return False
+
+
+def any_stale(tasks, now) -> bool:
+    """True when an open task's stored snapshot is stale at `now` (R5.71)."""
+    return any(wants_runs(t) and isinstance(t.get('ci_runs'), dict) and t['ci_runs'].get('runs')
+               and is_stale(t['ci_runs'].get('fetched_at'), now) for t in tasks)

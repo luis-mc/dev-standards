@@ -22,7 +22,7 @@ README = ("# Progress\n\nWritten by script from the project record; never edit b
 # Clock stamps are not data: a re-render with no change must keep the version.
 _STAMPS = re.compile(r"\d{2} \w{3} \d{4}, \d{2}:\d{2}"
                      r"|\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?(\.\d+)?(\+00:00|Z)?"
-                     r"|elapsed \d+m \d+s|CI as of [^·<]*UTC"
+                     r"|elapsed \d+m \d+s|CI as of [^·<]*UTC|as of \d{2}:\d{2} UTC|, \d+ (?:h|min) old"  # R5.71
                      r"|luismc-docs \d+(\.\d+)*( \([^)\n]*\))?")      # DS358: the generator stamp is not data
 
 RELOAD = """<script>/* progress-branch auto-reload (file:// safe) */

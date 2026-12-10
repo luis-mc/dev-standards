@@ -959,6 +959,8 @@ def _release_heading(task: dict, ref: datetime, tasks: list) -> str:
     """R5.46: `RELEASE-<n> · live ~HH:MM`, with ` · worst ~HH:MM` when the release has a risk."""
     row = _release_row(task, ref, tasks)
     match = EXPECTED_RE.match(str(task.get('expected', '')))
+    if task.get('status') == 'On hold':          # R5.73: no Expected and no worst case for a release on hold
+        return '%s · %s' % (release_name(task), ON_HOLD_EXPECTED)
     if row is not None and row['timed']:
         text = 'live ~%s' % _hhmm(row['exp_min'])
     elif match:
@@ -1121,7 +1123,7 @@ def _glance_task(task: dict, gkey='', by_id=None) -> str:
         if text:
             dep = '<span class="glance-dep">%s</span> ' % esc(text)
     if task['status'] in OPEN_STATUSES and task.get('expected'):
-        expected = ' <span class="glance-expected">%s</span>' % esc(task['expected'])
+        expected = ' <span class="glance-expected">%s</span>' % esc(shown_expected(task))
         if task.get('expected_basis') and not dep:
             expected += '<span class="glance-basis">%s</span>' % esc(task['expected_basis'])
     return '<li data-glance-task="%s"><span class="task-id">%s</span>%s%s%s%s</li>' % (
@@ -1370,7 +1372,7 @@ def _row(task: dict, kind: str, feature_links: dict, by_id=None, release_line: b
         if live:
             item += '<span class="ci-live-cell">%s</span>' % live
     app = '<td>%s</td>' % ('<code>%s</code>' % esc(task['app']) if task.get('app') else '') if kind == 'full-progress' else ''
-    expected = esc(task.get('expected') or NOT_SCHEDULED)     # R6.6: an empty Expected on To do / On hold
+    expected = esc(shown_expected(task))     # R6.6: an empty Expected on To do; R5.73: On hold says so
     if task.get('expected_basis') and task['status'] in OPEN_STATUSES:     # R6.10
         expected += '<span class="expected-basis">%s</span>' % esc(task['expected_basis'])
     return '<tr data-task="%s"><td>%s</td><td>%s</td>%s<td>%s</td><td>%s</td></tr>' % (
@@ -1624,6 +1626,8 @@ def tree_rows(tasks: list, ref: datetime) -> list:
 
 
 def _eta_text(r) -> str:
+    if r['task'].get('status') == 'On hold':        # R5.73: no Expected for a release on hold
+        return ON_HOLD_EXPECTED
     if r['timed']:
         return '~%s' % _hhmm(r['exp_min'])
     return '%02d %s' % (r['exp_dt'].day, MONTHS[r['exp_dt'].month - 1])
@@ -1653,28 +1657,46 @@ def _dep_text(r, by_row) -> str:
 
 
 PR_LINKS_NOW = None          # the manifest's pr_links of the page being drawn; set by render_one (R5.35)
+RENDER_NOW = None            # the render time (the page stamp) of the page being drawn; set by render_one (R5.71)
+ON_HOLD_EXPECTED = 'on hold'  # R5.73: what an On hold task or release shows in place of an Expected time
 
 
-def ci_runs_list(task, pr_links=None, kinds=None, pr=None) -> str:
+def shown_expected(task) -> str:
+    """R5.73: the Expected a row shows: `on hold` for an On hold task, else its Expected or NOT_SCHEDULED."""
+    if isinstance(task, dict) and task.get('status') == 'On hold':
+        return ON_HOLD_EXPECTED
+    return (task.get('expected') if isinstance(task, dict) else '') or NOT_SCHEDULED
+
+
+def ci_runs_list(task, pr_links=None, kinds=None, pr=None, now=None) -> str:
     """R5.39, R5.40: the stored workflow runs of a task or release as compact chips: name, state, link, UTC start and
-    duration or elapsed. `kinds` limits which runs; `pr` adds the PR link first. Reads only the record."""
+    duration or elapsed. `kinds` limits which runs; `pr` adds the PR link first. Reads only the record.
+    R5.71, R5.72: against `now` (default RENDER_NOW) a stale snapshot is marked and a running run shows
+    `running at HH:MM UTC`; R5.74: a release's note names the release."""
     stored = task.get('ci_runs') if isinstance(task, dict) else None
     runs = [r for r in (stored or {}).get('runs', []) if isinstance(r, dict) and (kinds is None or r.get('kind') in kinds)]
     head = PRL.link('PR %s' % pr, pr, pr_links) if pr else ''
     if not runs:
         return head
     fetched = (stored or {}).get('fetched_at', '')
+    now = now or RENDER_NOW
+    stale = ci_live.is_stale(fetched, now)
     items = []
     for r in runs:
         state = r.get('state') if r.get('state') in ci_live.STATES else 'queued'
-        text = '%s · %s · %s' % (r.get('name', ''), state, ci_live.timing(r, fetched))
+        if stale and state in ci_live.UNFINISHED:      # R5.72: no elapsed from an old snapshot
+            text = '%s · %s · started %s UTC' % (r.get('name', ''), ci_live.run_time(r, fetched, now), ci_live.clock(r.get('created')))
+        else:
+            text = '%s · %s · %s' % (r.get('name', ''), state, ci_live.timing(r, fetched, now))
         url = str(r.get('url', ''))
         if url.startswith('https://'):          # only https is linked, as for a PR (R5.35)
             items.append('<li><a class="ci-chip ci-live-%s" href="%s" target="_blank" rel="noopener noreferrer">%s</a></li>'
                          % (state, esc(url), esc(text)))
         else:
             items.append('<li><span class="ci-chip ci-live-%s">%s</span></li>' % (state, esc(text)))
-    note = '<span class="ci-live-fetched">as of %s UTC</span>' % esc(ci_live.clock(fetched)) if fetched else ''
+    label = release_name(task) if is_release(task) and release_number(task) is not None else ''
+    note = ('<span class="ci-live-fetched%s">%s</span>' % (' ci-live-stale' if stale else '',
+                                                           esc(ci_live.snapshot_note(fetched, now, label)))) if fetched else ''
     return '%s<ul class="ci-live">%s</ul>%s' % (head + ' ' if head else '', ''.join(items), note)
 
 
@@ -1770,13 +1792,14 @@ def release_tree(tasks: list, ref: datetime, label: str, pr_links=None) -> str:
                                    % (_n(x(a)), mid - 10, _n(x(r['exp_min']) - x(a)), esc('release %s-%s' % (_hhmm(a), _hhmm(r['exp_min'])))))
                 ex = x(r['exp_min'])
                 out.append(diamond(ex, mid, '' if r['phases'] else 'rt-expected rt-nophase'))
-                out.append('<text class="rt-live-label" style="text-anchor:start" x="%s" y="%d">live %s</text>' % (_n(ex + 14), mid + 4, _eta_cell(r)))
-                said = 'expected live about %s' % _hhmm(r['exp_min'])
+                held = t.get('status') == 'On hold'        # R5.73
+                out.append('<text class="rt-live-label" style="text-anchor:start" x="%s" y="%d">%s</text>' % (_n(ex + 14), mid + 4, _eta_cell(r) if held else 'live ' + _eta_cell(r)))
+                said = ON_HOLD_EXPECTED if held else 'expected live about %s' % _hhmm(r['exp_min'])
             else:
                 ex = TREE_AX0
                 out.append('<polygon class="rt-day" points="%d,%d %d,%d %d,%d %d,%d"/><text class="rt-day-label" x="%d" y="%d">expected %s</text>'
                            % (ex, mid - 11, ex + 9, mid, ex, mid + 11, ex - 9, mid, ex + 16, mid + 4, _eta_text(r)))
-                said = 'expected %s' % _eta_text(r)
+                said = 'expected %s' % _eta_text(r) if t.get('status') != 'On hold' else ON_HOLD_EXPECTED
             pos[t['id']] = (ex, mid)
             marks.append(mid)
             aria.append('%s (%s) %s%s' % (t['id'], shown_item(t), said, ', in PR %s' % g['pr'] if g['pr'] else ''))
@@ -1876,9 +1899,10 @@ def release_timeline(tasks: list, ref: datetime, label: str, pr_links=None) -> s
                            % (_n(rx + 11), y + 15, esc('%s → worst ~%s' % (r['risk']['label'], _hhmm(r['worst'])))))
             out.append('<polygon class="%s"%s points="%s,%d %s,%d %s,%d %s,%d"/>'
                        % ('rt-expected' if r['phases'] else 'rt-expected rt-nophase', '' if r['phases'] else OUTLINE_STYLE, _n(ex), y - 2, _n(ex + 8), y + 11, _n(ex), y + 24, _n(ex - 8), y + 11))
-            out.append('<text class="rt-live-label" x="%s" y="%d">live ~%s%s</text>'
-                       % (_n(ex), y + 40, _hhmm(r['exp_min']), '' if r['phases'] else ' · no phases'))
-            said = 'expected live about %s' % _hhmm(r['exp_min'])
+            held = t.get('status') == 'On hold'            # R5.73
+            out.append('<text class="rt-live-label" x="%s" y="%d">%s%s</text>'
+                       % (_n(ex), y + 40, ON_HOLD_EXPECTED if held else 'live ~' + _hhmm(r['exp_min']), '' if r['phases'] else ' · no phases'))
+            said = ON_HOLD_EXPECTED if held else 'expected live about %s' % _hhmm(r['exp_min'])
             if not r['phases']:
                 said += ', no phases' + (' (%s)' % no_phases_reason(t) if no_phases_reason(t) else '')
             if r['worst'] is not None:
@@ -1886,10 +1910,10 @@ def release_timeline(tasks: list, ref: datetime, label: str, pr_links=None) -> s
         else:
             day = r['exp_dt'].date()
             sx = slot(day)
-            text = '%02d %s' % (day.day, MONTHS[day.month - 1])
+            text = ON_HOLD_EXPECTED if t.get('status') == 'On hold' else '%02d %s' % (day.day, MONTHS[day.month - 1])     # R5.73
             out.append('<polygon class="rt-day" points="%d,%d %d,%d %d,%d %d,%d"/><text class="rt-day-label" x="%d" y="%d">%s</text>'
                        % (sx, y, sx + 8, y + 13, sx, y + 26, sx - 8, y + 13, sx + 16, y + 17, esc(text)))
-            said = 'expected %s' % text
+            said = text if text == ON_HOLD_EXPECTED else 'expected %s' % text
         aria.append('%s (%s) %s' % (t['id'], shown_item(t), said))
         y += TL_ROW
     if others:                                            # R5.42b: the second strip, same axis
@@ -2135,7 +2159,7 @@ def _release_bullet(rel: dict, tasks: list, trains: dict, agents: list, ci_runs,
         doing.append('Nothing is running on the fix yet.')
     if open_:
         tail = _release_heading(rel, ref, tasks).split(' · ', 1)[-1]
-        well.append('Expected: %s.' % tail)
+        well.append('On hold.' if tail == ON_HOLD_EXPECTED else 'Expected: %s.' % tail)     # R5.73
     if live:
         when = _when(rel, train, ref)
         clean = not wrong and not failed and finished and not rounds
@@ -2782,8 +2806,9 @@ def render_artifact(manifest: dict, registry: dict, contents: dict, key: str, pl
     mine = _tasks_of(kind, key, tasks)
     feature_links = feature_links_of(manifest, links)
     pr_links = manifest.get('pr_links')     # R5.65: an input, never read from git here
-    global PR_LINKS_NOW
+    global PR_LINKS_NOW, RENDER_NOW
     PR_LINKS_NOW = pr_links
+    RENDER_NOW = moment
     project = str(manifest.get('project', ''))
     meta = content['meta']
 
@@ -3437,6 +3462,8 @@ def check_html(html: str, key: str, manifest: dict, registry: dict, plugin_dir: 
         if row['status'] in OPEN_STATUSES:
             if row['status'] in ('To do', 'On hold') and row['expected'] == NOT_SCHEDULED:
                 continue
+            if row['status'] == 'On hold' and row['expected'] == ON_HOLD_EXPECTED:      # R5.73
+                continue
             if not EXPECTED_RE.match(row['expected']) or _expected_datetime(row['expected'], ref) is None:
                 add('R6.6', 'task %s is %s and its Expected %r is not "DD Mon" or "DD Mon ~HH:MM" (optionally "; note")'
                     % (row['id'], row['status'], row['expected']))
@@ -3457,7 +3484,7 @@ def check_html(html: str, key: str, manifest: dict, registry: dict, plugin_dir: 
             continue
         row = seen[tid][0]
         pairs = [('status', task.get('status'), row['status']), ('item', _norm(shown_item(task)), row['item']),
-                 ('detail', _norm(task.get('detail', '')), row['detail']), ('expected', _norm(task.get('expected') or NOT_SCHEDULED), row['expected'])]
+                 ('detail', _norm(task.get('detail', '')), row['detail']), ('expected', _norm(shown_expected(task)), row['expected'])]
         if kind == 'full-progress':
             pairs.append(('app', _norm(task.get('app', '')), row['app']))
         for field, want, have in pairs:
