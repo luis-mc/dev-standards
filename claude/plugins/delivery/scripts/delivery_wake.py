@@ -709,12 +709,19 @@ class Wake:
         return {str(x["id"]): x for x in items if isinstance(x, dict) and x.get("id")}
 
     def waiting_on_you(self):
-        """Task ids that wait on the owner: status Needs you, or Waiting with a basis that names the owner."""
+        """Task ids that wait on the owner: status Needs you, or Waiting that waits on the owner.
+
+        R5.331: a row's `waits_on` decides (owner counts; work and project do not); only a row without it
+        falls back to a basis that names the owner (R5.125)."""
         out = []
         for tid, x in sorted(self.record_tasks().items()):
             st = x.get("status")
-            if st == "Needs you" or (st == "Waiting" and OWNER_BASIS_RE.search(str(x.get("expected_basis") or ""))):
+            if st == "Needs you":
                 out.append(tid)
+            elif st == "Waiting":
+                on = x.get("waits_on")
+                if on == "owner" or (not on and OWNER_BASIS_RE.search(str(x.get("expected_basis") or ""))):
+                    out.append(tid)
         return out
 
     def status_text(self, news):

@@ -1061,7 +1061,7 @@ def glance_you_tasks(tasks: list) -> list:
 
 
 def glance_dependency(task: dict, by_id=None) -> str:
-    """R5.34a: what the task waits on, from `expected_basis`, else the release it rides, else the first sentence
+    """R5.34a, R5.34b: what the task waits on (led by "another project: " for waits_on project), from `expected_basis`, else the release it rides, else the first sentence
     of `detail`; at most DEP_MAX characters."""
     text = _norm(task.get('expected_basis') or '')
     if not text and task.get('rides'):
@@ -1069,6 +1069,8 @@ def glance_dependency(task: dict, by_id=None) -> str:
         text = release_name(rel) if rel is not None else task['rides']
     if not text:
         text = _norm(re.split(r'(?<=[.!?])\s', _norm(task.get('detail') or ''), maxsplit=1)[0])
+    if task.get('waits_on') == 'project':     # R5.34b: say it waits on another project, not on the owner or this one
+        text = 'another project: ' + text if text else 'another project'
     return text if len(text) <= DEP_MAX else text[:DEP_MAX - 1].rstrip() + '\u2026'
 
 
@@ -1242,8 +1244,8 @@ def feature_stands(key: str, tasks: list, lede_html: str = '') -> str:
                 day = _expected_day(rel) or _expected_day(t)
             else:
                 basis = _norm(t.get('expected_basis') or '')
-                if not basis and t.get('waits_on') in ('owner', 'work'):
-                    basis = 'you' if t['waits_on'] == 'owner' else 'other work'
+                if not basis and t.get('waits_on') in ('owner', 'work', 'project'):
+                    basis = {'owner': 'you', 'work': 'other work', 'project': 'another project'}[t['waits_on']]
                 on = ('on %s' % basis) if basis else ''
                 day = _expected_day(t)
             groups.setdefault((on, day), []).append(t['id'])

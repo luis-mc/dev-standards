@@ -488,6 +488,25 @@ def test_check_refuses_a_bad_waits_on(env):
 
 
 @case
+def test_waits_on_project_is_accepted_and_reads_another_project(env):
+    """R5.34b (DL536): waits_on project is stored, passes check, groups like work and says another project."""
+    p = env.baseline()
+    tid = p.ok('task-add', '--owner', 'artifacts', '--item', 'Study', '--detail', 'Waits on a peer.', '--expected', '14 Oct',
+               '--status', 'Waiting', '--waits-on', 'project').out.strip()
+    assert p.task(tid)['waits_on'] == 'project', p.task(tid)
+    assert p.run('check').code == 0
+    p.ok('set-task-status', tid, 'Waiting', '--waits-on', 'work')
+    p.ok('set-task-status', tid, 'Waiting', '--waits-on', 'project')
+    assert p.task(tid)['waits_on'] == 'project'
+    sys.path.insert(0, str(REAL_PLUGIN / 'scripts'))
+    import render_artifacts as RA
+    row = {'id': tid, 'status': 'Waiting', 'waits_on': 'project', 'expected_basis': 'weekly check of their build'}
+    assert RA.glance_dependency(row) == 'another project: weekly check of their build'
+    assert not RA.waits_on_owner(row)
+    assert RA.glance_dependency({'id': tid, 'status': 'Waiting', 'waits_on': 'work', 'expected_basis': 'CI'}) == 'CI'
+
+
+@case
 def test_set_task_status_item_corrects_title(env):
     p = env.baseline()
     old = p.task('AR1')['item']

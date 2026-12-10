@@ -209,6 +209,18 @@ class PaneFloodTest(unittest.TestCase):
         self.assertIn("DL477", short)
         self.assertIn("DL480", short)
 
+    def test_status_text_reads_waits_on_before_the_basis(self):
+        """R5.331 (DL536): waits_on owner counts; work and project do not, even when the basis names the owner."""
+        reg = self.root / "docs" / "project"
+        reg.mkdir(parents=True)
+        (reg / "registry.json").write_text(json.dumps({"tasks": {
+            "DS1": {"status": "Waiting", "waits_on": "project", "expected_basis": "weekly check (owner, 09 Dec)"},
+            "DS2": {"status": "Waiting", "waits_on": "work", "expected_basis": "the owner's answer"},
+            "DS3": {"status": "Waiting", "waits_on": "owner", "expected_basis": "CI"},
+            "DS4": {"status": "Waiting", "expected_basis": "the owner's answer"}}}))
+        w = DW.Wake(self.root, sh=self.sh, now=lambda: self.clock[0], cfg={"wake": {}})
+        self.assertEqual(w.waiting_on_you(), ["DS3", "DS4"])
+
     def test_status_text_without_a_record_shows_no_waiting_part(self):
         w = DW.Wake(self.root, sh=self.sh, now=lambda: self.clock[0], cfg={"wake": {}})
         w.tick()
