@@ -1,9 +1,9 @@
 # Full Progress
-**dev-standards** · updated 10 Dec 2026, 16:36 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 10 Dec 2026, 16:49 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
-| Running | Waiting | Live | Dropped |
-|:-:|:-:|:-:|:-:|
-| <sub>**5**</sub> | <sub>**1**</sub> | <sub>**1033**</sub> | <sub>**28**</sub> |
+| Running | Waiting | Built | Live | Dropped |
+|:-:|:-:|:-:|:-:|:-:|
+| <sub>**1**</sub> | <sub>**1**</sub> | <sub>**4**</sub> | <sub>**1033**</sub> | <sub>**28**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -43,10 +43,10 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`DL542`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Watcher re-arm: verify pid is a watcher on Windows; drop dead ledger rows</sub> | <sub>10 Dec ~16:25</sub> | <sub>—</sub> |
-| <sub>`DL543`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Refresh a release branch on main: change-note hook and join --create</sub> | <sub>10 Dec ~16:25</sub> | <sub>—</sub> |
-| <sub>`DL545`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Test-cost lint: dated baseline for existing findings at install</sub> | <sub>10 Dec ~16:25</sub> | <sub>—</sub> |
-| <sub>`DL546`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Pre-push refuses a push after a failed or stale gate result</sub> | <sub>10 Dec ~16:25</sub> | <sub>—</sub> |
+| <sub>`DL542`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Watcher re-arm: verify pid is a watcher on Windows; drop dead ledger rows</sub> | <sub>10 Dec</sub> | <sub>—</sub> |
+| <sub>`DL543`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Refresh a release branch on main: change-note hook and join --create</sub> | <sub>10 Dec</sub> | <sub>—</sub> |
+| <sub>`DL545`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Test-cost lint: dated baseline for existing findings at install</sub> | <sub>10 Dec</sub> | <sub>—</sub> |
+| <sub>`DL546`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Pre-push refuses a push after a failed or stale gate result</sub> | <sub>10 Dec</sub> | <sub>—</sub> |
 
 </details>
 
@@ -173,7 +173,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>5</sub> | <sub>0</sub> | <sub>525</sub> | <sub>546</sub> | <sub>99%</sub> |
+| <sub>delivery-speed</sub> | <sub>1</sub> | <sub>4</sub> | <sub>525</sub> | <sub>546</sub> | <sub>99%</sub> |
 | <sub>project</sub> | <sub>1</sub> | <sub>0</sub> | <sub>347</sub> | <sub>358</sub> | <sub>99%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
