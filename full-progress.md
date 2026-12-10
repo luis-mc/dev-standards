@@ -1,51 +1,11 @@
 # Full Progress
-**dev-standards** · updated 10 Dec 2026, 00:55 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · last update 10 Dec 2026, 00:55 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.3
 
-| Running | Waiting | Built | Live | Dropped |
-|:-:|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**1**</sub> | <sub>**3**</sub> | <sub>**1020**</sub> | <sub>**28**</sub> |
+| Needs you | Waiting | Live in 24 h |
+|:-:|:-:|:-:|
+| <sub>**0**</sub> | <sub>**1**</sub> | <sub>**44**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
-
-## Releases in flight (1)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'doneTaskBkgColor': '#DCEFE4', 'doneTaskBorderColor': '#17784A', 'activeTaskBkgColor': '#FBEBC8', 'activeTaskBorderColor': '#B26A00', 'taskBkgColor': '#DDE6FA', 'taskBorderColor': '#2D46C8', 'taskTextColor': '#141A23', 'taskTextDarkColor': '#141A23', 'taskTextOutsideColor': '#141A23', 'taskTextLightColor': '#141A23', 'todayLineColor': '#C0352B', 'gridColor': '#D5DAE1', 'sectionBkgColor': '#3D63DD', 'altSectionBkgColor': '#9A6BE8', 'sectionBkgColor2': '#3D63DD', 'fontSize': '12px'}, 'gantt': {'barHeight': 18, 'fontSize': 12, 'sectionFontSize': 12}}}%%
-gantt
-  dateFormat YYYY-MM-DDTHH:mm
-  axisFormat %H:%M
-  section RELEASE-248
-  R248 ci :active, r248p0, 2026-12-10T00:48, 2026-12-10T01:10
-  R248 merge :r248p1, 2026-12-10T01:10, 2026-12-10T01:20
-  R248 Live :milestone, r248m, 2026-12-10T01:20, 0m
-```
-
-### RELEASE-248 — RELEASE: one progress writer, fold retry, test watcher leak
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~01:20**</sub> | <sub>[PR #383](https://github.com/luis-mc/dev-standards/pull/383)</sub> | <sub>PR #383 CI ~20 min, merge+fold 10</sub> |
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Ci</sub> | <sub>00:48</sub> | <sub>01:10</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>01:10</sub> | <sub>01:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-
-| Task | Status | Work | Expected | PR / CI |
-|:--|:--|:--|:--|:--|
-| <sub>`DL530`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Test watchers leak: stray delivery_wake/watch daemons</sub> | <sub>10 Dec</sub> | <sub>—</sub> |
-| <sub>`DL531`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Retry a pending release fold</sub> | <sub>10 Dec</sub> | <sub>—</sub> |
-| <sub>`DS358`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>One Full Progress writer: module and watcher fight</sub> | <sub>10 Dec</sub> | <sub>—</sub> |
-
-</details>
-
-</details>
 
 ## Waiting and on hold (1)
 
@@ -58,13 +18,17 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (82)
+## Shipped in the last 48 hours (86)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`DL530`</sub> | <sub>Test watchers leak: stray delivery_wake/watch daemons</sub> | <sub>DL533</sub> | <sub>10 Dec 00:55</sub> |
+| <sub>`DL531`</sub> | <sub>Retry a pending release fold</sub> | <sub>DL533</sub> | <sub>10 Dec 00:55</sub> |
+| <sub>`DL533`</sub> | <sub>RELEASE: one progress writer, fold retry, test watcher leak</sub> | <sub>RELEASE-248</sub> | <sub>10 Dec 00:55</sub> |
+| <sub>`DS358`</sub> | <sub>One Full Progress writer: module and watcher fight</sub> | <sub>DL533</sub> | <sub>10 Dec 00:55</sub> |
 | <sub>`DL532`</sub> | <sub>Shard check: peer findings (names, exclusions, artifact clash)</sub> | <sub>DL534</sub> | <sub>10 Dec 00:39</sub> |
 | <sub>`DL534`</sub> | <sub>RELEASE: shard check peer findings (D450 1.35)</sub> | <sub>RELEASE-249</sub> | <sub>10 Dec 00:39</sub> |
 | <sub>`DS355`</sub> | <sub>Watch delivery events for this session</sub> | <sub>—</sub> | <sub>10 Dec 00:09</sub> |
@@ -157,8 +121,8 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>1</sub> | <sub>2</sub> | <sub>515</sub> | <sub>534</sub> | <sub>99%</sub> |
-| <sub>project</sub> | <sub>1</sub> | <sub>1</sub> | <sub>344</sub> | <sub>356</sub> | <sub>99%</sub> |
+| <sub>delivery-speed</sub> | <sub>0</sub> | <sub>0</sub> | <sub>518</sub> | <sub>534</sub> | <sub>100%</sub> |
+| <sub>project</sub> | <sub>1</sub> | <sub>0</sub> | <sub>345</sub> | <sub>356</sub> | <sub>99%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
 | <sub>delivery-plugin-review</sub> | <sub>0</sub> | <sub>0</sub> | <sub>16</sub> | <sub>17</sub> | <sub>100%</sub> |
