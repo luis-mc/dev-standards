@@ -80,6 +80,9 @@ import forge  # noqa: E402  the one place that starts the forge program (DS349)
 DEFAULT_EVERY_S = 300
 DEFAULT_QUIET_MIN = 20
 OVERDUE_EVERY_MIN = 10          # DL460: how often the wake script sweeps overdue tasks
+CI_REFRESH_EVERY_MIN = 5        # DL541: refresh the record's CI runs this often while a stored run is queued or running
+CI_REFRESH_GAP_S = 60           # DL541: never two CI refreshes closer than this, even on a change
+LIVE_RUN_STATES = ("queued", "running")
 DEFAULT_CLOUD_CHECK_MIN = 12      # the p75 of a cloud agent run; DL458
 CLOUD_CHECK_MAX = 4
 ENDED_RECORD = ("Built", "Live", "Dropped")
@@ -186,6 +189,7 @@ class Wake:
         self.every = int(w.get("every_s") or DEFAULT_EVERY_S)
         self.quiet_min = float(w.get("quiet_min") or DEFAULT_QUIET_MIN)
         self.cloud_check_min = float(w.get("cloud_check_min") or DEFAULT_CLOUD_CHECK_MIN)
+        self.ci_refresh_min = float(w.get("ci_refresh_min") or CI_REFRESH_EVERY_MIN)
         self.kinds = tuple(w.get("kinds") or DEFAULT_KINDS)
         self.ignore = tuple(w.get("ignore_branches") or DEFAULT_IGNORE)
         self.state_path = self.root / ".delivery" / "state" / "wake.json"
@@ -196,6 +200,7 @@ class Wake:
         self.git = ["git", "-c", "maintenance.auto=false", "-c", "gc.auto=0"]
         self.status_path = self.root / ".delivery" / "state" / "wake-status.txt"
         self._act = {}
+        self._ci_changed = False
 
     def now(self):
         return self._now() if callable(self._now) else (self._now or utcnow())
@@ -357,8 +362,9 @@ class Wake:
         news += self.local_logs(act)
         news += self.cloud_results(led)
         news += self.overdue_sweep()
-        news += self.progress_branch_sync()
         news += self.ci(act)
+        news += self.ci_runs_refresh()
+        news += self.progress_branch_sync()
         news += self.events(led)
         self.state["checked"] = iso(self.now())
         self.first = False
@@ -562,18 +568,67 @@ class Wake:
                 pass
         return h.hexdigest() if found else None
 
+    def progress_enabled(self):
+        """The record's manifest sets progress_branch.enabled to true (DL476)."""
+        docs = load_json(self.root / "docs" / "docs.json", {})
+        rec = docs.get("record_dir") if isinstance(docs, dict) else None
+        man = load_json(self.root / (rec or "docs/project") / "manifest.json", {})
+        cfg = man.get("progress_branch") if isinstance(man, dict) else None
+        return isinstance(cfg, dict) and cfg.get("enabled") is True
+
+    def stored_live_runs(self):
+        """DL541: True when a task in the record stores a CI run that is queued or running."""
+        docs = load_json(self.root / "docs" / "docs.json", {})
+        rec = docs.get("record_dir") if isinstance(docs, dict) else None
+        reg = load_json(self.root / (rec or "docs/project") / "registry.json", {})
+        tasks = reg.get("tasks") if isinstance(reg, dict) else None
+        rows = tasks.values() if isinstance(tasks, dict) else (tasks if isinstance(tasks, list) else [])
+        for t in rows:
+            ci = t.get("ci_runs") if isinstance(t, dict) else None
+            runs = ci.get("runs") if isinstance(ci, dict) else None
+            for r in runs if isinstance(runs, list) else []:
+                if isinstance(r, dict) and r.get("state") in LIVE_RUN_STATES:
+                    return True
+        return False
+
+    def ci_runs_refresh(self):
+        """DL541 (R5.350): refresh the record's stored CI runs with no model turn, so the progress branch follows CI.
+
+        Runs the record script's `render`, which fetches the live runs (DS295) and redraws the record's pages in the
+        working tree. It never writes the progress branch: progress_branch_sync, the one writer, sees the changed
+        record and writes it in the same tick. It runs when a watched run finished this tick, or every
+        `wake.ci_refresh_min` minutes (default 5) while a stored run is queued or running; never twice within
+        CI_REFRESH_GAP_S. Otherwise it costs no gh call. Quiet unless it fails (one line per new failure)."""
+        if self._ci_changed:                     # kept until a refresh runs, so the gap only delays it
+            self.state["ci_refresh_due"] = True
+            self._ci_changed = False
+        script = self.record_script()
+        if script is None or not self.progress_enabled():
+            self.state.pop("ci_refresh_due", None)
+            return []
+        last = parse_iso(self.state.get("ci_refresh"))
+        age = (self.now() - last).total_seconds() if last else None
+        if age is not None and age < CI_REFRESH_GAP_S:
+            return []
+        due = self.state.pop("ci_refresh_due", False) or (self.stored_live_runs() and (age is None or age >= self.ci_refresh_min * 60))
+        if not due:
+            return []
+        self.state["ci_refresh"] = iso(self.now())
+        rc, out = self.sh.run([sys.executable, str(script), "render"], cwd=str(self.root), timeout=240)
+        if rc == 0:
+            self.state.pop("ci_refresh_failed", None)
+            return []
+        msg = (out.strip().splitlines() or ["no output"])[-1][:200]
+        again = self.state.get("ci_refresh_failed") == msg
+        self.state["ci_refresh_failed"] = msg
+        return [] if again else ["CI REFRESH failed: %s" % msg]
+
     def progress_branch_sync(self):
         """DL476: run `progress-branch --push` when the record changed, with no model turn.
 
         Only where the manifest sets progress_branch.enabled to true. Quiet unless it fails (one line per new failure)."""
         script = self.record_script()
-        if script is None:
-            return []
-        docs = load_json(self.root / "docs" / "docs.json", {})
-        rec = docs.get("record_dir") if isinstance(docs, dict) else None
-        man = load_json(self.root / (rec or "docs/project") / "manifest.json", {})
-        cfg = man.get("progress_branch") if isinstance(man, dict) else None
-        if not (isinstance(cfg, dict) and cfg.get("enabled") is True):
+        if script is None or not self.progress_enabled():
             return []
         fp = self.record_fingerprint()
         if fp is None or fp == self.state.get("progress_fp"):
@@ -647,7 +702,11 @@ class Wake:
                 continue
             with forge.via(self._forge):
                 runs = forge.run_names_for(sha) or []
-            if not runs or any(r.get("status") != "completed" for r in runs):
+            if runs and any(r.get("status") != "completed" for r in runs):
+                if self.told("cilive:%s" % p["number"], sha):
+                    self._ci_changed = True          # DL541: a run started on a new head; store it as running
+                continue
+            if not runs:
                 continue
             # A cancelled run is held (delivery_watch cancels a branch's CI while a train's CI runs and re-runs it
             # after): no result yet, so nothing is told and the head is read again next tick.
@@ -659,6 +718,7 @@ class Wake:
                           if r.get("conclusion") not in ("success", "skipped", "neutral")})
             res = ("red: " + ", ".join(bad)) if bad else "green (%d runs)" % len(runs)
             self.state["told"]["ci:%s" % p["number"]] = "%s:%s" % (sha, res)
+            self._ci_changed = True              # DL541: a run finished; the record's stored runs are now stale
             if quiet:
                 continue
             news.append("CI %s %sPR #%s %s %s" % (res, "draft " if p.get("draft") else "", p["number"],

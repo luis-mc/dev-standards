@@ -13,6 +13,7 @@ from urllib.parse import quote
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import progress_groups as PG  # noqa: E402
+import ci_live as CL  # noqa: E402  (R5.71, R5.72: the same stale rule and run times as the HTML page)
 
 # One colour per status, as small flat badges (GitHub serves them through its image proxy).
 COLOR = {"Needs you": "cf222e", "Running": "bf8700", "Waiting": "8250df", "On hold": "6e7781",
@@ -61,6 +62,14 @@ def ci_summary(runs):
     return f"CI {len(runs)} workflows: " + ", ".join(parts)
 
 
+ON_HOLD = "on hold"     # R5.73: what an On hold task or release shows in place of an Expected time
+
+
+def expected_of(x):
+    """R5.73: `on hold` for an On hold task or release, else its Expected."""
+    return ON_HOLD if x.get("status") == "On hold" else x.get("expected")
+
+
 def title_of(x):
     return re.sub(r"^RELEASE-\d+:\s*", "", x.get("item", ""))
 
@@ -91,14 +100,14 @@ def build(reg, repo=None, now=None, name=None, open_decisions=0):
         what = f"{u['name']} run {rid} · {u.get('event', '').replace('_', ' ')} on {u.get('branch', '')}"
         return f"[{what}]({u['url']} \"{what}\")"
 
-    def duration(u):
-        try:
-            a = _parse(u["created"])
-            b = now if u["state"] in ("running", "queued") else _parse(u["updated"])
-        except (KeyError, ValueError):
-            return "—"
-        m, s = divmod(int((b - a).total_seconds()), 60)
-        return ("elapsed " if u["state"] in ("running", "queued") else "") + f"{m}m {s:02d}s"
+    def duration(u, fetched):
+        # R5.72: a running run's elapsed ends at the fetch, never at the render; a stale one says `running at HH:MM UTC`
+        return CL.run_time(u, fetched, now) or "—"
+
+    def stale_note(x):
+        # R5.71: a task's CI summary says when its snapshot is stale
+        fetched = (x.get("ci_runs") or {}).get("fetched_at")
+        return CL.snapshot_note(fetched, now) if latest_runs(x) and CL.is_stale(fetched, now) else ""
 
     def table(head, rows, align=None):
         out.append("| " + " | ".join(head) + " |")
@@ -165,16 +174,17 @@ def build(reg, repo=None, now=None, name=None, open_decisions=0):
         for r in open_rel:
             open_section(f"RELEASE-{r['release']} — {cell(title_of(r))}", True, 3)
             table(["Status", "Expected live", "Pull request", "Basis"],
-                  [[badge(r["status"]), f"**{cell(r.get('expected'))}**", pr_link(r) or "own run (not opened yet)",
+                  [[badge(r["status"]), f"**{cell(expected_of(r))}**", pr_link(r) or "own run (not opened yet)",
                     cell(r.get("expected_basis"))]])
             runs = latest_runs(r)
             if runs:
-                fetched = when((r.get("ci_runs") or {}).get("fetched_at"))
+                fetched = (r.get("ci_runs") or {}).get("fetched_at")
+                # R5.74: the table's heading names its release and sits inside the release's own Show / hide block
+                out.append(f"**{CL.snapshot_note(fetched, now, 'RELEASE-%s' % r['release'])}** · {ci_summary(runs)}\n")
                 table(["CI workflow", "State", "Started", "Time", "Run"],
                       [[cell(u["name"]), badge(CI_COLOR.get(u["state"], "Dropped"), u["state"]),
-                        when(u.get("created"))[-5:] + " UTC", duration(u), run_link(u)] for u in runs],
+                        when(u.get("created"))[-5:] + " UTC", duration(u, fetched), run_link(u)] for u in runs],
                       [":--", ":--", ":-:", "--:", ":-:"])
-                out.append(f"<sub>CI as of {fetched} UTC · {ci_summary(runs)}</sub>\n")
             if r.get("phases"):
                 rows = []
                 for p in r["phases"]:
@@ -186,8 +196,8 @@ def build(reg, repo=None, now=None, name=None, open_decisions=0):
             rs = riders.get(r["id"], [])
             if rs:
                 table(["Task", "Status", "Work", "Expected", "PR / CI"],
-                      [[f"`{x['id']}`", badge(x["status"]), cell(x["item"]), cell(x.get("expected")),
-                        " · ".join(v for v in (pr_link(x), ci_summary(latest_runs(x))) if v) or "—"] for x in rs])
+                      [[f"`{x['id']}`", badge(x["status"]), cell(x["item"]), cell(expected_of(x)),
+                        " · ".join(v for v in (pr_link(x), ci_summary(latest_runs(x)), stale_note(x)) if v) or "—"] for x in rs])
             close_section()
         close_section()
 
@@ -202,7 +212,7 @@ def build(reg, repo=None, now=None, name=None, open_decisions=0):
     for title, rows in sections:
         if rows:
             open_section(f"{title} ({len(rows)})", title in ("Needs you", "Running outside a release"))
-            table(std_head, [[f"`{x['id']}`", cell(x["item"]), cell(x.get("expected")),
+            table(std_head, [[f"`{x['id']}`", cell(x["item"]), cell(expected_of(x)),
                               cell(x.get("expected_basis"))] for x in rows])
             close_section()
 
