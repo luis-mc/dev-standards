@@ -376,6 +376,100 @@ class WakeTest(unittest.TestCase):
         self.clock[0] += timedelta(minutes=11)
         self.assertEqual(w.progress_branch_sync(), [])                      # the same failure is not told again
 
+    # -- DL541: the CI runs of the record are refreshed with no model --
+    def _ci_project(self, state):
+        rec, script, calls = self._progress_project(True)
+        (rec / "registry.json").write_text(json.dumps({"tasks": [
+            {"id": "T1", "status": "Running", "ci_runs": {"runs": [{"name": "CI", "state": state}]}}]}))
+        return rec, script, calls
+
+    def _calls(self, calls):
+        return calls.read_text().split(chr(10))[:-1] if calls.exists() else []
+
+    def test_ci_refresh_runs_every_interval_while_a_stored_run_is_live(self):
+        _rec, _script, calls = self._ci_project("running")
+        w = DW.Wake(self.root, sh=self.sh, now=lambda: self.clock[0], cfg={})
+        self.assertEqual(w.ci_runs_refresh(), [])
+        self.assertEqual(self._calls(calls), ["render"])
+        self.clock[0] += timedelta(minutes=DW.CI_REFRESH_EVERY_MIN - 1)
+        self.assertEqual(w.ci_runs_refresh(), [])
+        self.assertEqual(self._calls(calls), ["render"])                    # not yet due
+        self.clock[0] += timedelta(minutes=1)
+        w.ci_runs_refresh()
+        self.assertEqual(self._calls(calls), ["render", "render"])
+
+    def test_ci_refresh_interval_is_configurable(self):
+        _rec, _script, calls = self._ci_project("queued")
+        w = DW.Wake(self.root, sh=self.sh, now=lambda: self.clock[0], cfg={"wake": {"ci_refresh_min": 2}})
+        w.ci_runs_refresh()
+        self.clock[0] += timedelta(minutes=2)
+        w.ci_runs_refresh()
+        self.assertEqual(self._calls(calls), ["render", "render"])
+
+    def test_ci_refresh_costs_nothing_when_no_run_is_live_and_nothing_changed(self):
+        _rec, _script, calls = self._ci_project("passed")
+        w = DW.Wake(self.root, sh=self.sh, now=lambda: self.clock[0], cfg={})
+        self.clock[0] += timedelta(hours=3)
+        self.assertEqual(w.ci_runs_refresh(), [])
+        self.assertEqual(self._calls(calls), [])
+
+    def test_ci_refresh_is_off_unless_the_progress_branch_is_enabled(self):
+        rec, _script, calls = self._ci_project("running")
+        (rec / "manifest.json").write_text(json.dumps({"progress_branch": {"enabled": False}}))
+        w = DW.Wake(self.root, sh=self.sh, now=lambda: self.clock[0], cfg={})
+        w._ci_changed = True
+        self.assertEqual(w.ci_runs_refresh(), [])
+        self.assertEqual(self._calls(calls), [])
+
+    def test_a_started_or_finished_run_refreshes_and_the_gap_only_delays_it(self):
+        _rec, _script, calls = self._ci_project("passed")
+        w = DW.Wake(self.root, sh=self.sh, now=lambda: self.clock[0], cfg={})
+        self.sh.prs = [{"number": 7, "headRefName": "T1-x", "headRefOid": "s7", "isDraft": False}]
+        self.sh.runs = {"s7": [{"name": "CI", "status": "in_progress", "conclusion": None}]}
+        w.ci({})
+        w.ci_runs_refresh()                                                 # a run started: refresh
+        self.assertEqual(self._calls(calls), ["render"])
+        w.ci({})
+        self.clock[0] += timedelta(seconds=DW.CI_REFRESH_GAP_S)
+        w.ci_runs_refresh()                                                 # same live head, stored "passed": nothing
+        self.assertEqual(self._calls(calls), ["render"])
+        self.sh.runs["s7"][0].update(status="completed", conclusion="success")
+        w.ci({})
+        w.ci_runs_refresh()                                                 # the run finished: refresh
+        self.assertEqual(self._calls(calls), ["render", "render"])
+        self.sh.prs[0]["headRefOid"] = "s8"
+        self.sh.runs["s8"] = [{"name": "CI", "status": "queued", "conclusion": None}]
+        w.ci({})
+        self.clock[0] += timedelta(seconds=10)
+        w.ci_runs_refresh()                                                 # within the gap: held, not lost
+        self.assertEqual(self._calls(calls), ["render", "render"])
+        self.clock[0] += timedelta(seconds=DW.CI_REFRESH_GAP_S)
+        w.ci_runs_refresh()
+        self.assertEqual(self._calls(calls), ["render", "render", "render"])
+
+    def test_a_finished_run_refreshes_after_the_gap(self):
+        _rec, _script, calls = self._ci_project("passed")
+        w = DW.Wake(self.root, sh=self.sh, now=lambda: self.clock[0], cfg={})
+        self.sh.prs = [{"number": 7, "headRefName": "T1-x", "headRefOid": "s7", "isDraft": False}]
+        self.sh.runs = {"s7": [{"name": "CI", "status": "completed", "conclusion": "success"}]}
+        w.ci({})
+        self.assertEqual(w.ci_runs_refresh(), [])
+        self.assertEqual(self._calls(calls), ["render"])
+
+    def test_tick_refreshes_ci_then_writes_the_progress_branch_once(self):
+        _rec, _script, calls = self._ci_project("running")
+        w = DW.Wake(self.root, sh=self.sh, now=lambda: self.clock[0], cfg={})
+        w.tick()
+        self.assertEqual(self._calls(calls)[-2:], ["render", "progress-branch --push"])
+
+    def test_ci_refresh_failure_is_told_once(self):
+        _rec, script, _calls = self._ci_project("running")
+        script.write_text(chr(10).join(["import sys", "print('gh down')", "sys.exit(1)"]))
+        w = DW.Wake(self.root, sh=self.sh, now=lambda: self.clock[0], cfg={})
+        self.assertEqual(w.ci_runs_refresh(), ["CI REFRESH failed: gh down"])
+        self.clock[0] += timedelta(minutes=DW.CI_REFRESH_EVERY_MIN)
+        self.assertEqual(w.ci_runs_refresh(), [])
+
     # -- DL460: no model for overdue rows and status --
     def test_overdue_sweep_runs_the_record_script_and_tells_what_moved(self):
         (self.root / "docs" / "project").mkdir(parents=True)
