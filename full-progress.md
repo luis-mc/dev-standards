@@ -1,13 +1,13 @@
 # Full Progress
-**dev-standards** · updated 10 Dec 2026, 00:38 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · last update 10 Dec 2026, 00:39 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.3
 
-| Running | Waiting | Built | Live | Dropped |
+| Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**3**</sub> | <sub>**1**</sub> | <sub>**3**</sub> | <sub>**1018**</sub> | <sub>**28**</sub> |
+| <sub>**0**</sub> | <sub>**2**</sub> | <sub>**2**</sub> | <sub>**1**</sub> | <sub>**44**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
-## Releases in flight (2)
+## Releases in flight (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -23,10 +23,6 @@ gantt
   R248 ci :r248p2, 2026-12-10T01:35, 2026-12-10T01:55
   R248 merge :r248p3, 2026-12-10T01:55, 2026-12-10T02:05
   R248 Live :milestone, r248m, 2026-12-10T02:05, 0m
-  section RELEASE-249
-  R249 ci :active, r249p0, 2026-12-10T00:27, 2026-12-10T00:50
-  R249 merge :r249p1, 2026-12-10T00:50, 2026-12-10T01:00
-  R249 Live :milestone, r249m, 2026-12-10T01:00, 0m
 ```
 
 ### RELEASE-248 — RELEASE: one progress writer, fold retry, test watcher leak
@@ -53,26 +49,6 @@ gantt
 
 </details>
 
-### RELEASE-249 — RELEASE: shard check peer findings (D450 1.35)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~01:00**</sub> | <sub>[PR #381](https://github.com/luis-mc/dev-standards/pull/381)</sub> | <sub>PR #381 CI ~20 min, merge+fold 10</sub> |
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Ci</sub> | <sub>00:27</sub> | <sub>00:50</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>00:50</sub> | <sub>01:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-
-| Task | Status | Work | Expected | PR / CI |
-|:--|:--|:--|:--|:--|
-| <sub>`DL532`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Shard check: peer findings (names, exclusions, artifact clash)</sub> | <sub>10 Dec</sub> | <sub>—</sub> |
-
-</details>
-
 </details>
 
 ## Waiting and on hold (1)
@@ -86,13 +62,15 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (80)
+## Shipped in the last 48 hours (82)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`DL532`</sub> | <sub>Shard check: peer findings (names, exclusions, artifact clash)</sub> | <sub>DL534</sub> | <sub>10 Dec 00:39</sub> |
+| <sub>`DL534`</sub> | <sub>RELEASE: shard check peer findings (D450 1.35)</sub> | <sub>RELEASE-249</sub> | <sub>10 Dec 00:39</sub> |
 | <sub>`DS355`</sub> | <sub>Watch delivery events for this session</sub> | <sub>—</sub> | <sub>10 Dec 00:09</sub> |
 | <sub>`DS354`</sub> | <sub>Full Progress md and html: one clock, one bucket set, same counters</sub> | <sub>DS356</sub> | <sub>09 Dec 18:25</sub> |
 | <sub>`DS356`</sub> | <sub>RELEASE: Full Progress md and html agree</sub> | <sub>RELEASE-247</sub> | <sub>09 Dec 18:25</sub> |
@@ -183,7 +161,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>3</sub> | <sub>2</sub> | <sub>513</sub> | <sub>534</sub> | <sub>99%</sub> |
+| <sub>delivery-speed</sub> | <sub>2</sub> | <sub>1</sub> | <sub>515</sub> | <sub>534</sub> | <sub>99%</sub> |
 | <sub>project</sub> | <sub>1</sub> | <sub>1</sub> | <sub>344</sub> | <sub>356</sub> | <sub>99%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
