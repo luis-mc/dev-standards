@@ -24,7 +24,7 @@ code:
   - claude/plugins/delivery/tests/test_delivery_*.py
   - claude/plugins/delivery/tests/*.py
   - claude/plugins/delivery/tests/test_delivery_cloud.py
-last_verified: 2026-12-09
+last_verified: 2026-12-10
 ---
 # Delivery guard rails
 
@@ -750,6 +750,8 @@ Older rows are in [history.md](history.md).
 **R5.302** — Step outputs and job summaries go through one helper (DL522, D391 stage 3 piece F). `ci_output.py` appends text to the file the CI service names: `output_env` and `summary_env` of the adapter (`GITHUB_OUTPUT` and `GITHUB_STEP_SUMMARY` for GitHub Actions, the defaults). A project on another service sets `DELIVERY_OUTPUT_ENV` or `DELIVERY_SUMMARY_ENV`. `area_select.py`, `affected_targets.py`, `carry_plan.py`, `changed_areas.py`, `ci_rerun_first.py`, `rust_scope.py` and `rust_ci.py` call it instead of reading the variable. The bytes written are the same as before. Proof: `claude/plugins/delivery/tests/test_dl522_ci_output.py`.
 **R5.295** — `delivery_ci_install.py --service other` (DL524, D391 stage 3 piece H) installs only the neutral files (`scripts/delivery/`, `.githooks/`, `.delivery/`, `.gitleaks.toml`, `tools.json`) and writes no `.github/` file. It ends with the by-hand list that points to `ci-checks.md` of `claude-setup`. `--service github-actions` is the default and its output is unchanged.
 **R5.320** — A background Agent launch is a running agent, not a done one (DL529). `hook_post_tool.py` records the row as `running` when the tool input has `run_in_background` (true or the string "true") or the result says "Async agent launched" or has status `async_launched`; it writes no `agent.done`. A foreground agent still closes as `done`, so the watcher's "ended with no push" alarm still fires for an agent that ended without a push.
+
+**R5.330** — A pending release fold is retried (DL531). On later passes the watcher folds again a train whose `fold.state` is `pending`, after 2, 10 and 30 minutes, then hourly, until 24 hours after the first attempt. It folds on the new default-branch head. Each failure is a `fold.retry` event with its error and `fold.retries` counts them; a success is `fold.pushed` (or `fold.none`). After the cap it sets `fold.exhausted` and stops; the Stop hook keeps saying the fold is pending. A `pushed` or `none` fold is never retried. A checkout that fails with a corrupt-object error adds the hint `local object store damaged: run git fsck` to the detail; nothing repairs the store. Proof: `claude/plugins/delivery/tests/test_dl531_fold_retry.py`.
 
 **R5.312** — A reference host with no vendor (DL525, D391 stage 3 piece I). `adapters/shell-runner/shell_runner.py` implements every operation of `references/host-contract.md` from local files: pull requests, CI runs, statuses, variables and releases are JSON files in one folder (`$SHELL_RUNNER_DIR`, default `.delivery/shell-runner`), and git gives the refs and makes the merge commit with plumbing (`merge-tree`, `commit-tree`, `update-ref`), so the host repository can be bare. `adapters/shell-runner/adapter.json` has the same keys as the GitHub one. `forge_contract.missing()` reports nothing for `ShellRunner`.
 

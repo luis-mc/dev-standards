@@ -1147,16 +1147,69 @@ class Watcher:
     def _git_here(self, cwd, args, timeout=120):
         return self.sh.run(["git", *args], cwd=str(cwd), timeout=timeout)
 
+    FOLD_RETRY_MINUTES = (2, 10, 30)     # DL531: then hourly, until FOLD_RETRY_CAP_H after the first attempt
+    FOLD_RETRY_HOURLY = 60
+    FOLD_RETRY_CAP_H = 24
+    FOLD_FSCK_HINT = "local object store damaged: run git fsck"
+    _CORRUPT = ("inflate:", "is corrupt", "bad object", "loose object", "packfile", "unable to read",
+                "object file", "data stream error")
+
     def _fold_record(self, train: dict, state: str, detail: str = "") -> str:
-        """The release row's `fold` field: pushed, none (nothing to fold) or pending (it failed; the Stop hook says so once)."""
+        """The release row's `fold` field: pushed, none (nothing to fold) or pending (it failed; the watcher retries it
+        later, DL531, and the Stop hook says so once per session). `first_at` and `retries` survive across attempts."""
+        low = detail.lower()
+        if state == "pending" and any(m in low for m in self._CORRUPT):
+            detail = detail[:200 - len(self.FOLD_FSCK_HINT) - 3] + " | " + self.FOLD_FSCK_HINT
+        retrying = getattr(self, "_fold_retrying", False)
+
         def fn(led):
             for t in led.get("trains", []):
                 if t.get("id") == train["id"]:
-                    t["fold"] = {"state": state, "at": L.iso(self.now()), "detail": detail[:200]}
-            L.add_event(led, "fold.%s" % state, ("%s %s" % (train["id"], detail)).strip()[:160], "delivery_watch")
+                    old = t.get("fold") if isinstance(t.get("fold"), dict) else {}
+                    now = L.iso(self.now())
+                    new = {"state": state, "at": now, "detail": detail[:200],
+                           "first_at": old.get("first_at") or old.get("at") or now,
+                           "retries": int(old.get("retries") or 0) + (1 if retrying else 0)}
+                    t["fold"] = new
+            kind = "fold.retry" if retrying and state == "pending" else "fold.%s" % state
+            L.add_event(led, kind, ("%s %s" % (train["id"], detail)).strip()[:300], "delivery_watch")
         self.mut(fn)
         train["fold"] = {"state": state, "detail": detail[:200]}
         return state
+
+    def retry_folds(self) -> None:
+        """DL531: a merged train whose fold is pending is folded again on a later pass: after 2, 10 and 30 minutes, then
+        hourly, until 24 hours after the first attempt. Each failure is a `fold.retry` event with its error; a success
+        is `fold.pushed` (or `fold.none`). The fold runs on the new head. After the cap the state stays pending and
+        `fold.exhausted` is set: the Stop hook keeps saying it. Pushed and none are never retried."""
+        if self.dry or not C.release_fold(self.cfg)["on"]:
+            return
+        now = self.now()
+        for t in list(L.load(self.root).get("trains", [])):
+            f = t.get("fold") if isinstance(t.get("fold"), dict) else {}
+            if f.get("state") != "pending" or f.get("exhausted"):
+                continue
+            last, first = L.parse_iso(f.get("at")), L.parse_iso(f.get("first_at") or f.get("at"))
+            if last is None or first is None:
+                continue
+            if (now - first).total_seconds() > self.FOLD_RETRY_CAP_H * 3600:
+                def mark(led, tid=t["id"]):
+                    for x in led.get("trains", []):
+                        if x.get("id") == tid and isinstance(x.get("fold"), dict):
+                            x["fold"]["exhausted"] = True
+                    L.add_event(led, "fold.exhausted", "%s no retry after %d h" % (tid, self.FOLD_RETRY_CAP_H),
+                                "delivery_watch")
+                self.mut(mark)
+                continue
+            n = int(f.get("retries") or 0)
+            wait = self.FOLD_RETRY_MINUTES[n] if n < len(self.FOLD_RETRY_MINUTES) else self.FOLD_RETRY_HOURLY
+            if (now - last).total_seconds() < wait * 60:
+                continue
+            self._fold_retrying = True
+            try:
+                self.release_fold(t)
+            finally:
+                self._fold_retrying = False
 
     def _fold_commands(self, fold: dict, checkout: Path, train: dict, name: str):
         """The fold commands as argv lists, or a string that says why they cannot be read."""
@@ -1219,7 +1272,7 @@ class Watcher:
                 code, out, err = self._git_here(tmp, ["fetch", "--quiet", "origin", base])
                 if code != 0:
                     return self._fold_record(train, "pending", "fetch: %s" % (err or out).strip())
-                at = merge_sha if attempt == 1 and merge_sha else "FETCH_HEAD"
+                at = merge_sha if attempt == 1 and merge_sha and not getattr(self, "_fold_retrying", False) else "FETCH_HEAD"
                 code, out, err = self._git_here(tmp, ["checkout", "--quiet", "--force", "-B", base, at])
                 if code != 0:
                     return self._fold_record(train, "pending", "checkout %s: %s" % (at[:12], (err or out).strip()))
@@ -1436,7 +1489,7 @@ class Watcher:
     def run_once(self, started: str | None = None) -> list[list[str]]:
         self.actions = []
         for step in (self.pass_agents, self.pass_checks, self.pass_trains, self.pass_close, self.pass_other_runs,
-                     self.pass_installs, self.pass_ci_runs):
+                     self.pass_installs, self.pass_ci_runs, self.retry_folds):
             try:
                 step()
             except Exception as exc:  # noqa: BLE001 - one failing pass never stops the others
