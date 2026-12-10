@@ -1,13 +1,13 @@
 # Full Progress
-**dev-standards** · updated 10 Dec 2026, 15:39 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 10 Dec 2026, 15:44 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
-| Running | Waiting | Built | Live | Dropped |
-|:-:|:-:|:-:|:-:|:-:|
-| <sub>**2**</sub> | <sub>**1**</sub> | <sub>**5**</sub> | <sub>**1026**</sub> | <sub>**28**</sub> |
+| Running | Waiting | To do | Built | Live | Dropped |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| <sub>**1**</sub> | <sub>**1**</sub> | <sub>**1**</sub> | <sub>**2**</sub> | <sub>**1030**</sub> | <sub>**28**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
-## Releases in flight (2)
+## Releases in flight (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -17,12 +17,6 @@
 gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
-  section RELEASE-251
-  R251 agents :done, r251p0, 2026-12-10T15:07, 2026-12-10T15:20
-  R251 join :done, r251p1, 2026-12-10T15:20, 2026-12-10T15:36
-  R251 ci :active, r251p2, 2026-12-10T15:36, 2026-12-10T15:48
-  R251 merge :r251p3, 2026-12-10T15:48, 2026-12-10T15:58
-  R251 Live :milestone, r251m, 2026-12-10T15:58, 0m
   section RELEASE-252
   R252 agents :done, r252p0, 2026-12-10T15:08, 2026-12-10T15:30
   R252 join :done, r252p1, 2026-12-10T15:30, 2026-12-10T15:36
@@ -30,30 +24,6 @@ gantt
   R252 merge :r252p3, 2026-12-10T15:48, 2026-12-10T15:58
   R252 Live :milestone, r252m, 2026-12-10T15:58, 0m
 ```
-
-### RELEASE-251 — RELEASE: CI installer fixes from peer CRSP801
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~15:58**</sub> | <sub>own run (not opened yet)</sub> | <sub>PR #385 CI ~12 min, then watcher merge and fold ~10</sub> |
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>15:07</sub> | <sub>15:20</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>15:20</sub> | <sub>15:36</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>15:36</sub> | <sub>15:48</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>15:48</sub> | <sub>15:58</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-
-| Task | Status | Work | Expected | PR / CI |
-|:--|:--|:--|:--|:--|
-| <sub>`DL538`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Installer: reviewable merge for project-edited files with no install record</sub> | <sub>10 Dec</sub> | <sub>—</sub> |
-| <sub>`DL539`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Gate TS steps follow the repo's task runner</sub> | <sub>10 Dec</sub> | <sub>—</sub> |
-| <sub>`DL540`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Shipped files pass the pre-commit secret pattern scan</sub> | <sub>10 Dec</sub> | <sub>—</sub> |
-
-</details>
 
 ### RELEASE-252 — RELEASE: Full Progress CI snapshot fixes from peer
 
@@ -91,13 +61,28 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (86)
+## To do (1)
+
+<details>
+<summary><sub>Show / hide</sub></summary>
+
+| Task | Work | Expected | Waiting on |
+|:--|:--|:--|:--|
+| <sub>`DL542`</sub> | <sub>Watcher re-arm: verify pid is a watcher on Windows; drop dead ledger rows</sub> | <sub>11 Dec</sub> | <sub>next delivery release</sub> |
+
+</details>
+
+## Shipped in the last 48 hours (90)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`DL537`</sub> | <sub>RELEASE: CI installer fixes from peer CRSP801</sub> | <sub>RELEASE-251</sub> | <sub>10 Dec 15:41</sub> |
+| <sub>`DL538`</sub> | <sub>Installer: reviewable merge for project-edited files with no install record</sub> | <sub>DL537</sub> | <sub>10 Dec 15:41</sub> |
+| <sub>`DL539`</sub> | <sub>Gate TS steps follow the repo's task runner</sub> | <sub>DL537</sub> | <sub>10 Dec 15:41</sub> |
+| <sub>`DL540`</sub> | <sub>Shipped files pass the pre-commit secret pattern scan</sub> | <sub>DL537</sub> | <sub>10 Dec 15:41</sub> |
 | <sub>`DL535`</sub> | <sub>RELEASE: waiting on another project</sub> | <sub>RELEASE-250</sub> | <sub>10 Dec 15:04</sub> |
 | <sub>`DL536`</sub> | <sub>Waiting on another project: waits_on project; status line honours it</sub> | <sub>DL535</sub> | <sub>10 Dec 15:04</sub> |
 | <sub>`DL530`</sub> | <sub>Test watchers leak: stray delivery_wake/watch daemons</sub> | <sub>DL533</sub> | <sub>10 Dec 00:55</sub> |
@@ -187,14 +172,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1062)
+## All tasks by feature (1063)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>1</sub> | <sub>4</sub> | <sub>520</sub> | <sub>541</sub> | <sub>99%</sub> |
+| <sub>delivery-speed</sub> | <sub>1</sub> | <sub>1</sub> | <sub>524</sub> | <sub>542</sub> | <sub>99%</sub> |
 | <sub>project</sub> | <sub>2</sub> | <sub>1</sub> | <sub>345</sub> | <sub>358</sub> | <sub>99%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
