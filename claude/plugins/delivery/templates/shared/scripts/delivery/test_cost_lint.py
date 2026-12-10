@@ -22,15 +22,29 @@ line above it, exempts that line from every rule. The reason must not be empty, 
 
 Config key `test_cost.lint`: "strict" (default, DL498), "warn" or "off".
 
-  test_cost_lint.py [--root DIR] [--strict] [--file PATH ...]
+Baseline (DL545). The installer writes `scripts/delivery/test-cost-baseline.json` once, when it brings the lint into
+a project that already has findings: {"schema": 1, "date", "plugin_version", "findings": [{"file", "rule",
+"fingerprint"}]}. The fingerprint is the first 16 hex of the sha256 of the offending line's text with runs of white
+space made one space, so it does not depend on line numbers. A finding that matches an entry (file, rule and
+fingerprint; each entry covers one finding) is covered: it prints in one NOTE count line and never fails. A finding
+on a line the change touched loses its cover. The changed lines come from `git diff -U0` against the merge base of
+--base REF (or of origin/$GITHUB_BASE_REF), else against HEAD, and include uncommitted edits. Only the installer
+adds entries. A full run names the entries that match nothing as removable; --prune-baseline drops them (the
+installer's update does too), so the baseline only shrinks.
+
+  test_cost_lint.py [--root DIR] [--strict] [--file PATH ...] [--base REF] [--prune-baseline]
 
 --file lints only the given test files (used by the write-time hook); a path that is not a test file is ignored.
-Exit 1 on any finding when strict (the default, or --strict); in warn mode findings print and exit is 0.
+Exit 1 on any finding the baseline does not cover when strict (the default, or --strict); in warn mode findings
+print and exit is 0.
 """
 import argparse
+import datetime
+import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -279,35 +293,139 @@ def rel_of(root, p):
         return p.as_posix()
 
 
-def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--root", default=".")
-    ap.add_argument("--strict", action="store_true")
-    ap.add_argument("--file", action="append", default=[], help="lint only this test file (repeatable)")
-    a = ap.parse_args(argv)
-    root = Path(a.root).resolve()
-    cfg = load_config(root)
-    tc = cfg.get("test_cost") if isinstance(cfg.get("test_cost"), dict) else {}
-    mode = tc.get("lint", "strict")
-    if mode == "off":
-        return 0
-    strict = a.strict or mode == "strict"
-    notes, findings = [], []
+BASELINE = "scripts/delivery/test-cost-baseline.json"
+FINDING = re.compile(r"^(.*?):(\d+): (TC-\d+) ")
+HUNK = re.compile(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@")
+
+
+def fingerprint(text):
+    """DL545: a stable key for the offending line, independent of its line number and indentation."""
+    return hashlib.sha256(" ".join(text.split()).encode("utf-8")).hexdigest()[:16]
+
+
+def keyed(findings, texts):
+    """[(finding line, (file, rule, fingerprint), line number)] for each finding the baseline can key."""
+    out = []
+    for f in findings:
+        m = FINDING.match(f)
+        if not m:
+            out.append((f, None, 0))
+            continue
+        rel, n, rule = m.group(1), int(m.group(2)), m.group(3)
+        lines = texts.get(rel) or []
+        text = lines[n - 1] if 0 < n <= len(lines) else ""
+        out.append((f, (rel, rule, fingerprint(text)), n))
+    return out
+
+
+def load_baseline(root):
+    """The baseline dict, or None when there is none or it cannot be read."""
+    try:
+        data = json.loads((root / BASELINE).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(data, dict) or not isinstance(data.get("findings"), list):
+        return None
+    data["findings"] = [e for e in data["findings"] if isinstance(e, dict)
+                        and all(isinstance(e.get(k), str) for k in ("file", "rule", "fingerprint"))]
+    return data
+
+
+def write_baseline(root, entries, version="", date=None):
+    data = {"schema": 1, "date": date or datetime.date.today().isoformat(), "plugin_version": version,
+            "note": "Test cost findings that existed when the delivery installer brought in test_cost_lint.py (DL545). "
+                    "Strict mode does not fail on them until their line changes. Only the installer adds entries; "
+                    "fixed ones are dropped.",
+            "findings": sorted(entries, key=lambda e: (e["file"], e["rule"], e["fingerprint"]))}
+    path = root / BASELINE
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
+    return data
+
+
+def _git(root, args):
+    try:
+        p = subprocess.run(["git", "-C", str(root)] + args, capture_output=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return p.stdout.decode("utf-8", "replace") if p.returncode == 0 else None
+
+
+def changed_lines(root, base=None):
+    """{rel: set of new-side line numbers} the change touched: committed since the merge base of `base` (or of
+    origin/$GITHUB_BASE_REF) plus uncommitted edits; with no base, uncommitted edits against HEAD. None when git
+    cannot say (then every baseline entry keeps its cover)."""
+    from_env = False
+    if not base and os.environ.get("GITHUB_BASE_REF"):
+        base, from_env = "origin/" + os.environ["GITHUB_BASE_REF"], True
+    ref = "HEAD"
+    if base:
+        mb = _git(root, ["merge-base", base, "HEAD"])
+        # A base taken from the CI environment that this checkout cannot resolve falls back to HEAD.
+        ref = mb.strip() if mb and mb.strip() else ("HEAD" if from_env else base)
+    out = _git(root, ["diff", "-U0", "--no-color", "--no-ext-diff", "--relative", ref, "--"])
+    if out is None:
+        return None
+    found, cur = {}, None
+    for line in out.splitlines():
+        if line.startswith("+++ "):
+            cur = line[6:] if line.startswith("+++ b/") else None
+            continue
+        m = HUNK.match(line)
+        if m and cur:
+            start, count = int(m.group(1)), int(m.group(2) if m.group(2) is not None else 1)
+            found.setdefault(cur, set()).update(range(start, start + count))
+    return found
+
+
+def apply_baseline(keys, baseline, changed):
+    """Split keyed findings into (new, covered count, stale entries). An entry covers one matching finding that is
+    not on a changed line."""
+    pool = {}
+    for e in baseline["findings"]:
+        k = (e["file"], e["rule"], e["fingerprint"])
+        pool[k] = pool.get(k, 0) + 1
+    seen = dict.fromkeys(pool, 0)
+    new, covered = [], 0
+    for f, k, n in keys:
+        if k is not None and k in seen:
+            seen[k] += 1
+        touched = changed is not None and n in changed.get(k[0] if k else "", ())
+        if k is not None and pool.get(k, 0) > 0 and not touched:
+            pool[k] -= 1
+            covered += 1
+            continue
+        new.append(f)
+    stale = []
+    for e in baseline["findings"]:
+        k = (e["file"], e["rule"], e["fingerprint"])
+        if seen.get(k, 0) > 0:
+            seen[k] -= 1
+        else:
+            stale.append(e)
+    return new, covered, stale
+
+
+def collect(root, cfg, files=None):
+    """(notes, findings, texts) over the project, or over `files` only (then no workflow checks)."""
+    notes, findings, texts = [], [], {}
     chosen = test_files(root, cfg)
-    if a.file:
-        want = {Path(f).resolve() for f in a.file}
+    if files:
+        want = {Path(f).resolve() for f in files}
         chosen = {p for p in chosen if p.resolve() in want}
     for p in sorted(chosen):
         lines = read(p, notes, root)
         if lines is None:
             continue
         rel = rel_of(root, p)
+        texts[rel] = lines
         findings += apply_allow(rel, lines, check_loops(rel, lines) + check_waits(rel, lines))
     flows = {}
-    for p in sorted([] if a.file else config_files(root)):
+    for p in sorted([] if files else config_files(root)):
         lines = read(p, notes, root)
         if lines is not None:
             rel = rel_of(root, p)
+            texts[rel] = lines
             checks = check_limits(rel, lines)
             if p.suffix in (".yml", ".yaml"):
                 flows[rel] = lines
@@ -316,6 +434,70 @@ def main(argv=None):
     orphans = check_orphan_uploads(flows)
     for rel, lines in flows.items():
         findings += [f for f in apply_allow(rel, lines, [o for o in orphans if o.startswith(rel + ":")]) if "TC-0" not in f]
+    return notes, findings, texts
+
+
+def baseline_entries(root):
+    """DL545, for the installer: every current finding as a baseline entry (file, rule, fingerprint)."""
+    _notes, findings, texts = collect(root, load_config(root))
+    return [{"file": k[0], "rule": k[1], "fingerprint": k[2]} for _f, k, _n in keyed(findings, texts) if k]
+
+
+def prune_baseline(root):
+    """DL545: drop the entries no current finding matches. Returns (kept, dropped) counts, or None with no baseline.
+    Never adds an entry."""
+    baseline = load_baseline(root)
+    if baseline is None:
+        return None
+    _notes, findings, texts = collect(root, load_config(root))
+    _new, _cov, stale = apply_baseline(keyed(findings, texts), baseline, None)
+    if stale:
+        drop = list(stale)
+        kept = []
+        for e in baseline["findings"]:
+            if e in drop:
+                drop.remove(e)
+            else:
+                kept.append(e)
+        write_baseline(root, kept, baseline.get("plugin_version", ""), baseline.get("date"))
+        return len(kept), len(stale)
+    return len(baseline["findings"]), 0
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--root", default=".")
+    ap.add_argument("--strict", action="store_true")
+    ap.add_argument("--file", action="append", default=[], help="lint only this test file (repeatable)")
+    ap.add_argument("--base", default=None, help="the base ref; lines changed since its merge base lose baseline cover")
+    ap.add_argument("--prune-baseline", action="store_true", help="drop baseline entries that match no finding")
+    a = ap.parse_args(argv)
+    root = Path(a.root).resolve()
+    if a.prune_baseline:
+        res = prune_baseline(root)
+        print("test-cost baseline: none" if res is None else
+              "test-cost baseline: %d kept, %d removed in %s" % (res[0], res[1], BASELINE))
+        return 0
+    cfg = load_config(root)
+    tc = cfg.get("test_cost") if isinstance(cfg.get("test_cost"), dict) else {}
+    mode = tc.get("lint", "strict")
+    if mode == "off":
+        return 0
+    strict = a.strict or mode == "strict"
+    notes, findings, texts = collect(root, cfg, a.file)
+    baseline = load_baseline(root)
+    if baseline is not None:
+        changed = changed_lines(root, a.base) if findings else {}
+        findings, covered, stale = apply_baseline(keyed(findings, texts), baseline, changed)
+        if a.file:
+            stale = []
+        if covered:
+            notes.append("NOTE test-cost baseline: %d existing finding(s) covered by %s (%s); strict applies to new "
+                         "and changed lines" % (covered, BASELINE, baseline.get("date", "")))
+        if stale:
+            notes.append("NOTE test-cost baseline: %d entr%s match no finding and can be removed: "
+                         "python3 scripts/delivery/test_cost_lint.py --prune-baseline"
+                         % (len(stale), "y" if len(stale) == 1 else "ies"))
     for line in notes + findings:
         print(line)
     return 1 if strict and findings else 0

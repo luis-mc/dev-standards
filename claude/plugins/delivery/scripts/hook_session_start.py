@@ -198,36 +198,109 @@ def summary(root, cfg, ledger, at):
     return lines
 
 
-def _cmdline_ok(pid):
-    """False only when the process's command line is readable and is not a delivery_watch (pid reuse)."""
+CMDLINE_TIMEOUT_S = 5
+
+
+def _cmdline(pid):
+    """DL542: the process's command line, or None when it cannot be read. /proc on Linux; on Windows
+    PowerShell Get-CimInstance Win32_Process, then wmic; elsewhere ps. Each lookup has a short timeout."""
     try:
         with open('/proc/%d/cmdline' % pid, 'rb') as f:
-            return b'delivery_watch' in f.read()
+            return f.read().replace(b'\0', b' ').decode('utf-8', 'replace')
     except OSError:
-        return True
+        pass
+    import subprocess
+    if os.name == 'nt':
+        cmds = [['powershell', '-NoProfile', '-NonInteractive', '-Command',
+                 '(Get-CimInstance Win32_Process -Filter "ProcessId=%d").CommandLine' % pid],
+                ['wmic', 'process', 'where', 'ProcessId=%d' % pid, 'get', 'CommandLine', '/value']]
+        kw = {'creationflags': 0x08000000}      # CREATE_NO_WINDOW
+    else:
+        cmds, kw = [['ps', '-ww', '-o', 'command=', '-p', str(pid)]], {}
+    for cmd in cmds:
+        try:
+            out = subprocess.run(cmd, capture_output=True, text=True, timeout=CMDLINE_TIMEOUT_S, **kw)
+        except (OSError, subprocess.SubprocessError):
+            continue
+        text = (out.stdout or '').strip()
+        if out.returncode == 0 and text:
+            return text
+    return None
+
+
+def _cmdline_ok(pid):
+    """True when the pid's command line names delivery_watch, False when it names something else (pid reuse),
+    None when it cannot be read (DL542: then the pid is never signalled)."""
+    text = _cmdline(pid)
+    if text is None:
+        return None
+    return 'delivery_watch' in text
 
 
 STOP_FAILED = {}     # DL118: pid -> reason, for a live watcher pid that stop_pid could not stop
+STOP_REFUSED = {}    # DL542: pid -> one line, for a live pid whose command line is not a readable delivery_watch
+STOP_DEAD = set()    # DL542: pids found dead by stop_pid
 
 
 def stop_pid(pid):
     """Stop one process by its recorded pid. Never by name. True when it was signalled. False when the pid is
-    refused or already dead (nothing to report). A live pid that cannot be stopped (access denied) is False and its
-    reason is kept in STOP_FAILED[pid] (DL118)."""
+    refused or already dead. A live pid that cannot be stopped (access denied) is False and its reason is kept in
+    STOP_FAILED[pid] (DL118). DL542: a live pid is signalled only when its command line can be read and names
+    delivery_watch; otherwise it is refused and the line is kept in STOP_REFUSED[pid]. A dead pid is in STOP_DEAD."""
     import signal
     STOP_FAILED.pop(pid, None)
-    if not isinstance(pid, int) or pid <= 1 or pid == os.getpid() or not _cmdline_ok(pid):
+    STOP_REFUSED.pop(pid, None)
+    STOP_DEAD.discard(pid)
+    if not isinstance(pid, int) or pid <= 1 or pid == os.getpid():
         return False
     if not H.pid_alive(pid):          # DL118: OpenProcess + GetExitCodeProcess on Windows
+        STOP_DEAD.add(pid)
+        return False
+    ok = _cmdline_ok(pid)
+    if ok is None:
+        STOP_REFUSED[pid] = ('delivery_watch pid %s not stopped: its command line could not be read, so it may be '
+                             'another process (DL542).' % pid)
+        return False
+    if not ok:
+        STOP_REFUSED[pid] = ('delivery_watch pid %s not stopped: that pid now runs another process (DL542).' % pid)
         return False
     try:
         os.kill(pid, signal.SIGTERM)
     except ProcessLookupError:
+        STOP_DEAD.add(pid)
         return False
     except (OSError, ValueError) as exc:
         STOP_FAILED[pid] = str(exc) or type(exc).__name__
         return False
     return True
+
+
+def _ended(w):
+    return bool(isinstance(w, dict) and w.get('ended'))
+
+
+def mark_ended(root, rows, at=None):
+    """DL542: mark watcher rows whose pid was stopped or found dead as ended, so no later session start signals
+    that pid again (it may be reused by another process). A row is matched by pid and start time, so a newer
+    watcher that reuses the pid keeps its row. The only ledger write of session start. Fail open."""
+    if not rows:
+        return False
+    import delivery_ledger as L
+    stamp = L.iso(at or L.utcnow())
+    keys = {(w.get('pid'), w.get('started')) for w in rows}
+    for w in rows:
+        w['ended'] = stamp
+
+    def fn(led):
+        for w in led.get('watchers') or []:
+            if isinstance(w, dict) and (w.get('pid'), w.get('started')) in keys and not w.get('ended'):
+                w['ended'] = stamp
+    try:
+        L.update(root, fn, wait=3)
+        return True
+    except Exception as exc:   # noqa: BLE001 - fail open
+        H.warn('could not mark watcher rows ended (%s: %s)' % (type(exc).__name__, exc))
+        return False
 
 
 def stop_hint(pid):
@@ -281,11 +354,14 @@ def restart_dead_watcher(root, ledger, at, watcher_min):
     """DP6 (D1): a watcher is dead when no delivery_watch row has a heartbeat newer than watcher_min minutes
     (default 20). A stale row whose pid still runs is a hung watcher: it is stopped by pid, never by name. Then
     the installed watcher is started. Returns (message or None, started)."""
-    rows = [w for w in ledger['watchers'] if w.get('kind') == 'delivery_watch']
+    rows = [w for w in ledger['watchers'] if w.get('kind') == 'delivery_watch' and not _ended(w)]
     if any((H.minutes_since(w.get('heartbeat_at'), at) or 1e9) < watcher_min for w in rows):
         return None, False
+    gone = []
     for w in rows:
-        stop_pid(w.get('pid'))
+        if stop_pid(w.get('pid')) or w.get('pid') in STOP_DEAD:
+            gone.append(w)
+    mark_ended(root, gone, at)
     if spawn_watcher(root):
         return 'no delivery_watch heartbeat for %d min: started the installed delivery_watch' % watcher_min, True
     return None, False
@@ -311,14 +387,17 @@ def rearm_old_watchers(root, ledger, installed, at=None, watcher_min=None):
     want = L.version_key(installed)
     if not want:
         return msgs, stopped
+    at = at or L.utcnow()      # DL542: watcher_min without at used to crash in minutes_since
+    gone = []
     for w in ledger['watchers']:
-        if w.get('kind') != 'delivery_watch':
+        if w.get('kind') != 'delivery_watch' or _ended(w):
             continue
         have = L.version_key(w.get('version'))
         if have >= want:
             continue
         pid = w.get('pid')
         if stop_pid(pid):
+            gone.append(w)
             stopped.append(pid)
             msgs.append('stopped delivery_watch pid %s (plugin %s, installed %s)'
                         % (pid, w.get('version') or 'unstamped', installed))
@@ -329,6 +408,11 @@ def rearm_old_watchers(root, ledger, installed, at=None, watcher_min=None):
                 stopped.warnings.append(
                     'delivery_watch pid %s (plugin %s) could not be stopped: %s. Stop it yourself, %s.'
                     % (pid, w.get('version') or 'unstamped', STOP_FAILED[pid], stop_hint(pid)))
+        elif pid in STOP_DEAD:
+            gone.append(w)
+        elif pid in STOP_REFUSED:
+            stopped.warnings.append(STOP_REFUSED[pid])
+    mark_ended(root, gone, at)
     if stopped or stopped.failed:
         msgs.append('started the installed delivery_watch' if spawn_watcher(root)
                     else 'could not start delivery_watch: start it in the background')
@@ -373,7 +457,7 @@ def main():
         parts.append('Watcher re-armed (DL98): ' + '; '.join(rearm) + '.')
     parts += list(getattr(gone, 'warnings', []))
     fresh = any((H.minutes_since(w.get('heartbeat_at'), at) or 1e9) < cfg['watcher_min'] for w in ledger['watchers']
-                if w.get('pid') not in gone) or bool(gone and rearm and rearm[-1].startswith('started'))
+                if w.get('pid') not in gone and not _ended(w)) or bool(gone and rearm and rearm[-1].startswith('started'))
     if not fresh:
         try:
             dead_msg, fresh = restart_dead_watcher(root, ledger, at, cfg['watcher_min'])
@@ -382,6 +466,7 @@ def main():
             dead_msg, fresh = None, False
         if dead_msg:
             parts.append('Watcher restarted (DP6): ' + dead_msg + '.')
+        parts += [line for line in STOP_REFUSED.values() if line not in parts]    # DL542
     if not fresh:
         parts.append('No watcher heartbeat in the last %d min: start delivery_watch.py in the background '
                      '(run_in_background) before launching work.' % cfg['watcher_min'])

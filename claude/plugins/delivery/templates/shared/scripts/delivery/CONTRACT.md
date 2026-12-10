@@ -20,6 +20,7 @@ hook, language guard tests). tech-stack-setup and claude-setup carry no CI or de
 | `scripts/delivery/branch_gate.py` | `templates/shared/scripts/delivery/` (`luismc-delivery`) | gate |
 | `scripts/delivery/gate_verify.py` | same | gate |
 | `scripts/delivery/e2e_push_check.py` | same (called by the `pre-push` hook: refuses a push of changed e2e specs that were not run and passed; DL-88, DS35) | gate |
+| `scripts/delivery/gate_push_check.py` | same (called by the `pre-push` hook: refuses a push after a failed or stale gate result; DL546) | gate |
 | `scripts/delivery/fast_guards.py` | same | gate |
 | `scripts/delivery/join.py` | same | gate |
 | `scripts/delivery/agent_setup.sh` | same | gate |
@@ -34,7 +35,7 @@ hook, language guard tests). tech-stack-setup and claude-setup carry no CI or de
 | `scripts/delivery/ci_skip_check.py` | same | ci |
 | `scripts/delivery/same_tree_pass.py` | same (DL453: first step of `decide`; imports `ci_skip_check.py`) | ci |
 | `scripts/delivery/reach_check.py` | same | ci |
-| `scripts/delivery/test_cost_lint.py` | same (DL494: lints test files for cross-product loops, time waits and missing time limits; warn only unless `--strict`; no model) | ci |
+| `scripts/delivery/test_cost_lint.py` | same (DL494: lints test files for cross-product loops, time waits and missing time limits; warn only unless `--strict`; no model. DL545: findings listed in `scripts/delivery/test-cost-baseline.json`, which the installer writes once, do not fail until their line changes) | ci |
 | `scripts/delivery/cleanup.py` | same | cleanup |
 | `scripts/delivery/artifact_prune.py` | same | ci |
 | `scripts/delivery/shard_balance.py` | same (balanced test shards from a timings file; `update` refreshes it from a runner's JSON report; DS9) | ci |
@@ -393,6 +394,24 @@ exits 2. Never publishes a result.
 After the guards pass, the `pre-push` hook runs `pre-push.local` from its own
 directory when that file exists, with the same arguments and the same stdin (it
 reads the ref lines once and feeds both); a non-zero exit fails the push.
+
+**Gate result at push** (`gate_push_check.py --commit SHA --branch NAME [--local-ref REF]`,
+DL546). The hook calls it for every pushed `refs/heads/*` ref, after the train freeze and
+before the guards. It reads the last gate result: `.delivery/gate-result.json` of the pushing
+checkout, or the newest one in another worktree whose `head` is SHA (as `e2e_push_check.py`).
+It refuses the push (exit 1) with one line, `pre-push: blocked: <why>. Run the gate on <sha>,
+then push again: python3 scripts/delivery/branch_gate.py`, when:
+- the result's `branch` is neither the pushed branch nor the local branch (no result);
+- `pass` is not true (a FAIL result, for this head or an older one);
+- `head` is another commit and `git diff --name-only <head> SHA` names a file outside
+  `inert_paths`, or that commit is not in the repository.
+A result for another head whose diff to SHA touches only `inert_paths` is accepted. Not
+checked: a repository without `gate.json`; a push to `default_branch` or a `release_branches`
+branch (the watcher's pushes); a push whose source is a bare commit, not a branch or `HEAD`
+(the marker and record commits delivery scripts push to helper branches). With
+`"ci_gate": true` a missing result is allowed (DL-83); a failed or stale one is still refused.
+A hook copy without the script skips the check. There is no bypass flag; `git push
+--no-verify` stays the one bypass of the whole hook.
 
 **Train freeze** (`train_freeze.py --branch NAME`, called by the hook for every pushed
 `refs/heads/*` ref before the guards). A branch is *frozen* when an open, non-draft pull

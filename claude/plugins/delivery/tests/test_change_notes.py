@@ -656,6 +656,35 @@ def sc_staged(t: T, s: Path) -> None:
     t.check("staged: needs no base ref", r.code == 1 and "nope" not in r.text, r.text)
 
 
+def sc_staged_merge(t: T, s: Path) -> None:
+    """DL543: committing a merge of the default branch ignores what the merge brings in."""
+    b = box(s)
+    b.branch("RELEASE-9")
+    b.write("src/work.txt", "release work\n")
+    b.commit("release work")
+    b.git("checkout", "-q", "main")
+    b.write("docs/specs/alpha.md", BUMPED)
+    b.write("CHANGELOG.md", "# Changelog\n\n- folded\n")
+    b.commit("fold on main")
+    b.git("checkout", "-q", "RELEASE-9")
+    b.git("merge", "-q", "--no-ff", "--no-commit", "main")
+    r = staged(b)
+    t.check("staged merge: the default branch's fold edits pass", r.code == 0 and "ok" in r.out, r.text)
+    b.write("CHANGELOG.md", "# Changelog\n\n- folded\n- mine\n")
+    b.git("add", "-A")
+    r = staged(b)
+    t.check("staged merge: the branch's own CHANGELOG edit still fails", r.code == 1 and "CHANGELOG.md" in r.out, r.text)
+    b.git("merge", "--abort")
+    b.git("checkout", "-q", "-b", "side", "main~1")
+    b.write("CHANGELOG.md", "# Changelog\n\n- side\n")
+    b.commit("side")
+    b.git("checkout", "-q", "RELEASE-9")
+    b.git("merge", "-q", "--no-ff", "--no-commit", "side")
+    r = staged(b)
+    t.check("staged merge: a branch that is not the default branch is judged in full",
+            r.code == 1 and "CHANGELOG.md" in r.out, r.text)
+
+
 def sc_staged_hook(t: T, s: Path) -> None:
     bash = shutil.which("bash")
     if not bash:
@@ -798,6 +827,7 @@ def sc_delegate(t: T, s: Path) -> None:
 SCENARIOS = [
     ("check-pass", sc_check_pass, "check passes with only a note"),
     ("staged", sc_staged, "check --staged"),
+    ("staged-merge", sc_staged_merge, "check --staged on a merge of the default branch (DL543)"),
     ("staged-hook", sc_staged_hook, "the pre-commit hook runs the staged check"),
     ("check-version", sc_check_version, "version edit"),
     ("check-changelog", sc_check_changelog, "change-log edit"),
