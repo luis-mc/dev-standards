@@ -974,6 +974,12 @@ double-click.
   `glance_splits_owner_waits_from_work_waits`, `glance_default_waits_on_work_keeps_old_grouping`,
   `glance_needs_you_count_matches_the_section`, `check_finds_a_wrong_split_or_dependency`,
   `test_waits_on_is_stored_and_defaults_to_work` and `test_check_refuses_a_bad_waits_on`.
+- **R5.34b** — `waits_on` may also be `project`: the task waits on another
+  project (DL536). It groups like `work` (*Waiting for other work*, never in the
+  `you` group or the Needs you count), its dependency text starts with `another
+  project: `, and a feature's stands line says `on another project` when the row
+  has no basis. `task-add` and `set-task-status` take `--waits-on project`, and
+  `check` accepts it. Verified by `test_waits_on_project_is_accepted_and_reads_another_project`.
 - **R5.35** — `check` finds a group that does not list exactly the tasks (and
   decisions) of its statuses in the order of R5.34, a missing or extra group, a
   group out of order, or a wrong `and N more`.

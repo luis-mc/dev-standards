@@ -79,7 +79,7 @@ SPEC = 'ARTIFACTSPEC 1.0.0'
 DEFAULT_TIMEZONE = 'Europe/Lisbon'    # DL500: the manifest-schema.json default of `timezone`
 FP_NAME = 'full-progress'
 RECORD_REL = 'docs/artifacts'       # the old record folder (the old record worktree held it); the default is docs/project (current_rel)
-WAITS_ON = ('owner', 'work')   # R5.34a: who a Waiting or On hold task waits on; absent means work
+WAITS_ON = ('owner', 'work', 'project')   # R5.34a, R5.34b: who a Waiting or On hold task waits on; absent means work
 BASIS_MAX = 80            # R6.10: longest Expected basis
 OPEN_STATUSES = ('Running', 'Waiting', 'To do', 'Needs you', 'On hold')     # R6.6
 MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -2312,10 +2312,10 @@ def clean_basis(text):
 
 
 def clean_waits_on(text):
-    """R5.34a: `owner` or `work` ('' clears it); anything else is refused."""
+    """R5.34a, R5.34b: `owner`, `work` or `project` ('' clears it); anything else is refused."""
     text = str(text).strip().lower()
     if text and text not in WAITS_ON:
-        raise Fail(1, '--waits-on is %r; use owner (a task blocked on the owner), work (waiting on other work) or "" to clear' % text)
+        raise Fail(1, '--waits-on is %r; use owner (a task blocked on the owner), work (waiting on other work), project (waiting on another project) or "" to clear' % text)
     return text
 
 
@@ -4383,7 +4383,7 @@ def build_parser():
     s.add_argument('--release-start', metavar='"DD Mon ~HH:MM"|HH:MM', help='when this release starts, in the project time zone (a release only); "" clears it (R5.55)')
     s.add_argument('--release-waits-on', metavar='ID[,ID]', help='the releases this one waits on, task IDs or RELEASE-n, comma separated; each must exist and there must be no cycle (a release only); "" clears it (R5.55)')
     s.add_argument('--no-release', metavar='REASON', help='this task ships nothing (a publish, a study, a cleanup), at most 80 characters; it rides no release and is never Built (R5.47a); "" clears it')
-    s.add_argument('--waits-on', metavar='owner|work', help='who a Waiting or On hold task waits on: owner (it shows under Needs you) or work (other work, the default); "" clears it (R5.34a)')
+    s.add_argument('--waits-on', metavar='owner|work|project', help='who a Waiting or On hold task waits on: owner (it shows under Needs you), work (other work, the default) or project (another project); "" clears it (R5.34a, R5.34b)')
     s.add_argument('--started', metavar='"DD Mon ~HH:MM"|HH:MM', help='when work on the task began, in the project time zone; it is where an open task\'s bar starts on the timeline and must be before Expected; "" clears it (R5.48)')
     s.add_argument('--type', dest='task_type', choices=sorted(H.DEFAULT_ETA_MINUTES) if H is not None else None,
                    help='task type for the default Expected when --expected is not given: agent 15 min, ci 5, join 10, test 10, docs 15, study 20, release 30, other 30 (DP7)')
@@ -4412,7 +4412,7 @@ def build_parser():
     s.add_argument('--release-waits-on', metavar='ID[,ID]', help='the releases this one waits on, task IDs or RELEASE-n, comma separated; each must exist and there must be no cycle (a release only); "" clears it (R5.55)')
     s.add_argument('--no-release', metavar='REASON', help='this task ships nothing (a publish, a study, a cleanup), at most 80 characters; it rides no release and is never Built (R5.47a); "" clears it')
     s.add_argument('--no-phases', metavar='REASON', help='the release has no phases, at least two words, at most 80 characters; only with Running or Waiting (R5.41a)')
-    s.add_argument('--waits-on', metavar='owner|work', help='who a Waiting or On hold task waits on: owner (it shows under Needs you) or work (other work, the default); "" clears it (R5.34a)')
+    s.add_argument('--waits-on', metavar='owner|work|project', help='who a Waiting or On hold task waits on: owner (it shows under Needs you), work (other work, the default) or project (another project); "" clears it (R5.34a, R5.34b)')
     s.add_argument('--started', metavar='"DD Mon ~HH:MM"|HH:MM', help='when work on the task began, in the project time zone; it is where an open task\'s bar starts on the timeline and must be before Expected; "" clears it (R5.48)')
     s.add_argument('--merge-into', metavar='ID', help='this release was merged into another: its number goes, its riders move to that release (task ID or RELEASE-n) and it rides it itself (DL465)')
     s.add_argument('--into', metavar='ID', help='with Dropped: the task that took the work, its task ID or RELEASE-n; required for a release (R5.49)')
