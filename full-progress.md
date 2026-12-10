@@ -1,13 +1,13 @@
 # Full Progress
-**dev-standards** · updated 10 Dec 2026, 14:58 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 10 Dec 2026, 15:03 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Running | Waiting | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**1**</sub> | <sub>**1**</sub> | <sub>**1024**</sub> | <sub>**28**</sub> |
+| <sub>**5**</sub> | <sub>**1**</sub> | <sub>**1**</sub> | <sub>**1024**</sub> | <sub>**28**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
-## Releases in flight (1)
+## Releases in flight (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -22,6 +22,12 @@ gantt
   R250 ci :active, r250p1, 2026-12-10T14:57, 2026-12-10T15:10
   R250 merge :r250p2, 2026-12-10T15:10, 2026-12-10T15:20
   R250 Live :milestone, r250m, 2026-12-10T15:20, 0m
+  section RELEASE-251
+  R251 agents :active, r251p0, 2026-12-10T15:00, 2026-12-10T15:40
+  R251 join :r251p1, 2026-12-10T15:40, 2026-12-10T15:50
+  R251 ci :r251p2, 2026-12-10T15:50, 2026-12-10T16:05
+  R251 merge :r251p3, 2026-12-10T16:05, 2026-12-10T16:15
+  R251 Live :milestone, r251m, 2026-12-10T16:15, 0m
 ```
 
 ### RELEASE-250 — RELEASE: waiting on another project
@@ -42,6 +48,30 @@ gantt
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`DL536`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Waiting on another project: waits_on project; status line honours it</sub> | <sub>10 Dec</sub> | <sub>—</sub> |
+
+</details>
+
+### RELEASE-251 — RELEASE: CI installer fixes from peer CRSP801
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~16:15**</sub> | <sub>own run (not opened yet)</sub> | <sub>2 agents ~35 min, join ~10, CI ~15, merge+fold ~10</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Agents</sub> | <sub>15:00</sub> | <sub>15:40</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>15:40</sub> | <sub>15:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>15:50</sub> | <sub>16:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>16:05</sub> | <sub>16:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+
+| Task | Status | Work | Expected | PR / CI |
+|:--|:--|:--|:--|:--|
+| <sub>`DL538`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Installer: reviewable merge for project-edited files with no install record</sub> | <sub>10 Dec ~15:40</sub> | <sub>—</sub> |
+| <sub>`DL539`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Gate TS steps follow the repo's task runner</sub> | <sub>10 Dec ~15:40</sub> | <sub>—</sub> |
+| <sub>`DL540`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Shipped files pass the pre-commit secret pattern scan</sub> | <sub>10 Dec ~15:40</sub> | <sub>—</sub> |
 
 </details>
 
@@ -152,14 +182,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1055)
+## All tasks by feature (1059)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>1</sub> | <sub>1</sub> | <sub>518</sub> | <sub>536</sub> | <sub>99%</sub> |
+| <sub>delivery-speed</sub> | <sub>5</sub> | <sub>1</sub> | <sub>518</sub> | <sub>540</sub> | <sub>98%</sub> |
 | <sub>project</sub> | <sub>1</sub> | <sub>0</sub> | <sub>345</sub> | <sub>356</sub> | <sub>99%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
