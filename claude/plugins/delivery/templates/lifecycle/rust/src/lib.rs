@@ -33,7 +33,7 @@ pub struct Updater {
     pub rows: Vec<Value>,
     pub last_check: Option<f64>,
     pub last_result: Option<String>,
-    pub selftest_pass: bool,
+    pub selftest_ok: bool,
     server: String,
     pubkey: Option<VerifyingKey>,
     rng: u64,
@@ -86,7 +86,7 @@ impl Updater {
             state: "unpaired".into(), version: "0.0.0".into(), paired: false, idle: true,
             policy: "automatic_when_idle".into(), channel: "stable".into(), window: Value::Null, now: 0.0,
             next_check_at: None, retry_at: None, history: vec![], rows: vec![], last_check: None,
-            last_result: None, selftest_pass: true, server: String::new(), pubkey: None, rng: 1,
+            last_result: None, selftest_ok: true, server: String::new(), pubkey: None, rng: 1,
             offered: None, failures: 0, backoff_step: 0,
         };
         u.rng = 1;
@@ -309,7 +309,7 @@ impl Updater {
         }
         self.go("installing");
         self.go("testing");
-        if self.selftest_pass {
+        if self.selftest_ok {
             self.version = m.version.clone();
             self.go("updated");
             self.last_result = Some("updated".into());
@@ -355,7 +355,7 @@ impl Updater {
                 self.window = b["window"].clone();
                 self.reeval();
             }
-            "selftest.set" => self.selftest_pass = b["pass"].as_bool().unwrap_or(true), // gitleaks:allow secret-scan:ignore (self-test result flag, not a secret)
+            "selftest.set" => self.selftest_ok = b["pass"].as_bool().unwrap_or(true),
             "pair" => self.set_paired(b["paired"].as_bool().unwrap_or(false)),
             "install" => self.install(b["actor"].as_str().unwrap_or(""), b["remote"].as_bool().unwrap_or(false), b["click"].as_bool().unwrap_or(false)),
             "check" => {

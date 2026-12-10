@@ -50,14 +50,18 @@
       "scope": "changed+dependents",
       "pre_push": true,
       "run": "pnpm turbo run lint --continue \"--filter=...[{base}]\"",
-      "run_full": "pnpm turbo run lint --continue"
+      "run_full": "pnpm turbo run lint --continue",
+      "requires": ["turbo"],
+      "fallback": {"run": "pnpm run lint", "requires": ["script:lint"]}
     },
     {
       "name": "typecheck",
       "scope": "changed+dependents",
       "pre_push": true,
       "run": "pnpm turbo run typecheck --continue \"--filter=...[{base}]\"",
-      "run_full": "pnpm turbo run typecheck --continue"
+      "run_full": "pnpm turbo run typecheck --continue",
+      "requires": ["turbo"],
+      "fallback": {"run": "pnpm run typecheck", "requires": ["script:typecheck"]}
     },
     {
       "name": "unit",
