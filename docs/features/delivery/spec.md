@@ -4,7 +4,7 @@ title: Delivery guard rails
 apps: [luismc-delivery, luismc-project-setup]
 topics: [delivery, hooks, ci]
 status: live
-version: 0.70.2
+version: 0.71.0
 owner: agents
 type: reference
 code:
@@ -616,6 +616,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.71.0 | 2026-12-10 | RELEASE-250 | R5.331: the status line's waiting on you reads a task's waits_on first; work and project do not count. | DL536 |
 | 0.70.2 | 2026-12-10 | RELEASE-248 | The watcher retries a pending release fold after 2, 10 and 30 minutes, then hourly, up to 24 hours, on the new head; it records fold.retry with the error, and adds a git fsck hint to a corrupt-object error (R5.330). | DL531 |
 | 0.70.1 | 2026-12-10 | RELEASE-249 | Shard check: sharded_jobs config, skipped runs, 1.35 default, doctor checks shard-names and run-times-shape (R5.36, R5.38 to R5.41 of delivery-speed). | DL532 |
 | 0.70.0 | 2026-12-09 | RELEASE-245 | The watcher and the CI scripts (ci_watch, cancel_old_run, train_freeze, fallback_launch) reach the host only through neutral forge functions; forge.py gains twenty small functions; behaviour does not change (R5.300, R5.310).<br>The three hooks match host commands from adapters/<service>/commands.json (ci.service), with a docs plugin copy kept equal by a test (R5.301).<br>Step outputs and job summaries go through ci_output.py, which reads the adapter's output and summary env names (R5.302).<br>Spec and contract wording names no CI product in its checks and gates; GitHub specifics sit in GitHub Actions adapter brackets (D391 stage 3 piece G).<br>delivery_ci_install.py gets --service other: neutral scripts only, no .github/ file, by-hand list printed (R5.295).<br>A reference host with no vendor: adapters/shell-runner answers the host contract from local files and git, plugged in only through DELIVERY_FORGE_BIN (R5.312, R5.313).<br>The release name of a train with no release number or cargo comes from the task its branch is named for, and the watcher's fold commit title reads RELEASE-n (R5.85). Also: `delivery_ledger.py plan` fills the release number and cargo of an open train row that has none (a row the PR hook made first); it never overwrites them.<br>A background Agent launch is recorded as running, not done, so the watcher raises no 'ended with no push' alarm while it works (R5.320). | DL510, DL521, DL522, DL523, DL524, DL525, DL528, DL529 |
@@ -635,7 +636,6 @@ Written by the release fold. Do not edit by hand.
 | 0.60.2 | 2026-12-04 | RELEASE-223 | cleanup.py closes the open pull requests into a merged release's head with gh pr close --delete-branch and no comment, and a new --sweep (also run by --pr N) removes remote branches of Live tasks with no open pull request and of Dropped tasks; it keeps the default branch, ci-pass-records, cleanup.keep_branches and artifact-linked branches, and keeps pull requests into a branch whose files are not on the default branch.<br>The join closes the open pull request of each joined task branch after it pushes the integration branch. It passes no comment and keeps the branch. It never closes a pull request based on the default branch. A forge failure prints one line and changes neither the exit code nor the push. join-result.json lists the closed pull requests under closed_prs.<br>delivery_doctor.py has a stale-prs-branches check: it WARNS with the count of open PRs and branches whose task is Live or Dropped in the registry, and names cleanup.py --sweep; no gh or no registry skips it. The SessionStart summary flags the same counts, cached 60 min in .delivery/stale-cache.json. agent-check and the summary close open agent rows of Live or Dropped tasks (done_by task-live or task-dropped, event agent.closed_by_record); a reopened row stays open. Plugin: claude/plugins/delivery/.claude-plugin/plugin.json. | DL448, DL449, DL450 |
 | 0.60.1 | 2026-11-29 | RELEASE-217 | R5.36c to R5.36e, R5.74 to R5.83 and R5.85 to R5.89 cite their DL rows and keep only this repository's detail (D359). Option 4 is stated once in R13.30 to R13.36 and R13.41, R13.43, R13.44; R13.40, R13.42, R13.45 and R13.51 to R13.56 point there. | DS337 |
 | 0.60.0 | 2026-11-29 | RELEASE-216 | The watcher can run the release fold on the default branch after a merge (DL-133, watcher.release_fold, default off).<br>R5.53 and R13.76 are removed: the Linux runner pool is gone (D367). R13.89 drops the pool-refresh ETA kind. | DS334, DS335 |
-| 0.59.3 | 2026-11-29 | RELEASE-215 | D349: /delivery-ci-setup and /delivery-onboard are skills of luismc-delivery (skills/<name>/SKILL.md), not commands. The slash names stay the same. | DS329 |
 
 Older rows are in [history.md](history.md).
 

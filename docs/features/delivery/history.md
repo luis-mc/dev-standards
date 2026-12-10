@@ -4,6 +4,7 @@ The oldest rows of the Versions table of [spec.md](spec.md), newest first. The r
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.59.3 | 2026-11-29 | RELEASE-215 | D349: /delivery-ci-setup and /delivery-onboard are skills of luismc-delivery (skills/<name>/SKILL.md), not commands. The slash names stay the same. | DS329 |
 | 0.59.2 | 2026-11-29 | RELEASE-213 | R5.82 and R5.84 cite DL-125 and DL-128; R5.8 cites delivery-speed R5.24; the Option 4 starter is called the fallback starter; drop a dead work-file link and a project short name. | DS324 |
 | 0.59.1 | 2026-11-27 | RELEASE-211 | Test paths only: the tests that lived in tools/ now sit in their plugin's tests/ folder (DS307). No requirement changes. | DS307 |
 | 0.59.0 | 2026-11-27 | RELEASE-210 | The watcher is the only merger: the hook refuses a session's gh pr merge in both merge modes, and in manual mode Q-4 and the Stop hook never ask a session to merge; the Stop hook says one warning line once (R5.71, R5.99).<br>Rule keys match DELIVERYSPEC (DL-124, DL-39, DL-35); the delivery Stop hook drops the past-due Expected check, which the docs plugin keeps; tools/test_rule_ids.py checks cited IDs, the Today column and the counts line (R5.100).<br>Fixes: R5.13 cancel default, R5.12 doctor checks, R5.80 cites DL-122, duplicate IDs renamed (R5.36f, R5.46a, R13.96a), decision D5 says machine limits are removed. | DS303 |

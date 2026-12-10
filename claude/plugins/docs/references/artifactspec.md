@@ -1,7 +1,7 @@
 # ARTIFACTSPEC — Project Artifacts Specification
 
 **Status:** Normative
-**Version:** 1.38.1
+**Version:** 1.39.0
 **Applies to:** every project that keeps feature artifacts and a full-progress artifact with the `luismc-docs` plugin
 **Audience:** Claude Code sessions in those projects, and the implementers of `luismc-docs`
 **Owner:** Luis Carvalho
@@ -105,6 +105,10 @@ sections are never renumbered to close a gap. Invariants are numbered
 
 ### 0.4 What changed in 1.1.0
 
+**1.39.0 — 2026-12-10.**
+
+- `waits_on` may be `project`: a Waiting or On hold task that waits on another project. It groups with other work, never under Needs you, and its dependency reads `another project: ...` (ARTIFACTSPEC R5.34b).
+
 **1.38.1 — 2026-12-09.**
 
 - R4.21: mark-deleted retires the old claude.ai Full Progress page when the progress branch is on; with it off, the refusal stays.
@@ -181,10 +185,6 @@ sections are never renumbered to close a gap. Invariants are numbered
 **1.25.0 — 2026-11-20.**
 
 - Added R5.53 and R5.54: the Where it stands cell of Full Progress section 1 is derived from the record and kept short; R5.37 also warns on a train label or #NN in a lede.
-
-**1.24.0 — 2026-11-19.**
-
-- A `--phase` list with no dates takes its day from the occurrence of its first time nearest now, so a release begun the evening before keeps its date (R5.52). A phase far ahead of a past one warns, and two refusals name the fix.
 
 Older entries are in [artifactspec.history.md](artifactspec.history.md).
 

@@ -4,7 +4,7 @@ title: Documentation standard plugin (luismc-docs)
 apps: [luismc-docs]
 topics: [docs, hooks]
 status: live
-version: 1.23.4
+version: 1.23.5
 owner: agents
 type: reference
 code:
@@ -216,6 +216,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 1.23.5 | 2026-12-10 | RELEASE-250 | The docs plugin accepts waits_on project (ARTIFACTSPEC R5.34b). | DL536 |
 | 1.23.4 | 2026-12-10 | RELEASE-248 | The progress branch has one writer at a time; behaviour is specified in the artifacts feature, R5.55. | DS358 |
 | 1.23.3 | 2026-12-09 | RELEASE-247 | Full Progress md and html use one counter list and one last-update clock (see the artifacts spec R5.54a).<br>mark-deleted retires the old claude.ai Full Progress page when the progress branch is on (DS357). | DS354, DS357 |
 | 1.23.2 | 2026-12-09 | RELEASE-245 | The docs plugin post-tool hook reads host command words from adapters/<service>/commands.json through an equal copy of adapter_commands.py (delivery R5.301). Behaviour is unchanged. | DL521 |
@@ -235,6 +236,5 @@ Written by the release fold. Do not edit by hand.
 | 1.19.2 | 2026-11-29 | RELEASE-213 | R5.27 cites DL-128 and names record_dir; the summary drops the old plugin names. | DS324 |
 | 1.19.1 | 2026-11-27 | RELEASE-211 | Test paths only: the tests that lived in tools/ now sit in their plugin's tests/ folder (DS307). No requirement changes. | DS307 |
 | 1.19.0 | 2026-11-27 | RELEASE-210 | docs_work.py strip --apply deletes docs/work/ and prints the git commit command instead of committing (owner C4); docs_check.py runs W1 only at the ready-PR gate (R5.12). The second R5.23 is R5.23a. The vitest shim moves to claude/plugins/docs/tests/fixtures/ (S3). | DS304 |
-| 1.18.0 | 2026-11-27 | RELEASE-208 | Fonts in every page the docs plugin renders are 90% of the DL239 sizes; the root now carries the scale, so rem sizes shrink too (R5.18). | DS289 |
 
 Older rows are in [history.md](history.md).
