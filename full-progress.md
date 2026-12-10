@@ -1,9 +1,9 @@
 # Full Progress
-**dev-standards** · updated 10 Dec 2026, 15:44 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 10 Dec 2026, 15:54 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Running | Waiting | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**1**</sub> | <sub>**1**</sub> | <sub>**2**</sub> | <sub>**1030**</sub> | <sub>**28**</sub> |
+| <sub>**1**</sub> | <sub>**1**</sub> | <sub>**2**</sub> | <sub>**2**</sub> | <sub>**1030**</sub> | <sub>**28**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -20,8 +20,8 @@ gantt
   section RELEASE-252
   R252 agents :done, r252p0, 2026-12-10T15:08, 2026-12-10T15:30
   R252 join :done, r252p1, 2026-12-10T15:30, 2026-12-10T15:36
-  R252 ci :active, r252p2, 2026-12-10T15:36, 2026-12-10T15:48
-  R252 merge :r252p3, 2026-12-10T15:48, 2026-12-10T15:58
+  R252 ci :done, r252p2, 2026-12-10T15:36, 2026-12-10T15:48
+  R252 merge :active, r252p3, 2026-12-10T15:48, 2026-12-10T15:58
   R252 Live :milestone, r252m, 2026-12-10T15:58, 0m
 ```
 
@@ -38,8 +38,8 @@ gantt
 |:--|:-:|:-:|:--|
 | <sub>Agents</sub> | <sub>15:08</sub> | <sub>15:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>15:30</sub> | <sub>15:36</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>15:36</sub> | <sub>15:48</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>15:48</sub> | <sub>15:58</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>15:36</sub> | <sub>15:48</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>15:48</sub> | <sub>15:58</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -61,7 +61,7 @@ gantt
 
 </details>
 
-## To do (1)
+## To do (2)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -69,6 +69,7 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`DL542`</sub> | <sub>Watcher re-arm: verify pid is a watcher on Windows; drop dead ledger rows</sub> | <sub>11 Dec</sub> | <sub>next delivery release</sub> |
+| <sub>`DL543`</sub> | <sub>Refresh a release branch on main: change-note hook and join --create</sub> | <sub>11 Dec</sub> | <sub>next delivery release</sub> |
 
 </details>
 
@@ -172,14 +173,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1063)
+## All tasks by feature (1064)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>1</sub> | <sub>1</sub> | <sub>524</sub> | <sub>542</sub> | <sub>99%</sub> |
+| <sub>delivery-speed</sub> | <sub>2</sub> | <sub>1</sub> | <sub>524</sub> | <sub>543</sub> | <sub>99%</sub> |
 | <sub>project</sub> | <sub>2</sub> | <sub>1</sub> | <sub>345</sub> | <sub>358</sub> | <sub>99%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
