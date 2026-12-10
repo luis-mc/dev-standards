@@ -21,7 +21,7 @@ install  writes every file that is not there yet. A file that exists and differs
          "kept"; nothing is overwritten.
 update   overwrites the files the plugin owns (scripts, CONTRACT.md, tools.json, shared workflows) and keeps
          the files the project edits (the *.json maps, gate.json, smoke.json, quarantine, ci.yml, package.yml,
-         nightly-full.yml). A kept file that differs is listed as "differs".
+         nightly-full.yml). A kept file that differs is listed as "differs", or "proposed" with a .new (DL538).
 
 It never commits or pushes, and it does not choose the CI option: ask the owner, then run
 `delivery_ci.py set`. The GitHub workflow files are always written; a project that runs an OS only in cloud
@@ -64,6 +64,15 @@ writes `<file>.new` with `<<<<<<< project` / `||||||| base` / `=======` / `>>>>>
 kept with a plain `.new`, and the new template becomes its base. Line endings: the merge runs on LF; the file keeps
 the project's ending. Commit `.delivery/ci-install-base/` so every clone can merge. The run ends with
 "summary: N written, N overwritten, N merged, N conflict, N kept, N same, N skipped" and exits 0 with conflicts.
+
+Merge offer (DL538). `update` never writes a project-owned file, but one that differs gets a proposal in `<file>.new`
+(action "proposed", counted as kept) and one line: "review <file>: proposal in <file>.new (...); compare: git diff
+--no-index <file> <file>.new; apply: mv <file>.new <file>". JSON and TOML (.gitleaks.toml) get a structural union:
+every project key, value and list item stays, and the template keys, tables, `[[...]]` entries (matched by `id`) and
+plain list items the project lacks are added (not `_` keys; lists of tables stay as the project has them). Other files
+get a 3-way merge when a base is stored, else the template itself, with "take the parts you want into <file> by hand"
+instead of the mv. The template then becomes the base, so an entry the project removed is not offered again. A file
+with nothing to offer stays "differs" and gets no .new.
 
 A path in either list that the plugin does not manage prints a "warning:" line; it is not an error. A file that
 is not valid JSON (or whose lists are not lists of strings) prints one line naming the file and exits 2. With
@@ -445,10 +454,305 @@ def merge_gate_steps(items: list, root: str) -> list:
     return out
 
 
+# DL538: a project-owned file that differs gets a reviewable proposal in <file>.new. The file itself is never written.
+PROPOSED = "proposed"
+PROPOSALS = {}   # rel -> (text with LF, CRLF?, what was added or how it was made, apply command or None)
+_MISSING = object()
+
+
+def _scalar_list(val) -> bool:
+    return isinstance(val, list) and all(not isinstance(v, (dict, list)) for v in val)
+
+
+def union_data(proj, tpl, base=None, path=""):
+    """DL538: structural union. Returns (merged, [added]). Every project key and value stays. A template key the
+    project lacks is added, and a template item missing from a project list of plain values is appended, unless the
+    base (the template the project last saw) already had it: then the project removed it on purpose. Keys that start
+    with `_` (comments) are not added. Lists of tables stay as the project has them."""
+    added = []
+    if isinstance(proj, dict) and isinstance(tpl, dict):
+        out = dict(proj)
+        b = base if isinstance(base, dict) else None
+        for k, tv in tpl.items():
+            where = "%s.%s" % (path, k) if path else str(k)
+            if str(k).startswith("_"):
+                continue
+            if k not in proj:
+                if b is None or k not in b:
+                    out[k] = tv
+                    added.append(where)
+            else:
+                out[k], more = union_data(proj[k], tv, b.get(k) if b is not None else None, where)
+                added += more
+        return out, added
+    if _scalar_list(proj) and _scalar_list(tpl):
+        b = base if isinstance(base, list) else None
+        new = [v for v in tpl if v not in proj and (b is None or v not in b)]
+        out = list(proj)
+        for v in new:
+            if v not in out:
+                out.append(v)
+                added.append("%s += %s" % (path, json.dumps(v, ensure_ascii=False)))
+        return out, added
+    return proj, added
+
+
+def _contains(big, small) -> bool:
+    """True when every key and value of `small` is in `big` (lists: every item, in order of appearance)."""
+    if isinstance(small, dict):
+        return isinstance(big, dict) and all(k in big and _contains(big[k], v) for k, v in small.items())
+    if isinstance(small, list) and isinstance(big, list):
+        return len(big) >= len(small) and all(_contains(big[i], v) for i, v in enumerate(small))
+    return big == small
+
+
+def _json_indent(text: str) -> int:
+    m = re.search(r"\n([ ]+)\S", text)
+    return len(m.group(1)) if m else 2
+
+
+def propose_json(proj_text: str, tpl_text: str, base_text):
+    """(proposed text, [added]) or None when a file is not a JSON object."""
+    try:
+        proj, tpl = json.loads(proj_text), json.loads(tpl_text)
+        base = json.loads(base_text) if base_text is not None else None
+    except ValueError:
+        return None
+    if not isinstance(proj, dict) or not isinstance(tpl, dict):
+        return None
+    merged, added = union_data(proj, tpl, base)
+    return json.dumps(merged, indent=_json_indent(proj_text), ensure_ascii=False) + "\n", added
+
+
+TOML_HEADER_RE = re.compile(r"^[ \t]*(\[\[?)[ \t]*([^\]\r\n]+?)[ \t]*\]\]?[ \t]*(?:#.*)?$")
+TOML_KEY_RE = re.compile(r"^[ \t]*([A-Za-z0-9_-]+|\"[^\"]*\"|'[^']*')[ \t]*=")
+
+
+def _toml():
+    try:
+        import tomllib
+    except ImportError:   # Python < 3.11: no structural merge, the plain template proposal is used
+        return None
+    return tomllib
+
+
+def _toml_sections(text: str) -> list:
+    """[{"kind": None|"table"|"aot", "name": tuple, "lines": [...]}] in file order; the first has no header."""
+    secs = [{"kind": None, "name": (), "lines": []}]
+    for line in text.split("\n"):
+        m = TOML_HEADER_RE.match(line)
+        if m and not TOML_KEY_RE.match(line):
+            name = tuple(p.strip().strip("\"'") for p in m.group(2).split("."))
+            secs.append({"kind": "aot" if m.group(1) == "[[" else "table", "name": name, "lines": [line]})
+        else:
+            secs[-1]["lines"].append(line)
+    return secs
+
+
+def _toml_keys(lines: list, tomllib) -> dict:
+    """{key: (first line index, last line index)} of the key/value blocks in one section's lines."""
+    out, i = {}, 0
+    while i < len(lines):
+        m = TOML_KEY_RE.match(lines[i])
+        if not m:
+            i += 1
+            continue
+        for j in range(i, len(lines)):
+            try:
+                tomllib.loads("\n".join(lines[i:j + 1]))
+            except tomllib.TOMLDecodeError:
+                continue
+            out[m.group(1).strip("\"'")] = (i, j)
+            break
+        else:
+            return out
+        i = j + 1
+    return out
+
+
+def _dig(data, name):
+    for part in name:
+        data = data.get(part, _MISSING) if isinstance(data, dict) else _MISSING
+    return data
+
+
+def _toml_value(v) -> str:
+    return "true" if v is True else "false" if v is False else json.dumps(v, ensure_ascii=False)
+
+
+def propose_toml(proj_text: str, tpl_text: str, base_text):
+    """(proposed text, [added]) or None. The project's text stays line for line; template keys, tables, array-of-table
+    entries (matched by `id`) and list items the project lacks are added. The result must parse and still hold every
+    project value, else None."""
+    tomllib = _toml()
+    if tomllib is None:
+        return None
+    try:
+        P, T = tomllib.loads(proj_text), tomllib.loads(tpl_text)
+        B = tomllib.loads(base_text) if base_text is not None else None
+    except tomllib.TOMLDecodeError:
+        return None
+    psecs, tsecs = _toml_sections(proj_text), _toml_sections(tpl_text)
+    added, tail = [], []
+    aot_seen = {}
+
+    def ids(data):
+        return [e.get("id") if isinstance(e, dict) else None for e in (data if isinstance(data, list) else [])]
+
+    for ts in tsecs:
+        label = ".".join(ts["name"]) or "(top)"
+        if ts["kind"] == "aot":
+            k = aot_seen[ts["name"]] = aot_seen.get(ts["name"], -1) + 1
+            entries = _dig(T, ts["name"])
+            entry = entries[k] if isinstance(entries, list) and k < len(entries) else None
+            eid = entry.get("id") if isinstance(entry, dict) else None
+            have = _dig(P, ts["name"])
+            if eid is not None and eid in ids(have):
+                continue
+            if eid is None and isinstance(have, list) and entry in have:
+                continue
+            if B is not None and ((eid is not None and eid in ids(_dig(B, ts["name"])))
+                                  or (eid is None and entry in (_dig(B, ts["name"]) or []))):
+                continue
+            tail.append(ts["lines"])
+            added.append("%s id=%s" % (label, eid) if eid is not None else label)
+            continue
+        tdata = _dig(T, ts["name"])
+        pdata = _dig(P, ts["name"])
+        bdata = _dig(B, ts["name"]) if B is not None else None
+        if pdata is _MISSING:
+            if bdata is None or bdata is _MISSING:
+                tail.append(ts["lines"])
+                added.append("[%s]" % label)
+            continue
+        target = [s for s in psecs if s["kind"] == ts["kind"] and s["name"] == ts["name"]]
+        if len(target) != 1 or not isinstance(pdata, dict) or not isinstance(tdata, dict):
+            continue
+        sec = target[0]
+        tkeys = _toml_keys(ts["lines"], tomllib)
+        bd = bdata if isinstance(bdata, dict) else None
+        inserts = []
+        for key, (i, j) in tkeys.items():
+            if key not in tdata or isinstance(tdata[key], dict):
+                continue
+            if key not in pdata:
+                if bd is None or key not in bd:
+                    inserts.append(ts["lines"][i:j + 1])
+                    added.append("%s.%s" % (label, key) if ts["name"] else key)
+                continue
+            if not (_scalar_list(pdata[key]) and _scalar_list(tdata[key])):
+                continue
+            bl = bd.get(key) if bd is not None and isinstance(bd.get(key), list) else None
+            new = [v for v in tdata[key] if v not in pdata[key] and (bl is None or v not in bl)]
+            if not new:
+                continue
+            pk = _toml_keys(sec["lines"], tomllib).get(key)
+            if pk is None:
+                continue
+            a, z = pk
+            block = "\n".join(sec["lines"][a:z + 1])
+            close = block.rfind("]")
+            head = block[:close].rstrip()
+            sep = "" if head.endswith(("[", ",")) else ","
+            if "\n" in block[:close]:
+                m = re.search(r"\n([ \t]+)\S", block[:close])
+                ind = m.group(1) if m else "  "
+                block = head + sep + "".join("\n%s%s," % (ind, _toml_value(v)) for v in new) + "\n" + block[close:]
+            else:
+                block = head + sep + ("" if head.endswith("[") else " ") + ", ".join(
+                    _toml_value(v) for v in new) + block[close:]
+            sec["lines"][a:z + 1] = block.split("\n")
+            added += ["%s.%s += %s" % (label, key, json.dumps(v, ensure_ascii=False)) for v in new]
+        if inserts:
+            at = len(sec["lines"])
+            while at > 1 and sec["lines"][at - 1].strip() == "":
+                at -= 1
+            sec["lines"][at:at] = [line for block in inserts for line in block]
+    if not added:
+        return proj_text, []
+    text = "\n".join("\n".join(s["lines"]) for s in psecs if s["lines"] or s["kind"])
+    for lines in tail:
+        while lines and lines[-1].strip() == "":
+            lines = lines[:-1]
+        text = text.rstrip("\n") + "\n\n" + "\n".join(lines) + "\n"
+    try:
+        merged = tomllib.loads(text)
+    except tomllib.TOMLDecodeError:
+        return None
+    if not _contains(merged, P):
+        return None
+    return text, added
+
+
+def propose_owned(items: list, root: str) -> list:
+    """DL538: for each project-owned file that differs on `update`, work out a proposal for <file>.new. JSON and
+    TOML get a structural union (every project entry kept, template entries added); other files get a 3-way merge
+    when a base is stored, else the template itself. The project file is never written. A file with nothing to
+    propose stays `differs`."""
+    PROPOSALS.clear()
+    out = []
+    for rel, src, action in items:
+        if action != "differs":
+            out.append((rel, src, action))
+            continue
+        dst = os.path.join(root, rel.replace("/", os.sep))
+        bp = base_path(root, rel)
+        proj, crlf = _text(dst)
+        tpl, _c = _text(src)
+        base = _text(bp)[0] if os.path.exists(bp) else None
+        if proj is None or tpl is None:
+            out.append((rel, src, action))
+            continue
+        res = None
+        if rel.endswith(".json"):
+            res = propose_json(proj, tpl, base)
+        elif rel.endswith(".toml"):
+            res = propose_toml(proj, tpl, base)
+        if res is not None:
+            text, added = res
+            if added:
+                PROPOSALS[rel] = (text, crlf, "keeps every project entry, adds " + ", ".join(added), "apply")
+        elif base is not None:
+            text, n = merge3(base, proj, tpl)
+            if text != proj:
+                how = ("template changes since the last update, %d conflict(s): resolve the markers first" % n
+                       if n else "template changes since the last update merged in")
+                PROPOSALS[rel] = (text, crlf, how, "apply")
+        else:
+            how = "no install record, so this is the template itself"
+            if rel.endswith((".yml", ".yaml")):
+                try:
+                    pj = {j for j, _b in split_jobs(proj)[1]}
+                    new = [j for j, _b in split_jobs(tpl)[1] if j not in pj]
+                except ValueError:
+                    new = None
+                if new is not None:
+                    how += "; template jobs the project lacks: " + (", ".join(new) if new else "none")
+            PROPOSALS[rel] = (tpl, crlf, how, None)
+        if rel in PROPOSALS:
+            action = PROPOSED
+        out.append((rel, src, action))
+    return out
+
+
+def report_proposals(items: list, dry_run: bool) -> None:
+    for rel, _s, a in items:
+        if a != PROPOSED:
+            continue
+        _t, _c, how, apply_ = PROPOSALS[rel]
+        where = "would write %s.new" % rel if dry_run else "proposal in %s.new" % rel
+        step = ("apply: mv %s.new %s" % (rel, rel) if apply_ else
+                "take the parts you want into %s by hand, then delete %s.new" % (rel, rel))
+        print("review %s: %s (%s); compare: git diff --no-index %s %s.new; %s"
+              % (rel, where, how, rel, rel, step))
+
+
 def record_bases(items: list, root: str) -> None:
     """Keep a copy of each template as written, so the next update has the merge base (DL201)."""
     for rel, src, action in items:
-        if rel in PROJECT_OWNED_PATHS or action not in ("written", "overwritten", "same", MERGED, CHANGED):
+        if action not in ("written", "overwritten", "same", MERGED, CHANGED, PROPOSED):
+            continue
+        if rel in PROJECT_OWNED_PATHS and action != PROPOSED:   # DL538: a proposal makes the template the base
             continue
         if action == CHANGED and os.path.exists(base_path(root, rel)):
             continue
@@ -1026,6 +1330,11 @@ def apply(items: list, root: str) -> None:
         if action == CHANGED:
             shutil.copyfile(src, dst + ".new")
             continue
+        if action == PROPOSED:
+            text, crlf, _h, _a = PROPOSALS[rel]
+            with open(dst + ".new", "wb") as f:   # DL538: the project file itself is never written
+                f.write((text.replace("\n", "\r\n") if crlf else text).encode("utf-8"))
+            continue
         if action == "overwritten" and rel in PRUNE_PLAN:
             _t, crlf = _text(src)
             text = prune_set(_t, PRUNE_PLAN[rel][0])
@@ -1446,6 +1755,7 @@ def main(argv=None) -> int:
         plan_prune_list(items, root)
         items = merge_changed(items, root)
         items = merge_gate_steps(items, root)
+        items = propose_owned(items, root)
     managed = {rel for rel, _s, _a in items}
     for rel in sorted((keep | skip) - managed):
         print("warning: %s lists %s, which the plugin does not manage" % (CONFIG, rel))
@@ -1490,7 +1800,7 @@ def main(argv=None) -> int:
     order = ("written", "overwritten", MERGED, CONFLICT, "kept", "same", "skipped")
     tally = dict.fromkeys(order, 0)
     for _r, _s, a in items:
-        key = "kept" if a in (CHANGED, KEPT) else "skipped" if a in (SKIPPED, NOPKG) else a
+        key = "kept" if a in (CHANGED, KEPT, PROPOSED) else "skipped" if a in (SKIPPED, NOPKG) else a
         if key in tally:
             tally[key] += 1
     print("summary: %s" % ", ".join("%d %s" % (tally[k], k) for k in order))
@@ -1498,6 +1808,7 @@ def main(argv=None) -> int:
         if a == CONFLICT:
             print("conflict %s: %d conflict(s); resolve %s.new, then copy it over %s and rerun update"
                   % (rel, MERGES[rel][1], rel, rel))
+    report_proposals(items, args.dry_run)
     changed = [rel for rel, _s, a in items if a == CHANGED]
     for rel in changed:
         print("kept (project changes): %s; new template in %s.new; compare with: git diff --no-index %s %s.new"

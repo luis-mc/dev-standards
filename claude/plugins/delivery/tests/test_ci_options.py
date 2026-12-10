@@ -134,7 +134,7 @@ class InstallTests(unittest.TestCase):
         code, out, _ = cli(INS.main, "update", "--track", "go", "--root", root)
         self.assertEqual(code, 0)
         self.assertIn("kept (project changes) scripts/delivery/join.py", out)   # DL201
-        self.assertIn("differs     scripts/delivery/gate.json", out)
+        self.assertIn("proposed    scripts/delivery/gate.json", out)   # DL538: a .new to review, file kept
         self.assertEqual(open(script).read(), "old\n")
         self.assertTrue(os.path.exists(script + ".new"))
         self.assertEqual(open(gate).read(), "{}\n")

@@ -34,7 +34,7 @@ runs:
     - id: prev
       shell: bash
       env:
-        GH_TOKEN: ${{ inputs.github-token }}
+        RERUN_GH_AUTH: ${{ inputs.github-token }}  # rerun_step.py hands it to gh (DL540)
       run: |
         python3 scripts/delivery/rerun_step.py lookup --repo "$GITHUB_REPOSITORY" --workflow "${{ inputs.workflow }}" \
           --pr "${{ github.event.pull_request.number }}" --sha "${{ github.event.pull_request.head.sha }}" \

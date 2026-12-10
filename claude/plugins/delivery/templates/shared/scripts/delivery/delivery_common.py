@@ -22,6 +22,7 @@ import json
 import os
 import posixpath
 import re
+import shutil
 import signal
 import subprocess
 import threading
@@ -380,6 +381,14 @@ def load_gate(root: Path) -> dict:
             wc = step["when_changed"]
             if not isinstance(wc, list) or not wc or not all(isinstance(e, str) and e for e in wc):
                 raise DeliveryError("%s ('%s'): 'when_changed' must be a non-empty list of path patterns" % (label, name))
+        _check_requires(step.get("requires"), "%s ('%s'): 'requires'" % (label, name))
+        if "fallback" in step:
+            fb = step["fallback"]
+            if not isinstance(fb, dict) or not isinstance(fb.get("run"), str) or not fb["run"].strip():
+                raise DeliveryError("%s ('%s'): 'fallback' must be an object with a 'run' command" % (label, name))
+            if not step.get("requires"):
+                raise DeliveryError("%s ('%s'): 'fallback' needs 'requires' on the step" % (label, name))
+            _check_requires(fb.get("requires"), "%s ('%s'): 'fallback.requires'" % (label, name))
         step["pre_push"] = bool(step.get("pre_push", False))
         env = step.get("env", {})
         if not isinstance(env, dict) or not all(
@@ -1065,6 +1074,53 @@ def smoke_gate(ctx: Context) -> bool:
 SMOKE_LINE = "gate    : smoke (suites of the touched areas only); CI is the one full run (DL-12)"
 
 
+def _check_requires(value, what: str) -> None:
+    """DL539: `requires` is an optional non-empty list of tool names or `script:NAME` entries."""
+    if value is None:
+        return
+    if not isinstance(value, list) or not value or not all(isinstance(e, str) and e.strip() for e in value):
+        raise DeliveryError("%s must be a non-empty list of tool names or script:NAME entries" % what)
+
+
+def _has_requirement(root: Path, item: str) -> bool:
+    """`script:NAME`: the root package.json has that script. Anything else: a tool on PATH
+    or in the root node_modules/.bin (what `pnpm <tool>` and `pnpm exec <tool>` find)."""
+    if item.startswith("script:"):
+        try:
+            scripts = json.loads((root / "package.json").read_text(encoding="utf-8")).get("scripts")
+        except (OSError, ValueError, AttributeError):
+            return False
+        return isinstance(scripts, dict) and item[len("script:"):] in scripts
+    if shutil.which(item):
+        return True
+    bin_dir = root / "node_modules" / ".bin"
+    return any((bin_dir / (item + ext)).exists() for ext in ("", ".cmd", ".exe"))
+
+
+def _requirement_label(item: str) -> str:
+    return 'package.json script "%s"' % item[len("script:"):] if item.startswith("script:") else item
+
+
+def missing_requirements(root: Path, items: list[str] | None) -> list[str]:
+    """DL539: the `requires` entries of a step that this checkout does not have."""
+    return [i for i in (items or []) if not _has_requirement(root, i)]
+
+
+def _apply_requires(step: dict, ctx: Context, cmd: str, why: str) -> tuple[str | None, str]:
+    """DL539: a step whose `requires` are met keeps `cmd`. Otherwise its `fallback` runs when
+    the fallback's own `requires` are met; else the step is skipped with one line (None, reason)."""
+    missing = missing_requirements(ctx.root, step.get("requires"))
+    if not missing:
+        return cmd, why
+    fb = step.get("fallback")
+    if fb:
+        fb_missing = missing_requirements(ctx.root, fb.get("requires"))
+        if not fb_missing:
+            return fb["run"], "%s; no %s, so the fallback runs" % (why, ", ".join(map(_requirement_label, missing)))
+        missing = missing + fb_missing
+    return None, "no %s in this repository (step skipped, not failed)" % " or ".join(map(_requirement_label, missing))
+
+
 def plan_step(step: dict, ctx: Context) -> tuple[bool, str | None, str]:
     """Decide one step: (run?, command with placeholders filled, reason)."""
     skip = scope_skip(step, ctx)
@@ -1107,6 +1163,10 @@ def plan_step(step: dict, ctx: Context) -> tuple[bool, str | None, str]:
         if not e2e_specs and smoke_gate(ctx):
             # DS264, DL-12: no way to name the touched specs, so the local gate leaves the whole suite to CI
             return False, None, "smoke gate: touched specs not derived, CI is the one full run"
+    if step.get("requires"):
+        cmd, why = _apply_requires(step, ctx, cmd, why)
+        if cmd is None:
+            return False, None, why
     mine = lambda dirs: step_dirs(step, ctx, dirs)  # noqa: E731
     cmd = (
         cmd.replace("{e2e_specs}", e2e_specs)
