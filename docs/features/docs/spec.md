@@ -4,7 +4,7 @@ title: Documentation standard plugin (luismc-docs)
 apps: [luismc-docs]
 topics: [docs, hooks]
 status: live
-version: 1.24.0
+version: 1.24.1
 owner: agents
 type: reference
 code:
@@ -216,6 +216,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 1.24.1 | 2026-12-10 | RELEASE-253 | docs_fold.py check --staged judges a merge of the default branch against MERGE_HEAD, so the default branch's fold edits no longer block the merge commit of a release branch (delivery R5.363). | DL543 |
 | 1.24.0 | 2026-12-10 | RELEASE-252 | Full Progress marks a stale CI snapshot, ends a running run's elapsed at the fetch, shows on hold for an On hold release or task, names the release on its CI table, and progress-branch refreshes CI when due (ARTIFACTSPEC R5.71 to R5.75). | DS360 |
 | 1.23.5 | 2026-12-10 | RELEASE-250 | The docs plugin accepts waits_on project (ARTIFACTSPEC R5.34b). | DL536 |
 | 1.23.4 | 2026-12-10 | RELEASE-248 | The progress branch has one writer at a time; behaviour is specified in the artifacts feature, R5.55. | DS358 |
@@ -235,6 +236,5 @@ Written by the release fold. Do not edit by hand.
 | 1.21.0 | 2026-11-29 | RELEASE-216 | docs_fold.py is the one change-note tool: it gains check, and fold and pending take --shipped or --config for shipped spec and plugin notes (D357). The fold keeps the newest 20 change-log or Versions rows and moves the oldest to a history file beside the doc (D360, DOCSPEC R7.7). | DS333 |
 | 1.20.0 | 2026-11-29 | RELEASE-215 | The docs hook scripts are renamed to hook_stop_docs.py and hook_session_start_docs.py (D355). A replaced doc is deleted, not archived (D364): setup no longer creates or fills docs/archive/, and a design-system version deleted with `retired` in approvals.json is not a gap. An existing docs/archive/ still passes the check. | DS330 |
 | 1.19.2 | 2026-11-29 | RELEASE-213 | R5.27 cites DL-128 and names record_dir; the summary drops the old plugin names. | DS324 |
-| 1.19.1 | 2026-11-27 | RELEASE-211 | Test paths only: the tests that lived in tools/ now sit in their plugin's tests/ folder (DS307). No requirement changes. | DS307 |
 
 Older rows are in [history.md](history.md).

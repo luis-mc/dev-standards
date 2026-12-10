@@ -4,7 +4,7 @@ title: Test and validation cost
 apps: []
 topics: [ci, testing]
 status: live
-version: 0.6.1
+version: 0.6.2
 owner: agents
 type: explanation
 code:
@@ -236,6 +236,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.6.2 | 2026-12-10 | RELEASE-253 | The guidance names the test cost baseline the installer writes (delivery R5.360): strict fails only on new findings and on changed lines. | DL545 |
 | 0.6.1 | 2026-12-10 | RELEASE-249 | Guidance: shard ratio limit is 1.35; name sharded jobs K/N or list them in ci_report.sharded_jobs; skipped runs. | DL532 |
 | 0.6.0 | 2026-12-09 | RELEASE-246 | Lint gains TC-4 (silent fallback, marker delivery-cache: fallback) and TC-5 (orphan artifact upload); the workflow carries one allow comment. | DL515 |
 | 0.5.0 | 2026-12-09 | RELEASE-241 | R5.10 and R5.11: the delivery plugin ships test-cost guidance (fewer tests per run, cheaper tests) as a reference file and a tiny rule file. | DL493 |
