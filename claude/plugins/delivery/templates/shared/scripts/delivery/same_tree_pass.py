@@ -105,7 +105,7 @@ def decide(env: dict[str, str]) -> tuple[bool, str]:
 
 def emit(passed: bool, reason: str) -> None:
     reason = " ".join(reason.split())  # one line: $GITHUB_OUTPUT is line oriented
-    print(reason if passed else f"same_tree_pass: full CI runs ({reason})")
+    print(reason if passed else f"same-tree check: full CI runs ({reason})")
     target = os.environ.get("GITHUB_OUTPUT")
     if not target:
         return
@@ -113,7 +113,7 @@ def emit(passed: bool, reason: str) -> None:
         with open(target, "a", encoding="utf-8") as fh:
             fh.write(f"passed={'true' if passed else 'false'}\nreason={reason}\n")
     except OSError as exc:
-        print(f"same_tree_pass: could not write {target}: {exc}", file=sys.stderr)
+        print(f"same-tree check: could not write {target}: {exc}", file=sys.stderr)
 
 
 def main() -> int:

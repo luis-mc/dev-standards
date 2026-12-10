@@ -105,10 +105,12 @@ timed out. A script never exits 0 when it could not decide.
   "steps": [
     {"name": "typecheck", "scope": "changed+dependents",
      "run": "pnpm turbo run typecheck --continue --filter=...[{base}]",
-     "run_full": "pnpm turbo run typecheck --continue"},
+     "run_full": "pnpm turbo run typecheck --continue",
+     "requires": ["turbo"], "fallback": {"run": "pnpm run typecheck", "requires": ["script:typecheck"]}},
     {"name": "lint", "scope": "changed+dependents",
      "run": "pnpm turbo run lint --continue --filter=...[{base}]",
-     "run_full": "pnpm turbo run lint --continue"},
+     "run_full": "pnpm turbo run lint --continue",
+     "requires": ["turbo"], "fallback": {"run": "pnpm run lint", "requires": ["script:lint"]}},
     {"name": "unit", "scope": "changed+dependents",
      "run": "pnpm vitest run --project unit --passWithNoTests {affected_dirs}",
      "run_full": "pnpm vitest run --project unit"},
@@ -144,6 +146,19 @@ timed out. A script never exits 0 when it could not decide.
   otherwise it is skipped with the reason `no change under when_changed (...)`.
   It narrows the step's `scope`; it never widens it. A step without it is
   unchanged. A time-limited run still runs the step when its paths changed.
+- `requires` (optional, DL539): a non-empty list of what the step's `run` needs. An entry
+  `script:NAME` needs a `NAME` script in the root `package.json`; any other entry is a tool
+  that must be on `PATH` or in the root `node_modules/.bin` (what `pnpm <tool>` finds). It is
+  checked after `scope` and `when_changed` decide the step runs. When an entry is missing,
+  the step's `fallback` runs; with no `fallback` (or one whose own `requires` are missing)
+  the step is skipped, not failed, with one line: `no <what> in this repository (step
+  skipped, not failed)`. That reason starts with `no `, so `gate_verify.py` accepts it for
+  a required step. A step without `requires` is unchanged.
+- `fallback` (optional, DL539, needs `requires`): `{"run": ..., "requires": [...]}`, the
+  command used when the step's `requires` are not met, for both scoped and widened runs
+  (no placeholders are needed). The TS template's `lint` and `typecheck` need `turbo` and
+  fall back to the repository's own `pnpm run lint` / `pnpm run typecheck`, so a
+  repository without turbo runs its own scripts, or skips the step when it has none.
 - `widen_on` entries: one ending in `/` is a path prefix; one containing `*` is a
   glob over the full path; anything else is a root-level file only (a nested
   `package.json` does not widen). Per-package lockfiles use globs (`*go.sum`,
