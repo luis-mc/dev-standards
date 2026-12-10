@@ -1,9 +1,9 @@
 # Full Progress
-**dev-standards** · updated 10 Dec 2026, 00:26 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · last update 10 Dec 2026, 00:28 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.3
 
-| Running | Waiting | Built | Live | Dropped |
+| Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**5**</sub> | <sub>**1**</sub> | <sub>**1**</sub> | <sub>**1018**</sub> | <sub>**28**</sub> |
+| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**2**</sub> | <sub>**1**</sub> | <sub>**46**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -24,11 +24,9 @@ gantt
   R248 merge :r248p3, 2026-12-10T01:55, 2026-12-10T02:05
   R248 Live :milestone, r248m, 2026-12-10T02:05, 0m
   section RELEASE-249
-  R249 agents :active, r249p0, 2026-12-10T00:20, 2026-12-10T01:10
-  R249 join :r249p1, 2026-12-10T01:10, 2026-12-10T01:20
-  R249 ci :r249p2, 2026-12-10T01:20, 2026-12-10T01:40
-  R249 merge :r249p3, 2026-12-10T01:40, 2026-12-10T01:50
-  R249 Live :milestone, r249m, 2026-12-10T01:50, 0m
+  R249 ci :active, r249p0, 2026-12-10T00:27, 2026-12-10T00:50
+  R249 merge :r249p1, 2026-12-10T00:50, 2026-12-10T01:00
+  R249 Live :milestone, r249m, 2026-12-10T01:00, 0m
 ```
 
 ### RELEASE-248 — RELEASE: one progress writer, fold retry, test watcher leak
@@ -62,18 +60,16 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~01:50**</sub> | <sub>own run (not opened yet)</sub> | <sub>1 agent ~50 min, CI 20</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~01:00**</sub> | <sub>[PR #381](https://github.com/luis-mc/dev-standards/pull/381)</sub> | <sub>PR #381 CI ~20 min, merge+fold 10</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>00:20</sub> | <sub>01:10</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>01:10</sub> | <sub>01:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>01:20</sub> | <sub>01:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>01:40</sub> | <sub>01:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>00:27</sub> | <sub>00:50</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>00:50</sub> | <sub>01:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`DL532`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Shard check: peer findings (names, exclusions, artifact clash)</sub> | <sub>10 Dec ~01:10</sub> | <sub>—</sub> |
+| <sub>`DL532`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Shard check: peer findings (names, exclusions, artifact clash)</sub> | <sub>10 Dec</sub> | <sub>—</sub> |
 
 </details>
 
@@ -187,7 +183,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>4</sub> | <sub>1</sub> | <sub>513</sub> | <sub>534</sub> | <sub>99%</sub> |
+| <sub>delivery-speed</sub> | <sub>3</sub> | <sub>2</sub> | <sub>513</sub> | <sub>534</sub> | <sub>99%</sub> |
 | <sub>project</sub> | <sub>2</sub> | <sub>0</sub> | <sub>344</sub> | <sub>356</sub> | <sub>99%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
