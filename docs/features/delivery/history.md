@@ -4,6 +4,7 @@ The oldest rows of the Versions table of [spec.md](spec.md), newest first. The r
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.60.1 | 2026-11-29 | RELEASE-217 | R5.36c to R5.36e, R5.74 to R5.83 and R5.85 to R5.89 cite their DL rows and keep only this repository's detail (D359). Option 4 is stated once in R13.30 to R13.36 and R13.41, R13.43, R13.44; R13.40, R13.42, R13.45 and R13.51 to R13.56 point there. | DS337 |
 | 0.60.0 | 2026-11-29 | RELEASE-216 | The watcher can run the release fold on the default branch after a merge (DL-133, watcher.release_fold, default off).<br>R5.53 and R13.76 are removed: the Linux runner pool is gone (D367). R13.89 drops the pool-refresh ETA kind. | DS334, DS335 |
 | 0.59.3 | 2026-11-29 | RELEASE-215 | D349: /delivery-ci-setup and /delivery-onboard are skills of luismc-delivery (skills/<name>/SKILL.md), not commands. The slash names stay the same. | DS329 |
 | 0.59.2 | 2026-11-29 | RELEASE-213 | R5.82 and R5.84 cite DL-125 and DL-128; R5.8 cites delivery-speed R5.24; the Option 4 starter is called the fallback starter; drop a dead work-file link and a project short name. | DS324 |

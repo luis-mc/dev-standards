@@ -1,7 +1,7 @@
 # ARTIFACTSPEC — Project Artifacts Specification
 
 **Status:** Normative
-**Version:** 1.39.0
+**Version:** 1.40.0
 **Applies to:** every project that keeps feature artifacts and a full-progress artifact with the `luismc-docs` plugin
 **Audience:** Claude Code sessions in those projects, and the implementers of `luismc-docs`
 **Owner:** Luis Carvalho
@@ -105,6 +105,10 @@ sections are never renumbered to close a gap. Invariants are numbered
 
 ### 0.4 What changed in 1.1.0
 
+**1.40.0 — 2026-12-10.**
+
+- Full Progress marks a CI snapshot older than 10 minutes as stale, ends a running run's elapsed time at the fetch, shows `on hold` in place of an On hold release's or task's Expected, and names the release on its CI table, which sits in that release's own block (new R5.71 to R5.74). `progress-branch` now refreshes the CI runs when the snapshot is due (new R5.75).
+
 **1.39.0 — 2026-12-10.**
 
 - `waits_on` may be `project`: a Waiting or On hold task that waits on another project. It groups with other work, never under Needs you, and its dependency reads `another project: ...` (ARTIFACTSPEC R5.34b).
@@ -181,10 +185,6 @@ sections are never renumbered to close a gap. Invariants are numbered
 **1.26.0 — 2026-11-22.**
 
 - Numbered phase repeats (ci2, fix2); decisions-migrate fills empty option summaries; task-add warns, not refuses, for decisions asked before 2026-11-14.
-
-**1.25.0 — 2026-11-20.**
-
-- Added R5.53 and R5.54: the Where it stands cell of Full Progress section 1 is derived from the record and kept short; R5.37 also warns on a train label or #NN in a lede.
 
 Older entries are in [artifactspec.history.md](artifactspec.history.md).
 

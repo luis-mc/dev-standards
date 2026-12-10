@@ -2,6 +2,10 @@
 
 The oldest change-log entries of [artifactspec.md](artifactspec.md), newest first. The release fold moves them here when the doc holds more than 20 (DOCSPEC R7.7). Do not edit by hand.
 
+**1.25.0 — 2026-11-20.**
+
+- Added R5.53 and R5.54: the Where it stands cell of Full Progress section 1 is derived from the record and kept short; R5.37 also warns on a train label or #NN in a lede.
+
 **1.24.0 — 2026-11-19.**
 
 - A `--phase` list with no dates takes its day from the occurrence of its first time nearest now, so a release begun the evening before keeps its date (R5.52). A phase far ahead of a past one warns, and two refusals name the fix.

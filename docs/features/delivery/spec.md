@@ -4,7 +4,7 @@ title: Delivery guard rails
 apps: [luismc-delivery, luismc-project-setup]
 topics: [delivery, hooks, ci]
 status: live
-version: 0.72.0
+version: 0.73.0
 owner: agents
 type: reference
 code:
@@ -617,6 +617,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.73.0 | 2026-12-10 | RELEASE-252 | R5.350: delivery_wake.py refreshes the record's CI runs with no model when a watched run starts or finishes, and every 5 minutes while a stored run is queued or running, so the progress branch no longer shows a finished run as running. | DL541 |
 | 0.72.0 | 2026-12-10 | RELEASE-251 | R5.332: installer update writes a reviewable <file>.new for each project-owned file that differs: a structural union for JSON and TOML, a 3-way merge or the template for the rest; the project file is never written.<br>R5.340: a gate.json step can carry requires and a fallback; the TS lint and typecheck steps fall back to the repository's own pnpm run scripts without turbo, or skip with one line.<br>R5.341: every shipped template and adapter file passes the pre-commit secret pattern scan, and a test keeps it so. | DL538, DL539, DL540 |
 | 0.71.0 | 2026-12-10 | RELEASE-250 | R5.331: the status line's waiting on you reads a task's waits_on first; work and project do not count. | DL536 |
 | 0.70.2 | 2026-12-10 | RELEASE-248 | The watcher retries a pending release fold after 2, 10 and 30 minutes, then hourly, up to 24 hours, on the new head; it records fold.retry with the error, and adds a git fsck hint to a corrupt-object error (R5.330). | DL531 |
@@ -636,7 +637,6 @@ Written by the release fold. Do not edit by hand.
 | 0.62.0 | 2026-12-08 | RELEASE-228 | R5.104: delivery_wake.py sweeps overdue tasks itself and has --status (one line); no hourly check-in turn.<br>R5.105: the pane reads cloud agent results with no model; CLOUD lines; clearer status line and short form; no wake for the session's own agent-done. | DL460, DL462 |
 | 0.61.0 | 2026-12-08 | RELEASE-227 | R5.102: delivery_wake.py prints CHECK RUN for an open cloud agent with no verdict (every 12 min, up to 4) instead of a false NO PUSH, and watches an agent on a shared branch by its ledger row.<br>R5.103: delivery_wake.py writes a status line and log after every check; the status line and a Watcher side pane show the last checks (peer work DS353). | DL458, DL459 |
 | 0.60.2 | 2026-12-04 | RELEASE-223 | cleanup.py closes the open pull requests into a merged release's head with gh pr close --delete-branch and no comment, and a new --sweep (also run by --pr N) removes remote branches of Live tasks with no open pull request and of Dropped tasks; it keeps the default branch, ci-pass-records, cleanup.keep_branches and artifact-linked branches, and keeps pull requests into a branch whose files are not on the default branch.<br>The join closes the open pull request of each joined task branch after it pushes the integration branch. It passes no comment and keeps the branch. It never closes a pull request based on the default branch. A forge failure prints one line and changes neither the exit code nor the push. join-result.json lists the closed pull requests under closed_prs.<br>delivery_doctor.py has a stale-prs-branches check: it WARNS with the count of open PRs and branches whose task is Live or Dropped in the registry, and names cleanup.py --sweep; no gh or no registry skips it. The SessionStart summary flags the same counts, cached 60 min in .delivery/stale-cache.json. agent-check and the summary close open agent rows of Live or Dropped tasks (done_by task-live or task-dropped, event agent.closed_by_record); a reopened row stays open. Plugin: claude/plugins/delivery/.claude-plugin/plugin.json. | DL448, DL449, DL450 |
-| 0.60.1 | 2026-11-29 | RELEASE-217 | R5.36c to R5.36e, R5.74 to R5.83 and R5.85 to R5.89 cite their DL rows and keep only this repository's detail (D359). Option 4 is stated once in R13.30 to R13.36 and R13.41, R13.43, R13.44; R13.40, R13.42, R13.45 and R13.51 to R13.56 point there. | DS337 |
 
 Older rows are in [history.md](history.md).
 
