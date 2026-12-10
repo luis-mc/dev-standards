@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · updated 10 Dec 2026, 07:25 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 10 Dec 2026, 09:17 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Waiting | Live | Dropped |
 |:-:|:-:|:-:|
@@ -18,7 +18,7 @@
 
 </details>
 
-## Shipped in the last 48 hours (86)
+## Shipped in the last 48 hours (84)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -109,8 +109,6 @@
 | <sub>`DL458`</sub> | <sub>Wake: cloud run check and shared-branch agents</sub> | <sub>DL457</sub> | <sub>08 Dec 18:32</sub> |
 | <sub>`DL459`</sub> | <sub>Join: peer wake status, Watcher pane, corner window</sub> | <sub>DL457</sub> | <sub>08 Dec 18:32</sub> |
 | <sub>`DL457`</sub> | <sub>Release: wake run check</sub> | <sub>RELEASE-227</sub> | <sub>08 Dec 18:31</sub> |
-| <sub>`DL456`</sub> | <sub>RELEASE: agent wake script</sub> | <sub>RELEASE-226</sub> | <sub>08 Dec 09:14</sub> |
-| <sub>`DS353`</sub> | <sub>Agent wake script (from a peer)</sub> | <sub>DL456</sub> | <sub>08 Dec 09:14</sub> |
 
 </details>
 
