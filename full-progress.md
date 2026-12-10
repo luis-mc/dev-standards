@@ -1,11 +1,83 @@
 # Full Progress
-**dev-standards** · updated 10 Dec 2026, 00:14 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 10 Dec 2026, 00:15 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
-| Waiting | To do | Live | Dropped |
+| Running | Waiting | Live | Dropped |
 |:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**4**</sub> | <sub>**1018**</sub> | <sub>**28**</sub> |
+| <sub>**6**</sub> | <sub>**1**</sub> | <sub>**1018**</sub> | <sub>**28**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
+
+## Releases in flight (2)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+```mermaid
+%%{init: {'theme': 'base', 'themeVariables': {'doneTaskBkgColor': '#DCEFE4', 'doneTaskBorderColor': '#17784A', 'activeTaskBkgColor': '#FBEBC8', 'activeTaskBorderColor': '#B26A00', 'taskBkgColor': '#DDE6FA', 'taskBorderColor': '#2D46C8', 'taskTextColor': '#141A23', 'taskTextDarkColor': '#141A23', 'taskTextOutsideColor': '#141A23', 'taskTextLightColor': '#141A23', 'todayLineColor': '#C0352B', 'gridColor': '#D5DAE1', 'sectionBkgColor': '#3D63DD', 'altSectionBkgColor': '#9A6BE8', 'sectionBkgColor2': '#3D63DD', 'fontSize': '12px'}, 'gantt': {'barHeight': 18, 'fontSize': 12, 'sectionFontSize': 12}}}%%
+gantt
+  dateFormat YYYY-MM-DDTHH:mm
+  axisFormat %H:%M
+  section RELEASE-248
+  R248 agents :r248p0, 2026-12-10T00:20, 2026-12-10T01:20
+  R248 join :r248p1, 2026-12-10T01:20, 2026-12-10T01:35
+  R248 ci :r248p2, 2026-12-10T01:35, 2026-12-10T01:55
+  R248 merge :r248p3, 2026-12-10T01:55, 2026-12-10T02:05
+  R248 Live :milestone, r248m, 2026-12-10T02:05, 0m
+  section RELEASE-249
+  R249 agents :r249p0, 2026-12-10T00:20, 2026-12-10T01:10
+  R249 join :r249p1, 2026-12-10T01:10, 2026-12-10T01:20
+  R249 ci :r249p2, 2026-12-10T01:20, 2026-12-10T01:40
+  R249 merge :r249p3, 2026-12-10T01:40, 2026-12-10T01:50
+  R249 Live :milestone, r249m, 2026-12-10T01:50, 0m
+```
+
+### RELEASE-248 — RELEASE: one progress writer, fold retry, test watcher leak
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~02:05**</sub> | <sub>own run (not opened yet)</sub> | <sub>3 agents ~60 min, join 15, CI 20, merge+fold 10</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Agents</sub> | <sub>00:20</sub> | <sub>01:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>01:20</sub> | <sub>01:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>01:35</sub> | <sub>01:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>01:55</sub> | <sub>02:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+
+| Task | Status | Work | Expected | PR / CI |
+|:--|:--|:--|:--|:--|
+| <sub>`DL530`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Test watchers leak: stray delivery_wake/watch daemons</sub> | <sub>10 Dec ~01:20</sub> | <sub>—</sub> |
+| <sub>`DL531`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Retry a pending release fold</sub> | <sub>10 Dec ~01:20</sub> | <sub>—</sub> |
+| <sub>`DS358`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>One Full Progress writer: module and watcher fight</sub> | <sub>10 Dec ~01:20</sub> | <sub>—</sub> |
+
+</details>
+
+### RELEASE-249 — RELEASE: shard check peer findings (D450 1.35)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~01:50**</sub> | <sub>own run (not opened yet)</sub> | <sub>1 agent ~50 min, CI 20</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Agents</sub> | <sub>00:20</sub> | <sub>01:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>01:10</sub> | <sub>01:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>01:20</sub> | <sub>01:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>01:40</sub> | <sub>01:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+
+| Task | Status | Work | Expected | PR / CI |
+|:--|:--|:--|:--|:--|
+| <sub>`DL532`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Shard check: peer findings (names, exclusions, artifact clash)</sub> | <sub>10 Dec ~01:10</sub> | <sub>—</sub> |
+
+</details>
+
+</details>
 
 ## Waiting and on hold (1)
 
@@ -15,20 +87,6 @@
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`DS346`</sub> | <sub>Study: design-system parts proposed by a project</sub> | <sub>16 Dec ~10:00</sub> | <sub>weekly check whether the proposing project built its parts (owner, 09 Dec)</sub> |
-
-</details>
-
-## To do (4)
-
-<details>
-<summary><sub>Show / hide</sub></summary>
-
-| Task | Work | Expected | Waiting on |
-|:--|:--|:--|:--|
-| <sub>`DL530`</sub> | <sub>Test watchers leak: stray delivery_wake/watch daemons</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`DL531`</sub> | <sub>Retry a pending release fold</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`DL532`</sub> | <sub>Shard check: peer findings (names, exclusions, artifact clash)</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`DS358`</sub> | <sub>One Full Progress writer: module and watcher fight</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
 
@@ -122,14 +180,14 @@
 
 </details>
 
-## All tasks by feature (1051)
+## All tasks by feature (1053)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>3</sub> | <sub>0</sub> | <sub>513</sub> | <sub>532</sub> | <sub>99%</sub> |
+| <sub>delivery-speed</sub> | <sub>5</sub> | <sub>0</sub> | <sub>513</sub> | <sub>534</sub> | <sub>99%</sub> |
 | <sub>project</sub> | <sub>2</sub> | <sub>0</sub> | <sub>344</sub> | <sub>356</sub> | <sub>99%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
