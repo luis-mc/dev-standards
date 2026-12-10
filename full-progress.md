@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · updated 10 Dec 2026, 16:29 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 10 Dec 2026, 16:36 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Running | Waiting | Live | Dropped |
 |:-:|:-:|:-:|:-:|
@@ -19,8 +19,8 @@ gantt
   axisFormat %H:%M
   section RELEASE-253
   R253 agents :done, r253p0, 2026-12-10T16:08, 2026-12-10T16:25
-  R253 join :active, r253p1, 2026-12-10T16:25, 2026-12-10T16:35
-  R253 ci :r253p2, 2026-12-10T16:35, 2026-12-10T16:50
+  R253 join :done, r253p1, 2026-12-10T16:25, 2026-12-10T16:35
+  R253 ci :active, r253p2, 2026-12-10T16:35, 2026-12-10T16:50
   R253 merge :r253p3, 2026-12-10T16:50, 2026-12-10T17:00
   R253 Live :milestone, r253m, 2026-12-10T17:00, 0m
 ```
@@ -37,8 +37,8 @@ gantt
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
 | <sub>Agents</sub> | <sub>16:08</sub> | <sub>16:25</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>16:25</sub> | <sub>16:35</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>16:35</sub> | <sub>16:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>16:25</sub> | <sub>16:35</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>16:35</sub> | <sub>16:50</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>16:50</sub> | <sub>17:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
