@@ -1,9 +1,9 @@
 # Full Progress
-**dev-standards** · updated 10 Dec 2026, 15:13 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 10 Dec 2026, 15:29 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
-| Running | Waiting | Live | Dropped |
-|:-:|:-:|:-:|:-:|
-| <sub>**7**</sub> | <sub>**1**</sub> | <sub>**1026**</sub> | <sub>**28**</sub> |
+| Running | Waiting | Built | Live | Dropped |
+|:-:|:-:|:-:|:-:|:-:|
+| <sub>**5**</sub> | <sub>**1**</sub> | <sub>**2**</sub> | <sub>**1026**</sub> | <sub>**28**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -18,8 +18,8 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-251
-  R251 agents :active, r251p0, 2026-12-10T15:07, 2026-12-10T15:25
-  R251 join :r251p1, 2026-12-10T15:25, 2026-12-10T15:35
+  R251 agents :done, r251p0, 2026-12-10T15:07, 2026-12-10T15:25
+  R251 join :active, r251p1, 2026-12-10T15:25, 2026-12-10T15:35
   R251 ci :r251p2, 2026-12-10T15:35, 2026-12-10T15:45
   R251 merge :r251p3, 2026-12-10T15:45, 2026-12-10T15:55
   R251 Live :milestone, r251m, 2026-12-10T15:55, 0m
@@ -41,16 +41,16 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>15:07</sub> | <sub>15:25</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>15:25</sub> | <sub>15:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>15:07</sub> | <sub>15:25</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>15:25</sub> | <sub>15:35</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>15:35</sub> | <sub>15:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>15:45</sub> | <sub>15:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`DL538`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Installer: reviewable merge for project-edited files with no install record</sub> | <sub>10 Dec ~15:25</sub> | <sub>—</sub> |
 | <sub>`DL539`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Gate TS steps follow the repo's task runner</sub> | <sub>10 Dec ~15:25</sub> | <sub>—</sub> |
 | <sub>`DL540`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Shipped files pass the pre-commit secret pattern scan</sub> | <sub>10 Dec ~15:25</sub> | <sub>—</sub> |
+| <sub>`DL538`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Installer: reviewable merge for project-edited files with no install record</sub> | <sub>10 Dec</sub> | <sub>—</sub> |
 
 </details>
 
@@ -71,8 +71,8 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`DL541`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Watcher refreshes CI and the progress page with no model</sub> | <sub>10 Dec ~15:35</sub> | <sub>—</sub> |
 | <sub>`DS360`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Full Progress: fresh or stale-marked CI, no Expected on hold, CI per release</sub> | <sub>10 Dec ~15:30</sub> | <sub>—</sub> |
+| <sub>`DL541`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Watcher refreshes CI and the progress page with no model</sub> | <sub>10 Dec</sub> | <sub>—</sub> |
 
 </details>
 
@@ -192,7 +192,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>5</sub> | <sub>0</sub> | <sub>520</sub> | <sub>541</sub> | <sub>99%</sub> |
+| <sub>delivery-speed</sub> | <sub>3</sub> | <sub>2</sub> | <sub>520</sub> | <sub>541</sub> | <sub>99%</sub> |
 | <sub>project</sub> | <sub>3</sub> | <sub>0</sub> | <sub>345</sub> | <sub>358</sub> | <sub>99%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
