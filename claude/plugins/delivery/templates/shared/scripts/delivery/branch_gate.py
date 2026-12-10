@@ -159,7 +159,9 @@ def test_cost_checks(root, run=subprocess.run, base_ref=None):
     lint = here / "test_cost_lint.py"
     if lint.is_file():
         try:
-            p = run([sys.executable, str(lint), "--root", str(root)], capture_output=True, timeout=120)
+            # DL545: --base lets the lint take baseline cover from the lines this branch changed
+            p = run([sys.executable, str(lint), "--root", str(root)] + (["--base", str(base_ref)] if base_ref else []),
+                    capture_output=True, timeout=120)
             lint_lines = [l for l in decode_log_bytes(p.stdout or b"").splitlines() if l.strip()]
             failed = p.returncode != 0
         except (OSError, subprocess.TimeoutExpired) as exc:
@@ -379,7 +381,7 @@ def main(argv: list[str] | None = None) -> int:
         tc_lines, tc_failed, tc_budget = test_cost_checks(root, base_ref=ctx.base_ref)
     if tc_failed:
         entries.append({"name": "test-cost-lint", "outcome": "fail", "seconds": 0.0, "command": "test_cost_lint.py",
-                        "reason": "%d test cost finding(s); fix them or add `test-cost: allow <reason>`"
+                        "reason": "%d new test cost finding(s); fix them or add `test-cost: allow <reason>`"
                                   % sum(1 for l in tc_lines if not l.startswith("NOTE")), "exit_code": 1})
 
     ok = dc.overall_pass(entries, timed_out)

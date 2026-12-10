@@ -106,6 +106,13 @@ Secret scan config (DL186). The CI secret-scan step runs `gitleaks git --config 
 writes `.gitleaks.toml` (from `templates/shared/.gitleaks.toml`, the only copy; tech-stack-setup carries none) when the
 project has none. The project owns it after that: `install` keeps a different one and `update` lists it as "differs".
 
+Test cost baseline (DL545). When the run installs or updates `scripts/delivery/test_cost_lint.py` (not with
+--dry-run) and the project has no `scripts/delivery/test-cost-baseline.json`, it runs the lint once and writes every
+finding the project already has as a dated baseline (date, plugin version, file + rule + fingerprint of the line
+text). This first write is the only one that adds entries. When the file exists, `update` drops the entries that no
+longer match. The run prints one line: "test-cost baseline: N existing findings recorded in <file>; strict applies
+to new code". Strict stays the default: the lint fails on any finding the baseline does not cover.
+
 Exit 0 done, 1 a bad track, 2 a missing template folder or a bad ci-install.json, 3 a managed script imports a sibling module that is
 not in the project (the files were still written). Untracked files do not change the exit code.
 Standard library only.
@@ -273,6 +280,46 @@ def save_state(items: list, root: str, old: dict, track="") -> None:
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps({"plugin_version": plugin_version(), "track": track, "files": dict(sorted(files.items()))}, indent=2) + "\n")
+
+
+TC_LINT = "scripts/delivery/test_cost_lint.py"
+TC_BASELINE = "scripts/delivery/test-cost-baseline.json"
+
+
+def _lint_module():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("delivery_test_cost_lint", template_path("shared", TC_LINT))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_cost_baseline(items: list, root: str, action: str, dry_run: bool) -> str:
+    """DL545: write the dated baseline of the findings the project already has, once; on update drop the entries
+    that no longer match. Returns the report line, or "" when the run does not bring in the lint."""
+    if not any(rel == TC_LINT and a not in (SKIPPED, NOPKG) for rel, _s, a in items):
+        return ""
+    if not os.path.isfile(template_path("shared", TC_LINT)):
+        return ""
+    try:
+        lint = _lint_module()
+        from pathlib import Path
+        proot = Path(root)
+        if os.path.isfile(os.path.join(root, TC_BASELINE.replace("/", os.sep))):
+            if dry_run or action != "update":
+                data = lint.load_baseline(proot)
+                n = len(data["findings"]) if data else 0
+                return "test-cost baseline: %d existing finding(s) in %s (kept); strict applies to new code" % (n, TC_BASELINE)
+            kept, dropped = lint.prune_baseline(proot) or (0, 0)
+            return ("test-cost baseline: %d existing finding(s) in %s%s; strict applies to new code"
+                    % (kept, TC_BASELINE, "; %d fixed entr%s removed" % (dropped, "y" if dropped == 1 else "ies") if dropped else ""))
+        entries = lint.baseline_entries(proot)
+        if dry_run:
+            return "test-cost baseline: would record %d existing finding(s) in %s" % (len(entries), TC_BASELINE)
+        lint.write_baseline(proot, entries, plugin_version())
+    except Exception as exc:  # noqa: BLE001 - the baseline never stops an install
+        return "test-cost baseline: not written (%s: %s); strict applies to every finding" % (type(exc).__name__, exc)
+    return "test-cost baseline: %d existing finding(s) recorded in %s; strict applies to new code" % (len(entries), TC_BASELINE)
 
 
 def base_path(root: str, rel: str) -> str:
@@ -1774,6 +1821,7 @@ def main(argv=None) -> int:
     if not args.dry_run:
         save_state(items, root, old_state, track_value(tracks))
         record_bases(items, root)
+    tc_line = test_cost_baseline(items, root, args.action, args.dry_run)
     if not args.dry_run:
         ensure_tzdata(root)
     for rel, _src, action in items:
@@ -1804,6 +1852,8 @@ def main(argv=None) -> int:
         if key in tally:
             tally[key] += 1
     print("summary: %s" % ", ".join("%d %s" % (tally[k], k) for k in order))
+    if tc_line:
+        print(tc_line)
     for rel, _s, a in items:
         if a == CONFLICT:
             print("conflict %s: %d conflict(s); resolve %s.new, then copy it over %s and rerun update"
