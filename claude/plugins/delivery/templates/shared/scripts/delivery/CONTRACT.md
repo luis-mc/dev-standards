@@ -34,7 +34,7 @@ hook, language guard tests). tech-stack-setup and claude-setup carry no CI or de
 | `scripts/delivery/ci_skip_check.py` | same | ci |
 | `scripts/delivery/same_tree_pass.py` | same (DL453: first step of `decide`; imports `ci_skip_check.py`) | ci |
 | `scripts/delivery/reach_check.py` | same | ci |
-| `scripts/delivery/test_cost_lint.py` | same (DL494: lints test files for cross-product loops, time waits and missing time limits; warn only unless `--strict`; no model) | ci |
+| `scripts/delivery/test_cost_lint.py` | same (DL494: lints test files for cross-product loops, time waits and missing time limits; warn only unless `--strict`; no model. DL545: findings listed in `scripts/delivery/test-cost-baseline.json`, which the installer writes once, do not fail until their line changes) | ci |
 | `scripts/delivery/cleanup.py` | same | cleanup |
 | `scripts/delivery/artifact_prune.py` | same | ci |
 | `scripts/delivery/shard_balance.py` | same (balanced test shards from a timings file; `update` refreshes it from a runner's JSON report; DS9) | ci |
