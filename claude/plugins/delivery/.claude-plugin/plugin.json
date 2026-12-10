@@ -1,7 +1,7 @@
 {
   "name": "luismc-delivery",
   "description": "Enforce delivery rules in a repository that opts in with a .delivery/ folder: hooks and a watcher keep a ledger of trains, CI, agents and owner questions, to DELIVERYSPEC.",
-  "version": "1.93.0",
+  "version": "1.94.0",
   "author": {
     "name": "Luis Carvalho",
     "url": "https://github.com/luis-mc"
