@@ -15,7 +15,7 @@ Read this when you add or change tests, or when CI test time grows. The goal: ru
 - A cache key carries the lockfile hash, a family name and a time bucket (week or month). A key frozen by the lockfile never refreshes. Log a `::warning::` when a restore falls back, so a silent fallback is counted.
 - An expensive fixture becomes a once-per-process template that each test copies. Count the helper calls before and after.
 - A duplicate step or test is deleted only after its trigger paths are mapped to the full copy that stays. List the removed test and its twin in the PR.
-- When CI time grows, read the per-job times and the shard max/mean ratio first. A ratio above 1.25 means the shard weights are stale.
+- When CI time grows, read the per-job times and the shard max/mean ratio first. A ratio above 1.35 (`ci_report.shard_ratio_max`) means the shard weights are stale; balanced shards still put about 16% of runs above 1.25. Name sharded jobs `<name> K/N`, or list them in `ci_report.sharded_jobs`, or the ratio is not checked. A run with a failed or cancelled shard, or a rerun narrowed to failed tests, is skipped.
 
 ## B. Cheaper tests
 

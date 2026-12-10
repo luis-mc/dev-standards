@@ -28,8 +28,10 @@ the reports the shards upload, then commit the file.
 
 Check (DL514): `check` reads the timing report `ci_run_times.py` writes (`ci-run-times.json`, key `shards`), prints
 max/mean per sharded job and exits 1 when any ratio is above the threshold (strict on every run, D449). The threshold
-is `--threshold`, else `ci_report.shard_ratio_max` of `.delivery/config.json`, else 1.25. A report with no sharded
-job passes. Then refresh the weights with `update`.
+is `--threshold`, else `ci_report.shard_ratio_max` of `.delivery/config.json`, else 1.35 (D450). A run whose report says
+`shardSkipped` (a failed or cancelled shard, a rerun, a narrowed dispatch) prints "skipped: <reason>" and passes. A report
+with no sharded job passes, but warns when sharded jobs are configured (`ci_report.sharded_jobs`) or detected
+(`shardUnparsed`) and none was parsed. Then refresh the weights with `update`.
 
 Exit: 0 ok; 1 `check` found an unbalanced job; 2 usage error or an unreadable report/timings file; 3 `--glob` matched nothing and no
 file was given.
@@ -47,7 +49,7 @@ import sys
 from pathlib import Path
 
 DEFAULT_TIMINGS = "scripts/delivery/ci-timings.json"
-DEFAULT_RATIO_MAX = 1.25
+DEFAULT_RATIO_MAX = 1.35
 EXIT_UNBALANCED = 1
 EXIT_USAGE = 2
 EXIT_NO_FILES = 3
@@ -220,17 +222,31 @@ def cmd_check(args: argparse.Namespace) -> int:
             cfg = Path(args.config)
             conf = json.loads(cfg.read_text(encoding="utf-8")) if cfg.exists() else {}
             limit = float((conf.get("ci_report") or {}).get("shard_ratio_max", DEFAULT_RATIO_MAX))
-        shards = json.loads(Path(args.report).read_text(encoding="utf-8")).get("shards") or {}
+        rep = json.loads(Path(args.report).read_text(encoding="utf-8"))
+        shards = rep.get("shards") or {}
+        cfg = Path(args.config)
+        conf = json.loads(cfg.read_text(encoding="utf-8")) if cfg.exists() else {}
+        configured = bool((conf.get("ci_report") or {}).get("sharded_jobs")) or bool(rep.get("shardedJobsConfigured"))
     except (OSError, ValueError, AttributeError) as e:
         print(f"shard_balance: {e}", file=sys.stderr)
         return EXIT_USAGE
+    if rep.get("shardSkipped"):
+        print(f"shard_balance: skipped: {rep['shardSkipped']}")
+        return 0
     bad = 0
     for name, v in sorted(shards.items()):
         over = v["ratio"] > limit
         bad += over
         print(f"shard_balance: {name}: max/mean {v['ratio']:.2f} (limit {limit:g}) {'FAIL' if over else 'ok'}")
     if not shards:
-        print("shard_balance: no sharded job in the report")
+        unparsed = rep.get("shardUnparsed") or {}
+        if configured or unparsed:
+            what = ("sharded jobs are configured (ci_report.sharded_jobs)" if configured
+                    else "jobs look sharded (%s) but have no K/N in the name" % ", ".join(sorted(unparsed)))
+            print(f"shard_balance: WARNING {what}, yet no shard was parsed, so nothing was checked. "
+                  "Name the jobs `<name> K/N` or list them in ci_report.sharded_jobs.")
+        else:
+            print("shard_balance: no sharded job in the report")
     return EXIT_UNBALANCED if bad else 0
 
 

@@ -678,9 +678,10 @@
     },
     "ci_report": {
       "type": "object",
-      "description": "CI report settings (DL514). shard_ratio_max: `shard_balance.py check` fails when a sharded job's slowest shard over its mean is above this.",
+      "description": "CI report settings (DL514). shard_ratio_max: `shard_balance.py check` fails when a sharded job's slowest shard over its mean is above this (default 1.35, D450; balanced shards put 16% of runs above 1.25). sharded_jobs: globs of job names that are sharded without a K/N suffix (e.g. `e2e shard *`, `Go tests (race) *`); they are grouped for the ratio.",
       "properties": {
-        "shard_ratio_max": {"type": "number", "minimum": 1, "default": 1.25}
+        "shard_ratio_max": {"type": "number", "minimum": 1, "default": 1.35},
+        "sharded_jobs": {"type": "array", "items": {"type": "string"}, "default": []}
       }
     },
     "ci_watch": {

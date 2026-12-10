@@ -94,19 +94,20 @@ class Check(unittest.TestCase):
             return p.returncode, p.stdout
 
     def test_default_threshold_is_strict(self):
-        self.assertEqual(self.check({"e2e": {"ratio": 1.25}})[0], 0)
-        rc, out = self.check({"e2e": {"ratio": 1.26}})
+        self.assertEqual(self.check({"e2e": {"ratio": 1.35}})[0], 0)
+        rc, out = self.check({"e2e": {"ratio": 1.36}})
         self.assertEqual(rc, 1)
         self.assertIn("FAIL", out)
 
     def test_threshold_from_config_and_flag_and_empty_report(self):
         self.assertEqual(self.check({"e2e": {"ratio": 1.4}}, config={"ci_report": {"shard_ratio_max": 1.5}})[0], 0)
         self.assertEqual(self.check({"e2e": {"ratio": 1.4}}, "--threshold", "1.3")[0], 1)
+        self.assertEqual(self.check({"e2e": {"ratio": 1.3}})[0], 0)  # D450: 1.25 < 1.3 <= 1.35
         self.assertEqual(self.check({})[0], 0)
 
     def test_schema_declares_default(self):
         key = SCHEMA["properties"]["ci_report"]["properties"]["shard_ratio_max"]
-        self.assertEqual(key["default"], 1.25)
+        self.assertEqual(key["default"], 1.35)
 
 
 if __name__ == "__main__":
