@@ -28,7 +28,8 @@ class NoWindowTests(unittest.TestCase):
         self.assertEqual(bool(W.NO_WINDOW), W.os.name == "nt")
 
     def test_hook_starts_the_watcher_on_a_hidden_console(self):
-        with mock.patch.object(SS.os, "name", "nt"), mock.patch("subprocess.Popen") as popen:
+        with mock.patch.object(SS.os, "name", "nt"), \
+                mock.patch.dict(SS.os.environ, {"DELIVERY_NO_SPAWN": "0"}), mock.patch("subprocess.Popen") as popen:
             self.assertTrue(SS.spawn_watcher("."))
         flags = popen.call_args.kwargs["creationflags"]
         self.assertTrue(flags & 0x08000000)
