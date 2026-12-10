@@ -4,7 +4,7 @@ title: Delivery speed
 apps: [luismc-delivery, luismc-project-setup]
 topics: [delivery, ci]
 status: live
-version: 0.23.1
+version: 0.23.2
 owner: agents
 type: explanation
 code:
@@ -237,6 +237,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.23.2 | 2026-12-10 | RELEASE-251 | same_tree_pass.py prints its lines as 'same-tree check:' so the pre-commit secret pattern scan passes (delivery R5.341); the skip decision is unchanged. | DL540 |
 | 0.23.1 | 2026-12-10 | RELEASE-248 | Tests no longer leave a delivery_wake writer or delivery_watch process on a temp root. The test helper sets DELIVERY_NO_SPAWN, and a last-running guard test fails when one is left. | DL530 |
 | 0.23.0 | 2026-12-10 | RELEASE-249 | R5.36 default 1.35 (D450); R5.38 to R5.41: shard check no longer passes blind (ci_report.sharded_jobs, unparsed warning, doctor shard-names), skipped runs, run-times-shape doctor warning. | DL532 |
 | 0.22.1 | 2026-12-09 | RELEASE-245 | The CI scope scripts write their outputs through ci_output.py (delivery R5.302); no behaviour change. | DL522 |
@@ -256,6 +257,5 @@ Written by the release fold. Do not edit by hand.
 | 0.19.1 | 2026-11-26 | RELEASE-202 | change_notes.py fold takes --release and --all (R5.84); no change to the speed rules. | DS274 |
 | 0.19.0 | 2026-11-26 | RELEASE-199 | R5.29: the release check needs a lane for each affected target and a default-branch pass record for the others (DL-125). | DS269 |
 | 0.18.0 | 2026-11-26 | RELEASE-196 | ci_watch.py prints one line after a green run whose PR head is behind its base, since CI did not test the merge result (delivery R5.77).<br>gate.json local_gate smoke: the local gate runs only the touched suites and CI is the one full run (delivery R5.80). | DS259, DS264 |
-| 0.17.0 | 2026-11-26 | RELEASE-195 | Changed areas job and the pull-request path-filter check (DL-116).<br>Base image reuse by input key (DL-117).<br>Pass records as lane results and copy-to-main (DL-118, DL-112). | DS261, DS262, DS263 |
 
 Older rows are in [history.md](history.md).

@@ -4,7 +4,7 @@ title: Install, update and remove
 apps: [luismc-docs, luismc-delivery]
 topics: [delivery, docs, testing]
 status: live
-version: 0.5.1
+version: 0.5.2
 owner: agents
 type: explanation
 code:
@@ -121,6 +121,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.5.2 | 2026-12-10 | RELEASE-251 | The Rust lifecycle template's self-test flag is selftest_ok (was a name ending in _pass), so the pre-commit secret pattern scan passes (delivery R5.341); behaviour is unchanged. | DL540 |
 | 0.5.1 | 2026-11-29 | RELEASE-217 | R1.3, R1.4 and R1.6 cite DL-LC2, DL-LC3, DL-109, DL-110, DL-112, DL-113, DL-125 and DL-96 instead of restating them (D359). | DS337 |
 | 0.5.0 | 2026-11-29 | RELEASE-216 | O-1 is decided (D370): R1.7 says the uninstaller writes one line to the OS log after a remove, with product, version, result and time. No test yet. | DS335 |
 | 0.4.1 | 2026-11-29 | RELEASE-213 | R1.3, R1.4 and R1.6 cite delivery-speed R5.27, R5.29 and R5.30 instead of restating them. | DS324 |
