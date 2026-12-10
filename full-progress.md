@@ -1,22 +1,11 @@
 # Full Progress
-**dev-standards** · updated 10 Dec 2026, 00:09 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 10 Dec 2026, 00:10 UTC · generated from `docs/project/registry.json` by luismc-docs 2.45.0
 
-| Needs you | Waiting | To do | Live | Dropped |
-|:-:|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**1**</sub> | <sub>**4**</sub> | <sub>**1017**</sub> | <sub>**28**</sub> |
+| Waiting | To do | Live | Dropped |
+|:-:|:-:|:-:|:-:|
+| <sub>**1**</sub> | <sub>**4**</sub> | <sub>**1018**</sub> | <sub>**28**</sub> |
 
-![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `DS355` Watch delivery events for this session
-
-## Needs you (1)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Task | Work | Expected | Waiting on |
-|:--|:--|:--|:--|
-| <sub>`DS355`</sub> | <sub>Watch delivery events for this session</sub> | <sub>09 Dec ~18:00</sub> | <sub>runs until the session ends</sub> |
-
-</details>
+![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
 ## Waiting and on hold (1)
 
@@ -43,13 +32,14 @@
 
 </details>
 
-## Shipped in the last 48 hours (79)
+## Shipped in the last 48 hours (80)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`DS355`</sub> | <sub>Watch delivery events for this session</sub> | <sub>—</sub> | <sub>10 Dec 00:09</sub> |
 | <sub>`DS354`</sub> | <sub>Full Progress md and html: one clock, one bucket set, same counters</sub> | <sub>DS356</sub> | <sub>09 Dec 18:25</sub> |
 | <sub>`DS356`</sub> | <sub>RELEASE: Full Progress md and html agree</sub> | <sub>RELEASE-247</sub> | <sub>09 Dec 18:25</sub> |
 | <sub>`DS357`</sub> | <sub>Clear the deleted Full Progress URL from the manifest</sub> | <sub>DS356</sub> | <sub>09 Dec 18:25</sub> |
@@ -140,7 +130,7 @@
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>delivery-speed</sub> | <sub>3</sub> | <sub>0</sub> | <sub>513</sub> | <sub>532</sub> | <sub>99%</sub> |
-| <sub>project</sub> | <sub>3</sub> | <sub>0</sub> | <sub>343</sub> | <sub>356</sub> | <sub>99%</sub> |
+| <sub>project</sub> | <sub>2</sub> | <sub>0</sub> | <sub>344</sub> | <sub>356</sub> | <sub>99%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
 | <sub>delivery-plugin-review</sub> | <sub>0</sub> | <sub>0</sub> | <sub>16</sub> | <sub>17</sub> | <sub>100%</sub> |
