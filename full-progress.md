@@ -1,11 +1,51 @@
 # Full Progress
-**dev-standards** · updated 10 Dec 2026, 09:17 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 10 Dec 2026, 14:52 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
-| Waiting | Live | Dropped |
-|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**1024**</sub> | <sub>**28**</sub> |
+| Running | Waiting | Live | Dropped |
+|:-:|:-:|:-:|:-:|
+| <sub>**2**</sub> | <sub>**1**</sub> | <sub>**1024**</sub> | <sub>**28**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
+
+## Releases in flight (1)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+```mermaid
+%%{init: {'theme': 'base', 'themeVariables': {'doneTaskBkgColor': '#DCEFE4', 'doneTaskBorderColor': '#17784A', 'activeTaskBkgColor': '#FBEBC8', 'activeTaskBorderColor': '#B26A00', 'taskBkgColor': '#DDE6FA', 'taskBorderColor': '#2D46C8', 'taskTextColor': '#141A23', 'taskTextDarkColor': '#141A23', 'taskTextOutsideColor': '#141A23', 'taskTextLightColor': '#141A23', 'todayLineColor': '#C0352B', 'gridColor': '#D5DAE1', 'sectionBkgColor': '#3D63DD', 'altSectionBkgColor': '#9A6BE8', 'sectionBkgColor2': '#3D63DD', 'fontSize': '12px'}, 'gantt': {'barHeight': 18, 'fontSize': 12, 'sectionFontSize': 12}}}%%
+gantt
+  dateFormat YYYY-MM-DDTHH:mm
+  axisFormat %H:%M
+  section RELEASE-250
+  R250 agents :active, r250p0, 2026-12-10T14:52, 2026-12-10T15:25
+  R250 ci :r250p1, 2026-12-10T15:25, 2026-12-10T15:35
+  R250 merge :r250p2, 2026-12-10T15:35, 2026-12-10T15:45
+  R250 Live :milestone, r250m, 2026-12-10T15:45, 0m
+```
+
+### RELEASE-250 — RELEASE: waiting on another project
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~15:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>my own change ~30 min, CI ~10 min, merge and fold ~10 min</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Agents</sub> | <sub>14:52</sub> | <sub>15:25</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>15:25</sub> | <sub>15:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>15:35</sub> | <sub>15:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+
+| Task | Status | Work | Expected | PR / CI |
+|:--|:--|:--|:--|:--|
+| <sub>`DL536`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Waiting on another project: waits_on project; status line honours it</sub> | <sub>10 Dec ~15:25</sub> | <sub>—</sub> |
+
+</details>
+
+</details>
 
 ## Waiting and on hold (1)
 
@@ -112,14 +152,14 @@
 
 </details>
 
-## All tasks by feature (1053)
+## All tasks by feature (1055)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>0</sub> | <sub>0</sub> | <sub>518</sub> | <sub>534</sub> | <sub>100%</sub> |
+| <sub>delivery-speed</sub> | <sub>2</sub> | <sub>0</sub> | <sub>518</sub> | <sub>536</sub> | <sub>99%</sub> |
 | <sub>project</sub> | <sub>1</sub> | <sub>0</sub> | <sub>345</sub> | <sub>356</sub> | <sub>99%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
