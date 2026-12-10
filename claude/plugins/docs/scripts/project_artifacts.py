@@ -4106,6 +4106,10 @@ def cmd_progress_branch(args):
         emit(args, {'state': 'deferred', 'version': '', 'pushed': False, 'clone_dir': cfg['clone_dir']},
              ['progress-branch deferred: a live delivery_watch writes the progress branch'])
         return 0
+    # R5.75 (DS360): this path never asked the host for CI, so a page written hours later showed the runs of its last
+    # `render`. Ask again when a stored snapshot is stale or has an unfinished run older than REFRESH_AFTER_S.
+    if CL is not None and CL.due(rec.tasks(), rec.now().iso):
+        refresh_ci_runs(ctx)
     try:
         render_changed(ctx)
     except Fail as fl:
@@ -4116,6 +4120,12 @@ def cmd_progress_branch(args):
     if not page.is_file():
         raise Fail(1, 'the Full Progress page is not rendered yet; run render')
     html = page.read_text(encoding='utf-8')
+    now = rec.now()
+    if CL is not None and CL.any_stale(rec.tasks(), now.iso):
+        try:     # R5.71: the branch copy is drawn at the write time, so its stale marks agree with the md page
+            html = render_one(rec, fp.get('key', 'full-progress'), now.text, now.iso)
+        except Fail as fl:
+            warn('progress-branch kept the rendered page (%s)' % fl.msg)
     try:     # DS354: the same open decisions the HTML counters count
         fp_content = rec.render_contents().get(fp.get('key', 'full-progress')) or {}
         decs = R.open_decisions(fp_content.get('decisions') or [])

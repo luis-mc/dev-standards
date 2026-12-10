@@ -1466,6 +1466,42 @@ double-click.
   the Item. No column is added; the Full Progress fonts and widths are
   unchanged. Verified by `claude/plugins/docs/tests/test_ds295_live_ci.py`.
 
+- **R5.71** — A stale CI snapshot is marked (DS360). A run list's snapshot is stale
+  when its `fetched_at` is more than `ci_live.STALE_AFTER_S` (600 seconds) older
+  than the render time (the page stamp; the write time on the progress branch).
+  Both pages then read `CI stale: as of HH:MM UTC, N h old` (or `N min old`) in
+  place of `CI as of HH:MM UTC`, from the one function `ci_live.snapshot_note`.
+  The HTML note gets the class `ci-live-stale`; a task cell in the Markdown page
+  adds the same words after its CI summary. The age is not data: the progress
+  branch version strips it. Verified by
+  `claude/plugins/docs/tests/test_ds360_ci_snapshot.py`.
+- **R5.72** — The time of a queued or running run ends at the fetch, never at the
+  render (DS360). A fresh snapshot shows `elapsed` from the run's start to
+  `fetched_at`. A stale snapshot shows `running at HH:MM UTC` (or `queued at`),
+  the fetch time, and the HTML chip adds `started HH:MM UTC`. Both pages take the
+  text from `ci_live.run_time`. Verified by
+  `claude/plugins/docs/tests/test_ds360_ci_snapshot.py`.
+- **R5.73** — An On hold release or task shows `on hold` in place of an Expected
+  time (DS360): the Markdown `Expected live` and `Expected` cells, the HTML
+  Expected cell and At a glance line, the release group heading
+  (`RELEASE-n · on hold`), the What is happening line (`On hold.`), and the
+  release figure's label and Live ETA. The record keeps its `expected`; `check`
+  accepts `on hold` on an On hold row (R6.6, INV-1). Verified by
+  `claude/plugins/docs/tests/test_ds360_ci_snapshot.py`.
+- **R5.74** — A release's CI runs name the release (DS360). In the Markdown page
+  the line `**RELEASE-n CI as of HH:MM UTC** · <summary>` sits above the release's
+  CI table, and both sit inside that release's own Show / hide block. In the HTML
+  page a release's run list note reads `RELEASE-n CI as of HH:MM UTC`. Verified by
+  `claude/plugins/docs/tests/test_ds360_ci_snapshot.py`.
+- **R5.75** — `progress-branch` refreshes CI when it is due (DS360). Before DS360
+  only `render` and `pending --refresh` asked the host, so the progress branch
+  kept the snapshot of the last `render`. `progress-branch` now runs the R5.68
+  fetch first when an open task holds a stale snapshot, or one with a queued or
+  running run older than `ci_live.REFRESH_AFTER_S` (120 seconds). A failed fetch
+  changes nothing. When a snapshot is still stale, the branch's HTML copy is drawn
+  at the write time so its marks agree with the Markdown page. Verified by
+  `claude/plugins/docs/tests/test_ds360_ci_snapshot.py`.
+
 The `gh` calls in R5.68 are facts about GitHub. A CI service other than GitHub Actions meets the same rule through its own adapter.
 
 ---
