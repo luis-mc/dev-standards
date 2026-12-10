@@ -19,6 +19,9 @@ DL513 adds three figures to the JSON and the summary:
     back (`|| ...`) must print `::warning::delivery-cache: fallback <what>`; the report counts those lines;
   * the max/mean time ratio of every sharded job (job names ending in `K/N`, e.g. `e2e (2/4)`), the figure
     `shard_balance.py check` fails on (DL514).
+DL532: `ci_report.sharded_jobs` (globs) names jobs that are sharded without K/N; jobs that look sharded but match
+nothing are listed under `shardUnparsed`; a run with a failed or cancelled shard, a rerun, or a dispatch narrowed to
+failed tests (env CI_RERUN_FAILED_ONLY) gets `shardSkipped` with the reason.
 DL517: a run with sharded jobs should upload an artifact whose name holds TIMING_ARTIFACT_MARKER; when none did, the
 report prints a `::warning::` line.
 """
@@ -27,6 +30,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import fnmatch
 import re
 import sys
 import urllib.request
@@ -117,12 +121,54 @@ def gate_seconds(jobs: list[dict], needs: dict[str, list[str]], run_start: float
     return out
 
 
-def shard_ratios(times: list[dict]) -> dict[str, dict]:
-    """Group the jobs named `<group> K/N`; ratio = slowest shard over the mean."""
+LOOSE_SHARD = re.compile(r"^(?P<group>.*\S)\s+\(?(?P<k>\d+)\)?$")  # `e2e shard 1`, `Go tests (race) 1`: no K/N
+
+
+def configured_group(name: str, patterns: list[str]) -> str | None:
+    """The first configured pattern (a case-insensitive glob) that matches the job name, else None."""
+    for pat in patterns:
+        if fnmatch.fnmatchcase(name.lower(), pat.lower()):
+            return pat
+    return None
+
+
+def loose_groups(times: list[dict], patterns: list[str] | None = None) -> dict[str, list[str]]:
+    """DL532: jobs that look sharded (`<group> N`, two or more with the same group) but have no K/N and match no
+    configured pattern. The check cannot grade them, so the report names them."""
+    groups: dict[str, list[str]] = {}
+    for t in times:
+        n = t["name"]
+        if SHARD_NAME.match(n) or configured_group(n, patterns or []):
+            continue
+        m = LOOSE_SHARD.match(n)
+        if m:
+            groups.setdefault(m.group("group").strip(), []).append(n)
+    return {g: v for g, v in groups.items() if len(v) > 1}
+
+
+def skip_reason(run: dict, times: list[dict], names: set[str], narrowed: bool = False) -> str | None:
+    """DL532: why this run's shard ratio is not graded. A failed or cancelled shard ends early, so the ratio is
+    noise; a rerun of failed jobs, or a dispatch narrowed to failed tests, runs fewer tests per shard."""
+    if int(run.get("run_attempt") or 1) > 1:
+        return "rerun (attempt %s) runs only some shards" % run.get("run_attempt")
+    if narrowed:
+        return "dispatch rerun narrowed to failed tests"
+    bad = sorted(t["name"] for t in times if t["name"] in names and t.get("conclusion") in ("failure", "cancelled", "timed_out"))
+    if bad:
+        return "shard failed or cancelled (%s)" % ", ".join(bad[:3])
+    return None
+
+
+def shard_ratios(times: list[dict], patterns: list[str] | None = None) -> dict[str, dict]:
+    """Group the jobs named `<group> K/N`, plus any job a configured pattern (`ci_report.sharded_jobs`) matches;
+    ratio = slowest shard over the mean."""
     groups: dict[str, list[int]] = {}
     for t in times:
+        cg = configured_group(t["name"], patterns or [])
         m = SHARD_NAME.match(t["name"])
-        if m:
+        if cg:
+            groups.setdefault(cg, []).append(t["seconds"])
+        elif m:
             groups.setdefault(m.group("group").strip() or "shards", []).append(t["seconds"])
     out = {}
     for g, secs in groups.items():
@@ -134,7 +180,8 @@ def shard_ratios(times: list[dict]) -> dict[str, dict]:
 
 def summarize(run: dict, jobs: list[dict], now: datetime, scope: str = "", target_seconds: int = 900,
               needs: dict[str, list[str]] | None = None, fallback_count: int | None = None,
-              artifact_names: list[str] | None = None) -> dict:
+              artifact_names: list[str] | None = None, sharded_jobs: list[str] | None = None,
+              narrowed: bool = False) -> dict:
     """Wall time runs from the run's start to `now` (this job is the last). Jobs that never ran (skipped, this
     one) are left out. Longest first."""
     times = []
@@ -146,13 +193,18 @@ def summarize(run: dict, jobs: list[dict], now: datetime, scope: str = "", targe
                       "queuedSeconds": seconds(j.get("created_at"), j.get("started_at")) or 0, "seconds": ran})
     times.sort(key=lambda t: (-t["seconds"], t["name"]))
     wall = seconds(run.get("run_started_at") or run.get("created_at"), now.isoformat()) or 0
-    shards = shard_ratios(times)
+    patterns = list(sharded_jobs or [])
+    shards = shard_ratios(times, patterns)
+    shard_names = {t["name"] for t in times if configured_group(t["name"], patterns) or SHARD_NAME.match(t["name"])}
+    unparsed = loose_groups(times, patterns)
     names = artifact_names or []
     found = any(TIMING_ARTIFACT_MARKER in n for n in names)
     return {"event": run.get("event", ""), "headSha": run.get("head_sha", ""), "scope": scope, "wallSeconds": wall,
             "targetSeconds": target_seconds, "overTarget": wall > target_seconds, "jobs": times,
             "gate": gate_seconds(jobs, needs or {}, parse(run.get("run_started_at") or run.get("created_at"))),
             "fallbackMarker": FALLBACK_MARKER, "cacheFallbackCount": fallback_count, "shards": shards,
+            "shardSkipped": skip_reason(run, times, shard_names, narrowed) if shards else None,
+            "shardUnparsed": unparsed, "shardedJobsConfigured": bool(patterns),
             "timingArtifact": {"expected": bool(shards), "found": found,
                                "missing": bool(shards) and artifact_names is not None and not found}}
 
@@ -175,6 +227,13 @@ def to_markdown(t: dict) -> str:
     for g, v in sorted(t.get("shards", {}).items()):
         extra.append(f"Shards {g}: max/mean {v['ratio']:.2f} ({minutes(v['maxSeconds'])} max, "
                      f"{minutes(round(v['meanSeconds']))} mean, {v['shards']} shards)")
+    if t.get("shardSkipped"):
+        extra.append(f"Shard ratio skipped: {t['shardSkipped']}")
+    for g, names in sorted((t.get("shardUnparsed") or {}).items()):
+        extra.append(f"::warning::jobs '{g}' ({len(names)}) look sharded but have no K/N in the name and match no "
+                     "`ci_report.sharded_jobs` pattern, so their ratio is not checked")
+    if t.get("shardedJobsConfigured") and not t.get("shards"):
+        extra.append("::warning::`ci_report.sharded_jobs` is set but no job matched it, so no shard ratio is checked")
     if t.get("timingArtifact", {}).get("missing"):
         extra.append(f"::warning::no timing artifact (a name with '{TIMING_ARTIFACT_MARKER}') was uploaded by this "
                      "run, so shard weights cannot be refreshed")
@@ -210,6 +269,7 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--target-minutes", type=int, default=15)
     p.add_argument("--out", default="ci-run-times.json")
+    p.add_argument("--config", default=".delivery/config.json", help="read for ci_report.sharded_jobs")
     p.add_argument("--workflow", default=".github/workflows/ci.yml", help="workflow file read for `needs` (gate time)")
     a = p.parse_args(argv)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
@@ -237,8 +297,14 @@ def main(argv: list[str] | None = None) -> int:
             artifact_names = [x.get("name", "") for x in arts.get("artifacts", [])]
         except Exception:
             artifact_names = None
+        try:
+            with open(a.config, encoding="utf-8") as fh:
+                sj = (json.load(fh).get("ci_report") or {}).get("sharded_jobs") or []
+        except (OSError, ValueError, AttributeError):
+            sj = []
+        narrowed = os.environ.get("CI_RERUN_FAILED_ONLY", "").lower() in ("1", "true", "yes")
         times = summarize(run, jobs, datetime.now(timezone.utc), os.environ.get("CI_SCOPE", ""), a.target_minutes * 60,
-                          needs, count_fallbacks(api, jobs, token, repo), artifact_names)
+                          needs, count_fallbacks(api, jobs, token, repo), artifact_names, sj, narrowed)
         with open(a.out, "w", encoding="utf-8") as fh:
             fh.write(json.dumps(times, indent=2) + "\n")
         note(to_markdown(times))

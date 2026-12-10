@@ -41,6 +41,10 @@ Seven checks (an eighth, `rust`, appears only on the rust track: see below), eac
            branch has no step that runs same_tree_pass.py or ci_skip_check.py. ci.draft_guard_allow and
            ci.same_tree_allow (default package.yml, release.yml) list exempt files. A pull_request trigger with only
            `types: [closed]` is exempt. No .github/workflows: ok, skipped with the reason.
+  shard-names (DL532) WARNS (never fails) per matrix job with a shard-like axis (shard, index, part) whose name has no K/N,
+           unless ci_report.sharded_jobs matches it: the shard ratio check cannot see such a job.
+  run-times-shape (DL532) WARNS (never fails) when an artifact named ci-run-times (a local ci-run-times.json, else the
+           newest one found with gh) lacks wallSeconds, jobs or shards with numeric ratios. Nothing found: no row.
   ci-filters (DL-116) WARNS (never fails) when a workflow in watcher.ci_workflows has a pull-request `paths` or `paths-ignore` filter (ci_areas_check.py).
   affected-targets (DL-125) WARNS (never fails) for each tracked path that maps to no lifecycle target and is not in `no_target` (affected_targets.py).
   plugins  (DL173) `plugins.compat`: the highest installed version of each luismc-* plugin, read from the Claude plugin cache
@@ -63,6 +67,7 @@ Exit 0 all ok, 1 at least one FAIL, 2 no .delivery/ folder. Standard library onl
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import json
 import os
 import re
@@ -1093,6 +1098,124 @@ def check_workflow_guards(root, cfg):
     return True, detail, [_item("ci.workflow-guards", "ok", detail)]
 
 
+def _job_blocks(text):
+    """(job id, lines) for each job at two spaces of indent under `jobs:` (a small text reader)."""
+    out, in_jobs, cur = [], False, None
+    for line in text.replace("\r\n", "\n").split("\n"):
+        if re.match(r"^jobs:\s*$", line):
+            in_jobs = True
+            continue
+        if not in_jobs:
+            continue
+        if line and not line.startswith((" ", "#")):
+            break
+        m = re.match(r"^  ([\w-]+):\s*$", line)
+        if m:
+            cur = (m.group(1), [])
+            out.append(cur)
+        elif cur is not None:
+            cur[1].append(line)
+    return out
+
+
+SHARD_AXIS_RE = re.compile(r"^\s+(shards?|index|part|partition)\s*:", re.M)
+KN_NAME_RE = re.compile(r"\d+\s*/\s*\d+|\}\}\s*/\s*\$\{\{|/\s*\$\{\{\s*strategy\.job-total")
+
+
+def shard_name_findings(text, fname, patterns):
+    """DL532: a matrix job with a shard-like axis (shard, index, part) whose name has no K/N is invisible to the shard
+    ratio check. A job a `ci_report.sharded_jobs` pattern matches is fine."""
+    out = []
+    for job, body in _job_blocks(text):
+        joined = "\n".join(body)
+        m = re.search(r"^\s+matrix\s*:\s*$", joined, re.M)
+        if not m or not SHARD_AXIS_RE.search(joined[m.end():]):
+            continue
+        nm = re.search(r"^    name:\s*(.+?)\s*$", joined, re.M)
+        name = nm.group(1).strip("'\"") if nm else job
+        if KN_NAME_RE.search(name):
+            continue
+        probe = re.sub(r"\$\{\{.*?\}\}", "*", name).lower()
+        if any(fnmatch.fnmatchcase(probe, p.lower()) or fnmatch.fnmatchcase(job.lower(), p.lower()) for p in patterns):
+            continue
+        out.append("%s job %s: a shard matrix with no K/N in the job name, so its shard ratio is never checked. Fix: "
+                   "name it `%s ${{ matrix.shard }}/${{ strategy.job-total }}`, or list it in ci_report.sharded_jobs"
+                   % (fname, job, job))
+    return out
+
+
+def check_shard_names(root, cfg):
+    """DL532: WARN (never fail) per matrix job with a shard-like axis and no K/N in its name."""
+    wf = os.path.join(root, ".github", "workflows")
+    if not os.path.isdir(wf):
+        return None
+    patterns = list(((cfg.get("ci_report") or {}).get("sharded_jobs")) or []) if isinstance(cfg, dict) else []
+    found = []
+    for n in sorted(os.listdir(wf)):
+        if n.endswith((".yml", ".yaml")):
+            try:
+                with open(os.path.join(wf, n), encoding="utf-8") as f:
+                    found += shard_name_findings(f.read(), n, patterns)
+            except OSError:
+                continue
+    if not found:
+        return None
+    return True, "WARN DL532 " + "; ".join(found), [_item("ci.shard-names", "warn", f) for f in found]
+
+
+def run_times_shape_problem(data):
+    """None when `data` has the shape of the ci_run_times.py summary the shard check reads, else what is wrong."""
+    if not isinstance(data, dict):
+        return "not a JSON object"
+    miss = [k for k in ("wallSeconds", "jobs", "shards") if k not in data]
+    if miss:
+        return "missing key(s) " + ", ".join(miss)
+    if not isinstance(data["jobs"], list) or not isinstance(data["shards"], dict):
+        return "`jobs` must be a list and `shards` an object"
+    if any(not isinstance(v, dict) or not isinstance(v.get("ratio"), (int, float)) for v in data["shards"].values()):
+        return "a `shards` entry has no numeric `ratio`"
+    return None
+
+
+def _fetch_run_times(root):
+    """The newest `ci-run-times` artifact as a dict, a local ci-run-times.json first; None when there is none."""
+    local = os.path.join(root, "ci-run-times.json")
+    if os.path.isfile(local):
+        with open(local, encoding="utf-8") as f:
+            return json.load(f)
+    r = H.gh(root, ["api", "repos/{owner}/{repo}/actions/artifacts?name=ci-run-times&per_page=1"])
+    if not r or r[0] != 0:
+        return None
+    arts = (json.loads(r[1] or "{}").get("artifacts") or [])
+    run_id = ((arts[0].get("workflow_run") or {}).get("id")) if arts else None
+    if not run_id:
+        return None
+    with tempfile.TemporaryDirectory() as d:
+        r = H.gh(root, ["run", "download", str(run_id), "-n", "ci-run-times", "-D", d], timeout=60)
+        path = os.path.join(d, "ci-run-times.json")
+        if not r or r[0] != 0 or not os.path.isfile(path):
+            return None
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+
+
+def check_run_times_shape(root, cfg):
+    """DL532: WARN (never fail) when an artifact named ci-run-times has another shape than the ci_run_times.py summary."""
+    try:
+        data = _fetch_run_times(root)
+    except (OSError, ValueError):
+        data = ["unreadable"]
+    if data is None:
+        return None
+    problem = run_times_shape_problem(data)
+    if problem is None:
+        return None
+    detail = ("the `ci-run-times` artifact is not the summary scripts/delivery/ci_run_times.py writes (%s), so "
+              "`shard_balance.py check` cannot read it. Fix: upload ci-run-times.json from ci_run_times.py under that "
+              "name, or give the other file another name" % problem)
+    return True, "WARN DL532 " + detail, [_item("ci.run-times-shape", "warn", detail)]
+
+
 def check_ci_filters(root, cfg):
     """DL-116 (DS261): WARN, never fail, when a workflow the watcher requires has a pull-request path filter."""
     import importlib.util
@@ -1474,7 +1597,7 @@ def check_stale_prs_branches(root, cfg):
 
 CHECKS = (("config", check_config), ("gh", check_gh), ("tz", check_tz), ("tz-match", check_tz_match), ("hooks", check_hooks), ("ledger", check_ledger),
           ("ci", check_ci), ("rust", check_rust),
-          ("scripts", check_scripts), ("same-tree", check_same_tree), ("workflow-guards", check_workflow_guards), ("fail-fast", check_fail_fast), ("ci-filters", check_ci_filters), ("unmapped", check_unmapped), ("affected-targets", check_affected_targets), ("plugins", check_plugins),
+          ("scripts", check_scripts), ("same-tree", check_same_tree), ("workflow-guards", check_workflow_guards), ("fail-fast", check_fail_fast), ("ci-filters", check_ci_filters), ("shard-names", check_shard_names), ("run-times-shape", check_run_times_shape), ("unmapped", check_unmapped), ("affected-targets", check_affected_targets), ("plugins", check_plugins),
           ("gate-steps", check_gate_steps), ("stack", check_stack), ("agent-setup-pins", check_agent_setup_pins),
           ("stale-prs-branches", check_stale_prs_branches))
 
