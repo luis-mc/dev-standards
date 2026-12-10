@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · updated 10 Dec 2026, 19:40 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 10 Dec 2026, 19:50 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Waiting | Live | Dropped |
 |:-:|:-:|:-:|
@@ -18,7 +18,7 @@
 
 </details>
 
-## Shipped in the last 48 hours (92)
+## Shipped in the last 48 hours (82)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -107,16 +107,6 @@
 | <sub>`DL476`</sub> | <sub>Progress branch build</sub> | <sub>DL474</sub> | <sub>08 Dec 22:01</sub> |
 | <sub>`DL473`</sub> | <sub>Release: token plan part 3</sub> | <sub>RELEASE-233</sub> | <sub>08 Dec 21:53</sub> |
 | <sub>`DL475`</sub> | <sub>Token plan part 3 build</sub> | <sub>DL473</sub> | <sub>08 Dec 21:53</sub> |
-| <sub>`DL471`</sub> | <sub>Watcher pane polish from the peer</sub> | <sub>DL472</sub> | <sub>08 Dec 19:45</sub> |
-| <sub>`DL472`</sub> | <sub>Release: watcher pane polish</sub> | <sub>RELEASE-232</sub> | <sub>08 Dec 19:45</sub> |
-| <sub>`DL467`</sub> | <sub>Token plan part 2: cleanup, smoke, static text</sub> | <sub>DL466</sub> | <sub>08 Dec 19:41</sub> |
-| <sub>`DL468`</sub> | <sub>Turn on watcher.auto_close here</sub> | <sub>DL469</sub> | <sub>08 Dec 19:41</sub> |
-| <sub>`DL469`</sub> | <sub>Release: publisher loop fix, pane polish</sub> | <sub>RELEASE-231</sub> | <sub>08 Dec 19:41</sub> |
-| <sub>`DL470`</sub> | <sub>Publisher: no republish on its own write</sub> | <sub>DL469</sub> | <sub>08 Dec 19:41</sub> |
-| <sub>`DL461`</sub> | <sub>Release: token plan</sub> | <sub>RELEASE-228</sub> | <sub>08 Dec 19:40</sub> |
-| <sub>`DL462`</sub> | <sub>Join: peer cloud reader, status line, publisher module</sub> | <sub>DL461</sub> | <sub>08 Dec 19:40</sub> |
-| <sub>`DL463`</sub> | <sub>Ship the Full Progress publisher module in luismc-docs</sub> | <sub>DL461</sub> | <sub>08 Dec 19:40</sub> |
-| <sub>`DL466`</sub> | <sub>Release: token plan, part 2</sub> | <sub>RELEASE-230</sub> | <sub>08 Dec 19:40</sub> |
 
 </details>
 
