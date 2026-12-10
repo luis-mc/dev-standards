@@ -14,7 +14,7 @@ code:
   - claude/plugins/docs/templates/design-system/guards/**
   - claude/plugins/delivery/templates/lifecycle/**
   - claude/plugins/delivery/templates/shared/scripts/delivery/lifecycle_*.py
-last_verified: 2026-12-09
+last_verified: 2026-12-10
 ---
 # Install, update and remove
 
