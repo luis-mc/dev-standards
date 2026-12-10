@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · updated 10 Dec 2026, 19:50 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 10 Dec 2026, 22:03 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Waiting | Live | Dropped |
 |:-:|:-:|:-:|
@@ -18,7 +18,7 @@
 
 </details>
 
-## Shipped in the last 48 hours (82)
+## Shipped in the last 48 hours (78)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -103,10 +103,6 @@
 | <sub>`DL483`</sub> | <sub>RELEASE-237: project record commit (docs only)</sub> | <sub>RELEASE-237</sub> | <sub>08 Dec 23:26</sub> |
 | <sub>`DL478`</sub> | <sub>RELEASE-235: Full Progress publisher uses the progress branch, repo-root paths</sub> | <sub>RELEASE-235</sub> | <sub>08 Dec 22:32</sub> |
 | <sub>`DL479`</sub> | <sub>join.py: carry only own commits after a squash merge; install hint (peer 3, 5)</sub> | <sub>DL478</sub> | <sub>08 Dec 22:32</sub> |
-| <sub>`DL474`</sub> | <sub>Release: progress branch</sub> | <sub>RELEASE-234</sub> | <sub>08 Dec 22:01</sub> |
-| <sub>`DL476`</sub> | <sub>Progress branch build</sub> | <sub>DL474</sub> | <sub>08 Dec 22:01</sub> |
-| <sub>`DL473`</sub> | <sub>Release: token plan part 3</sub> | <sub>RELEASE-233</sub> | <sub>08 Dec 21:53</sub> |
-| <sub>`DL475`</sub> | <sub>Token plan part 3 build</sub> | <sub>DL473</sub> | <sub>08 Dec 21:53</sub> |
 
 </details>
 
