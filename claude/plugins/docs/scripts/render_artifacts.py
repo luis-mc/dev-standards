@@ -1700,7 +1700,7 @@ def ci_runs_list(task, pr_links=None, kinds=None, pr=None, now=None) -> str:
     return '%s<ul class="ci-live">%s</ul>%s' % (head + ' ' if head else '', ''.join(items), note)
 
 
-def release_tree_table(groups: list, pr_links=None) -> str:
+def release_tree_table(groups: list, pr_links=None, ref=None) -> str:
     """R5.57: the table under the figure: Item, Live ETA, CI, Waits on, Status. A PR row, then its releases."""
     by_row = {r['task']['id']: r for g in groups for r in g['rows']}
     out = []
@@ -1717,16 +1717,16 @@ def release_tree_table(groups: list, pr_links=None) -> str:
             out.append('<tr class="pr">%s</tr>' % cells(
                 PRL.link('PR %s' % g['pr'], g['pr'], pr_links),
                 esc('carrier · %s · carries %d release%s, listed below' % (ids, len(rows), '' if len(rows) == 1 else 's')),
-                _eta_text(first), ci_runs_list(first['task'], pr_links, ('pr',)) or '<span class="ci-note">see CI runs</span>', 'nothing', first['task'].get('status', '')))
+                _eta_text(first), ci_runs_list(first['task'], pr_links, ('pr',), None, ref) or '<span class="ci-note">see CI runs</span>', 'nothing', first['task'].get('status', '')))
         for i, r in enumerate(rows):
             t = r['task']
             sub = esc('%s · in ' % t['id']) + PRL.link('PR %s' % g['pr'], g['pr'], pr_links) if g['pr'] else esc(t['id'])
             cls = ('ch last' if i == len(rows) - 1 else 'ch') if g['pr'] else 'rel'
             if g['pr']:
                 ci = '<span class="ci-note">via %s</span>' % PRL.link('PR %s' % g['pr'], g['pr'], pr_links)
-                ci += ci_runs_list(t, pr_links, ('tag', 'merge'))
+                ci += ci_runs_list(t, pr_links, ('tag', 'merge'), None, ref)
             else:
-                ci = ci_runs_list(t, pr_links, None, t.get('pr')) or '<span class="ci-note">own run</span>'
+                ci = ci_runs_list(t, pr_links, None, t.get('pr'), ref) or '<span class="ci-note">own run</span>'
             out.append('<tr class="%s">%s</tr>' % (cls, cells(
                 '<b>%s</b>' % esc(release_name(t)), sub + (esc(' · no phases: %s' % no_phases_reason(t)) if no_phases_reason(t) and not r['phases'] else ''),
                 _eta_cell(r), ci, _dep_text(r, by_row), t.get('status', ''))))
@@ -1838,7 +1838,7 @@ def release_tree(tasks: list, ref: datetime, label: str, pr_links=None) -> str:
             '<div class="timeline-scroll"><svg viewBox="0 0 %d %d" role="img" aria-label="%s" style="min-width:640px;max-width:%dpx">'
             '<g class="rt-axis">%s</g>\n%s\n%s\n</svg></div>\n%s\n%s\n</figure>\n'
             % (esc(label), TREE_W, height, esc('Next releases: ' + '; '.join(aria) + '.'), TREE_W,
-               ''.join(grid), '\n'.join(out), now, legend, release_tree_table(groups, pr_links)))
+               ''.join(grid), '\n'.join(out), now, legend, release_tree_table(groups, pr_links, ref)))
 
 
 def release_timeline(tasks: list, ref: datetime, label: str, pr_links=None) -> str:
@@ -1988,7 +1988,7 @@ def release_timeline(tasks: list, ref: datetime, label: str, pr_links=None) -> s
             '<g class="rt-axis">%s</g>\n%s\n%s\n</svg></div>\n%s\n%s\n</figure>\n'
             % (esc(label), width, height, esc(('Next releases: ' + '; '.join(aria) + '.' if aria else '') + ((' ' if aria else '') + OTHER_TITLE + ': ' + '; '.join(aria_other) + '.' if aria_other else '')), max(360, round(width * 640 / 900)), width,
                ''.join(grid), '\n'.join(out), now, legend,
-               release_tree_table(tree_rows(tasks, ref), pr_links) if rows else ''))
+               release_tree_table(tree_rows(tasks, ref), pr_links, ref) if rows else ''))
 
 
 # ------------------------------------------------------------------ State column (R5.44)
