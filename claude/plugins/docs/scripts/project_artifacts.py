@@ -4102,6 +4102,10 @@ def cmd_progress_branch(args):
         raise Fail(2, 'progress_md.py or progress_branch.py cannot be imported: %s' % _PROGRESS_ERROR)
     ctx, rec = load_for_read(args)
     cfg = progress_settings(rec.manifest, ctx.root)
+    if getattr(args, 'defer_to_watcher', False) and PB.watcher_live(ctx.root):     # DS358 (d)
+        emit(args, {'state': 'deferred', 'version': '', 'pushed': False, 'clone_dir': cfg['clone_dir']},
+             ['progress-branch deferred: a live delivery_watch writes the progress branch'])
+        return 0
     try:
         render_changed(ctx)
     except Fail as fl:
@@ -4457,6 +4461,7 @@ def build_parser():
 
     s = sub.add_parser('progress-branch', parents=[j], help='write Full Progress as full-progress.md and .html on the orphan progress branch (own worktree; commits only there); no model')
     s.add_argument('--push', dest='push_branch', action='store_true', help='push the progress branch after a change')
+    s.add_argument('--defer-to-watcher', action='store_true', help='DS358: do nothing when a live delivery_watch on this root writes the branch')
     s.set_defaults(func=cmd_progress_branch)
 
     s = sub.add_parser('mark-published', parents=[w], help='record the URL and the hash of the committed render of Full Progress')
