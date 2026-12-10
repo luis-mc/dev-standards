@@ -18,6 +18,12 @@
 # adds or changes e2e spec files unless .delivery/gate-result.json, for the pushed commit,
 # shows those specs ran and passed (run `branch_gate.py --e2e-only`).
 #
+# Gate result (DL546): scripts/delivery/gate_push_check.py refuses a push when the last gate
+# result for the branch is FAIL, is missing while gate.json exists, or is for another head and
+# the diff from that head to the pushed one changes a file outside gate.json "inert_paths".
+# A different head with an inert-only diff (docs/** by default) is accepted. Pushes to the
+# default or a release branch, and pushes of a bare commit, are not checked.
+#
 # Train freeze (STACKSPEC 13.6): scripts/delivery/train_freeze.py refuses a push to a
 # branch that is the head of an open ready (non-draft) pull request while a workflow run
 # of that pull request's head commit has not finished. A finished run (passed or failed),
@@ -148,6 +154,13 @@ while read -r local_ref local_sha remote_ref remote_sha; do
 
   if [ -f scripts/delivery/train_freeze.py ]; then
     "$py" scripts/delivery/train_freeze.py --branch "${remote_ref#refs/heads/}" </dev/null || exit 1
+  fi
+
+  # The last gate result must pass and be for this head, or for a head whose diff to it
+  # touches only gate.json "inert_paths" (DL546). One line says why and how to re-run the gate.
+  if [ -f scripts/delivery/gate_push_check.py ]; then
+    "$py" scripts/delivery/gate_push_check.py --commit "$local_sha" \
+      --branch "${remote_ref#refs/heads/}" --local-ref "$local_ref" </dev/null || exit 1
   fi
 
   checked=$((checked + 1))
