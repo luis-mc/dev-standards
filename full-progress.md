@@ -1,9 +1,9 @@
 # Full Progress
-**dev-standards** · updated 10 Dec 2026, 00:25 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · last update 10 Dec 2026, 00:26 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.3
 
-| Running | Waiting | Live | Dropped |
-|:-:|:-:|:-:|:-:|
-| <sub>**6**</sub> | <sub>**1**</sub> | <sub>**1018**</sub> | <sub>**28**</sub> |
+| Needs you | Running | Built | Waiting | Live in 24 h |
+|:-:|:-:|:-:|:-:|:-:|
+| <sub>**0**</sub> | <sub>**5**</sub> | <sub>**1**</sub> | <sub>**1**</sub> | <sub>**46**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -50,8 +50,8 @@ gantt
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`DL530`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Test watchers leak: stray delivery_wake/watch daemons</sub> | <sub>10 Dec ~01:20</sub> | <sub>—</sub> |
-| <sub>`DL531`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Retry a pending release fold</sub> | <sub>10 Dec ~01:20</sub> | <sub>—</sub> |
 | <sub>`DS358`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>One Full Progress writer: module and watcher fight</sub> | <sub>10 Dec ~01:20</sub> | <sub>—</sub> |
+| <sub>`DL531`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Retry a pending release fold</sub> | <sub>10 Dec</sub> | <sub>—</sub> |
 
 </details>
 
@@ -187,7 +187,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>5</sub> | <sub>0</sub> | <sub>513</sub> | <sub>534</sub> | <sub>99%</sub> |
+| <sub>delivery-speed</sub> | <sub>4</sub> | <sub>1</sub> | <sub>513</sub> | <sub>534</sub> | <sub>99%</sub> |
 | <sub>project</sub> | <sub>2</sub> | <sub>0</sub> | <sub>344</sub> | <sub>356</sub> | <sub>99%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
