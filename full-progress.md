@@ -1,9 +1,9 @@
 # Full Progress
-**dev-standards** · updated 10 Dec 2026, 14:52 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 10 Dec 2026, 14:58 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
-| Running | Waiting | Live | Dropped |
-|:-:|:-:|:-:|:-:|
-| <sub>**2**</sub> | <sub>**1**</sub> | <sub>**1024**</sub> | <sub>**28**</sub> |
+| Running | Waiting | Built | Live | Dropped |
+|:-:|:-:|:-:|:-:|:-:|
+| <sub>**1**</sub> | <sub>**1**</sub> | <sub>**1**</sub> | <sub>**1024**</sub> | <sub>**28**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -18,10 +18,10 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-250
-  R250 agents :active, r250p0, 2026-12-10T14:52, 2026-12-10T15:25
-  R250 ci :r250p1, 2026-12-10T15:25, 2026-12-10T15:35
-  R250 merge :r250p2, 2026-12-10T15:35, 2026-12-10T15:45
-  R250 Live :milestone, r250m, 2026-12-10T15:45, 0m
+  R250 agents :done, r250p0, 2026-12-10T14:52, 2026-12-10T14:57
+  R250 ci :active, r250p1, 2026-12-10T14:57, 2026-12-10T15:10
+  R250 merge :r250p2, 2026-12-10T15:10, 2026-12-10T15:20
+  R250 Live :milestone, r250m, 2026-12-10T15:20, 0m
 ```
 
 ### RELEASE-250 — RELEASE: waiting on another project
@@ -31,17 +31,17 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~15:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>my own change ~30 min, CI ~10 min, merge and fold ~10 min</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~15:20**</sub> | <sub>own run (not opened yet)</sub> | <sub>PR #384 CI ~10 min, then watcher merge and fold</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>14:52</sub> | <sub>15:25</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>15:25</sub> | <sub>15:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>15:35</sub> | <sub>15:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>14:52</sub> | <sub>14:57</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>14:57</sub> | <sub>15:10</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>15:10</sub> | <sub>15:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`DL536`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Waiting on another project: waits_on project; status line honours it</sub> | <sub>10 Dec ~15:25</sub> | <sub>—</sub> |
+| <sub>`DL536`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Waiting on another project: waits_on project; status line honours it</sub> | <sub>10 Dec</sub> | <sub>—</sub> |
 
 </details>
 
@@ -159,7 +159,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>2</sub> | <sub>0</sub> | <sub>518</sub> | <sub>536</sub> | <sub>99%</sub> |
+| <sub>delivery-speed</sub> | <sub>1</sub> | <sub>1</sub> | <sub>518</sub> | <sub>536</sub> | <sub>99%</sub> |
 | <sub>project</sub> | <sub>1</sub> | <sub>0</sub> | <sub>345</sub> | <sub>356</sub> | <sub>99%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
