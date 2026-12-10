@@ -3,7 +3,7 @@
 
 | Needs you | Running | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**6**</sub> | <sub>**1**</sub> | <sub>**48**</sub> |
+| <sub>**0**</sub> | <sub>**6**</sub> | <sub>**1**</sub> | <sub>**46**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
