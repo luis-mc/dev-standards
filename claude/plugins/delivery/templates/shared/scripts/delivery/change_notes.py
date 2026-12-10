@@ -262,6 +262,22 @@ def is_fold(root: Path, cfg: dict, names: list[str], base: str | None) -> bool:
     return cfg["default_branch"] in names and deletes_a_note(root, cfg, base)
 
 
+def merge_from_default(root: Path, cfg: dict) -> str | None:
+    """DL543: the MERGE_HEAD commit while a merge of the default branch (or of an ancestor of it) is being
+    committed, else None. The staged check then compares the index with MERGE_HEAD: only the paths where the
+    result differs from what the merge brings in are the branch's own."""
+    head = dc.run_git(["rev-parse", "-q", "--verify", "MERGE_HEAD^{commit}"], cwd=root, check=False)
+    sha = head.stdout.strip() if head.returncode == 0 else ""
+    if not sha:
+        return None
+    for ref in ("origin/" + cfg["default_branch"], cfg["default_branch"]):
+        if dc.rev(ref, root) is None:
+            continue
+        if dc.run_git(["merge-base", "--is-ancestor", sha, ref], cwd=root, check=False).returncode == 0:
+            return sha
+    return None
+
+
 def branch_names(root: Path, forced: str | None) -> list[str]:
     """The branch the check runs for. Detached (fast_guards checks a pushed commit
     in a detached worktree): the local branches that point at HEAD."""
@@ -441,9 +457,12 @@ def cmd_check(args: argparse.Namespace) -> int:
         if dc.rev("HEAD", root) is not None:  # a repository with no commit yet has nothing to protect
             fold = is_fold(root, cfg, names, None)
         if dc.rev("HEAD", root) is not None and not fold:
-            out = dc.run_git(["diff", "--cached", "--name-only", "--no-renames", "-z"], cwd=root).stdout
+            # DL543: a merge of the default branch is judged against what it brings in (MERGE_HEAD), so the
+            # default branch's own fold edits are not the branch's.
+            base = merge_from_default(root, cfg) or "HEAD"
+            out = dc.run_git(["diff", "--cached", "--name-only", "--no-renames", "-z", base], cwd=root).stdout
             for path in sorted(f for f in out.split(chr(0)) if f):
-                problems += path_offences(root, cfg, "HEAD", "", path)
+                problems += path_offences(root, cfg, base, "", path)
     else:
         base_ref = args.base_ref or "origin/" + cfg["default_branch"]
         if dc.rev(base_ref, root) is None:

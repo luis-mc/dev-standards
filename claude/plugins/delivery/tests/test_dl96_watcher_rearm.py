@@ -51,7 +51,8 @@ class RearmTests(unittest.TestCase):
         self.assertFalse(SS.stop_pid(1))
 
     def test_stop_pid_refuses_process_that_is_not_a_watcher(self):
-        with mock.patch.object(SS, "_cmdline_ok", return_value=False), mock.patch("os.kill") as kill:
+        with mock.patch.object(SS, "_cmdline_ok", return_value=False), mock.patch("hooklib.pid_alive", return_value=True), \
+                mock.patch("os.kill") as kill:
             self.assertFalse(SS.stop_pid(5555))
             kill.assert_not_called()
 

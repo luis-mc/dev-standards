@@ -48,7 +48,9 @@ join stops that branch with "B is stacked on an older A; prefer B's side for fil
 `git rebase --onto <integration> $(git merge-base branch pr-head)`: only its own commits join, and one line says so; if
 it cannot decide it merges as before. With --create, a worktree with pnpm-lock.yaml and no node_modules prints that
 `pnpm install --frozen-lockfile` is needed; `.delivery/config.json` `join_pnpm_install: true` runs it. DL129: `--into X` with X missing on the remote
-stops with the exact command to create it; `--create` pushes origin/<default> as X and goes on. DL135: a failed
+stops with the exact command to create it; `--create` pushes origin/<default> as X and goes on. DL543: with `--create`,
+an X on the remote that does not contain origin/<default> is started from origin/<default> when X holds nothing more
+(a fast-forward); when X has commits origin/<default> lacks, the join refuses with one line that says how to start X fresh. DL135: a failed
 light check whose output has an api-mock "unhandled API call" teardown error is reported as a join-interaction
 failure. DL140, DL444: the last steps of a join are docs/work strip, docs_index.py build, the next-version gallery
 rebuild (design_system.py visuals next-version, when docs/design-system/next-version exists) and docs_check.py
@@ -715,6 +717,27 @@ def install_note(root: Path) -> str | None:
     return line
 
 
+def stale_integration(root: Path, remote: str, into: str, default_branch: str) -> str | None:
+    """DL543: with --create, the default branch ref to start INTEGRATION from when the remote INTEGRATION does not
+    contain the current default branch; None when it does (or when there is no default ref). The remote and the
+    local INTEGRATION must hold nothing the default branch lacks, or nothing would carry those commits: then it
+    refuses with one line that says how to start it fresh."""
+    default_ref = "%s/%s" % (remote, default_branch)
+    integ = dc.rev("%s/%s" % (remote, into), root)
+    base = dc.rev(default_ref, root)
+    if integ is None or base is None or dc.is_ancestor(base, integ, root):
+        return None
+    local = dc.rev("refs/heads/%s" % into, root)
+    for name, sha in (("%s/%s" % (remote, into), integ), (into, local)):
+        if sha is not None and not dc.is_ancestor(sha, base, root):
+            raise dc.DeliveryError(
+                "--create: %s is built on an older %s and has commits that %s lacks; joining on it would ship a stale "
+                "base. Start it fresh (git push --force-with-lease=%s %s %s:refs/heads/%s; git branch -f %s %s) "
+                "or join without --create to build on it." % (name, default_branch, default_ref, into, remote,
+                                                               default_ref, into, into, default_ref))
+    return default_ref
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="join.py", description=__doc__.split("\n\n")[0])
     ap.add_argument("--into", default=None, metavar="INTEGRATION",
@@ -786,7 +809,12 @@ def main(argv: list[str] | None = None) -> int:
     local = dc.rev("refs/heads/%s" % into, root)
     remote_head = dc.rev(integ_ref, root)
     start_ref = integ_ref
-    if local is not None and local != remote_head:
+    fresh = stale_integration(root, remote, into, cfg["default_branch"]) if args.create else None
+    if fresh is not None:   # DL543: --create starts a stale INTEGRATION from the current default branch
+        start_ref = fresh
+        print("join: %s on %s does not contain %s; starting it from %s (--create)" % (into, remote, fresh, fresh),
+              flush=True)
+    elif local is not None and local != remote_head:
         if dc.run_git(["merge-base", "--is-ancestor", remote_head, local], cwd=root, check=False).returncode == 0:
             start_ref = "refs/heads/%s" % into
             print("join: local %s is ahead of %s; building on the local branch" % (into, integ_ref), flush=True)
