@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · last update 10 Dec 2026, 00:45 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.3
+**dev-standards** · last update 10 Dec 2026, 00:48 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.3
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -18,11 +18,9 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-248
-  R248 agents :active, r248p0, 2026-12-10T00:20, 2026-12-10T01:20
-  R248 join :r248p1, 2026-12-10T01:20, 2026-12-10T01:35
-  R248 ci :r248p2, 2026-12-10T01:35, 2026-12-10T01:55
-  R248 merge :r248p3, 2026-12-10T01:55, 2026-12-10T02:05
-  R248 Live :milestone, r248m, 2026-12-10T02:05, 0m
+  R248 ci :active, r248p0, 2026-12-10T00:48, 2026-12-10T01:10
+  R248 merge :r248p1, 2026-12-10T01:10, 2026-12-10T01:20
+  R248 Live :milestone, r248m, 2026-12-10T01:20, 0m
 ```
 
 ### RELEASE-248 — RELEASE: one progress writer, fold retry, test watcher leak
@@ -32,14 +30,12 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~02:05**</sub> | <sub>own run (not opened yet)</sub> | <sub>3 agents ~60 min, join 15, CI 20, merge+fold 10</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~01:20**</sub> | <sub>[PR #383](https://github.com/luis-mc/dev-standards/pull/383)</sub> | <sub>PR #383 CI ~20 min, merge+fold 10</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>00:20</sub> | <sub>01:20</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>01:20</sub> | <sub>01:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>01:35</sub> | <sub>01:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>01:55</sub> | <sub>02:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>00:48</sub> | <sub>01:10</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>01:10</sub> | <sub>01:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
