@@ -1,11 +1,56 @@
 # Full Progress
-**dev-standards** · updated 10 Dec 2026, 16:04 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 10 Dec 2026, 16:29 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
-| Waiting | To do | Live | Dropped |
+| Running | Waiting | Live | Dropped |
 |:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**2**</sub> | <sub>**1033**</sub> | <sub>**28**</sub> |
+| <sub>**5**</sub> | <sub>**1**</sub> | <sub>**1033**</sub> | <sub>**28**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
+
+## Releases in flight (1)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+```mermaid
+%%{init: {'theme': 'base', 'themeVariables': {'doneTaskBkgColor': '#DCEFE4', 'doneTaskBorderColor': '#17784A', 'activeTaskBkgColor': '#FBEBC8', 'activeTaskBorderColor': '#B26A00', 'taskBkgColor': '#DDE6FA', 'taskBorderColor': '#2D46C8', 'taskTextColor': '#141A23', 'taskTextDarkColor': '#141A23', 'taskTextOutsideColor': '#141A23', 'taskTextLightColor': '#141A23', 'todayLineColor': '#C0352B', 'gridColor': '#D5DAE1', 'sectionBkgColor': '#3D63DD', 'altSectionBkgColor': '#9A6BE8', 'sectionBkgColor2': '#3D63DD', 'fontSize': '12px'}, 'gantt': {'barHeight': 18, 'fontSize': 12, 'sectionFontSize': 12}}}%%
+gantt
+  dateFormat YYYY-MM-DDTHH:mm
+  axisFormat %H:%M
+  section RELEASE-253
+  R253 agents :done, r253p0, 2026-12-10T16:08, 2026-12-10T16:25
+  R253 join :active, r253p1, 2026-12-10T16:25, 2026-12-10T16:35
+  R253 ci :r253p2, 2026-12-10T16:35, 2026-12-10T16:50
+  R253 merge :r253p3, 2026-12-10T16:50, 2026-12-10T17:00
+  R253 Live :milestone, r253m, 2026-12-10T17:00, 0m
+```
+
+### RELEASE-253 — RELEASE: test-cost baseline, pre-push gate check, re-arm and join fixes
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~17:00**</sub> | <sub>own run (not opened yet)</sub> | <sub>3 cloud agents ~15 min, join ~10, CI ~15, merge+fold ~10</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Agents</sub> | <sub>16:08</sub> | <sub>16:25</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>16:25</sub> | <sub>16:35</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>16:35</sub> | <sub>16:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>16:50</sub> | <sub>17:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+
+| Task | Status | Work | Expected | PR / CI |
+|:--|:--|:--|:--|:--|
+| <sub>`DL542`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Watcher re-arm: verify pid is a watcher on Windows; drop dead ledger rows</sub> | <sub>10 Dec ~16:25</sub> | <sub>—</sub> |
+| <sub>`DL543`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Refresh a release branch on main: change-note hook and join --create</sub> | <sub>10 Dec ~16:25</sub> | <sub>—</sub> |
+| <sub>`DL545`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Test-cost lint: dated baseline for existing findings at install</sub> | <sub>10 Dec ~16:25</sub> | <sub>—</sub> |
+| <sub>`DL546`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Pre-push refuses a push after a failed or stale gate result</sub> | <sub>10 Dec ~16:25</sub> | <sub>—</sub> |
+
+</details>
+
+</details>
 
 ## Waiting and on hold (1)
 
@@ -15,18 +60,6 @@
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`DS346`</sub> | <sub>Study: design-system parts proposed by a project</sub> | <sub>16 Dec ~10:00</sub> | <sub>weekly check whether the proposing project built its parts (owner, 09 Dec)</sub> |
-
-</details>
-
-## To do (2)
-
-<details>
-<summary><sub>Show / hide</sub></summary>
-
-| Task | Work | Expected | Waiting on |
-|:--|:--|:--|:--|
-| <sub>`DL542`</sub> | <sub>Watcher re-arm: verify pid is a watcher on Windows; drop dead ledger rows</sub> | <sub>11 Dec</sub> | <sub>next delivery release</sub> |
-| <sub>`DL543`</sub> | <sub>Refresh a release branch on main: change-note hook and join --create</sub> | <sub>11 Dec</sub> | <sub>next delivery release</sub> |
 
 </details>
 
@@ -133,14 +166,14 @@
 
 </details>
 
-## All tasks by feature (1064)
+## All tasks by feature (1067)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>2</sub> | <sub>0</sub> | <sub>525</sub> | <sub>543</sub> | <sub>99%</sub> |
+| <sub>delivery-speed</sub> | <sub>5</sub> | <sub>0</sub> | <sub>525</sub> | <sub>546</sub> | <sub>99%</sub> |
 | <sub>project</sub> | <sub>1</sub> | <sub>0</sub> | <sub>347</sub> | <sub>358</sub> | <sub>99%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
