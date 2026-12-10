@@ -138,9 +138,17 @@ flowchart LR
 
 **R5.35** — The CI report adds three figures (DL513, D446). `ci_run_times.py` writes gate time per job (the latest end of its `needs` minus the run start; the `needs` come from the workflow file), the cache fallback count (warning annotations that carry the constant `FALLBACK_MARKER`, `delivery-cache: fallback`, which a fallback path prints as `::warning::delivery-cache: fallback <what>`) and the max/mean time ratio of every sharded job (job names ending in `K/N`). All three go into `ci-run-times.json` and the job summary. The script still never fails the run.
 
-**R5.36** — `shard_balance.py check` fails an unbalanced shard set (DL514, D449). It reads the shard ratios of `ci-run-times.json`, prints max/mean per sharded job and exits 1 when one is above `ci_report.shard_ratio_max` (default 1.25), strict on every run. `update` still refreshes the weights from the last timing artifact.
+**R5.36** — `shard_balance.py check` fails an unbalanced shard set (DL514, D449). It reads the shard ratios of `ci-run-times.json`, prints max/mean per sharded job and exits 1 when one is above `ci_report.shard_ratio_max` (default 1.35, D450), strict on every run. `update` still refreshes the weights from the last timing artifact.
 
 **R5.37** — A run that should upload a timing artifact and did not is reported (DL517). When a run has sharded jobs and no artifact whose name holds `timings`, the CI report prints a `::warning::` line and sets `timingArtifact.missing`. An unreadable artifact list gives no warning.
+
+**R5.38** — The shard check does not pass blind (DL532). A job name needs a trailing `K/N` to count as a shard. `ci_report.sharded_jobs` in `.delivery/config.json` lists globs of job names that are sharded without `K/N` (`e2e shard *`); they are grouped for the ratio. `ci_run_times.py` lists jobs that look sharded (`<group> N`, two or more) but match nothing under `shardUnparsed`, and prints a `::warning::`. `shard_balance.py check` warns, and still exits 0, when sharded jobs are configured or detected and none was parsed. `delivery_doctor.py` check `shard-names` warns per matrix job with a `shard`, `index` or `part` axis and no `K/N` in its name.
+
+**R5.39** — The default `ci_report.shard_ratio_max` is 1.35 (D450), still checked per run. Balanced shards of about 8.5 minutes, with a per-shard standard deviation of 1.0 to 1.5 minutes, put 16% of runs above 1.25.
+
+**R5.40** — A run is not graded when its shards are not a full set (DL532). `ci_run_times.py` writes `shardSkipped` with the reason when a shard failed, was cancelled or timed out, when the run is a rerun (attempt above 1), or when the dispatch was narrowed to failed tests (env `CI_RERUN_FAILED_ONLY`). `shard_balance.py check` prints `skipped: <reason>` and exits 0.
+
+**R5.41** — `delivery_doctor.py` check `run-times-shape` warns when an artifact named `ci-run-times` (a local `ci-run-times.json`, else the newest one found with `gh`) lacks `wallSeconds`, `jobs` or `shards` with numeric ratios, since `shard_balance.py check` cannot read it. It never fails.
 
 ## 6. Non-functional requirements
 
