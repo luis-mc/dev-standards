@@ -4,7 +4,7 @@ title: Project artifacts
 apps: [luismc-docs]
 topics: [artifacts]
 status: live
-version: 0.35.2
+version: 0.35.3
 owner: agents
 type: reference
 code:
@@ -412,6 +412,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.35.3 | 2026-12-10 | RELEASE-248 | One writer for the progress branch: the data version ignores the generator stamp, an older generator never overwrites a newer page, writers share a lock, and the publisher module defers to a live delivery_watch (R5.55). | DS358 |
 | 0.35.2 | 2026-12-09 | RELEASE-247 | Full Progress html and md share one counter list (Needs you, Running, Built, Waiting, On hold, To do, Live in 24 h) and one Last update clock, the last record change (R5.54a).<br>mark-deleted retires the old claude.ai Full Progress page when the progress branch is on (R4.21). | DS354, DS357 |
 | 0.35.1 | 2026-12-09 | RELEASE-245 | The docs plugin post-tool hook reads host command words from adapters/<service>/commands.json through an equal copy of adapter_commands.py (delivery R5.301). Behaviour is unchanged. | DL521 |
 | 0.35.0 | 2026-12-09 | RELEASE-243 | Setup asks whether to publish Full Progress to a progress branch (default yes) and writes progress_branch.enabled; a missing key stays off (R5.54). | DL484 |
@@ -431,6 +432,5 @@ Written by the release fold. Do not edit by hand.
 | 0.27.3 | 2026-11-29 | RELEASE-215 | The artifacts hook scripts are renamed to hook_<event>[_<purpose>].py (D355): hook_post_tool_use.py, hook_stop_artifacts.py, hook_user_prompt_submit.py. | DS330 |
 | 0.27.2 | 2026-11-29 | RELEASE-213 | Name the record folder as record_dir (default docs/project); drop the retired artifact page and the old plugin history line. | DS324 |
 | 0.27.1 | 2026-11-27 | RELEASE-211 | Test paths only: the tests that lived in tools/ now sit in their plugin's tests/ folder (DS307). No requirement changes. | DS307 |
-| 0.27.0 | 2026-11-27 | RELEASE-210 | mark-deferred keeps the local page path and opened flag in the git-ignored .claude/artifacts-local.json, not the manifest; the R5.9a proof names the folded cases in test_project_artifacts.py (U5, U11). Past-due Expected follows ARTIFACTSPEC R8.19 (R5.25, owner C12). The spec cites ARTIFACTSPEC for statuses, section 0, hooks, the record folder and the charset and token rules instead of restating them (D19). The session hook is scripts/hook_session_start_artifacts.py (S4); the before-command script and the CI-runs mockup are gone (U4, U10). | DS304 |
 
 Older rows are in [history.md](history.md).

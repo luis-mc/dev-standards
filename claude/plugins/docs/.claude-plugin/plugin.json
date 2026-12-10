@@ -1,7 +1,7 @@
 {
   "name": "luismc-docs",
   "description": "Keep a project's docs to DOCSPEC: a docs layout, feature specs, an offline docs index, change notes and checks. Also the project record and artifacts, and normative specs.",
-  "version": "2.46.3",
+  "version": "2.46.4",
   "author": {
     "name": "Luis Carvalho",
     "url": "https://github.com/luis-mc"

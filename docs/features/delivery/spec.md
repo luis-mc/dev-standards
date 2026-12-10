@@ -4,7 +4,7 @@ title: Delivery guard rails
 apps: [luismc-delivery, luismc-project-setup]
 topics: [delivery, hooks, ci]
 status: live
-version: 0.70.1
+version: 0.70.2
 owner: agents
 type: reference
 code:
@@ -616,6 +616,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.70.2 | 2026-12-10 | RELEASE-248 | The watcher retries a pending release fold after 2, 10 and 30 minutes, then hourly, up to 24 hours, on the new head; it records fold.retry with the error, and adds a git fsck hint to a corrupt-object error (R5.330). | DL531 |
 | 0.70.1 | 2026-12-10 | RELEASE-249 | Shard check: sharded_jobs config, skipped runs, 1.35 default, doctor checks shard-names and run-times-shape (R5.36, R5.38 to R5.41 of delivery-speed). | DL532 |
 | 0.70.0 | 2026-12-09 | RELEASE-245 | The watcher and the CI scripts (ci_watch, cancel_old_run, train_freeze, fallback_launch) reach the host only through neutral forge functions; forge.py gains twenty small functions; behaviour does not change (R5.300, R5.310).<br>The three hooks match host commands from adapters/<service>/commands.json (ci.service), with a docs plugin copy kept equal by a test (R5.301).<br>Step outputs and job summaries go through ci_output.py, which reads the adapter's output and summary env names (R5.302).<br>Spec and contract wording names no CI product in its checks and gates; GitHub specifics sit in GitHub Actions adapter brackets (D391 stage 3 piece G).<br>delivery_ci_install.py gets --service other: neutral scripts only, no .github/ file, by-hand list printed (R5.295).<br>A reference host with no vendor: adapters/shell-runner answers the host contract from local files and git, plugged in only through DELIVERY_FORGE_BIN (R5.312, R5.313).<br>The release name of a train with no release number or cargo comes from the task its branch is named for, and the watcher's fold commit title reads RELEASE-n (R5.85). Also: `delivery_ledger.py plan` fills the release number and cargo of an open train row that has none (a row the PR hook made first); it never overwrites them.<br>A background Agent launch is recorded as running, not done, so the watcher raises no 'ended with no push' alarm while it works (R5.320). | DL510, DL521, DL522, DL523, DL524, DL525, DL528, DL529 |
 | 0.69.0 | 2026-12-09 | RELEASE-246 | ci_run_times.py and shard_balance.py check: CI report figures and a strict shard-balance check, see R5.35 to R5.37 of delivery-speed; config key ci_report.shard_ratio_max.<br>Test cost lint gains TC-4 (silent fallback without the delivery-cache: fallback marker) and TC-5 (artifact uploaded, never downloaded) (R5.210).<br>The PR test-budget line runs by default: base_file and head_file default to test-results/timings-main.json and timings-head.json (R5.211).<br>Test cost guidance has five new short lines (R5.291).<br>The shipped ci.yml job graph is pinned: slow jobs never wait on verify (R5.292).<br>test_budget.py --dup-check warns when a PR removes a test with no Dup-test line; the gate prints it, never fails (R5.212). | DL513, DL515, DL516, DL518, DL519, DL520 |
@@ -635,7 +636,6 @@ Written by the release fold. Do not edit by hand.
 | 0.60.1 | 2026-11-29 | RELEASE-217 | R5.36c to R5.36e, R5.74 to R5.83 and R5.85 to R5.89 cite their DL rows and keep only this repository's detail (D359). Option 4 is stated once in R13.30 to R13.36 and R13.41, R13.43, R13.44; R13.40, R13.42, R13.45 and R13.51 to R13.56 point there. | DS337 |
 | 0.60.0 | 2026-11-29 | RELEASE-216 | The watcher can run the release fold on the default branch after a merge (DL-133, watcher.release_fold, default off).<br>R5.53 and R13.76 are removed: the Linux runner pool is gone (D367). R13.89 drops the pool-refresh ETA kind. | DS334, DS335 |
 | 0.59.3 | 2026-11-29 | RELEASE-215 | D349: /delivery-ci-setup and /delivery-onboard are skills of luismc-delivery (skills/<name>/SKILL.md), not commands. The slash names stay the same. | DS329 |
-| 0.59.2 | 2026-11-29 | RELEASE-213 | R5.82 and R5.84 cite DL-125 and DL-128; R5.8 cites delivery-speed R5.24; the Option 4 starter is called the fallback starter; drop a dead work-file link and a project short name. | DS324 |
 
 Older rows are in [history.md](history.md).
 
