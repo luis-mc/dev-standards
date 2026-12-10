@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · updated 10 Dec 2026, 23:35 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 10 Dec 2026, 23:45 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Waiting | Live | Dropped |
 |:-:|:-:|:-:|
@@ -18,7 +18,7 @@
 
 </details>
 
-## Shipped in the last 48 hours (75)
+## Shipped in the last 48 hours (72)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -97,9 +97,6 @@
 | <sub>`DL477`</sub> | <sub>Wake split: one writer per repo, per-session event reads</sub> | <sub>DL486</sub> | <sub>09 Dec 00:09</sub> |
 | <sub>`DL486`</sub> | <sub>RELEASE-238: wake split, one writer per repo</sub> | <sub>RELEASE-238</sub> | <sub>09 Dec 00:09</sub> |
 | <sub>`DL485`</sub> | <sub>Audit: every config key has a declared default (D434)</sub> | <sub>—</sub> | <sub>08 Dec 23:59</sub> |
-| <sub>`DL480`</sub> | <sub>join.py: own commits after a squash merge; install hint (peer 3, 5)</sub> | <sub>DL482</sub> | <sub>08 Dec 23:37</sub> |
-| <sub>`DL481`</sub> | <sub>fast_guards skips ignored tools; install phase name (peer 4, 6)</sub> | <sub>DL482</sub> | <sub>08 Dec 23:37</sub> |
-| <sub>`DL482`</sub> | <sub>RELEASE-236: join after a squash merge, fast_guards, install phase</sub> | <sub>RELEASE-236</sub> | <sub>08 Dec 23:37</sub> |
 
 </details>
 
