@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · updated 11 Dec 2026, 10:34 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 11 Dec 2026, 15:14 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Waiting | Live | Dropped |
 |:-:|:-:|:-:|
@@ -18,7 +18,7 @@
 
 </details>
 
-## Shipped in the last 48 hours (43)
+## Shipped in the last 48 hours (34)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -59,15 +59,6 @@
 | <sub>`DL526`</sub> | <sub>RELEASE: D391 stage 3 rest (C rest, D, F, H, I, G)</sub> | <sub>RELEASE-245</sub> | <sub>09 Dec 15:50</sub> |
 | <sub>`DL528`</sub> | <sub>Fold commit names the release, not the train ID</sub> | <sub>DL526</sub> | <sub>09 Dec 15:50</sub> |
 | <sub>`DL529`</sub> | <sub>False 'ended with no push' for background agents</sub> | <sub>DL526</sub> | <sub>09 Dec 15:50</sub> |
-| <sub>`DL517`</sub> | <sub>Check the timing artifact is uploaded</sub> | <sub>DL527</sub> | <sub>09 Dec 15:07</sub> |
-| <sub>`DL518`</sub> | <sub>Test-cost guidance: six lines from the peer study</sub> | <sub>DL527</sub> | <sub>09 Dec 15:07</sub> |
-| <sub>`DL519`</sub> | <sub>Template ci.yml: release runs start slow jobs at once</sub> | <sub>DL527</sub> | <sub>09 Dec 15:07</sub> |
-| <sub>`DL520`</sub> | <sub>Lint: test removal needs a Dup-test line</sub> | <sub>DL527</sub> | <sub>09 Dec 15:07</sub> |
-| <sub>`DL513`</sub> | <sub>CI report: gate time, cache fallback count, shard max/mean ratio</sub> | <sub>DL527</sub> | <sub>09 Dec 15:06</sub> |
-| <sub>`DL514`</sub> | <sub>Shard check fails above 1.25 and refreshes weights</sub> | <sub>DL527</sub> | <sub>09 Dec 15:06</sub> |
-| <sub>`DL515`</sub> | <sub>Lint: silent \|\| fallback and upload with no download</sub> | <sub>DL527</sub> | <sub>09 Dec 15:06</sub> |
-| <sub>`DL516`</sub> | <sub>PR test-budget line on by default</sub> | <sub>DL527</sub> | <sub>09 Dec 15:06</sub> |
-| <sub>`DL527`</sub> | <sub>RELEASE: test-cost checks from the peer study</sub> | <sub>RELEASE-246</sub> | <sub>09 Dec 15:06</sub> |
 
 </details>
 
