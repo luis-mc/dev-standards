@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · updated 11 Dec 2026, 00:21 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 11 Dec 2026, 00:46 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Waiting | Live | Dropped |
 |:-:|:-:|:-:|
@@ -18,7 +18,7 @@
 
 </details>
 
-## Shipped in the last 48 hours (66)
+## Shipped in the last 48 hours (62)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -87,10 +87,6 @@
 | <sub>`DL493`</sub> | <sub>Test-cost guidance: rule and reference for fewer, cheaper tests</sub> | <sub>DL492</sub> | <sub>09 Dec 00:50</sub> |
 | <sub>`DL494`</sub> | <sub>Test-cost lint: cross-product tests, time waits, tier timeouts</sub> | <sub>DL492</sub> | <sub>09 Dec 00:50</sub> |
 | <sub>`DL495`</sub> | <sub>Test budget from timing artifacts and PR test line</sub> | <sub>DL492</sub> | <sub>09 Dec 00:50</sub> |
-| <sub>`DL489`</sub> | <sub>RELEASE-240: CI host contract, stage 3 first pieces (D391)</sub> | <sub>RELEASE-240</sub> | <sub>09 Dec 00:36</sub> |
-| <sub>`DL490`</sub> | <sub>Host contract, neutral forge functions, adapter descriptor (D391 A,B,E)</sub> | <sub>DL489</sub> | <sub>09 Dec 00:36</sub> |
-| <sub>`DL491`</sub> | <sub>Progress branch refreshes on every record change</sub> | <sub>DL489</sub> | <sub>09 Dec 00:36</sub> |
-| <sub>`DL496`</sub> | <sub>Progress md and html show the same tasks</sub> | <sub>DL489</sub> | <sub>09 Dec 00:36</sub> |
 
 </details>
 
