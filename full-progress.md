@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · updated 11 Dec 2026, 00:57 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 11 Dec 2026, 01:17 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Waiting | Live | Dropped |
 |:-:|:-:|:-:|
@@ -18,7 +18,7 @@
 
 </details>
 
-## Shipped in the last 48 hours (58)
+## Shipped in the last 48 hours (53)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -78,11 +78,6 @@
 | <sub>`DL512`</sub> | <sub>Study: peer test speed and quality learnings for test-cost rule</sub> | <sub>—</sub> | <sub>09 Dec 09:18</sub> |
 | <sub>`DL484`</sub> | <sub>Progress branch on by default, asked in plugin setup (D433)</sub> | <sub>DL501</sub> | <sub>09 Dec 01:18</sub> |
 | <sub>`DL501`</sub> | <sub>RELEASE-243: progress branch on by default</sub> | <sub>RELEASE-243</sub> | <sub>09 Dec 01:18</sub> |
-| <sub>`DL497`</sub> | <sub>RELEASE-242: wire test-cost checks, config defaults</sub> | <sub>RELEASE-242</sub> | <sub>09 Dec 01:07</sub> |
-| <sub>`DL498`</sub> | <sub>Wire test-cost lint (strict) and budget into the gate and a write-time hook</sub> | <sub>DL497</sub> | <sub>09 Dec 01:07</sub> |
-| <sub>`DL499`</sub> | <sub>Clear the 36 existing test-cost findings</sub> | <sub>DL497</sub> | <sub>09 Dec 01:07</sub> |
-| <sub>`DL500`</sub> | <sub>Declare every config key's default (D434)</sub> | <sub>DL497</sub> | <sub>09 Dec 01:07</sub> |
-| <sub>`DL502`</sub> | <sub>Switch this project's progress branch on</sub> | <sub>DL497</sub> | <sub>09 Dec 01:07</sub> |
 
 </details>
 
