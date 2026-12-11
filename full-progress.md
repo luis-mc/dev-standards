@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · updated 11 Dec 2026, 15:59 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 11 Dec 2026, 18:29 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Waiting | Live | Dropped |
 |:-:|:-:|:-:|
@@ -18,7 +18,7 @@
 
 </details>
 
-## Shipped in the last 48 hours (24)
+## Shipped in the last 48 hours (21)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -46,9 +46,6 @@
 | <sub>`DL532`</sub> | <sub>Shard check: peer findings (names, exclusions, artifact clash)</sub> | <sub>DL534</sub> | <sub>10 Dec 00:39</sub> |
 | <sub>`DL534`</sub> | <sub>RELEASE: shard check peer findings (D450 1.35)</sub> | <sub>RELEASE-249</sub> | <sub>10 Dec 00:39</sub> |
 | <sub>`DS355`</sub> | <sub>Watch delivery events for this session</sub> | <sub>—</sub> | <sub>10 Dec 00:09</sub> |
-| <sub>`DS354`</sub> | <sub>Full Progress md and html: one clock, one bucket set, same counters</sub> | <sub>DS356</sub> | <sub>09 Dec 18:25</sub> |
-| <sub>`DS356`</sub> | <sub>RELEASE: Full Progress md and html agree</sub> | <sub>RELEASE-247</sub> | <sub>09 Dec 18:25</sub> |
-| <sub>`DS357`</sub> | <sub>Clear the deleted Full Progress URL from the manifest</sub> | <sub>DS356</sub> | <sub>09 Dec 18:25</sub> |
 
 </details>
 
