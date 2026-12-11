@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · updated 11 Dec 2026, 01:17 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 11 Dec 2026, 01:27 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Waiting | Live | Dropped |
 |:-:|:-:|:-:|
@@ -18,7 +18,7 @@
 
 </details>
 
-## Shipped in the last 48 hours (53)
+## Shipped in the last 48 hours (51)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -76,8 +76,6 @@
 | <sub>`DL508`</sub> | <sub>C5 artifact_prune, carry_plan, ci_rerun_first on neutral forge</sub> | <sub>DL503</sub> | <sub>09 Dec 10:31</sub> |
 | <sub>`DL509`</sub> | <sub>C6 docs plugin ci_live, session start, pr_links on forge</sub> | <sub>DL503</sub> | <sub>09 Dec 10:31</sub> |
 | <sub>`DL512`</sub> | <sub>Study: peer test speed and quality learnings for test-cost rule</sub> | <sub>—</sub> | <sub>09 Dec 09:18</sub> |
-| <sub>`DL484`</sub> | <sub>Progress branch on by default, asked in plugin setup (D433)</sub> | <sub>DL501</sub> | <sub>09 Dec 01:18</sub> |
-| <sub>`DL501`</sub> | <sub>RELEASE-243: progress branch on by default</sub> | <sub>RELEASE-243</sub> | <sub>09 Dec 01:18</sub> |
 
 </details>
 
