@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · updated 11 Dec 2026, 00:16 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 11 Dec 2026, 00:21 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Waiting | Live | Dropped |
 |:-:|:-:|:-:|
@@ -18,7 +18,7 @@
 
 </details>
 
-## Shipped in the last 48 hours (68)
+## Shipped in the last 48 hours (66)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -91,8 +91,6 @@
 | <sub>`DL490`</sub> | <sub>Host contract, neutral forge functions, adapter descriptor (D391 A,B,E)</sub> | <sub>DL489</sub> | <sub>09 Dec 00:36</sub> |
 | <sub>`DL491`</sub> | <sub>Progress branch refreshes on every record change</sub> | <sub>DL489</sub> | <sub>09 Dec 00:36</sub> |
 | <sub>`DL496`</sub> | <sub>Progress md and html show the same tasks</sub> | <sub>DL489</sub> | <sub>09 Dec 00:36</sub> |
-| <sub>`DL487`</sub> | <sub>RELEASE-239: same-tree gate for CI jobs (D420)</sub> | <sub>RELEASE-239</sub> | <sub>09 Dec 00:17</sub> |
-| <sub>`DL488`</sub> | <sub>Same-tree gate for plugin-smoke, secret-scan, template-build (D420)</sub> | <sub>DL487</sub> | <sub>09 Dec 00:17</sub> |
 
 </details>
 
