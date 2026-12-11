@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · updated 11 Dec 2026, 00:46 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 11 Dec 2026, 00:57 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Waiting | Live | Dropped |
 |:-:|:-:|:-:|
@@ -18,7 +18,7 @@
 
 </details>
 
-## Shipped in the last 48 hours (62)
+## Shipped in the last 48 hours (58)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -83,10 +83,6 @@
 | <sub>`DL499`</sub> | <sub>Clear the 36 existing test-cost findings</sub> | <sub>DL497</sub> | <sub>09 Dec 01:07</sub> |
 | <sub>`DL500`</sub> | <sub>Declare every config key's default (D434)</sub> | <sub>DL497</sub> | <sub>09 Dec 01:07</sub> |
 | <sub>`DL502`</sub> | <sub>Switch this project's progress branch on</sub> | <sub>DL497</sub> | <sub>09 Dec 01:07</sub> |
-| <sub>`DL492`</sub> | <sub>RELEASE-241: fewer and cheaper tests guidance</sub> | <sub>RELEASE-241</sub> | <sub>09 Dec 00:51</sub> |
-| <sub>`DL493`</sub> | <sub>Test-cost guidance: rule and reference for fewer, cheaper tests</sub> | <sub>DL492</sub> | <sub>09 Dec 00:50</sub> |
-| <sub>`DL494`</sub> | <sub>Test-cost lint: cross-product tests, time waits, tier timeouts</sub> | <sub>DL492</sub> | <sub>09 Dec 00:50</sub> |
-| <sub>`DL495`</sub> | <sub>Test budget from timing artifacts and PR test line</sub> | <sub>DL492</sub> | <sub>09 Dec 00:50</sub> |
 
 </details>
 
