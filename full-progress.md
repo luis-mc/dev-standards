@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · updated 11 Dec 2026, 09:24 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 11 Dec 2026, 10:34 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Waiting | Live | Dropped |
 |:-:|:-:|:-:|
@@ -18,7 +18,7 @@
 
 </details>
 
-## Shipped in the last 48 hours (50)
+## Shipped in the last 48 hours (43)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -68,13 +68,6 @@
 | <sub>`DL515`</sub> | <sub>Lint: silent \|\| fallback and upload with no download</sub> | <sub>DL527</sub> | <sub>09 Dec 15:06</sub> |
 | <sub>`DL516`</sub> | <sub>PR test-budget line on by default</sub> | <sub>DL527</sub> | <sub>09 Dec 15:06</sub> |
 | <sub>`DL527`</sub> | <sub>RELEASE: test-cost checks from the peer study</sub> | <sub>RELEASE-246</sub> | <sub>09 Dec 15:06</sub> |
-| <sub>`DL503`</sub> | <sub>RELEASE-244: D391 callers C1 to C6 on neutral forge</sub> | <sub>RELEASE-244</sub> | <sub>09 Dec 10:31</sub> |
-| <sub>`DL504`</sub> | <sub>C1 watcher: delivery_watch, ci_runs, delivery_wake on neutral forge</sub> | <sub>DL503</sub> | <sub>09 Dec 10:31</sub> |
-| <sub>`DL505`</sub> | <sub>C2 hooks: hook_stop, hooklib, delivery_ledger on neutral forge</sub> | <sub>DL503</sub> | <sub>09 Dec 10:31</sub> |
-| <sub>`DL506`</sub> | <sub>C3 template scripts on neutral forge</sub> | <sub>DL503</sub> | <sub>09 Dec 10:31</sub> |
-| <sub>`DL507`</sub> | <sub>C4 join, cleanup, delivery_log, ci_skip_check on neutral forge</sub> | <sub>DL503</sub> | <sub>09 Dec 10:31</sub> |
-| <sub>`DL508`</sub> | <sub>C5 artifact_prune, carry_plan, ci_rerun_first on neutral forge</sub> | <sub>DL503</sub> | <sub>09 Dec 10:31</sub> |
-| <sub>`DL509`</sub> | <sub>C6 docs plugin ci_live, session start, pr_links on forge</sub> | <sub>DL503</sub> | <sub>09 Dec 10:31</sub> |
 
 </details>
 
