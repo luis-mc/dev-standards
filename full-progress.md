@@ -1,9 +1,9 @@
 # Full Progress
-**dev-standards** · updated 11 Dec 2026, 18:29 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 11 Dec 2026, 22:44 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
-| Waiting | Live | Dropped |
-|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**1038**</sub> | <sub>**28**</sub> |
+| Waiting | To do | Live | Dropped |
+|:-:|:-:|:-:|:-:|
+| <sub>**1**</sub> | <sub>**1**</sub> | <sub>**1038**</sub> | <sub>**28**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -15,6 +15,17 @@
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`DS346`</sub> | <sub>Study: design-system parts proposed by a project</sub> | <sub>16 Dec ~10:00</sub> | <sub>weekly check whether the proposing project built its parts (owner, 09 Dec)</sub> |
+
+</details>
+
+## To do (1)
+
+<details>
+<summary><sub>Show / hide</sub></summary>
+
+| Task | Work | Expected | Waiting on |
+|:--|:--|:--|:--|
+| <sub>`DL547`</sub> | <sub>Wake: a new or cleared session starts at the latest event, no replay</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
 
@@ -49,14 +60,14 @@
 
 </details>
 
-## All tasks by feature (1067)
+## All tasks by feature (1068)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>0</sub> | <sub>0</sub> | <sub>530</sub> | <sub>546</sub> | <sub>100%</sub> |
+| <sub>delivery-speed</sub> | <sub>1</sub> | <sub>0</sub> | <sub>530</sub> | <sub>547</sub> | <sub>99%</sub> |
 | <sub>project</sub> | <sub>1</sub> | <sub>0</sub> | <sub>347</sub> | <sub>358</sub> | <sub>99%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
