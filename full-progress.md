@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · updated 11 Dec 2026, 00:05 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 11 Dec 2026, 00:16 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Waiting | Live | Dropped |
 |:-:|:-:|:-:|
@@ -18,7 +18,7 @@
 
 </details>
 
-## Shipped in the last 48 hours (71)
+## Shipped in the last 48 hours (68)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -93,9 +93,6 @@
 | <sub>`DL496`</sub> | <sub>Progress md and html show the same tasks</sub> | <sub>DL489</sub> | <sub>09 Dec 00:36</sub> |
 | <sub>`DL487`</sub> | <sub>RELEASE-239: same-tree gate for CI jobs (D420)</sub> | <sub>RELEASE-239</sub> | <sub>09 Dec 00:17</sub> |
 | <sub>`DL488`</sub> | <sub>Same-tree gate for plugin-smoke, secret-scan, template-build (D420)</sub> | <sub>DL487</sub> | <sub>09 Dec 00:17</sub> |
-| <sub>`DS347`</sub> | <sub>CI-tool neutral core with a GitHub Actions adapter (D391)</sub> | <sub>—</sub> | <sub>09 Dec 00:10</sub> |
-| <sub>`DL477`</sub> | <sub>Wake split: one writer per repo, per-session event reads</sub> | <sub>DL486</sub> | <sub>09 Dec 00:09</sub> |
-| <sub>`DL486`</sub> | <sub>RELEASE-238: wake split, one writer per repo</sub> | <sub>RELEASE-238</sub> | <sub>09 Dec 00:09</sub> |
 
 </details>
 
