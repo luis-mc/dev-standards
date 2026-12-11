@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · updated 11 Dec 2026, 15:14 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 11 Dec 2026, 15:59 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Waiting | Live | Dropped |
 |:-:|:-:|:-:|
@@ -18,7 +18,7 @@
 
 </details>
 
-## Shipped in the last 48 hours (34)
+## Shipped in the last 48 hours (24)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -49,16 +49,6 @@
 | <sub>`DS354`</sub> | <sub>Full Progress md and html: one clock, one bucket set, same counters</sub> | <sub>DS356</sub> | <sub>09 Dec 18:25</sub> |
 | <sub>`DS356`</sub> | <sub>RELEASE: Full Progress md and html agree</sub> | <sub>RELEASE-247</sub> | <sub>09 Dec 18:25</sub> |
 | <sub>`DS357`</sub> | <sub>Clear the deleted Full Progress URL from the manifest</sub> | <sub>DS356</sub> | <sub>09 Dec 18:25</sub> |
-| <sub>`DL510`</sub> | <sub>C1 rest: delivery_watch raw gh calls to neutral</sub> | <sub>DL526</sub> | <sub>09 Dec 15:50</sub> |
-| <sub>`DL511`</sub> | <sub>C3 rest: seams to neutral shapes, then move 4 scripts</sub> | <sub>DL526</sub> | <sub>09 Dec 15:50</sub> |
-| <sub>`DL521`</sub> | <sub>D391 piece D: hook command matching from an adapter table</sub> | <sub>DL526</sub> | <sub>09 Dec 15:50</sub> |
-| <sub>`DL522`</sub> | <sub>D391 piece F: one ci_output helper for step outputs</sub> | <sub>DL526</sub> | <sub>09 Dec 15:50</sub> |
-| <sub>`DL523`</sub> | <sub>D391 piece G: spec wording neutral, host contract section</sub> | <sub>DL526</sub> | <sub>09 Dec 15:50</sub> |
-| <sub>`DL524`</sub> | <sub>D391 piece H: claude-setup path for another CI service</sub> | <sub>DL526</sub> | <sub>09 Dec 15:50</sub> |
-| <sub>`DL525`</sub> | <sub>D391 piece I: shell-runner adapter</sub> | <sub>DL526</sub> | <sub>09 Dec 15:50</sub> |
-| <sub>`DL526`</sub> | <sub>RELEASE: D391 stage 3 rest (C rest, D, F, H, I, G)</sub> | <sub>RELEASE-245</sub> | <sub>09 Dec 15:50</sub> |
-| <sub>`DL528`</sub> | <sub>Fold commit names the release, not the train ID</sub> | <sub>DL526</sub> | <sub>09 Dec 15:50</sub> |
-| <sub>`DL529`</sub> | <sub>False 'ended with no push' for background agents</sub> | <sub>DL526</sub> | <sub>09 Dec 15:50</sub> |
 
 </details>
 
