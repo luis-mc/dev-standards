@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · updated 12 Dec 2026, 15:49 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 12 Dec 2026, 16:09 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Waiting | Live | Dropped |
 |:-:|:-:|:-:|
@@ -18,7 +18,7 @@
 
 </details>
 
-## Shipped in the last 48 hours (10)
+## Shipped in the last 48 hours (7)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -32,9 +32,6 @@
 | <sub>`DL544`</sub> | <sub>RELEASE: test-cost baseline, pre-push gate check, re-arm and join fixes</sub> | <sub>RELEASE-253</sub> | <sub>10 Dec 17:08</sub> |
 | <sub>`DL545`</sub> | <sub>Test-cost lint: dated baseline for existing findings at install</sub> | <sub>DL544</sub> | <sub>10 Dec 17:08</sub> |
 | <sub>`DL546`</sub> | <sub>Pre-push refuses a push after a failed or stale gate result</sub> | <sub>DL544</sub> | <sub>10 Dec 17:08</sub> |
-| <sub>`DL541`</sub> | <sub>Watcher refreshes CI and the progress page with no model</sub> | <sub>DS359</sub> | <sub>10 Dec 16:01</sub> |
-| <sub>`DS359`</sub> | <sub>RELEASE: Full Progress CI snapshot fixes from peer</sub> | <sub>RELEASE-252</sub> | <sub>10 Dec 16:01</sub> |
-| <sub>`DS360`</sub> | <sub>Full Progress: fresh or stale-marked CI, no Expected on hold, CI per release</sub> | <sub>DS359</sub> | <sub>10 Dec 16:01</sub> |
 
 </details>
 
