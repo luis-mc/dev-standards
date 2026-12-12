@@ -4,7 +4,7 @@ title: Delivery guard rails
 apps: [luismc-delivery, luismc-project-setup]
 topics: [delivery, hooks, ci]
 status: live
-version: 0.74.0
+version: 0.74.1
 owner: agents
 type: reference
 code:
@@ -617,6 +617,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.74.1 | 2026-12-12 | RELEASE-254 | R5.122: --read-events never replays old events: a session with no mark starts at the newest event, and events another session claimed or older than 24 hours are skipped. Names claude/plugins/delivery/.claude-plugin/plugin.json. | DL547 |
 | 0.74.0 | 2026-12-10 | RELEASE-253 | R5.362: session start stops an old watcher pid only when its command line names delivery_watch (Windows reads it with Get-CimInstance or wmic); an unreadable command line is refused with one line. A stopped or dead watcher row is marked ended. R5.25 now says session start never prunes the ledger.<br>R5.363: the staged change-note check ignores what a merge of the default branch brings in; join.py --into X --create starts a stale X from the default branch or refuses; delivery_wake.py tells each ledger event once.<br>R5.360: the installer records existing test cost findings as a dated baseline; strict test_cost_lint fails only on new findings and on changed lines; the baseline only shrinks.<br>R5.361: the pre-push hook refuses a task-branch push after a failed gate result, with no gate result, or with a result for another head whose diff to the pushed head changes a file outside inert_paths; an inert-only diff is accepted. | DL542, DL543, DL545, DL546 |
 | 0.73.0 | 2026-12-10 | RELEASE-252 | R5.350: delivery_wake.py refreshes the record's CI runs with no model when a watched run starts or finishes, and every 5 minutes while a stored run is queued or running, so the progress branch no longer shows a finished run as running. | DL541 |
 | 0.72.0 | 2026-12-10 | RELEASE-251 | R5.332: installer update writes a reviewable <file>.new for each project-owned file that differs: a structural union for JSON and TOML, a 3-way merge or the template for the rest; the project file is never written.<br>R5.340: a gate.json step can carry requires and a fallback; the TS lint and typecheck steps fall back to the repository's own pnpm run scripts without turbo, or skip with one line.<br>R5.341: every shipped template and adapter file passes the pre-commit secret pattern scan, and a test keeps it so. | DL538, DL539, DL540 |
@@ -636,7 +637,6 @@ Written by the release fold. Do not edit by hand.
 | 0.62.2 | 2026-12-08 | RELEASE-232 | Watcher pane: no repeated news in the check line, word-wrapped row count, and a taken command name no longer stops the readers. | DL471 |
 | 0.62.1 | 2026-12-08 | RELEASE-230 | Watcher.auto_close: the watcher runs cleanup and records the cleanup and the smoke of a merged PR, so DL-14 and DL-18 need no session turn. Off by default. | DL467 |
 | 0.62.0 | 2026-12-08 | RELEASE-228 | R5.104: delivery_wake.py sweeps overdue tasks itself and has --status (one line); no hourly check-in turn.<br>R5.105: the pane reads cloud agent results with no model; CLOUD lines; clearer status line and short form; no wake for the session's own agent-done. | DL460, DL462 |
-| 0.61.0 | 2026-12-08 | RELEASE-227 | R5.102: delivery_wake.py prints CHECK RUN for an open cloud agent with no verdict (every 12 min, up to 4) instead of a false NO PUSH, and watches an agent on a shared branch by its ledger row.<br>R5.103: delivery_wake.py writes a status line and log after every check; the status line and a Watcher side pane show the last checks (peer work DS353). | DL458, DL459 |
 
 Older rows are in [history.md](history.md).
 
