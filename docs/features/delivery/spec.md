@@ -25,7 +25,7 @@ code:
   - claude/plugins/delivery/tests/test_delivery_*.py
   - claude/plugins/delivery/tests/*.py
   - claude/plugins/delivery/tests/test_delivery_cloud.py
-last_verified: 2026-12-10
+last_verified: 2026-12-12
 ---
 # Delivery guard rails
 
@@ -660,7 +660,7 @@ Older rows are in [history.md](history.md).
 
 **R5.121** — One writer per repo (DL477). `delivery_wake.py --writer` runs forever. It takes `.delivery/state/writer.lock` (`pid`, `at`, `version`) and refreshes it each cycle. A second writer sees a live lock and exits 0 with no output. A lock is stale when its process is gone or it is older than 3 times the check interval; the next writer takes it over. Each cycle does one check and writes the pane files, but adds a line to `wake-status.log` only when the status changed (the time aside), news came, or 5 minutes passed. `--once` takes the same lock for its one cycle.
 
-**R5.122** — Events and read marks (DL477). The writer appends every news item to `.delivery/state/events.jsonl`, one JSON object per line: `seq` (from 1, +1 each), `at`, `kind` (`verdict`, `ci_red`, `ci_green`, `no_push`, `quiet`, `needs_you`, `merged`, `other`), `wake` and `text`. `wake` is true for every kind except `merged` and `other`. The writer never marks an event as told. `--read-events --session ID` prints the wake events after the session's mark in `.delivery/state/marks/<session>.json` (up to 20, oldest first, one JSON object per line) and moves the mark. `--catchup --session ID` prints the last 10 wake events for a session with no mark and sets the mark.
+**R5.122** — Events and read marks (DL477). The writer appends every news item to `.delivery/state/events.jsonl`, one JSON object per line: `seq` (from 1, +1 each), `at`, `kind` (`verdict`, `ci_red`, `ci_green`, `no_push`, `quiet`, `needs_you`, `merged`, `other`), `wake` and `text`. `wake` is true for every kind except `merged` and `other`. The writer never marks an event as told. `--read-events --session ID` prints the wake events after the session's mark in `.delivery/state/marks/<session>.json` (up to 20, oldest first, one JSON object per line) and moves the mark. A session with no mark starts at the newest event: the call prints nothing and sets the mark there (DL547). Events another session holds in `claims.json`, and events older than 24 hours, are skipped; the mark moves past them. `--catchup --session ID` prints the last 10 wake events for a session with no mark and sets the mark.
 
 **R5.123** — Claims and the wake loop (DL477). `delivery_wake.py claim --seq N --session ID` records the session as the handler of event N in `.delivery/state/claims.json` (atomic replace, under a lock). It exits 0 when this call claimed it or the session already holds it, and 1 with the holder's id when another session does. `--wake --session ID` is a background command with no model: every 20 seconds it writes `.delivery/state/wake-heartbeat-<ID>`, and it exits 0 with the events as soon as `--read-events` would print some. It exits after 6 hours.
 

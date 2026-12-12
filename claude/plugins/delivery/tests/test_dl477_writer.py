@@ -100,6 +100,8 @@ class WriterTest(unittest.TestCase):
         self.assertEqual(evs[0]["text"], "READY T1 T1-a abc: ok")
 
     def test_two_sessions_each_read_every_wake_event_once(self):
+        DW.set_mark(self.root, "A", 0)
+        DW.set_mark(self.root, "B", 0)
         DW.append_events(self.root, ["READY T1 b s: x", "EVENT train.merged T2", "QUIET T3 b s: x"])
         a1 = [e["seq"] for e in DW.do_read_events(self.root, "A")]
         b1 = [e["seq"] for e in DW.do_read_events(self.root, "B")]
@@ -110,6 +112,7 @@ class WriterTest(unittest.TestCase):
         self.assertEqual([e["seq"] for e in DW.do_read_events(self.root, "B")], [4])
 
     def test_read_events_caps_at_20_and_catchup_gives_last_10(self):
+        DW.set_mark(self.root, "A", 0)
         DW.append_events(self.root, ["READY T%d b s: x" % i for i in range(25)])
         self.assertEqual(len(DW.do_read_events(self.root, "A")), 20)
         self.assertEqual(len(DW.do_read_events(self.root, "A")), 5)
