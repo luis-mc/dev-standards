@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · updated 12 Dec 2026, 00:44 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 12 Dec 2026, 01:04 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Waiting | To do | Live | Dropped |
 |:-:|:-:|:-:|:-:|
@@ -29,7 +29,7 @@
 
 </details>
 
-## Shipped in the last 48 hours (18)
+## Shipped in the last 48 hours (14)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -50,10 +50,6 @@
 | <sub>`DL540`</sub> | <sub>Shipped files pass the pre-commit secret pattern scan</sub> | <sub>DL537</sub> | <sub>10 Dec 15:41</sub> |
 | <sub>`DL535`</sub> | <sub>RELEASE: waiting on another project</sub> | <sub>RELEASE-250</sub> | <sub>10 Dec 15:04</sub> |
 | <sub>`DL536`</sub> | <sub>Waiting on another project: waits_on project; status line honours it</sub> | <sub>DL535</sub> | <sub>10 Dec 15:04</sub> |
-| <sub>`DL530`</sub> | <sub>Test watchers leak: stray delivery_wake/watch daemons</sub> | <sub>DL533</sub> | <sub>10 Dec 00:55</sub> |
-| <sub>`DL531`</sub> | <sub>Retry a pending release fold</sub> | <sub>DL533</sub> | <sub>10 Dec 00:55</sub> |
-| <sub>`DL533`</sub> | <sub>RELEASE: one progress writer, fold retry, test watcher leak</sub> | <sub>RELEASE-248</sub> | <sub>10 Dec 00:55</sub> |
-| <sub>`DS358`</sub> | <sub>One Full Progress writer: module and watcher fight</sub> | <sub>DL533</sub> | <sub>10 Dec 00:55</sub> |
 
 </details>
 
