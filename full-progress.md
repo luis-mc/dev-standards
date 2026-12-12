@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · updated 12 Dec 2026, 09:29 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 12 Dec 2026, 15:09 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Waiting | Live | Dropped |
 |:-:|:-:|:-:|
@@ -18,7 +18,7 @@
 
 </details>
 
-## Shipped in the last 48 hours (16)
+## Shipped in the last 48 hours (14)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -39,8 +39,6 @@
 | <sub>`DL538`</sub> | <sub>Installer: reviewable merge for project-edited files with no install record</sub> | <sub>DL537</sub> | <sub>10 Dec 15:41</sub> |
 | <sub>`DL539`</sub> | <sub>Gate TS steps follow the repo's task runner</sub> | <sub>DL537</sub> | <sub>10 Dec 15:41</sub> |
 | <sub>`DL540`</sub> | <sub>Shipped files pass the pre-commit secret pattern scan</sub> | <sub>DL537</sub> | <sub>10 Dec 15:41</sub> |
-| <sub>`DL535`</sub> | <sub>RELEASE: waiting on another project</sub> | <sub>RELEASE-250</sub> | <sub>10 Dec 15:04</sub> |
-| <sub>`DL536`</sub> | <sub>Waiting on another project: waits_on project; status line honours it</sub> | <sub>DL535</sub> | <sub>10 Dec 15:04</sub> |
 
 </details>
 
