@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · updated 12 Dec 2026, 00:14 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 12 Dec 2026, 00:44 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Waiting | To do | Live | Dropped |
 |:-:|:-:|:-:|:-:|
@@ -29,7 +29,7 @@
 
 </details>
 
-## Shipped in the last 48 hours (20)
+## Shipped in the last 48 hours (18)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -54,8 +54,6 @@
 | <sub>`DL531`</sub> | <sub>Retry a pending release fold</sub> | <sub>DL533</sub> | <sub>10 Dec 00:55</sub> |
 | <sub>`DL533`</sub> | <sub>RELEASE: one progress writer, fold retry, test watcher leak</sub> | <sub>RELEASE-248</sub> | <sub>10 Dec 00:55</sub> |
 | <sub>`DS358`</sub> | <sub>One Full Progress writer: module and watcher fight</sub> | <sub>DL533</sub> | <sub>10 Dec 00:55</sub> |
-| <sub>`DL532`</sub> | <sub>Shard check: peer findings (names, exclusions, artifact clash)</sub> | <sub>DL534</sub> | <sub>10 Dec 00:39</sub> |
-| <sub>`DL534`</sub> | <sub>RELEASE: shard check peer findings (D450 1.35)</sub> | <sub>RELEASE-249</sub> | <sub>10 Dec 00:39</sub> |
 
 </details>
 
