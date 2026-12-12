@@ -8,6 +8,7 @@ once per change and needs no cron or loop of its own.
     delivery_wake.py [--root DIR] [--every SECONDS] [--quiet-min N] [--forever] [--seed] [--once] [--no-takeover]
     delivery_wake.py --writer                       one writer per repo: runs forever, keeps the pane files fresh
     delivery_wake.py --read-events --session ID     print the wake events this session has not read, advance its mark
+                                                    (no mark yet: start at the newest event; skip claimed or day-old events)
     delivery_wake.py --catchup --session ID         the last 10 wake events for a session with no mark, set the mark
     delivery_wake.py --wake --session ID            background wait: exits with the events as soon as there are any
     delivery_wake.py claim --seq N --session ID     exit 0 if this session handles event N, 1 (and who) if not
@@ -71,7 +72,7 @@ import re
 import subprocess
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -175,6 +176,7 @@ WAKE_POLL_S = 20
 WAKE_MAX_S = 6 * 3600
 READ_MAX = 20
 CATCHUP_N = 10
+READ_MAX_AGE_H = 24        # DL547: --read-events skips wake events older than this
 EVENT_KINDS = ("verdict", "ci_red", "ci_green", "no_push", "quiet", "needs_you", "merged", "other")
 NO_WAKE_KINDS = ("merged", "other")
 OWNER_BASIS_RE = re.compile(r"\b(owner|you|your)\b", re.I)
@@ -1158,16 +1160,45 @@ def set_mark(root, session, seq):
     write_json_atomic(mark_path(root, session), {"seq": seq})
 
 
-def pending_events(root, session, limit=READ_MAX):
-    mark = get_mark(root, session) or 0
-    return [e for e in read_events(root) if e["seq"] > mark and e.get("wake")][:limit]
+def claims_by_others(root, session) -> set:
+    """DL547: the seqs another session holds in claims.json."""
+    data = load_json(state_dir(root) / "claims.json", {})
+    if not isinstance(data, dict):
+        return set()
+    return {k for k, v in data.items() if isinstance(v, dict) and v.get("by") and v["by"] != session}
 
 
-def do_read_events(root, session) -> list:
+def pending_events(root, session, limit=READ_MAX, now=None):
+    """(events, mark): the wake events after the session's mark, and the mark to store.
+
+    DL547: a session with no mark starts at the newest event and gets none of the old ones (`--catchup` is the
+    way to see them). Events another session has claimed, or older than READ_MAX_AGE_H, are skipped; the mark
+    still moves past them, so they are never read again."""
+    allv = read_events(root)
+    mark = get_mark(root, session)
+    if mark is None:
+        return [], (allv[-1]["seq"] if allv else 0)
+    held = claims_by_others(root, session)
+    cutoff = (now or utcnow()) - timedelta(hours=READ_MAX_AGE_H)
+    evs, new_mark = [], mark
+    for e in allv:
+        if e["seq"] <= mark:
+            continue
+        if len(evs) >= limit:
+            break
+        new_mark = e["seq"]
+        at = parse_iso(e.get("at"))
+        if e.get("wake") and str(e["seq"]) not in held and (at is None or at >= cutoff):
+            evs.append(e)
+    return evs, new_mark
+
+
+def do_read_events(root, session, now=None) -> list:
     """The wake events after the session's mark (up to 20, oldest first); the mark advances."""
-    evs = pending_events(root, session)
-    if evs:
-        set_mark(root, session, evs[-1]["seq"])
+    had = get_mark(root, session)
+    evs, mark = pending_events(root, session, now=now)
+    if mark != had:
+        set_mark(root, session, mark)
     return evs
 
 
