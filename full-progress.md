@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · updated 12 Dec 2026, 16:09 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 12 Dec 2026, 17:09 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Waiting | Live | Dropped |
 |:-:|:-:|:-:|
@@ -18,7 +18,7 @@
 
 </details>
 
-## Shipped in the last 48 hours (7)
+## Shipped in the last 48 hours (2)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -27,11 +27,6 @@
 |:--|:--|:--|:--|
 | <sub>`DL547`</sub> | <sub>Wake: a new or cleared session starts at the latest event, no replay</sub> | <sub>DL548</sub> | <sub>12 Dec 09:24</sub> |
 | <sub>`DL548`</sub> | <sub>Release: wake no longer replays old events (DL547)</sub> | <sub>RELEASE-254</sub> | <sub>12 Dec 09:24</sub> |
-| <sub>`DL542`</sub> | <sub>Watcher re-arm: verify pid is a watcher on Windows; drop dead ledger rows</sub> | <sub>DL544</sub> | <sub>10 Dec 17:08</sub> |
-| <sub>`DL543`</sub> | <sub>Refresh a release branch on main: change-note hook and join --create</sub> | <sub>DL544</sub> | <sub>10 Dec 17:08</sub> |
-| <sub>`DL544`</sub> | <sub>RELEASE: test-cost baseline, pre-push gate check, re-arm and join fixes</sub> | <sub>RELEASE-253</sub> | <sub>10 Dec 17:08</sub> |
-| <sub>`DL545`</sub> | <sub>Test-cost lint: dated baseline for existing findings at install</sub> | <sub>DL544</sub> | <sub>10 Dec 17:08</sub> |
-| <sub>`DL546`</sub> | <sub>Pre-push refuses a push after a failed or stale gate result</sub> | <sub>DL544</sub> | <sub>10 Dec 17:08</sub> |
 
 </details>
 
