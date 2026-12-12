@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · updated 12 Dec 2026, 09:09 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 12 Dec 2026, 09:14 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Running | Waiting | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|
@@ -18,7 +18,7 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-254
-  R254 ci :r254p0, 2026-12-12T09:10, 2026-12-12T09:20
+  R254 ci :active, r254p0, 2026-12-12T09:10, 2026-12-12T09:20
   R254 merge :r254p1, 2026-12-12T09:20, 2026-12-12T09:30
   R254 Live :milestone, r254m, 2026-12-12T09:30, 0m
 ```
@@ -35,18 +35,18 @@ gantt
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
 | <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>09:07 UTC</sub> | <sub>0m 22s</sub> | <sub>[secret-scan run 48955940926 · pull request on DL547-integration](https://github.com/luis-mc/dev-standards/actions/runs/48955940926 "secret-scan run 48955940926 · pull request on DL547-integration")</sub> |
-| <sub>spec-lint</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>09:07 UTC</sub> | <sub>elapsed 1m 45s</sub> | <sub>[spec-lint run 48955940986 · pull request on DL547-integration](https://github.com/luis-mc/dev-standards/actions/runs/48955940986 "spec-lint run 48955940986 · pull request on DL547-integration")</sub> |
+| <sub>spec-lint</sub> | <sub>![Needs you](https://img.shields.io/badge/failed-cf222e?style=flat-square)</sub> | <sub>09:07 UTC</sub> | <sub>3m 51s</sub> | <sub>[spec-lint run 48955940986 · pull request on DL547-integration](https://github.com/luis-mc/dev-standards/actions/runs/48955940986 "spec-lint run 48955940986 · pull request on DL547-integration")</sub> |
 
-<sub>CI as of 12 Dec 09:08 UTC · CI 2 workflows: 1 running, 1 passed</sub>
+<sub>CI as of 12 Dec 09:14 UTC · CI 2 workflows: 1 failed, 1 passed</sub>
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Ci</sub> | <sub>09:10</sub> | <sub>09:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>09:10</sub> | <sub>09:20</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>09:20</sub> | <sub>09:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`DL547`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Wake: a new or cleared session starts at the latest event, no replay</sub> | <sub>12 Dec</sub> | <sub>CI 2 workflows: 1 running, 1 passed</sub> |
+| <sub>`DL547`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Wake: a new or cleared session starts at the latest event, no replay</sub> | <sub>12 Dec</sub> | <sub>CI 2 workflows: 1 failed, 1 passed</sub> |
 
 </details>
 
