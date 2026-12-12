@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · updated 12 Dec 2026, 09:19 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 12 Dec 2026, 09:24 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Running | Waiting | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|
@@ -34,10 +34,12 @@ gantt
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>09:14 UTC</sub> | <sub>0m 17s</sub> | <sub>[secret-scan run 48956609195 · pull request on DL547-integration](https://github.com/luis-mc/dev-standards/actions/runs/48956609195 "secret-scan run 48956609195 · pull request on DL547-integration")</sub> |
-| <sub>spec-lint</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>09:14 UTC</sub> | <sub>elapsed 4m 18s</sub> | <sub>[spec-lint run 48956609191 · pull request on DL547-integration](https://github.com/luis-mc/dev-standards/actions/runs/48956609191 "spec-lint run 48956609191 · pull request on DL547-integration")</sub> |
+| <sub>Plugin smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>09:20 UTC</sub> | <sub>0m 28s</sub> | <sub>[Plugin smoke run 48957152069 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/48957152069 "Plugin smoke run 48957152069 · push on main")</sub> |
+| <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>09:20 UTC</sub> | <sub>0m 12s</sub> | <sub>[secret-scan run 48957152190 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/48957152190 "secret-scan run 48957152190 · push on main")</sub> |
+| <sub>spec-lint</sub> | <sub>![Needs you](https://img.shields.io/badge/failed-cf222e?style=flat-square)</sub> | <sub>09:20 UTC</sub> | <sub>0m 17s</sub> | <sub>[spec-lint run 48957152071 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/48957152071 "spec-lint run 48957152071 · push on main")</sub> |
+| <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>09:20 UTC</sub> | <sub>0m 19s</sub> | <sub>[Train cleanup run 48957152545 · pull request on DL547-integration](https://github.com/luis-mc/dev-standards/actions/runs/48957152545 "Train cleanup run 48957152545 · pull request on DL547-integration")</sub> |
 
-<sub>CI as of 12 Dec 09:18 UTC · CI 2 workflows: 1 running, 1 passed</sub>
+<sub>CI as of 12 Dec 09:23 UTC · CI 4 workflows: 1 failed, 3 passed</sub>
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
@@ -46,7 +48,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`DL547`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Wake: a new or cleared session starts at the latest event, no replay</sub> | <sub>12 Dec</sub> | <sub>CI 2 workflows: 1 running, 1 passed</sub> |
+| <sub>`DL547`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Wake: a new or cleared session starts at the latest event, no replay</sub> | <sub>12 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 
 </details>
 
