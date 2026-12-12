@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · updated 12 Dec 2026, 15:09 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 12 Dec 2026, 15:49 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Waiting | Live | Dropped |
 |:-:|:-:|:-:|
@@ -18,7 +18,7 @@
 
 </details>
 
-## Shipped in the last 48 hours (14)
+## Shipped in the last 48 hours (10)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -35,10 +35,6 @@
 | <sub>`DL541`</sub> | <sub>Watcher refreshes CI and the progress page with no model</sub> | <sub>DS359</sub> | <sub>10 Dec 16:01</sub> |
 | <sub>`DS359`</sub> | <sub>RELEASE: Full Progress CI snapshot fixes from peer</sub> | <sub>RELEASE-252</sub> | <sub>10 Dec 16:01</sub> |
 | <sub>`DS360`</sub> | <sub>Full Progress: fresh or stale-marked CI, no Expected on hold, CI per release</sub> | <sub>DS359</sub> | <sub>10 Dec 16:01</sub> |
-| <sub>`DL537`</sub> | <sub>RELEASE: CI installer fixes from peer CRSP801</sub> | <sub>RELEASE-251</sub> | <sub>10 Dec 15:41</sub> |
-| <sub>`DL538`</sub> | <sub>Installer: reviewable merge for project-edited files with no install record</sub> | <sub>DL537</sub> | <sub>10 Dec 15:41</sub> |
-| <sub>`DL539`</sub> | <sub>Gate TS steps follow the repo's task runner</sub> | <sub>DL537</sub> | <sub>10 Dec 15:41</sub> |
-| <sub>`DL540`</sub> | <sub>Shipped files pass the pre-commit secret pattern scan</sub> | <sub>DL537</sub> | <sub>10 Dec 15:41</sub> |
 
 </details>
 
