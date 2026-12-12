@@ -1,9 +1,9 @@
 # Full Progress
-**dev-standards** · updated 12 Dec 2026, 09:04 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · updated 12 Dec 2026, 09:09 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
-| Running | Waiting | Live | Dropped |
-|:-:|:-:|:-:|:-:|
-| <sub>**2**</sub> | <sub>**1**</sub> | <sub>**1038**</sub> | <sub>**28**</sub> |
+| Running | Waiting | Built | Live | Dropped |
+|:-:|:-:|:-:|:-:|:-:|
+| <sub>**1**</sub> | <sub>**1**</sub> | <sub>**1**</sub> | <sub>**1038**</sub> | <sub>**28**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -18,10 +18,9 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-254
-  R254 agents :r254p0, 2026-12-12T09:05, 2026-12-12T09:40
-  R254 ci :r254p1, 2026-12-12T09:40, 2026-12-12T09:55
-  R254 merge :r254p2, 2026-12-12T09:55, 2026-12-12T10:10
-  R254 Live :milestone, r254m, 2026-12-12T10:10, 0m
+  R254 ci :r254p0, 2026-12-12T09:10, 2026-12-12T09:20
+  R254 merge :r254p1, 2026-12-12T09:20, 2026-12-12T09:30
+  R254 Live :milestone, r254m, 2026-12-12T09:30, 0m
 ```
 
 ### RELEASE-254 — Release: wake no longer replays old events (DL547)
@@ -31,17 +30,23 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**12 Dec ~10:10**</sub> | <sub>own run (not opened yet)</sub> | <sub>fix+tests ~35 min, CI 3-5 min, merge</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**12 Dec ~09:30**</sub> | <sub>[PR #388](https://github.com/luis-mc/dev-standards/pull/388)</sub> | <sub>CI 3-5 min, then watcher merge + fold</sub> |
+
+| CI workflow | State | Started | Time | Run |
+|:--|:--|:-:|--:|:-:|
+| <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>09:07 UTC</sub> | <sub>0m 22s</sub> | <sub>[secret-scan run 48955940926 · pull request on DL547-integration](https://github.com/luis-mc/dev-standards/actions/runs/48955940926 "secret-scan run 48955940926 · pull request on DL547-integration")</sub> |
+| <sub>spec-lint</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>09:07 UTC</sub> | <sub>elapsed 1m 45s</sub> | <sub>[spec-lint run 48955940986 · pull request on DL547-integration](https://github.com/luis-mc/dev-standards/actions/runs/48955940986 "spec-lint run 48955940986 · pull request on DL547-integration")</sub> |
+
+<sub>CI as of 12 Dec 09:08 UTC · CI 2 workflows: 1 running, 1 passed</sub>
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>09:05</sub> | <sub>09:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>09:40</sub> | <sub>09:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>09:55</sub> | <sub>10:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>09:10</sub> | <sub>09:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>09:20</sub> | <sub>09:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`DL547`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Wake: a new or cleared session starts at the latest event, no replay</sub> | <sub>12 Dec ~09:40</sub> | <sub>—</sub> |
+| <sub>`DL547`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Wake: a new or cleared session starts at the latest event, no replay</sub> | <sub>12 Dec</sub> | <sub>CI 2 workflows: 1 running, 1 passed</sub> |
 
 </details>
 
@@ -89,7 +94,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>2</sub> | <sub>0</sub> | <sub>530</sub> | <sub>548</sub> | <sub>99%</sub> |
+| <sub>delivery-speed</sub> | <sub>1</sub> | <sub>1</sub> | <sub>530</sub> | <sub>548</sub> | <sub>99%</sub> |
 | <sub>project</sub> | <sub>1</sub> | <sub>0</sub> | <sub>347</sub> | <sub>358</sub> | <sub>99%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
