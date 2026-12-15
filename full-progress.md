@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · last update 15 Dec 2026, 17:35 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**dev-standards** · last update 15 Dec 2026, 17:46 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting |
 |:-:|:-:|:-:|:-:|
@@ -34,12 +34,14 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**15 Dec ~18:25**</sub> | <sub>[PR #389](https://github.com/luis-mc/dev-standards/pull/389)</sub> | <sub>—</sub> |
 
-**RELEASE-255 CI as of 17:35 UTC** · CI 2 workflows: 1 running, 1 passed
+**RELEASE-255 CI as of 17:46 UTC** · CI 4 workflows: 1 failed, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>17:34 UTC</sub> | <sub>in 18s</sub> | <sub>[secret-scan run 49603979921 · pull request on DL550-integration](https://github.com/luis-mc/dev-standards/actions/runs/49603979921 "secret-scan run 49603979921 · pull request on DL550-integration")</sub> |
-| <sub>spec-lint</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>17:34 UTC</sub> | <sub>elapsed 55s</sub> | <sub>[spec-lint run 49603979611 · pull request on DL550-integration](https://github.com/luis-mc/dev-standards/actions/runs/49603979611 "spec-lint run 49603979611 · pull request on DL550-integration")</sub> |
+| <sub>Plugin smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>17:40 UTC</sub> | <sub>in 22s</sub> | <sub>[Plugin smoke run 49605371829 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/49605371829 "Plugin smoke run 49605371829 · push on main")</sub> |
+| <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>17:40 UTC</sub> | <sub>in 20s</sub> | <sub>[secret-scan run 49605372208 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/49605372208 "secret-scan run 49605372208 · push on main")</sub> |
+| <sub>spec-lint</sub> | <sub>![Needs you](https://img.shields.io/badge/failed-cf222e?style=flat-square)</sub> | <sub>17:40 UTC</sub> | <sub>in 14s</sub> | <sub>[spec-lint run 49605371845 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/49605371845 "spec-lint run 49605371845 · push on main")</sub> |
+| <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>17:40 UTC</sub> | <sub>in 15s</sub> | <sub>[Train cleanup run 49605378111 · pull request on DL550-integration](https://github.com/luis-mc/dev-standards/actions/runs/49605378111 "Train cleanup run 49605378111 · pull request on DL550-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
@@ -50,7 +52,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`DL550`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Tests follow the code: rule line, guidance, drop DL520 dup-check</sub> | <sub>15 Dec</sub> | <sub>CI 2 workflows: 1 running, 1 passed</sub> |
+| <sub>`DL550`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Tests follow the code: rule line, guidance, drop DL520 dup-check</sub> | <sub>15 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 
 </details>
 
