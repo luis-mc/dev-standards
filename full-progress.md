@@ -1,9 +1,9 @@
 # Full Progress
-**dev-standards** · last update 15 Dec 2026, 17:24 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**dev-standards** · updated 15 Dec 2026, 17:30 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
-| Needs you | Running | Waiting |
-|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**2**</sub> | <sub>**1**</sub> |
+| Running | Waiting | Live | Dropped |
+|:-:|:-:|:-:|:-:|
+| <sub>**2**</sub> | <sub>**1**</sub> | <sub>**1040**</sub> | <sub>**28**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -18,7 +18,7 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-255
-  R255 agents :r255p0, 2026-12-15T17:30, 2026-12-15T18:05
+  R255 agents :active, r255p0, 2026-12-15T17:30, 2026-12-15T18:05
   R255 join :r255p1, 2026-12-15T18:05, 2026-12-15T18:10
   R255 ci :r255p2, 2026-12-15T18:10, 2026-12-15T18:20
   R255 merge :r255p3, 2026-12-15T18:20, 2026-12-15T18:25
@@ -36,7 +36,7 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>17:30</sub> | <sub>18:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>17:30</sub> | <sub>18:05</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>18:05</sub> | <sub>18:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>18:10</sub> | <sub>18:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>18:20</sub> | <sub>18:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
