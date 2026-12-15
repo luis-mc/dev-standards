@@ -175,12 +175,6 @@ def test_cost_checks(root, run=subprocess.run, base_ref=None):
     except (OSError, ValueError):
         base, head = BUDGET_BASE_DEFAULT, BUDGET_HEAD_DEFAULT
     budget_script = here / "test_budget.py"
-    if base_ref and budget_script.is_file():  # DL520: removed tests with no Dup-test line are a WARN, never a block
-        try:
-            p = run([sys.executable, str(budget_script), "--dup-check", str(base_ref)], capture_output=True, timeout=60, cwd=str(root))
-            lint_lines += [l for l in decode_log_bytes(p.stdout or b"").splitlines() if l.startswith("WARN")]
-        except (OSError, subprocess.TimeoutExpired):
-            pass
     if base and head and (root / base).is_file() and (root / head).is_file() and budget_script.is_file():
         try:
             p = run([sys.executable, str(budget_script), str(root / base), str(root / head), "--pr-line",

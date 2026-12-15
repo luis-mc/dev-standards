@@ -1,6 +1,12 @@
 # Test cost guidance
 
-Read this when you add or change tests, or when CI test time grows. The goal: run fewer tests per CI run (A) and write tests that cost less (B).
+Read this when you add or change tests, or when CI test time grows. The goal: tests that follow the code (first), fewer tests per CI run (A) and tests that cost less (B).
+
+## Tests follow the code
+
+- When a change makes a test obsolete or wrong, change the test or delete it in the same branch. No proof, twin or approval is needed. Never stop a task because a test must change.
+- Keep the set lean: the fewest tests that prove each feature and its UX work. A test that adds CI time but catches nothing another test does not is deleted.
+- Do not weaken a test only to make it pass while the behaviour it proves is still wanted. Fix the code instead.
 
 ## A. Fewer tests per run
 
@@ -14,7 +20,7 @@ Read this when you add or change tests, or when CI test time grows. The goal: ru
 - A gate that applies to some runs only (lint before e2e on task branches, none on a release run) is two callers, not one `needs:` chain. `needs:` waits whatever `if:` says. Gate time is the longest chain of `needs`, not the longest job.
 - A cache key carries the lockfile hash, a family name and a time bucket (week or month). A key frozen by the lockfile never refreshes. Log a `::warning::` when a restore falls back, so a silent fallback is counted.
 - An expensive fixture becomes a once-per-process template that each test copies. Count the helper calls before and after.
-- A duplicate step or test is deleted only after its trigger paths are mapped to the full copy that stays. List the removed test and its twin in the PR.
+- Before deleting a duplicate CI step, map its trigger paths to the copy that stays.
 - When CI time grows, read the per-job times and the shard max/mean ratio first. A ratio above 1.35 (`ci_report.shard_ratio_max`) means the shard weights are stale; balanced shards still put about 16% of runs above 1.25. Name sharded jobs `<name> K/N`, or list them in `ci_report.sharded_jobs`, or the ratio is not checked. A run with a failed or cancelled shard, or a rerun narrowed to failed tests, is skipped.
 
 ## B. Cheaper tests
