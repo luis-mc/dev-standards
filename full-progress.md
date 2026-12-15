@@ -1,9 +1,9 @@
 # Full Progress
-**dev-standards** · last update 15 Dec 2026, 17:51 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**dev-standards** · updated 15 Dec 2026, 18:00 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
-| Needs you | Waiting | Live in 24 h |
+| Waiting | Live | Dropped |
 |:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**1**</sub> | <sub>**2**</sub> |
+| <sub>**1**</sub> | <sub>**1042**</sub> | <sub>**28**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
