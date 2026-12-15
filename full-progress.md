@@ -1,9 +1,9 @@
 # Full Progress
-**dev-standards** · updated 15 Dec 2026, 17:35 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**dev-standards** · last update 15 Dec 2026, 17:35 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
-| Running | Waiting | Built | Live | Dropped |
-|:-:|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**1**</sub> | <sub>**1**</sub> | <sub>**1040**</sub> | <sub>**28**</sub> |
+| Needs you | Running | Built | Waiting |
+|:-:|:-:|:-:|:-:|
+| <sub>**0**</sub> | <sub>**1**</sub> | <sub>**1**</sub> | <sub>**1**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -34,12 +34,12 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**15 Dec ~18:25**</sub> | <sub>[PR #389](https://github.com/luis-mc/dev-standards/pull/389)</sub> | <sub>—</sub> |
 
+**RELEASE-255 CI as of 17:35 UTC** · CI 2 workflows: 1 running, 1 passed
+
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>17:34 UTC</sub> | <sub>0m 18s</sub> | <sub>[secret-scan run 49603979921 · pull request on DL550-integration](https://github.com/luis-mc/dev-standards/actions/runs/49603979921 "secret-scan run 49603979921 · pull request on DL550-integration")</sub> |
-| <sub>spec-lint</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>17:34 UTC</sub> | <sub>elapsed 1m 53s</sub> | <sub>[spec-lint run 49603979611 · pull request on DL550-integration](https://github.com/luis-mc/dev-standards/actions/runs/49603979611 "spec-lint run 49603979611 · pull request on DL550-integration")</sub> |
-
-<sub>CI as of 15 Dec 17:35 UTC · CI 2 workflows: 1 running, 1 passed</sub>
+| <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>17:34 UTC</sub> | <sub>in 18s</sub> | <sub>[secret-scan run 49603979921 · pull request on DL550-integration](https://github.com/luis-mc/dev-standards/actions/runs/49603979921 "secret-scan run 49603979921 · pull request on DL550-integration")</sub> |
+| <sub>spec-lint</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>17:34 UTC</sub> | <sub>elapsed 55s</sub> | <sub>[spec-lint run 49603979611 · pull request on DL550-integration](https://github.com/luis-mc/dev-standards/actions/runs/49603979611 "spec-lint run 49603979611 · pull request on DL550-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
