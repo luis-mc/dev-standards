@@ -397,9 +397,33 @@ Feature decisions come from each feature's `decisions.json` (and the Decisions t
 | delivery-speed | D426 | Test the pane module running the checks before the rest of DL477? | Yes, test first | decided | 2026-12-08 |
 | delivery-speed | D427 | Continue DL477 to the spec requirements and then build? | Continue to spec, then build | decided | 2026-12-08 |
 | delivery-speed | D428 | Build DL480 and DL481 (pool session asks 3 to 6)? | Build both as one release | decided | 2026-12-08 |
+| delivery-speed | D429 | Enable the progress branch here and push it once to the public remote? | Yes, enable and push | decided | 2026-12-08 |
 | delivery-speed | D43 | Runner pool: how are Windows jobs handled? | Services per repo, PC slots | decided | 2026-11-04 |
+| delivery-speed | D430 | What happens to the old claude.ai Full Progress artifact? | Delete it after the branch works | decided | 2026-12-08 |
+| delivery-speed | D431 | Which study first after RELEASE-236 and DL477: DS346 or DS347? | DS347 same-tree gate first | decided | 2026-12-08 |
+| delivery-speed | D432 | Delete the stray .claude/ folders and the wt-k6 leftover? | Delete all of them | decided | 2026-12-08 |
+| delivery-speed | D433 | What should progress_branch.enabled be for a new project? | On by default, asked during plugin setup | decided | 2026-12-08 |
+| delivery-speed | D434 | How are config and manifest keys given defaults? | Every key declares its default | decided | 2026-12-08 |
+| delivery-speed | D435 | Which time zone is the declared default? | Europe/Lisbon everywhere | decided | 2026-12-09 |
+| delivery-speed | D436 | What happens to the schema keys no script reads (eta_table, outbound_deny, registry_open)? | Remove them from the schema | decided | 2026-12-09 |
+| delivery-speed | D437 | Declare the suggested defaults for the optional keys? | Yes, declare all of them | decided | 2026-12-09 |
+| delivery-speed | D438 | Keys with no sensible default (spec, project, updated, install-state product/path, ci.cloud.repo, shard provider, model profile model)? | Required, no default | decided | 2026-12-09 |
+| delivery-speed | D439 | D391 stage 3: what scope? | Contract + shell-runner adapter | decided | 2026-12-09 |
 | delivery-speed | D44 | Runner pool: what happens to runners that already exist (e.g. an existing runner container)? | Delete and recreate clean | decided | 2026-11-04 |
+| delivery-speed | D440 | Is a host without pull requests in scope? | No, PR-based hosts only | decided | 2026-12-09 |
+| delivery-speed | D441 | Form of the host contract? | Python class, neutral field names | decided | 2026-12-09 |
+| delivery-speed | D442 | Should the docs plugin go through forge? | Yes, with an equality-tested copy | decided | 2026-12-09 |
+| delivery-speed | D443 | Standing rule: how much model usage should plugins aim for? | Zero or near-zero model tokens | decided | 2026-12-09 |
+| delivery-speed | D444 | How strict is test_cost.lint, and when does it help? | Strict, checked as tests are written | decided | 2026-12-09 |
+| delivery-speed | D445 | How does the delivery plugin enforce 'remove a test only when a proven duplicate runs elsewhere'? | WARN + Dup-test line | decided | 2026-12-09 |
+| delivery-speed | D446 | How does CI detect a cache that silently falls back? | Marker count + lint | decided | 2026-12-09 |
+| delivery-speed | D447 | Do release runs start slow jobs at once in the template ci.yml? | Yes, release only | decided | 2026-12-09 |
+| delivery-speed | D448 | Defaults for the PR test-budget line and the shard imbalance alert? | Budget on, strict at 1.25 per run | decided | 2026-12-09 |
+| delivery-speed | D449 | When does the shard imbalance check (max/mean > 1.25) fail instead of warn? | Strict now, per run | decided | 2026-12-09 |
 | delivery-speed | D45 | Doctor: Option 1 project with CI_RUNS_ON unset? | Fail | decided | 2026-11-04 |
+| delivery-speed | D450 | Peer data (77 runs): runner noise alone puts 16% of balanced runs above 1.25. What is the shipped shard ratio default? | Strict at 1.35 | decided | 2026-12-10 |
+| delivery-speed | D451 | After /clear a session got about 90 old wake events (9-10 Dec), all already handled. Add a task to fix the replay? | Add task | decided | 2026-12-11 |
+| delivery-speed | D452 | Agents refuse to change or delete tests (a peer project stopped several times). What happens to the DL520 dup-check (D445), whose warning says only a proven duplicate may be deleted? | Remove the check | decided | 2026-12-15 |
 | delivery-speed | D46 | Runner detection: which repos are scanned? | All repos you admin | decided | 2026-11-04 |
 | delivery-speed | D47 | Where is the combined CI design written and approved? | PR #140 rewritten | decided | 2026-11-04 |
 | delivery-speed | D48 | Shared CI design: approve as is, or add to it? | Approve with an addition | decided | 2026-11-04 |

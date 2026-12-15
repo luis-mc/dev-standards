@@ -9661,6 +9661,550 @@
       "chosen": "Build both as one release",
       "decided": "2026-12-08",
       "owner_words": "Build both as one release (Recommended)"
+    },
+    {
+      "id": "D429",
+      "question": "Enable the progress branch here and push it once to the public remote?",
+      "asked": "2026-12-08",
+      "status": "decided",
+      "task": "DL476",
+      "options": [
+        {
+          "label": "Yes, enable and push",
+          "summary": "Manifest switch in a PR, one push now"
+        },
+        {
+          "label": "Push once, keep the switch off",
+          "summary": "Pages up, claude.ai publish continues"
+        },
+        {
+          "label": "Not yet",
+          "summary": "Leave local"
+        }
+      ],
+      "chosen": "Yes, enable and push",
+      "decided": "2026-12-08",
+      "owner_words": "Yes, enable and push (Recommended)"
+    },
+    {
+      "id": "D430",
+      "question": "What happens to the old claude.ai Full Progress artifact?",
+      "asked": "2026-12-08",
+      "status": "decided",
+      "task": "DL476",
+      "options": [
+        {
+          "label": "Keep it, stop updating it",
+          "summary": "Stays as a record"
+        },
+        {
+          "label": "Delete it after the branch works",
+          "summary": "Delete with the artifact tool after owner confirms the pages"
+        },
+        {
+          "label": "Keep updating it as well",
+          "summary": "Both run"
+        }
+      ],
+      "chosen": "Delete it after the branch works",
+      "decided": "2026-12-08",
+      "owner_words": "Delete it after the branch works"
+    },
+    {
+      "id": "D431",
+      "question": "Which study first after RELEASE-236 and DL477: DS346 or DS347?",
+      "asked": "2026-12-08",
+      "status": "decided",
+      "task": "DS347",
+      "options": [
+        {
+          "label": "DS347 same-tree gate first",
+          "summary": "Protects delivery runs"
+        },
+        {
+          "label": "DS346 first",
+          "summary": "Design-system parts spec"
+        },
+        {
+          "label": "Neither for now",
+          "summary": "Hold both"
+        }
+      ],
+      "chosen": "DS347 same-tree gate first",
+      "decided": "2026-12-08",
+      "owner_words": "DS347 same-tree gate first (Recommended)"
+    },
+    {
+      "id": "D432",
+      "question": "Delete the stray .claude/ folders and the wt-k6 leftover?",
+      "asked": "2026-12-08",
+      "status": "decided",
+      "task": "DL476",
+      "options": [
+        {
+          "label": "Delete all of them",
+          "summary": "Four stray folders and wt-k6"
+        },
+        {
+          "label": "Only the stray .claude/ folders",
+          "summary": "Leave wt-k6"
+        },
+        {
+          "label": "Leave them",
+          "summary": "No deletion"
+        }
+      ],
+      "chosen": "Delete all of them",
+      "decided": "2026-12-08",
+      "owner_words": "Delete all of them (Recommended)"
+    },
+    {
+      "id": "D433",
+      "question": "What should progress_branch.enabled be for a new project?",
+      "asked": "2026-12-08",
+      "status": "decided",
+      "task": "DL484",
+      "options": [
+        {
+          "label": "Off by default (opt-in)",
+          "summary": "As in R5.45 today; the owner sets the key"
+        },
+        {
+          "label": "On by default, asked during plugin setup",
+          "summary": "Setup asks with the other questions; the answer is written to the manifest"
+        }
+      ],
+      "chosen": "On by default, asked during plugin setup",
+      "decided": "2026-12-08",
+      "owner_words": "default is on, ask during plugin setup with other questions"
+    },
+    {
+      "id": "D434",
+      "question": "How are config and manifest keys given defaults?",
+      "asked": "2026-12-08",
+      "status": "decided",
+      "task": "DL485",
+      "options": [
+        {
+          "label": "Every key declares its default",
+          "summary": "The schema or manifest spec declares a default for each key"
+        },
+        {
+          "label": "Defaults stay in code only",
+          "summary": "As today for many keys"
+        }
+      ],
+      "chosen": "Every key declares its default",
+      "decided": "2026-12-08",
+      "owner_words": "A key must always have a default value declared; for those that do not have a default value today ask me"
+    },
+    {
+      "id": "D435",
+      "question": "Which time zone is the declared default?",
+      "options": [
+        {
+          "label": "Europe/Lisbon everywhere",
+          "summary": "Matches the hooks today"
+        },
+        {
+          "label": "UTC everywhere",
+          "summary": "Neutral"
+        },
+        {
+          "label": "Required, no default",
+          "summary": "Setup asks"
+        }
+      ],
+      "asked": "2026-12-09",
+      "status": "decided",
+      "task": "DL485",
+      "chosen": "Europe/Lisbon everywhere",
+      "decided": "2026-12-09"
+    },
+    {
+      "id": "D436",
+      "question": "What happens to the schema keys no script reads (eta_table, outbound_deny, registry_open)?",
+      "options": [
+        {
+          "label": "Remove them from the schema",
+          "summary": "Do nothing today"
+        },
+        {
+          "label": "Keep with empty defaults",
+          "summary": "Still inert"
+        },
+        {
+          "label": "Leave out of this change",
+          "summary": "Decide later"
+        }
+      ],
+      "asked": "2026-12-09",
+      "status": "decided",
+      "task": "DL485",
+      "chosen": "Remove them from the schema",
+      "decided": "2026-12-09"
+    },
+    {
+      "id": "D437",
+      "question": "Declare the suggested defaults for the optional keys?",
+      "options": [
+        {
+          "label": "Yes, declare all of them",
+          "summary": "Behaviour stays as a missing key does today"
+        },
+        {
+          "label": "Show the full list first",
+          "summary": "Decide key by key"
+        },
+        {
+          "label": "Only keys code already reads",
+          "summary": "Skip prose-only keys"
+        }
+      ],
+      "asked": "2026-12-09",
+      "status": "decided",
+      "task": "DL485",
+      "chosen": "Yes, declare all of them",
+      "decided": "2026-12-09"
+    },
+    {
+      "id": "D438",
+      "question": "Keys with no sensible default (spec, project, updated, install-state product/path, ci.cloud.repo, shard provider, model profile model)?",
+      "options": [
+        {
+          "label": "Required, no default",
+          "summary": "Schema says required"
+        },
+        {
+          "label": "Placeholder default",
+          "summary": "Propose each"
+        },
+        {
+          "label": "Every key must have a default",
+          "summary": "No exceptions"
+        }
+      ],
+      "asked": "2026-12-09",
+      "status": "decided",
+      "task": "DL485",
+      "chosen": "Required, no default",
+      "decided": "2026-12-09"
+    },
+    {
+      "id": "D439",
+      "question": "D391 stage 3: what scope?",
+      "options": [
+        {
+          "label": "Contract + shell-runner adapter",
+          "summary": "Pieces A to I, no real second host"
+        },
+        {
+          "label": "Contract only (A, B, E)",
+          "summary": "Callers stay on gh"
+        },
+        {
+          "label": "Include a real GitLab CI adapter",
+          "summary": "Adds piece J"
+        },
+        {
+          "label": "Stop at the study",
+          "summary": "Build nothing"
+        }
+      ],
+      "asked": "2026-12-09",
+      "status": "decided",
+      "task": "DS347",
+      "chosen": "Contract + shell-runner adapter",
+      "decided": "2026-12-09"
+    },
+    {
+      "id": "D440",
+      "question": "Is a host without pull requests in scope?",
+      "options": [
+        {
+          "label": "No, PR-based hosts only",
+          "summary": "Contract assumes pull requests"
+        },
+        {
+          "label": "Yes, support it",
+          "summary": "A second release model"
+        }
+      ],
+      "asked": "2026-12-09",
+      "status": "decided",
+      "task": "DS347",
+      "chosen": "No, PR-based hosts only",
+      "decided": "2026-12-09"
+    },
+    {
+      "id": "D441",
+      "question": "Form of the host contract?",
+      "options": [
+        {
+          "label": "Python class, neutral field names",
+          "summary": "Keep gh and glab CLIs"
+        },
+        {
+          "label": "Command-line contract",
+          "summary": "Adapters ship executables"
+        }
+      ],
+      "asked": "2026-12-09",
+      "status": "decided",
+      "task": "DS347",
+      "chosen": "Python class, neutral field names",
+      "decided": "2026-12-09"
+    },
+    {
+      "id": "D442",
+      "question": "Should the docs plugin go through forge?",
+      "options": [
+        {
+          "label": "Yes, with an equality-tested copy",
+          "summary": "Plugins stay separately installable"
+        },
+        {
+          "label": "No, leave on gh",
+          "summary": "Stays GitHub-only"
+        }
+      ],
+      "asked": "2026-12-09",
+      "status": "decided",
+      "task": "DS347",
+      "chosen": "Yes, with an equality-tested copy",
+      "decided": "2026-12-09"
+    },
+    {
+      "id": "D443",
+      "question": "Standing rule: how much model usage should plugins aim for?",
+      "options": [
+        {
+          "label": "Zero or near-zero model tokens",
+          "summary": "Scripts, hooks and timers do the work; the model is for judgment only"
+        },
+        {
+          "label": "No rule",
+          "summary": "Case by case"
+        }
+      ],
+      "asked": "2026-12-09",
+      "status": "decided",
+      "task": "DS347",
+      "chosen": "Zero or near-zero model tokens",
+      "decided": "2026-12-09",
+      "owner_words": "as a rule always build plugins to target zero or near-zero model tokens usage"
+    },
+    {
+      "id": "D444",
+      "question": "How strict is test_cost.lint, and when does it help?",
+      "options": [
+        {
+          "label": "Warn only",
+          "summary": "Prints findings, never fails"
+        },
+        {
+          "label": "Strict, checked as tests are written",
+          "summary": "The lint runs on a test file right after it is written and again in the gate; a finding fails the gate for files the branch changed"
+        }
+      ],
+      "asked": "2026-12-09",
+      "status": "decided",
+      "task": "DL498",
+      "chosen": "Strict, checked as tests are written",
+      "decided": "2026-12-09",
+      "owner_words": "yes, do improve to ensure tests are implemented correctly from the start so it won't fail checks at the end, and make test_cost.lint strict | later: \"old findings as well\" (strict applies to existing findings too, so they are cleared first: DL499)"
+    },
+    {
+      "id": "D445",
+      "question": "How does the delivery plugin enforce 'remove a test only when a proven duplicate runs elsewhere'?",
+      "options": [
+        {
+          "label": "WARN + Dup-test line",
+          "summary": "Lint warns when a PR removes a test without a 'Dup-test: <removed> = <twin>' line; never blocks"
+        },
+        {
+          "label": "Guidance only",
+          "summary": "One guidance line; no check"
+        },
+        {
+          "label": "Strict",
+          "summary": "Lint blocks a PR that removes a test without a proven twin"
+        }
+      ],
+      "asked": "2026-12-09",
+      "status": "decided",
+      "task": "DL512",
+      "chosen": "WARN + Dup-test line",
+      "decided": "2026-12-09",
+      "owner_words": "owner picked the recommended option in the AskUserQuestion dialog after the DL512 study of a peer project's test learnings"
+    },
+    {
+      "id": "D446",
+      "question": "How does CI detect a cache that silently falls back?",
+      "options": [
+        {
+          "label": "Marker count + lint",
+          "summary": "Fallback paths print a marker the CI report counts; lint flags a fallback with no marker"
+        },
+        {
+          "label": "Report count only",
+          "summary": "Count markers in the CI report; no lint"
+        },
+        {
+          "label": "Lint only",
+          "summary": "Flag silent fallbacks in workflow files; no count"
+        }
+      ],
+      "asked": "2026-12-09",
+      "status": "decided",
+      "task": "DL512",
+      "chosen": "Marker count + lint",
+      "decided": "2026-12-09",
+      "owner_words": "owner picked the recommended option in the AskUserQuestion dialog after the DL512 study of a peer project's test learnings"
+    },
+    {
+      "id": "D447",
+      "question": "Do release runs start slow jobs at once in the template ci.yml?",
+      "options": [
+        {
+          "label": "Yes, release only",
+          "summary": "Release runs drop the wait on lint and types; task PRs keep cheap checks first; same checks"
+        },
+        {
+          "label": "No, keep as is",
+          "summary": "Every run keeps the needs chain"
+        }
+      ],
+      "asked": "2026-12-09",
+      "status": "decided",
+      "task": "DL512",
+      "chosen": "Yes, release only",
+      "decided": "2026-12-09",
+      "owner_words": "owner picked the recommended option in the AskUserQuestion dialog after the DL512 study of a peer project's test learnings"
+    },
+    {
+      "id": "D448",
+      "question": "Defaults for the PR test-budget line and the shard imbalance alert?",
+      "options": [
+        {
+          "label": "Budget on, warn at 1.25",
+          "summary": "Budget line runs by default; shard max/mean above 1.25 warns"
+        },
+        {
+          "label": "Budget opt-in, warn at 1.25",
+          "summary": "Budget line behind config keys; warn at 1.25"
+        },
+        {
+          "label": "Budget on, warn at 1.5",
+          "summary": "Budget line by default; looser alert"
+        },
+        {
+          "label": "Budget on, strict at 1.25 per run",
+          "summary": "Budget line by default; any run whose slowest shard is over 1.25x the mean fails"
+        }
+      ],
+      "asked": "2026-12-09",
+      "status": "decided",
+      "task": "DL512",
+      "chosen": "Budget on, strict at 1.25 per run",
+      "decided": "2026-12-09",
+      "owner_words": "owner picked the recommended option in the AskUserQuestion dialog after the DL512 study of a peer project's test learnings | then asked why warn and when strict; picked 'Strict now, per run' over auto-fix-then-strict, strict after 2 releases, warn only"
+    },
+    {
+      "id": "D449",
+      "question": "When does the shard imbalance check (max/mean > 1.25) fail instead of warn?",
+      "options": [
+        {
+          "label": "Auto-fix, then strict",
+          "summary": "Refresh weights itself; fail when still over on 2 release runs in a row"
+        },
+        {
+          "label": "Strict after 2 releases",
+          "summary": "Fail when 2 release runs in a row exceed 1.25"
+        },
+        {
+          "label": "Strict now, per run",
+          "summary": "Any run above 1.25 fails; runner noise can block"
+        },
+        {
+          "label": "Warn only",
+          "summary": "Report and warn, never fail"
+        }
+      ],
+      "asked": "2026-12-09",
+      "status": "decided",
+      "task": "DL512",
+      "chosen": "Strict now, per run",
+      "decided": "2026-12-09",
+      "owner_words": "why warn at 1.25? when will it be enforced strict? -> chose 'Strict now, per run'"
+    },
+    {
+      "id": "D450",
+      "question": "Peer data (77 runs): runner noise alone puts 16% of balanced runs above 1.25. What is the shipped shard ratio default?",
+      "options": [
+        {
+          "label": "Median gate",
+          "summary": "Warn per run above 1.25; fail when the median of the last 5 full runs is above 1.25; measure the test step"
+        },
+        {
+          "label": "Strict at 1.35",
+          "summary": "Keep a per-run failure; default limit 1.35, above the measured noise"
+        },
+        {
+          "label": "Keep strict 1.25",
+          "summary": "No change; a noisy repo raises ci_report.shard_ratio_max"
+        }
+      ],
+      "asked": "2026-12-10",
+      "status": "decided",
+      "task": "DL532",
+      "chosen": "Strict at 1.35",
+      "decided": "2026-12-10",
+      "owner_words": "chose 'Strict at 1.35' after the ci-runners-shared-pool CRSP789 noise finding"
+    },
+    {
+      "id": "D451",
+      "question": "After /clear a session got about 90 old wake events (9-10 Dec), all already handled. Add a task to fix the replay?",
+      "options": [
+        {
+          "label": "Add task",
+          "summary": "A new session starts at the latest event; claimed or day-old events are not sent again"
+        },
+        {
+          "label": "No task",
+          "summary": "Leave it; old events reach a new session only once"
+        }
+      ],
+      "asked": "2026-12-11",
+      "status": "decided",
+      "task": "DL547",
+      "chosen": "Add task",
+      "decided": "2026-12-11",
+      "owner_words": "chose 'Add task (Recommended)'"
+    },
+    {
+      "id": "D452",
+      "question": "Agents refuse to change or delete tests (a peer project stopped several times). What happens to the DL520 dup-check (D445), whose warning says only a proven duplicate may be deleted?",
+      "options": [
+        {
+          "label": "Remove the check",
+          "summary": "Drop --dup-check from test_budget.py and the branch gate; removing a test needs no proof. Supersedes D445"
+        },
+        {
+          "label": "Keep, reword as info",
+          "summary": "List removed tests as an info line, no WARN, no Dup-test line"
+        },
+        {
+          "label": "Keep as is",
+          "summary": "Leave the warning and the Dup-test line; only add the new rule line"
+        }
+      ],
+      "asked": "2026-12-15",
+      "status": "decided",
+      "task": "DL550",
+      "chosen": "Remove the check",
+      "decided": "2026-12-15",
+      "owner_words": "I want project to know they can delete and change tests to match the new code and features, and not be blocked when tests must change; tests must be lean and minimal to validate the features and ux, not a large set that becomes too heavy in CI with little added value | picked Remove the check (Recommended). Supersedes D445."
     }
   ]
 }

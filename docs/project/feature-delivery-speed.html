@@ -971,55 +971,98 @@ details.status-fold.release-group > summary { color: var(--ink); }
 </head>
 <body>
 <div class="layout"><nav aria-label="Contents" class="contents"><button class="contents-toggle" id="contents-toggle" type="button" aria-expanded="true" aria-controls="contents-links"><span class="contents-toggle-icon" aria-hidden="true">&lsaquo;</span><span class="contents-toggle-label">Hide contents</span></button><div class="contents-title">Contents</div><div class="contents-links" id="contents-links"><a href="#s0"><b>0</b>Status and checklist</a><a href="#s1"><b>1</b>What and why</a><a href="#s2"><b>2</b>The plan (rewritten prompt)</a><a href="#s3"><b>3</b>Decisions</a><a href="#s4"><b>4</b>History</a></div><button class="theme-toggle" id="theme-toggle" type="button">Light / dark</button></nav><main>
-<header class="artifact-header"><span class="gen-badge" data-gen-state="latest">luismc-docs 2.42.1 <span class="gen-flag gen-latest">latest</span></span><div class="artifact-kind">Feature artifact &middot; dev-standards</div><h1>Feature: Delivery speed</h1><p>Each delivery layer does only its share, so a finished change goes live sooner</p><div class="artifact-meta">dev-standards &middot; feature artifact</div></header>
+<header class="artifact-header"><span class="gen-badge" data-gen-state="latest">luismc-docs 2.49.0 <span class="gen-flag gen-latest">latest</span></span><div class="artifact-kind">Feature artifact &middot; dev-standards</div><h1>Feature: Delivery speed</h1><p>Each delivery layer does only its share, so a finished change goes live sooner</p><div class="artifact-meta">dev-standards &middot; feature artifact</div></header>
 <section id="s0"><h2><span class="section-number">&sect; 0</span>Status and checklist</h2>
-<p class="last-update">Last update: <time datetime="2026-12-08T23:29+00:00">08 Dec 23:29</time> (Lisbon)</p>
+<p class="last-update">Last update: <time datetime="2026-12-15T22:20+00:00">15 Dec 22:20</time> (Lisbon)</p>
 <p class="full-progress-published">Full Progress published: <a href="https://claude.ai/artifact/Niw1dVxGJczpzPrnyg2arv">08 Dec 20:18</a> (Lisbon)</p>
 <p class="lede">Live: RELEASE-156 (luismc-delivery 1.51.0, 20 Nov): red release runs finish, rerun narrowing for every test job, test guardrails G1-G7. Waiting: DL346-DL348 on the new pool (about 23 Nov); then DL349.</p>
 <div class="at-a-glance">
 <details class="glance-group glance-you" data-glance="you" open><summary><span class="glance-label">Needs you</span><span class="fold-count">0 tasks</span></summary>
 <p class="glance-none">Nothing needs you.</p>
 </details>
-<details class="glance-group glance-built" data-glance="built"><summary><span class="glance-label">Built, not released</span><span class="fold-count">2 tasks</span></summary>
+<details class="glance-group glance-live" data-glance="live"><summary><span class="glance-label">Live in the last 24 hours</span><span class="fold-count">2 tasks</span></summary>
 <ul>
-<li data-glance-task="DL480"><span class="task-id">DL480</span>join.py: own commits after a squash merge; install hint (peer 3, 5)</li>
-<li data-glance-task="DL481"><span class="task-id">DL481</span>fast_guards skips ignored tools; install phase name (peer 4, 6)</li>
-</ul>
-</details>
-<details class="glance-group glance-waiting" data-glance="waiting" open><summary><span class="glance-label">Waiting for other work</span><span class="fold-count">3 tasks</span></summary>
-<ul>
-<li data-glance-task="DL477"><span class="task-id">DL477</span><span class="glance-dep">RELEASE-236 merge, then spec; pane also shows waiting on you</span> Wake split: one writer per repo, per-session event reads <span class="glance-expected">08 Dec ~22:30</span></li>
-<li data-glance-task="DL482"><span class="task-id">DL482</span><span class="glance-dep">CI 30 min from the 23:18 PR, then the watcher merge</span> <span class="release-name">RELEASE-236</span>join after a squash merge, fast_guards, install phase <span class="glance-expected">08 Dec ~23:53</span></li>
-<li data-glance-task="DL483"><span class="task-id">DL483</span><span class="glance-dep">CI 30 min from the 23:22 PR, then the watcher merge</span> <span class="release-name">RELEASE-237</span>project record commit (docs only) <span class="glance-expected">08 Dec ~23:57</span></li>
-</ul>
-</details>
-<details class="glance-group glance-live" data-glance="live"><summary><span class="glance-label">Live in the last 24 hours</span><span class="fold-count">23 tasks</span></summary>
-<ul>
-<li data-glance-task="DL478"><span class="task-id">DL478</span><span class="release-name">RELEASE-235</span>Full Progress publisher uses the progress branch, repo-root paths</li>
-<li data-glance-task="DL479"><span class="task-id">DL479</span>join.py: carry only own commits after a squash merge; install hint (peer 3, 5)</li>
-<li data-glance-task="DL474"><span class="task-id">DL474</span><span class="release-name">RELEASE-234</span>Release: progress branch</li>
-<li data-glance-task="DL476"><span class="task-id">DL476</span>Progress branch build</li>
-<li data-glance-task="DL473"><span class="task-id">DL473</span><span class="release-name">RELEASE-233</span>Release: token plan part 3</li>
-<li data-glance-task="DL475"><span class="task-id">DL475</span>Token plan part 3 build</li>
-<li data-glance-task="DL471"><span class="task-id">DL471</span>Watcher pane polish from the peer</li>
-<li data-glance-task="DL472"><span class="task-id">DL472</span><span class="release-name">RELEASE-232</span>Release: watcher pane polish</li>
-<li class="glance-more">and 15 more</li>
+<li data-glance-task="DL549"><span class="task-id">DL549</span><span class="release-name">RELEASE-255</span>Release: tests follow the code (DL550)</li>
+<li data-glance-task="DL550"><span class="task-id">DL550</span>Tests follow the code: rule line, guidance, drop DL520 dup-check</li>
 </ul>
 </details>
 </div>
-<div class="status-count-tiles"><div class="status-count-tile status-live"><div class="count">462</div><div class="label">tasks live</div></div><div class="status-count-tile status-built"><div class="count">2</div><div class="label">tasks built</div></div><div class="status-count-tile status-waiting"><div class="count">3</div><div class="label">tasks waiting</div></div><div class="status-count-tile status-dropped"><div class="count">16</div><div class="label">tasks dropped</div></div></div>
+<div class="status-count-tiles"><div class="status-count-tile status-live"><div class="count">534</div><div class="label">tasks live</div></div><div class="status-count-tile status-dropped"><div class="count">16</div><div class="label">tasks dropped</div></div></div>
 <p class="note">Key: <span class="status-chip status-live">Live</span> · <span class="status-chip status-built">Built</span> · <span class="status-chip status-running">Running</span> · <span class="status-chip status-needs-you">Needs you</span> · <span class="status-chip status-waiting">Waiting</span> · <span class="status-chip status-to-do">To do</span> · <span class="status-chip status-on-hold">On hold</span> · <span class="status-chip status-failed">Failed</span> · <span class="status-chip status-dropped">Dropped</span>. Times are Lisbon time; each estimate names what sets it.</p>
-<details class="status-fold" data-group="now" open><summary><strong>Running now and next</strong><span class="fold-count">3 tasks</span></summary>
+<details class="status-fold" data-group="built"><summary><strong>Live or built</strong><span class="fold-count">550 tasks</span></summary>
 <div class="table-scroll"><table class="status-checklist"><colgroup><col class="col-status"><col class="col-item"><col class="col-detail"><col class="col-expected"></colgroup><thead><tr><th>Status</th><th>Item</th><th>Detail</th><th>Expected (Lisbon)</th></tr></thead><tbody>
-<tr data-task="DL477"><td><span class="status-chip status-waiting">Waiting</span></td><td><span class="task-id">DL477</span>Wake split: one writer per repo, per-session event reads<span class="release-line"><span class="release-name">RELEASE-234</span></span></td><td>Plan: one writer per repo with a lock and takeover of a dead lock; append-only events.jsonl; each session reads events after its own mark; a handled-by claim in the ledger so only one session acts; pane module runs the checks while a session is open (test the repeating gh call first); startup catch-up from ledger events since the last mark; decision-only wake events (verdict, red CI, no push, quiet agent, needs you). Tests: two writers started together; a killed writer with a stale lock.</td><td>08 Dec ~22:30<span class="expected-basis">RELEASE-236 merge, then spec; pane also shows waiting on you</span></td></tr>
-<tr data-task="DL482"><td><span class="status-chip status-waiting">Waiting</span></td><td><span class="task-id">DL482</span><span class="release-name">RELEASE-236</span>join after a squash merge, fast_guards, install phase</td><td>DL480 and DL481, the pool session&#x27;s asks 3 to 6.</td><td>08 Dec ~23:53<span class="expected-basis">CI 30 min from the 23:18 PR, then the watcher merge</span></td></tr>
-<tr data-task="DL483"><td><span class="status-chip status-waiting">Waiting</span></td><td><span class="task-id">DL483</span><span class="release-name">RELEASE-237</span>project record commit (docs only)</td><td>Commits the pending record rows, decisions D419 to D428 and rebuilt pages. Docs only.</td><td>08 Dec ~23:57<span class="expected-basis">CI 30 min from the 23:22 PR, then the watcher merge</span></td></tr>
-</tbody></table></div>
-</details>
-<details class="status-fold" data-group="built"><summary><strong>Live or built</strong><span class="fold-count">2 built, 478 live</span></summary>
-<div class="table-scroll"><table class="status-checklist"><colgroup><col class="col-status"><col class="col-item"><col class="col-detail"><col class="col-expected"></colgroup><thead><tr><th>Status</th><th>Item</th><th>Detail</th><th>Expected (Lisbon)</th></tr></thead><tbody>
-<tr data-task="DL480"><td><span class="status-chip status-built">Built</span></td><td><span class="task-id">DL480</span>join.py: own commits after a squash merge; install hint (peer 3, 5)<span class="release-line"><span class="release-name">RELEASE-236</span></span></td><td>Detect a branch whose base is the merged PR head (refs/pull/N/head) and use rebase --onto main $(merge-base branch pr-head). In a fresh worktree --create runs pnpm install --frozen-lockfile or says up front it needs it.</td><td>08 Dec</td></tr>
-<tr data-task="DL481"><td><span class="status-chip status-built">Built</span></td><td><span class="task-id">DL481</span>fast_guards skips ignored tools; install phase name (peer 4, 6)<span class="release-line"><span class="release-name">RELEASE-236</span></span></td><td>Skip gitignored paths (.dev-standards-tools/) in the test-guardrails step. Add an install or release phase name for the time between merge, tag and self-update to set-task-status --phase.</td><td>08 Dec</td></tr>
+<tr data-task="DL549"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL549</span><span class="release-name">RELEASE-255</span>Release: tests follow the code (DL550)</td><td>Ships DL550: projects may change or delete tests that new code makes obsolete; DL520 dup-check removed (D445 superseded).</td><td>15 Dec</td></tr>
+<tr data-task="DL550"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL550</span>Tests follow the code: rule line, guidance, drop DL520 dup-check<span class="release-line"><span class="release-name">RELEASE-255</span></span></td><td>Owner 15 Dec: agents refused to change or delete tests and a peer project stopped. Add a test-cost rule line: change or delete tests the new code makes obsolete; keep tests lean. Remove test_budget.py --dup-check and its branch-gate call.</td><td>15 Dec</td></tr>
+<tr data-task="DL547"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL547</span>Wake: a new or cleared session starts at the latest event, no replay<span class="release-line"><span class="release-name">RELEASE-254</span></span></td><td>After /clear on 10 Dec, delivery_wake.py sent one session about 90 old events (seq 1-90, 9-10 Dec), all already claimed or handled. Fix: a session with no stored read position starts at the latest seq. Events another session claimed, or events older than about a day, are not sent again. Owner chose this on 11 Dec.</td><td>12 Dec</td></tr>
+<tr data-task="DL548"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL548</span><span class="release-name">RELEASE-254</span>Release: wake no longer replays old events (DL547)</td><td>Ships DL547: a session with no read mark starts at the newest event; claimed or day-old events are not sent again.</td><td>12 Dec</td></tr>
+<tr data-task="DL542"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL542</span>Watcher re-arm: verify pid is a watcher on Windows; drop dead ledger rows<span class="release-line"><span class="release-name">RELEASE-253</span></span></td><td>10 Dec 15:41: rearm_old_watchers signalled pid 31692, a ledger row already stopped at 06:33, so likely a reused pid of an unrelated process. _cmdline_ok reads /proc only and returns True on Windows. Fix: read the command line via CIM on Windows and refuse on doubt; drop a watcher row once its pid is stopped or dead.</td><td>10 Dec</td></tr>
+<tr data-task="DL543"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL543</span>Refresh a release branch on main: change-note hook and join --create<span class="release-line"><span class="release-name">RELEASE-253</span></span></td><td>10 Dec, R252 behind R251: (1) the pre-commit change-note check blocks a merge of main into a release branch (main&#x27;s fold version bump is staged); ignore default-branch changes in a merge. (2) join.py --into X --create reused the stale remote X instead of starting from main. (3) wake re-told one 15:45 merge.failed event as seq 79-82 after the branch was fixed.</td><td>10 Dec</td></tr>
+<tr data-task="DL544"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL544</span><span class="release-name">RELEASE-253</span>RELEASE: test-cost baseline, pre-push gate check, re-arm and join fixes</td><td>Ships DL545, DL546, DL542, DL543: two peer-reported 1.96.0 defects (their RELEASE-149 on hold) and two found here on 10 Dec.</td><td>10 Dec</td></tr>
+<tr data-task="DL545"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL545</span>Test-cost lint: dated baseline for existing findings at install<span class="release-line"><span class="release-name">RELEASE-253</span></span></td><td>Peer CRSP801: strict test_cost_lint (DL494) fails the widened gate on 125 old TC-1/TC-2 findings. Installer records existing findings as a dated baseline file it owns; strict applies to new findings and changed test lines; the baseline only shrinks; the install report lists the count.</td><td>10 Dec</td></tr>
+<tr data-task="DL546"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL546</span>Pre-push refuses a push after a failed or stale gate result<span class="release-line"><span class="release-name">RELEASE-253</span></span></td><td>Peer CRSP801: pre-push let a push through after the last branch_gate result was FAIL, run on an earlier head. Refuse when the last gate failed, or ran on a different head whose diff since touches gate-relevant files.</td><td>10 Dec</td></tr>
+<tr data-task="DL541"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL541</span>Watcher refreshes CI and the progress page with no model<span class="release-line"><span class="release-name">RELEASE-252</span></span></td><td>Peer ask 10 Dec (DS360 root cause): CI states refresh only when a session runs pending --refresh, so the progress branch froze 3.5 h. The no-model watcher should refresh CI and write the progress md/html when a run changes state, or every 5-10 min while a run is queued or running.</td><td>10 Dec</td></tr>
+<tr data-task="DL537"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL537</span><span class="release-name">RELEASE-251</span>RELEASE: CI installer fixes from peer CRSP801</td><td>Ships DL538, DL539, DL540: peer ci-runners-shared-pool found three installer defects in 1.94.1 (their RELEASE-149 on hold, D485).</td><td>10 Dec</td></tr>
+<tr data-task="DL538"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL538</span>Installer: reviewable merge for project-edited files with no install record<span class="release-line"><span class="release-name">RELEASE-251</span></span></td><td>Peer CRSP801 #1: update with no install record lists config.json, ci.yml, package.yml, smoke.json, ci-areas.json, .gitleaks.toml as differs and offers nothing to apply. Offer a merge or diff to review.</td><td>10 Dec</td></tr>
+<tr data-task="DL539"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL539</span>Gate TS steps follow the repo&#x27;s task runner<span class="release-line"><span class="release-name">RELEASE-251</span></span></td><td>Peer CRSP801 #2: merged gate.json lint-ts and typecheck-ts run pnpm turbo; a repo with no turbo fails every pre-push (exit 254). Use the repo&#x27;s runner or skip a step whose tool is missing.</td><td>10 Dec</td></tr>
+<tr data-task="DL540"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL540</span>Shipped files pass the pre-commit secret pattern scan<span class="release-line"><span class="release-name">RELEASE-251</span></span></td><td>Peer CRSP801 #3: rerun-narrow/action.yml:37 GH_TOKEN input line and same_tree_pass.py:108,116 print lines trip the pattern layer. Ship them in a shape the scan accepts.</td><td>10 Dec</td></tr>
+<tr data-task="DL535"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL535</span><span class="release-name">RELEASE-250</span>RELEASE: waiting on another project</td><td>Ships DL536: waits_on project and a status line that honours waits_on.</td><td>10 Dec</td></tr>
+<tr data-task="DL536"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL536</span>Waiting on another project: waits_on project; status line honours it<span class="release-line"><span class="release-name">RELEASE-250</span></span></td><td>Owner ask 10 Dec: DS346 showed as waiting on you though it waits on another project. docs: waits_on gains project (R5.34a); page shows it. delivery: status line counts waits_on owner only; absent waits_on keeps the basis match (R5.125). Record: DS346 waits_on project.</td><td>10 Dec</td></tr>
+<tr data-task="DL530"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL530</span>Test watchers leak: stray delivery_wake/watch daemons<span class="release-line"><span class="release-name">RELEASE-248</span></span></td><td>PR #382 head 103d1f8a; cause test_questions session-start hook spawned watcher+writer; DELIVERY_NO_SPAWN=1 in _helpers; guard test.</td><td>10 Dec</td></tr>
+<tr data-task="DL531"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL531</span>Retry a pending release fold<span class="release-line"><span class="release-name">RELEASE-248</span></span></td><td>Branch DL531-fold-retry; pending fold retried 2/10/30 min then hourly, 24 h cap; fsck hint; branch CI green.</td><td>10 Dec</td></tr>
+<tr data-task="DL533"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL533</span><span class="release-name">RELEASE-248</span>RELEASE: one progress writer, fold retry, test watcher leak</td><td>PR #383 merged 00:55; fold RELEASE-248 pushed; cleaned, smoke passed.</td><td>10 Dec</td></tr>
+<tr data-task="DL532"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL532</span>Shard check: peer findings (names, exclusions, artifact clash)<span class="release-line"><span class="release-name">RELEASE-249</span></span></td><td>PR #380; sharded_jobs config, unparsed warn, skips, doctor checks, default 1.35 (D450).</td><td>10 Dec</td></tr>
+<tr data-task="DL534"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL534</span><span class="release-name">RELEASE-249</span>RELEASE: shard check peer findings (D450 1.35)</td><td>PR #381 merged; fold RELEASE-249 pushed; cleaned, smoke passed.</td><td>10 Dec</td></tr>
+<tr data-task="DL510"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL510</span>C1 rest: delivery_watch raw gh calls to neutral<span class="release-line"><span class="release-name">RELEASE-245</span></span></td><td>Branch DL510-forge-rest head e33000b6, report READY.</td><td>09 Dec</td></tr>
+<tr data-task="DL511"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL511</span>C3 rest: seams to neutral shapes, then move 4 scripts<span class="release-line"><span class="release-name">RELEASE-245</span></span></td><td>Same branch as DL510.</td><td>09 Dec</td></tr>
+<tr data-task="DL521"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL521</span>D391 piece D: hook command matching from an adapter table<span class="release-line"><span class="release-name">RELEASE-245</span></span></td><td>PR #362 head dbaec687, branch CI green; adapters/github-actions/commands.json drives the hooks.</td><td>09 Dec</td></tr>
+<tr data-task="DL522"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL522</span>D391 piece F: one ci_output helper for step outputs<span class="release-line"><span class="release-name">RELEASE-245</span></span></td><td>PR #369 head aff7b3bf; branch CI run was skipped (draft guard); join PR CI decides.</td><td>09 Dec</td></tr>
+<tr data-task="DL523"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL523</span>D391 piece G: spec wording neutral, host contract section<span class="release-line"><span class="release-name">RELEASE-245</span></span></td><td>PR #371 head 142c2b0d; spec wording neutral, deliveryspec section 8 host contract.</td><td>09 Dec</td></tr>
+<tr data-task="DL524"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL524</span>D391 piece H: claude-setup path for another CI service<span class="release-line"><span class="release-name">RELEASE-245</span></span></td><td>PR #366 head 73ec43cf, branch CI green; --service other.</td><td>09 Dec</td></tr>
+<tr data-task="DL525"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL525</span>D391 piece I: shell-runner adapter<span class="release-line"><span class="release-name">RELEASE-245</span></span></td><td>PR #374 head 6995f13c; 24 contract operations from files, watcher merge+fold end to end on a temp repo; no forge.py change.</td><td>09 Dec</td></tr>
+<tr data-task="DL526"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL526</span><span class="release-name">RELEASE-245</span>RELEASE: D391 stage 3 rest (C rest, D, F, H, I, G)</td><td>PR #376 merged; fold RELEASE-245 pushed; cleaned, smoke passed.</td><td>09 Dec</td></tr>
+<tr data-task="DL528"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL528</span>Fold commit names the release, not the train ID<span class="release-line"><span class="release-name">RELEASE-245</span></span></td><td>PR #370. Cause: plan returned the hook-made row unchanged (no release_no, no cargo); now fills them. release_name also reads the branch task.</td><td>09 Dec</td></tr>
+<tr data-task="DL529"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL529</span>False &#x27;ended with no push&#x27; for background agents<span class="release-line"><span class="release-name">RELEASE-245</span></span></td><td>PR #375 head 10003327; background launch recorded running; 350 tests OK locally.</td><td>09 Dec</td></tr>
+<tr data-task="DL517"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL517</span>Check the timing artifact is uploaded<span class="release-line"><span class="release-name">RELEASE-246</span></span></td><td>PR #367 head bc4b4a04, branch CI green.</td><td>09 Dec</td></tr>
+<tr data-task="DL518"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL518</span>Test-cost guidance: six lines from the peer study<span class="release-line"><span class="release-name">RELEASE-246</span></span></td><td>PR #363 head 0d80054a, branch CI green; six guidance lines.</td><td>09 Dec</td></tr>
+<tr data-task="DL519"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL519</span>Template ci.yml: release runs start slow jobs at once<span class="release-line"><span class="release-name">RELEASE-246</span></span></td><td>No workflow edit needed: shipped ci.yml templates already start slow jobs at once on every run; test pins it.</td><td>09 Dec</td></tr>
+<tr data-task="DL520"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL520</span>Lint: test removal needs a Dup-test line<span class="release-line"><span class="release-name">RELEASE-246</span></span></td><td>PR #364 head 96b1dc42, branch CI green.</td><td>09 Dec</td></tr>
+<tr data-task="DL513"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL513</span>CI report: gate time, cache fallback count, shard max/mean ratio<span class="release-line"><span class="release-name">RELEASE-246</span></span></td><td>PR #367 head bc4b4a04, branch CI green.</td><td>09 Dec</td></tr>
+<tr data-task="DL514"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL514</span>Shard check fails above 1.25 and refreshes weights<span class="release-line"><span class="release-name">RELEASE-246</span></span></td><td>PR #367 head bc4b4a04, branch CI green.</td><td>09 Dec</td></tr>
+<tr data-task="DL515"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL515</span>Lint: silent || fallback and upload with no download<span class="release-line"><span class="release-name">RELEASE-246</span></span></td><td>PR #364 head 96b1dc42, branch CI green.</td><td>09 Dec</td></tr>
+<tr data-task="DL516"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL516</span>PR test-budget line on by default<span class="release-line"><span class="release-name">RELEASE-246</span></span></td><td>PR #364 head 96b1dc42, branch CI green.</td><td>09 Dec</td></tr>
+<tr data-task="DL527"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL527</span><span class="release-name">RELEASE-246</span>RELEASE: test-cost checks from the peer study</td><td>PR #372 merged; fold RELEASE-246 pushed; cleaned and smoke passed.</td><td>09 Dec</td></tr>
+<tr data-task="DL503"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL503</span><span class="release-name">RELEASE-244</span>D391 callers C1 to C6 on neutral forge</td><td>PR #361 merged 10:28 UTC; fold pushed. Fixed at join: _run_row clash; after CI: merge-commit read, gh path, call_retry args, gh_api for the repo gate.</td><td>09 Dec</td></tr>
+<tr data-task="DL504"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL504</span>C1 watcher: delivery_watch, ci_runs, delivery_wake on neutral forge<span class="release-line"><span class="release-name">RELEASE-244</span></span></td><td>Move gh calls in delivery_watch.py, ci_runs.py, delivery_wake.py onto forge neutral functions; behaviour unchanged.</td><td>09 Dec</td></tr>
+<tr data-task="DL505"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL505</span>C2 hooks: hook_stop, hooklib, delivery_ledger on neutral forge<span class="release-line"><span class="release-name">RELEASE-244</span></span></td><td>Move gh calls in hook_stop.py, hooklib.py, delivery_ledger.py onto forge neutral functions; behaviour unchanged.</td><td>09 Dec</td></tr>
+<tr data-task="DL506"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL506</span>C3 template scripts on neutral forge<span class="release-line"><span class="release-name">RELEASE-244</span></span></td><td>ci_watch, cancel_old_run, train_freeze, session_guard, fallback_launch, agent_ci use forge neutral functions; behaviour unchanged.</td><td>09 Dec</td></tr>
+<tr data-task="DL507"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL507</span>C4 join, cleanup, delivery_log, ci_skip_check on neutral forge<span class="release-line"><span class="release-name">RELEASE-244</span></span></td><td>Pushed a7eebf04; the needs-you was a false no-push alarm.</td><td>09 Dec</td></tr>
+<tr data-task="DL508"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL508</span>C5 artifact_prune, carry_plan, ci_rerun_first on neutral forge<span class="release-line"><span class="release-name">RELEASE-244</span></span></td><td>Use neutral forge functions; behaviour unchanged.</td><td>09 Dec</td></tr>
+<tr data-task="DL509"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL509</span>C6 docs plugin ci_live, session start, pr_links on forge<span class="release-line"><span class="release-name">RELEASE-244</span></span></td><td>ci_live.py, hook_session_start_artifacts.py, pr_links.py use the docs forge copy; behaviour unchanged.</td><td>09 Dec</td></tr>
+<tr data-task="DL512"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL512</span>Study: peer test speed and quality learnings for test-cost rule<span class="no-release-line">ships nothing: a study that writes a proposal</span></td><td>Study done: 8 proposed tasks T1-T8 (report lines, shard check, fallback lint, budget line default, timing artifact, guidance, D451 template, duplicate-only removal); 5 owner choices.</td><td>09 Dec</td></tr>
+<tr data-task="DL484"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL484</span>Progress branch on by default, asked in plugin setup (D433)<span class="release-line"><span class="release-name">RELEASE-243</span></span></td><td>Setup (claude-setup, docs-setup) asks with its other questions, default Yes, and writes progress_branch.enabled to the manifest. A missing key stays off for projects that already exist, so an update never pushes a branch without asking. Update R5.45 and the ARTIFACTSPEC never-commits rules (R4.13, R4.28) to match; tests for both answers.</td><td>09 Dec</td></tr>
+<tr data-task="DL501"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL501</span><span class="release-name">RELEASE-243</span>progress branch on by default</td><td>Setup asks, default Yes, writes progress_branch.enabled (DL484).</td><td>09 Dec</td></tr>
+<tr data-task="DL497"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL497</span><span class="release-name">RELEASE-242</span>wire test-cost checks, config defaults</td><td>Wire the test-cost lint and budget into the gate; declare every config key&#x27;s default (D434).</td><td>09 Dec</td></tr>
+<tr data-task="DL498"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL498</span>Wire test-cost lint (strict) and budget into the gate and a write-time hook<span class="release-line"><span class="release-name">RELEASE-242</span></span></td><td>Gate runs test_cost_lint.py (default strict, all files, old findings too) and test_budget.py with the PR line; a hook lints a test file right after it is written; the TC-2 line names the replacement; an allow comment with a reason exempts a line. Strict switches on after DL499 clears the existing findings.</td><td>09 Dec</td></tr>
+<tr data-task="DL499"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL499</span>Clear the 36 existing test-cost findings<span class="release-line"><span class="release-name">RELEASE-242</span></span></td><td>The lint finds 36 TC-2 time waits in this repo (32 in delivery tests, 2 in delivery scripts, 1 docs test, 1 vitest kit). Replace each wait with a ready signal, or mark it allowed with a reason. Must merge before strict is on.</td><td>09 Dec</td></tr>
+<tr data-task="DL500"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL500</span>Declare every config key&#x27;s default (D434)<span class="release-line"><span class="release-name">RELEASE-242</span></span></td><td>Schemas for docs.json and the manifest; defaults for the 169 keys the DL485 audit found, per the owner&#x27;s answers (tz Europe/Lisbon, 3 dead keys removed, optional keys off/null/empty, required keys stay required).</td><td>09 Dec</td></tr>
+<tr data-task="DL502"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL502</span>Switch this project&#x27;s progress branch on<span class="release-line"><span class="release-name">RELEASE-242</span></span></td><td>Set progress_branch.enabled true in docs/project/manifest.json so the publisher hook writes the branch; then delete the old claude.ai page (owner confirmed 09 Dec).</td><td>09 Dec</td></tr>
+<tr data-task="DL492"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL492</span><span class="release-name">RELEASE-241</span>fewer and cheaper tests guidance</td><td>Peer request: guidance and no-model checks so projects run fewer tests per CI run and write cheaper tests.</td><td>09 Dec</td></tr>
+<tr data-task="DL493"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL493</span>Test-cost guidance: rule and reference for fewer, cheaper tests<span class="release-line"><span class="release-name">RELEASE-241</span></span></td><td>Short rule plus a reference (load once check many, no cross-product test(), no sleeps, tier time limits, unit first, path map, full suite once per release) from the peer&#x27;s measured case; wired to the test-cost spec.</td><td>09 Dec</td></tr>
+<tr data-task="DL494"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL494</span>Test-cost lint: cross-product tests, time waits, tier timeouts<span class="release-line"><span class="release-name">RELEASE-241</span></span></td><td>No-model script: flags test() inside 2+ nested loops over constants, waitForTimeout/sleep/networkidle, and test jobs without timeouts.</td><td>09 Dec</td></tr>
+<tr data-task="DL495"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL495</span>Test budget from timing artifacts and PR test line<span class="release-line"><span class="release-name">RELEASE-241</span></span></td><td>No-model check compares test-minutes per spec file against main from timing artifacts; warns on +25%; prints tests and test-min delta in the PR line; unmapped path count may not grow.</td><td>09 Dec</td></tr>
+<tr data-task="DL489"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL489</span><span class="release-name">RELEASE-240</span>CI host contract, stage 3 first pieces (D391)</td><td>Pieces A, B, E of the DS347 study.</td><td>09 Dec</td></tr>
+<tr data-task="DL490"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL490</span>Host contract, neutral forge functions, adapter descriptor (D391 A,B,E)<span class="release-line"><span class="release-name">RELEASE-240</span></span></td><td>Contract reference with a check; neutral wrapper functions in forge with an equality-tested docs copy; adapter.json and ci.service config key, default github-actions.</td><td>09 Dec</td></tr>
+<tr data-task="DL491"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL491</span>Progress branch refreshes on every record change<span class="release-line"><span class="release-name">RELEASE-240</span></span></td><td>The publisher hook writes the progress branch after each record change settles (no model, no turn end needed); busy guard; test.</td><td>09 Dec</td></tr>
+<tr data-task="DL496"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL496</span>Progress md and html show the same tasks<span class="release-line"><span class="release-name">RELEASE-240</span></span></td><td>md lists tasks only under Running releases; html lists tasks riding a To do release too. Render both from one grouping; a task Running on a To do release shows under it (peer report, docs 2.43.0). Test with a To do release and Running tasks.</td><td>09 Dec</td></tr>
+<tr data-task="DL487"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL487</span><span class="release-name">RELEASE-239</span>same-tree gate for CI jobs (D420)</td><td>Skip a plugin-smoke, secret-scan or template-build run when the tree was already proven green.</td><td>09 Dec</td></tr>
+<tr data-task="DL488"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL488</span>Same-tree gate for plugin-smoke, secret-scan, template-build (D420)<span class="release-line"><span class="release-name">RELEASE-239</span></span></td><td>Skip a run whose tree was proven green. Workflow files under .github/workflows and the delivery adapter templates; tests; spec.</td><td>09 Dec</td></tr>
+<tr data-task="DL477"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL477</span>Wake split: one writer per repo, per-session event reads<span class="release-line"><span class="release-name">RELEASE-238</span></span></td><td>Plan: one writer per repo with a lock and takeover of a dead lock; append-only events.jsonl; each session reads events after its own mark; a handled-by claim in the ledger so only one session acts; pane module runs the checks while a session is open (test the repeating gh call first); startup catch-up from ledger events since the last mark; decision-only wake events (verdict, red CI, no push, quiet agent, needs you). Tests: two writers started together; a killed writer with a stale lock.</td><td>09 Dec</td></tr>
+<tr data-task="DL486"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL486</span><span class="release-name">RELEASE-238</span>wake split, one writer per repo</td><td>DL477: writer with lock, events file, per-session marks, claim, pane module runs the checks and submits wake prompts, waiting on you in pane and status line.</td><td>09 Dec</td></tr>
+<tr data-task="DL485"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL485</span>Audit: every config key has a declared default (D434)<span class="no-release-line">ships nothing: study</span></td><td>Study. List every key in the delivery config schema, the docs manifest, docs.json and the setup settings; mark where its default is declared (schema, code only, or nowhere). The owner is asked about each key with no default.</td><td>08 Dec</td></tr>
+<tr data-task="DL480"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL480</span>join.py: own commits after a squash merge; install hint (peer 3, 5)<span class="release-line"><span class="release-name">RELEASE-236</span></span></td><td>Detect a branch whose base is the merged PR head (refs/pull/N/head) and use rebase --onto main $(merge-base branch pr-head). In a fresh worktree --create runs pnpm install --frozen-lockfile or says up front it needs it.</td><td>08 Dec</td></tr>
+<tr data-task="DL481"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL481</span>fast_guards skips ignored tools; install phase name (peer 4, 6)<span class="release-line"><span class="release-name">RELEASE-236</span></span></td><td>Skip gitignored paths (.dev-standards-tools/) in the test-guardrails step. Add an install or release phase name for the time between merge, tag and self-update to set-task-status --phase.</td><td>08 Dec</td></tr>
+<tr data-task="DL482"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL482</span><span class="release-name">RELEASE-236</span>join after a squash merge, fast_guards, install phase</td><td>DL480 and DL481, the pool session&#x27;s asks 3 to 6.</td><td>08 Dec</td></tr>
+<tr data-task="DL483"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL483</span><span class="release-name">RELEASE-237</span>project record commit (docs only)</td><td>Commits the pending record rows, decisions D419 to D428 and rebuilt pages. Docs only.</td><td>08 Dec</td></tr>
 <tr data-task="DL478"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL478</span><span class="release-name">RELEASE-235</span>Full Progress publisher uses the progress branch, repo-root paths</td><td>Peer asks 1 and 2. With progress_branch.enabled the publisher hook runs progress-branch --push (no model, same triggers) and never calls the MCP publish; its ALIVE and LOG paths resolve against the repo root.</td><td>08 Dec</td></tr>
 <tr data-task="DL479"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL479</span>join.py: carry only own commits after a squash merge; install hint (peer 3, 5)<span class="release-line"><span class="release-name">RELEASE-235</span></span></td><td>Detect a branch whose base is the merged PR head (refs/pull/N/head) and use rebase --onto main $(merge-base branch pr-head). In a fresh worktree --create runs pnpm install --frozen-lockfile or says up front it needs it.</td><td>08 Dec</td></tr>
 <tr data-task="DL474"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL474</span><span class="release-name">RELEASE-234</span>Release: progress branch</td><td>RELEASE-234: Full Progress as .md and .html on a progress branch, no model turn</td><td>08 Dec</td></tr>
@@ -1533,6 +1576,430 @@ details.status-fold.release-group > summary { color: var(--ink); }
 </section>
 <section id="s3"><h2><span class="section-number">&sect; 3</span>Decisions</h2>
 <div class="decision-list">
+<article class="decision decision-decided" data-decision="D452">
+<h3 class="decision-head"><span class="decision-id">D452</span> <span class="decision-question">Agents refuse to change or delete tests (a peer project stopped several times). What happens to the DL520 dup-check (D445), whose warning says only a proven duplicate may be deleted?</span></h3>
+<p class="decision-meta">Asked 15 Dec · Decided 15 Dec · Task DL550</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Remove the check</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 15 Dec</span></div>
+<p class="decision-summary">Drop --dup-check from test_budget.py and the branch gate; removing a test needs no proof. Supersedes D445</p>
+<blockquote class="decision-words">&ldquo;I want project to know they can delete and change tests to match the new code and features, and not be blocked when tests must change; tests must be lean and minimal to validate the features and ux, not a large set that becomes too heavy in CI with little added value | picked Remove the check (Recommended). Supersedes D445.&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Keep, reword as info</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">List removed tests as an info line, no WARN, no Dup-test line</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Keep as is</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Leave the warning and the Dup-test line; only add the new rule line</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D451">
+<h3 class="decision-head"><span class="decision-id">D451</span> <span class="decision-question">After /clear a session got about 90 old wake events (9-10 Dec), all already handled. Add a task to fix the replay?</span></h3>
+<p class="decision-meta">Asked 11 Dec · Decided 11 Dec · Task DL547</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Add task</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 11 Dec</span></div>
+<p class="decision-summary">A new session starts at the latest event; claimed or day-old events are not sent again</p>
+<blockquote class="decision-words">&ldquo;chose &#x27;Add task (Recommended)&#x27;&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">No task</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Leave it; old events reach a new session only once</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D450">
+<h3 class="decision-head"><span class="decision-id">D450</span> <span class="decision-question">Peer data (77 runs): runner noise alone puts 16% of balanced runs above 1.25. What is the shipped shard ratio default?</span></h3>
+<p class="decision-meta">Asked 10 Dec · Decided 10 Dec · Task DL532</p>
+<div class="decision-options">
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Median gate</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Warn per run above 1.25; fail when the median of the last 5 full runs is above 1.25; measure the test step</p>
+</div>
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Strict at 1.35</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 10 Dec</span></div>
+<p class="decision-summary">Keep a per-run failure; default limit 1.35, above the measured noise</p>
+<blockquote class="decision-words">&ldquo;chose &#x27;Strict at 1.35&#x27; after the ci-runners-shared-pool CRSP789 noise finding&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Keep strict 1.25</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">No change; a noisy repo raises ci_report.shard_ratio_max</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D449">
+<h3 class="decision-head"><span class="decision-id">D449</span> <span class="decision-question">When does the shard imbalance check (max/mean &gt; 1.25) fail instead of warn?</span></h3>
+<p class="decision-meta">Asked 09 Dec · Decided 09 Dec · Task DL512</p>
+<div class="decision-options">
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Auto-fix, then strict</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Refresh weights itself; fail when still over on 2 release runs in a row</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Strict after 2 releases</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Fail when 2 release runs in a row exceed 1.25</p>
+</div>
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Strict now, per run</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 09 Dec</span></div>
+<p class="decision-summary">Any run above 1.25 fails; runner noise can block</p>
+<blockquote class="decision-words">&ldquo;why warn at 1.25? when will it be enforced strict? -&gt; chose &#x27;Strict now, per run&#x27;&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Warn only</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Report and warn, never fail</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D448">
+<h3 class="decision-head"><span class="decision-id">D448</span> <span class="decision-question">Defaults for the PR test-budget line and the shard imbalance alert?</span></h3>
+<p class="decision-meta">Asked 09 Dec · Decided 09 Dec · Task DL512</p>
+<div class="decision-options">
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Budget on, warn at 1.25</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Budget line runs by default; shard max/mean above 1.25 warns</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Budget opt-in, warn at 1.25</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Budget line behind config keys; warn at 1.25</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Budget on, warn at 1.5</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Budget line by default; looser alert</p>
+</div>
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Budget on, strict at 1.25 per run</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 09 Dec</span></div>
+<p class="decision-summary">Budget line by default; any run whose slowest shard is over 1.25x the mean fails</p>
+<blockquote class="decision-words">&ldquo;owner picked the recommended option in the AskUserQuestion dialog after the DL512 study of a peer project&#x27;s test learnings | then asked why warn and when strict; picked &#x27;Strict now, per run&#x27; over auto-fix-then-strict, strict after 2 releases, warn only&rdquo;</blockquote>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D447">
+<h3 class="decision-head"><span class="decision-id">D447</span> <span class="decision-question">Do release runs start slow jobs at once in the template ci.yml?</span></h3>
+<p class="decision-meta">Asked 09 Dec · Decided 09 Dec · Task DL512</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Yes, release only</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 09 Dec</span></div>
+<p class="decision-summary">Release runs drop the wait on lint and types; task PRs keep cheap checks first; same checks</p>
+<blockquote class="decision-words">&ldquo;owner picked the recommended option in the AskUserQuestion dialog after the DL512 study of a peer project&#x27;s test learnings&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">No, keep as is</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Every run keeps the needs chain</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D446">
+<h3 class="decision-head"><span class="decision-id">D446</span> <span class="decision-question">How does CI detect a cache that silently falls back?</span></h3>
+<p class="decision-meta">Asked 09 Dec · Decided 09 Dec · Task DL512</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Marker count + lint</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 09 Dec</span></div>
+<p class="decision-summary">Fallback paths print a marker the CI report counts; lint flags a fallback with no marker</p>
+<blockquote class="decision-words">&ldquo;owner picked the recommended option in the AskUserQuestion dialog after the DL512 study of a peer project&#x27;s test learnings&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Report count only</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Count markers in the CI report; no lint</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Lint only</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Flag silent fallbacks in workflow files; no count</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D445">
+<h3 class="decision-head"><span class="decision-id">D445</span> <span class="decision-question">How does the delivery plugin enforce &#x27;remove a test only when a proven duplicate runs elsewhere&#x27;?</span></h3>
+<p class="decision-meta">Asked 09 Dec · Decided 09 Dec · Task DL512</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">WARN + Dup-test line</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 09 Dec</span></div>
+<p class="decision-summary">Lint warns when a PR removes a test without a &#x27;Dup-test: &lt;removed&gt; = &lt;twin&gt;&#x27; line; never blocks</p>
+<blockquote class="decision-words">&ldquo;owner picked the recommended option in the AskUserQuestion dialog after the DL512 study of a peer project&#x27;s test learnings&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Guidance only</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">One guidance line; no check</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Strict</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Lint blocks a PR that removes a test without a proven twin</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D444">
+<h3 class="decision-head"><span class="decision-id">D444</span> <span class="decision-question">How strict is test_cost.lint, and when does it help?</span></h3>
+<p class="decision-meta">Asked 09 Dec · Decided 09 Dec · Task DL498</p>
+<div class="decision-options">
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Warn only</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Prints findings, never fails</p>
+</div>
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Strict, checked as tests are written</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 09 Dec</span></div>
+<p class="decision-summary">The lint runs on a test file right after it is written and again in the gate; a finding fails the gate for files the branch changed</p>
+<blockquote class="decision-words">&ldquo;yes, do improve to ensure tests are implemented correctly from the start so it won&#x27;t fail checks at the end, and make test_cost.lint strict | later: &quot;old findings as well&quot; (strict applies to existing findings too, so they are cleared first: DL499)&rdquo;</blockquote>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D443">
+<h3 class="decision-head"><span class="decision-id">D443</span> <span class="decision-question">Standing rule: how much model usage should plugins aim for?</span></h3>
+<p class="decision-meta">Asked 09 Dec · Decided 09 Dec · Task DS347</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Zero or near-zero model tokens</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 09 Dec</span></div>
+<p class="decision-summary">Scripts, hooks and timers do the work; the model is for judgment only</p>
+<blockquote class="decision-words">&ldquo;as a rule always build plugins to target zero or near-zero model tokens usage&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">No rule</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Case by case</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D442">
+<h3 class="decision-head"><span class="decision-id">D442</span> <span class="decision-question">Should the docs plugin go through forge?</span></h3>
+<p class="decision-meta">Asked 09 Dec · Decided 09 Dec · Task DS347</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Yes, with an equality-tested copy</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 09 Dec</span></div>
+<p class="decision-summary">Plugins stay separately installable</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">No, leave on gh</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Stays GitHub-only</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D441">
+<h3 class="decision-head"><span class="decision-id">D441</span> <span class="decision-question">Form of the host contract?</span></h3>
+<p class="decision-meta">Asked 09 Dec · Decided 09 Dec · Task DS347</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Python class, neutral field names</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 09 Dec</span></div>
+<p class="decision-summary">Keep gh and glab CLIs</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Command-line contract</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Adapters ship executables</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D440">
+<h3 class="decision-head"><span class="decision-id">D440</span> <span class="decision-question">Is a host without pull requests in scope?</span></h3>
+<p class="decision-meta">Asked 09 Dec · Decided 09 Dec · Task DS347</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">No, PR-based hosts only</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 09 Dec</span></div>
+<p class="decision-summary">Contract assumes pull requests</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Yes, support it</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">A second release model</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D439">
+<h3 class="decision-head"><span class="decision-id">D439</span> <span class="decision-question">D391 stage 3: what scope?</span></h3>
+<p class="decision-meta">Asked 09 Dec · Decided 09 Dec · Task DS347</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Contract + shell-runner adapter</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 09 Dec</span></div>
+<p class="decision-summary">Pieces A to I, no real second host</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Contract only (A, B, E)</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Callers stay on gh</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Include a real GitLab CI adapter</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Adds piece J</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Stop at the study</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Build nothing</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D438">
+<h3 class="decision-head"><span class="decision-id">D438</span> <span class="decision-question">Keys with no sensible default (spec, project, updated, install-state product/path, ci.cloud.repo, shard provider, model profile model)?</span></h3>
+<p class="decision-meta">Asked 09 Dec · Decided 09 Dec · Task DL485</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Required, no default</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 09 Dec</span></div>
+<p class="decision-summary">Schema says required</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Placeholder default</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Propose each</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Every key must have a default</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">No exceptions</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D437">
+<h3 class="decision-head"><span class="decision-id">D437</span> <span class="decision-question">Declare the suggested defaults for the optional keys?</span></h3>
+<p class="decision-meta">Asked 09 Dec · Decided 09 Dec · Task DL485</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Yes, declare all of them</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 09 Dec</span></div>
+<p class="decision-summary">Behaviour stays as a missing key does today</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Show the full list first</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Decide key by key</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Only keys code already reads</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Skip prose-only keys</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D436">
+<h3 class="decision-head"><span class="decision-id">D436</span> <span class="decision-question">What happens to the schema keys no script reads (eta_table, outbound_deny, registry_open)?</span></h3>
+<p class="decision-meta">Asked 09 Dec · Decided 09 Dec · Task DL485</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Remove them from the schema</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 09 Dec</span></div>
+<p class="decision-summary">Do nothing today</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Keep with empty defaults</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Still inert</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Leave out of this change</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Decide later</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D435">
+<h3 class="decision-head"><span class="decision-id">D435</span> <span class="decision-question">Which time zone is the declared default?</span></h3>
+<p class="decision-meta">Asked 09 Dec · Decided 09 Dec · Task DL485</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Europe/Lisbon everywhere</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 09 Dec</span></div>
+<p class="decision-summary">Matches the hooks today</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">UTC everywhere</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Neutral</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Required, no default</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Setup asks</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D434">
+<h3 class="decision-head"><span class="decision-id">D434</span> <span class="decision-question">How are config and manifest keys given defaults?</span></h3>
+<p class="decision-meta">Asked 08 Dec · Decided 08 Dec · Task DL485</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Every key declares its default</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 08 Dec</span></div>
+<p class="decision-summary">The schema or manifest spec declares a default for each key</p>
+<blockquote class="decision-words">&ldquo;A key must always have a default value declared; for those that do not have a default value today ask me&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Defaults stay in code only</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">As today for many keys</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D433">
+<h3 class="decision-head"><span class="decision-id">D433</span> <span class="decision-question">What should progress_branch.enabled be for a new project?</span></h3>
+<p class="decision-meta">Asked 08 Dec · Decided 08 Dec · Task DL484</p>
+<div class="decision-options">
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Off by default (opt-in)</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">As in R5.45 today; the owner sets the key</p>
+</div>
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">On by default, asked during plugin setup</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 08 Dec</span></div>
+<p class="decision-summary">Setup asks with the other questions; the answer is written to the manifest</p>
+<blockquote class="decision-words">&ldquo;default is on, ask during plugin setup with other questions&rdquo;</blockquote>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D432">
+<h3 class="decision-head"><span class="decision-id">D432</span> <span class="decision-question">Delete the stray .claude/ folders and the wt-k6 leftover?</span></h3>
+<p class="decision-meta">Asked 08 Dec · Decided 08 Dec · Task DL476</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Delete all of them</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 08 Dec</span></div>
+<p class="decision-summary">Four stray folders and wt-k6</p>
+<blockquote class="decision-words">&ldquo;Delete all of them (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Only the stray .claude/ folders</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Leave wt-k6</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Leave them</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">No deletion</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D431">
+<h3 class="decision-head"><span class="decision-id">D431</span> <span class="decision-question">Which study first after RELEASE-236 and DL477: DS346 or DS347?</span></h3>
+<p class="decision-meta">Asked 08 Dec · Decided 08 Dec · Task DS347</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">DS347 same-tree gate first</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 08 Dec</span></div>
+<p class="decision-summary">Protects delivery runs</p>
+<blockquote class="decision-words">&ldquo;DS347 same-tree gate first (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">DS346 first</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Design-system parts spec</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Neither for now</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Hold both</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D430">
+<h3 class="decision-head"><span class="decision-id">D430</span> <span class="decision-question">What happens to the old claude.ai Full Progress artifact?</span></h3>
+<p class="decision-meta">Asked 08 Dec · Decided 08 Dec · Task DL476</p>
+<div class="decision-options">
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Keep it, stop updating it</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Stays as a record</p>
+</div>
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Delete it after the branch works</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 08 Dec</span></div>
+<p class="decision-summary">Delete with the artifact tool after owner confirms the pages</p>
+<blockquote class="decision-words">&ldquo;Delete it after the branch works&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Keep updating it as well</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Both run</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D429">
+<h3 class="decision-head"><span class="decision-id">D429</span> <span class="decision-question">Enable the progress branch here and push it once to the public remote?</span></h3>
+<p class="decision-meta">Asked 08 Dec · Decided 08 Dec · Task DL476</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Yes, enable and push</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 08 Dec</span></div>
+<p class="decision-summary">Manifest switch in a PR, one push now</p>
+<blockquote class="decision-words">&ldquo;Yes, enable and push (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Push once, keep the switch off</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Pages up, claude.ai publish continues</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Not yet</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">Leave local</p>
+</div>
+</div>
+</article>
 <article class="decision decision-decided" data-decision="D428">
 <h3 class="decision-head"><span class="decision-id">D428</span> <span class="decision-question">Build DL480 and DL481 (pool session asks 3 to 6)?</span></h3>
 <p class="decision-meta">Asked 08 Dec · Decided 08 Dec · Task DL480</p>
@@ -8994,7 +9461,8 @@ details.status-fold.release-group > summary { color: var(--ink); }
 </section>
 <section id="s4"><h2><span class="section-number">&sect; 4</span>History</h2>
 <div class="table-scroll"><table class="history-table"><thead><tr><th>Date</th><th>Change</th></tr></thead><tbody>
-
+<tr><td>09 Dec 08:38</td><td>DL503 item changed from &quot;RELEASE-244: D391 callers C1 to C3 on neutral forge&quot; to &quot;RELEASE-244: D391 callers C1 to C6 on neutral forge&quot;</td></tr>
+<tr><td>09 Dec 00:50</td><td>DL498 item changed from &quot;Wire test-cost lint and budget into the gate&quot; to &quot;Wire test-cost lint (strict) and budget into the gate and a write-time hook&quot;</td></tr>
 </tbody></table></div>
 </section>
 </main></div>
