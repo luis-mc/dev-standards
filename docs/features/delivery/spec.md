@@ -4,7 +4,7 @@ title: Delivery guard rails
 apps: [luismc-delivery, luismc-project-setup]
 topics: [delivery, hooks, ci]
 status: live
-version: 0.74.1
+version: 0.75.0
 owner: agents
 type: reference
 code:
@@ -619,6 +619,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.75.0 | 2026-12-15 | RELEASE-255 | Tests follow the code: the test-cost rule tells agents to change or delete obsolete tests with no proof, the guidance opens with a lean-tests section, and test_budget.py --dup-check (DL520) is removed (R5.212, R5.364, D452). | DL550 |
 | 0.74.1 | 2026-12-12 | RELEASE-254 | R5.122: --read-events never replays old events: a session with no mark starts at the newest event, and events another session claimed or older than 24 hours are skipped. Names claude/plugins/delivery/.claude-plugin/plugin.json. | DL547 |
 | 0.74.0 | 2026-12-10 | RELEASE-253 | R5.362: session start stops an old watcher pid only when its command line names delivery_watch (Windows reads it with Get-CimInstance or wmic); an unreadable command line is refused with one line. A stopped or dead watcher row is marked ended. R5.25 now says session start never prunes the ledger.<br>R5.363: the staged change-note check ignores what a merge of the default branch brings in; join.py --into X --create starts a stale X from the default branch or refuses; delivery_wake.py tells each ledger event once.<br>R5.360: the installer records existing test cost findings as a dated baseline; strict test_cost_lint fails only on new findings and on changed lines; the baseline only shrinks.<br>R5.361: the pre-push hook refuses a task-branch push after a failed gate result, with no gate result, or with a result for another head whose diff to the pushed head changes a file outside inert_paths; an inert-only diff is accepted. | DL542, DL543, DL545, DL546 |
 | 0.73.0 | 2026-12-10 | RELEASE-252 | R5.350: delivery_wake.py refreshes the record's CI runs with no model when a watched run starts or finishes, and every 5 minutes while a stored run is queued or running, so the progress branch no longer shows a finished run as running. | DL541 |
@@ -638,7 +639,6 @@ Written by the release fold. Do not edit by hand.
 | 0.62.3 | 2026-12-08 | RELEASE-233 | Wording checks DL-31, DL-64 and DL-124 no longer block; one note line at the next prompt. Shorter SessionStart text (R5.106). | DL475 |
 | 0.62.2 | 2026-12-08 | RELEASE-232 | Watcher pane: no repeated news in the check line, word-wrapped row count, and a taken command name no longer stops the readers. | DL471 |
 | 0.62.1 | 2026-12-08 | RELEASE-230 | Watcher.auto_close: the watcher runs cleanup and records the cleanup and the smoke of a merged PR, so DL-14 and DL-18 need no session turn. Off by default. | DL467 |
-| 0.62.0 | 2026-12-08 | RELEASE-228 | R5.104: delivery_wake.py sweeps overdue tasks itself and has --status (one line); no hourly check-in turn.<br>R5.105: the pane reads cloud agent results with no model; CLOUD lines; clearer status line and short form; no wake for the session's own agent-done. | DL460, DL462 |
 
 Older rows are in [history.md](history.md).
 
