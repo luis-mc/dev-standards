@@ -1,4 +1,4 @@
-"""DL515, DL516, DL520: silent fallback and orphan upload lint, default budget line, removed-test WARN."""
+"""DL515, DL516, DL550: silent fallback and orphan upload lint, default budget line, no removed-test check."""
 import contextlib
 import importlib.util
 import io
@@ -52,22 +52,6 @@ UP = """jobs:
         with:
           name: used
 """
-DIFF = """--- a/tests/test_a.py
-+++ b/tests/test_a.py
-@@ -1,6 +0,0 @@
--    def test_gone(self):
--        pass
--    def test_moved(self):
--        pass
--    def test_twinned(self):
--        pass
---- a/src/app.py
-+++ b/src/app.py
-@@ -1 +0,0 @@
--def test_not_a_test_file():
-+++ b/tests/test_b.py
-+    def test_moved(self):
-"""
 
 
 class Lint(unittest.TestCase):
@@ -106,21 +90,14 @@ class Lint(unittest.TestCase):
             self.assertEqual((code, out.getvalue()), (0, ""))
 
 
-class Budget(unittest.TestCase):
-    def test_removed_tests_and_warnings(self):
-        rem = B.removed_tests(DIFF)
-        self.assertEqual(rem, [("test_gone", "tests/test_a.py"), ("test_twinned", "tests/test_a.py")])
-        w = B.dup_warnings(rem, "Dup-test: test_twinned = test_other")
-        self.assertEqual(len(w), 1)
-        self.assertIn("test_gone", w[0])
-        self.assertTrue(w[0].startswith("WARN"))
-        self.assertEqual(B.dup_warnings(rem, "Dup-test: test_gone = a\nDup-test: test_twinned = b"), [])
+class TestsFollowCode(unittest.TestCase):
+    """DL550, D452: removing a test needs no proof; the rule says tests follow the code."""
 
-    def test_dup_check_exits_zero(self):
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            code = B.main(["--dup-check", "HEAD"])
-        self.assertEqual(code, 0)
+    def test_no_dup_check_and_rule_line(self):
+        self.assertFalse(hasattr(B, "dup_check"))
+        self.assertNotIn("--dup-check", (DELIVERY / "branch_gate.py").read_text(encoding="utf-8"))
+        rule = (DELIVERY.parents[3] / "rules" / "test-cost.md").read_text(encoding="utf-8")
+        self.assertIn("Tests follow the code: change or delete any test", rule)
 
 
 class GateDefault(unittest.TestCase):

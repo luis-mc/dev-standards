@@ -14,7 +14,7 @@ code:
   - claude/plugins/delivery/templates/rust/scripts/delivery/*.py
   - claude/plugins/delivery/references/release-asset-names.md
   - claude/plugins/delivery/tests/test_delivery_*.py
-last_verified: 2026-12-10
+last_verified: 2026-12-15
 artifact: feature-delivery-speed.html
 ---
 # Delivery speed
