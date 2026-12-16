@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-15T17:51+00:00",
+  "updated": "2026-12-16T22:08+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -12335,6 +12335,96 @@
       }
     },
     {
+      "id": "DL551",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Running",
+      "item": "Release: peer CI findings (tests touched, CI cache, guards)",
+      "detail": "Ships DL552-DL555: owner picks D454-D456 on a project's 16 Dec findings.",
+      "expected": "16 Dec ~23:00",
+      "changed": "2026-12-16T22:08+00:00",
+      "release": 257,
+      "phases": [
+        {
+          "name": "agents",
+          "start": "2026-12-16T22:10+00:00",
+          "end": "2026-12-16T22:30+00:00"
+        },
+        {
+          "name": "join",
+          "start": "2026-12-16T22:30+00:00",
+          "end": "2026-12-16T22:40+00:00"
+        },
+        {
+          "name": "ci",
+          "start": "2026-12-16T22:40+00:00",
+          "end": "2026-12-16T22:55+00:00"
+        },
+        {
+          "name": "merge",
+          "start": "2026-12-16T22:55+00:00",
+          "end": "2026-12-16T23:00+00:00"
+        }
+      ],
+      "risk": {
+        "label": "+1 fix round",
+        "minutes": 15
+      },
+      "started": "2026-12-16T22:10+00:00"
+    },
+    {
+      "id": "DL552",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Running",
+      "item": "Brief: tests your change touches; READY ignores squashed history",
+      "detail": "D454 + D456: code briefs gain a 'Tests your change touches' section (grep changed names across unit/e2e/lifecycle tests; update, delete or run; name reached release-only lanes). READY rule: a squash-merged branch's history never blocks READY.",
+      "expected": "16 Dec ~22:25",
+      "changed": "2026-12-16T22:08+00:00",
+      "expected_basis": "default ETA, agent: 15 min",
+      "rides": "DL551",
+      "started": "2026-12-16T22:10+00:00"
+    },
+    {
+      "id": "DL553",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Running",
+      "item": "CI templates: no per-PR setup cache; needs follow downloads",
+      "detail": "D455: generated workflows set cache: false on setup-* in per-PR jobs; a job needs only the build jobs whose artifacts it downloads, checked by the workflow-needs check.",
+      "expected": "16 Dec ~22:25",
+      "changed": "2026-12-16T22:08+00:00",
+      "expected_basis": "default ETA, agent: 15 min",
+      "rides": "DL551",
+      "started": "2026-12-16T22:10+00:00"
+    },
+    {
+      "id": "DL554",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Running",
+      "item": "Large-file guard at commit and push",
+      "detail": "D456: refuse files over a size limit and build-output binaries .gitignore misses; config key for the limit; allow list.",
+      "expected": "16 Dec ~22:25",
+      "changed": "2026-12-16T22:08+00:00",
+      "expected_basis": "default ETA, agent: 15 min",
+      "rides": "DL551",
+      "started": "2026-12-16T22:10+00:00"
+    },
+    {
+      "id": "DL555",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Running",
+      "item": "project_artifacts: errors to stderr only",
+      "detail": "D456: task-add and other commands print errors on stderr, so $(...) never captures an error as an ID.",
+      "expected": "16 Dec ~22:25",
+      "changed": "2026-12-16T22:08+00:00",
+      "expected_basis": "default ETA, agent: 15 min",
+      "rides": "DL551",
+      "started": "2026-12-16T22:10+00:00"
+    },
+    {
       "id": "DP1",
       "owner": "delivery-plugin-review",
       "app": "luismc-delivery",
@@ -18484,15 +18574,14 @@
       "id": "DS346",
       "owner": "project",
       "app": "",
-      "status": "Waiting",
+      "status": "Running",
       "item": "Study: design-system parts proposed by a project",
-      "detail": "Owner D390: wait for the proposing project's build of its 12 parts, then study.",
-      "expected": "16 Dec ~10:00",
-      "changed": "2026-12-10T15:05+00:00",
-      "expected_basis": "weekly check whether the proposing project built its parts (owner, 09 Dec)",
-      "no_release": "study; plugin change only after owner approval",
-      "started": "2026-12-06T23:00+00:00",
-      "waits_on": "project"
+      "detail": "D453: go now. Study done 7 Dec; D419: 13 Tier A parts as spec entries, neutral names, generic UX rules, no code.",
+      "expected": "16 Dec ~22:30",
+      "changed": "2026-12-16T22:08+00:00",
+      "expected_basis": "cloud agent ~15-20 min",
+      "started": "2026-12-16T22:08+00:00",
+      "rides": "DS361"
     },
     {
       "id": "DS347",
@@ -19172,6 +19261,41 @@
       "changed": "2026-12-10T16:01+00:00",
       "rides": "DS359",
       "started": "2026-12-10T15:05+00:00"
+    },
+    {
+      "id": "DS361",
+      "owner": "project",
+      "app": "",
+      "status": "Running",
+      "item": "Release: 13 generic design-system parts, spec only (DS346, D419)",
+      "detail": "Ships DS346: Tier A parts from a project's v5 as starter component entries with neutral names and generic UX rules in the luismc-docs design-system template. No code.",
+      "expected": "16 Dec ~23:00",
+      "changed": "2026-12-16T22:08+00:00",
+      "expected_basis": "agent ~60 min once CPU is under 60%, then CI ~10 min",
+      "release": 256,
+      "phases": [
+        {
+          "name": "agents",
+          "start": "2026-12-16T22:10+00:00",
+          "end": "2026-12-16T22:30+00:00"
+        },
+        {
+          "name": "join",
+          "start": "2026-12-16T22:30+00:00",
+          "end": "2026-12-16T22:40+00:00"
+        },
+        {
+          "name": "ci",
+          "start": "2026-12-16T22:40+00:00",
+          "end": "2026-12-16T22:55+00:00"
+        },
+        {
+          "name": "merge",
+          "start": "2026-12-16T22:55+00:00",
+          "end": "2026-12-16T23:00+00:00"
+        }
+      ],
+      "started": "2026-12-16T22:08+00:00"
     },
     {
       "id": "DU1",

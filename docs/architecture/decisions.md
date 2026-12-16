@@ -424,6 +424,11 @@ Feature decisions come from each feature's `decisions.json` (and the Decisions t
 | delivery-speed | D450 | Peer data (77 runs): runner noise alone puts 16% of balanced runs above 1.25. What is the shipped shard ratio default? | Strict at 1.35 | decided | 2026-12-10 |
 | delivery-speed | D451 | After /clear a session got about 90 old wake events (9-10 Dec), all already handled. Add a task to fix the replay? | Add task | decided | 2026-12-11 |
 | delivery-speed | D452 | Agents refuse to change or delete tests (a peer project stopped several times). What happens to the DL520 dup-check (D445), whose warning says only a proven duplicate may be deleted? | Remove the check | decided | 2026-12-15 |
+| delivery-speed | D453 | DS346 (study of the 12 design-system parts a project proposed) waits on that project's build (D390); its weekly check came due 16 Dec. What happens to it? | Study now | decided | 2026-12-16 |
+| delivery-speed | D454 | Agents miss tests that run only in the release run. Which fixes does the delivery plugin get? | Brief: tests your change touches | decided | 2026-12-16 |
+| delivery-speed | D455 | Release CI time: which template changes ship? | cache: false on per-PR jobs + needs follow downloads | decided | 2026-12-16 |
+| delivery-speed | D456 | Small guards: which ship? | All three | decided | 2026-12-16 |
+| delivery-speed | D457 | Should delivery-ci-setup warn when a public repo uses self-hosted runners? | No change | decided | 2026-12-16 |
 | delivery-speed | D46 | Runner detection: which repos are scanned? | All repos you admin | decided | 2026-11-04 |
 | delivery-speed | D47 | Where is the combined CI design written and approved? | PR #140 rewritten | decided | 2026-11-04 |
 | delivery-speed | D48 | Shared CI design: approve as is, or add to it? | Approve with an addition | decided | 2026-11-04 |

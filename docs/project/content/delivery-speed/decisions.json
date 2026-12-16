@@ -10205,6 +10205,134 @@
       "chosen": "Remove the check",
       "decided": "2026-12-15",
       "owner_words": "I want project to know they can delete and change tests to match the new code and features, and not be blocked when tests must change; tests must be lean and minimal to validate the features and ux, not a large set that becomes too heavy in CI with little added value | picked Remove the check (Recommended). Supersedes D445."
+    },
+    {
+      "id": "D453",
+      "question": "DS346 (study of the 12 design-system parts a project proposed) waits on that project's build (D390); its weekly check came due 16 Dec. What happens to it?",
+      "options": [
+        {
+          "label": "Wait one more week",
+          "summary": "Back to Waiting, next check 23 Dec"
+        },
+        {
+          "label": "Study now",
+          "summary": "Go ahead now, without waiting for more builds"
+        },
+        {
+          "label": "Drop it",
+          "summary": "Close DS346"
+        }
+      ],
+      "asked": "2026-12-16",
+      "status": "decided",
+      "task": "DS346",
+      "chosen": "Study now",
+      "decided": "2026-12-16",
+      "owner_words": "Study now. The study was done on 7 Dec (v5 parts 94-128) and D419 chose Tier A as spec entries only, so this builds D419."
+    },
+    {
+      "id": "D454",
+      "question": "Agents miss tests that run only in the release run. Which fixes does the delivery plugin get?",
+      "options": [
+        {
+          "label": "Brief: tests your change touches",
+          "summary": "Brief section: grep changed names across tests, update/delete/run them, name reached release-only lanes"
+        },
+        {
+          "label": "CI scope: file kind to lanes",
+          "summary": "Config map from file kinds to lanes"
+        },
+        {
+          "label": "Run reached release lanes by hand",
+          "summary": "gh workflow run before READY"
+        }
+      ],
+      "asked": "2026-12-16",
+      "status": "decided",
+      "task": "DL552",
+      "chosen": "Brief: tests your change touches",
+      "decided": "2026-12-16",
+      "owner_words": "Brief: tests your change touches (peer findings from a project's orchestrator, 16 Dec)"
+    },
+    {
+      "id": "D455",
+      "question": "Release CI time: which template changes ship?",
+      "options": [
+        {
+          "label": "cache: false on per-PR jobs",
+          "summary": "setup-* cache off on per-PR jobs"
+        },
+        {
+          "label": "needs follow downloads",
+          "summary": "needs lists only jobs whose artifacts are downloaded"
+        },
+        {
+          "label": "Skip image build by input hash",
+          "summary": "green result keyed by input hash"
+        },
+        {
+          "label": "cache: false on per-PR jobs + needs follow downloads",
+          "summary": "both of the first two (multi-select)"
+        }
+      ],
+      "asked": "2026-12-16",
+      "status": "decided",
+      "task": "DL553",
+      "chosen": "cache: false on per-PR jobs + needs follow downloads",
+      "decided": "2026-12-16",
+      "owner_words": "cache: false on per-PR jobs + needs follow downloads (peer findings from a project's orchestrator, 16 Dec)"
+    },
+    {
+      "id": "D456",
+      "question": "Small guards: which ship?",
+      "options": [
+        {
+          "label": "Large-file guard",
+          "summary": "refuse oversized files and stray binaries at commit/push"
+        },
+        {
+          "label": "READY ignores squashed history",
+          "summary": "squash-merged history does not block READY"
+        },
+        {
+          "label": "project_artifacts errors to stderr",
+          "summary": "errors never captured as an ID"
+        },
+        {
+          "label": "All three",
+          "summary": "all of the above (multi-select)"
+        }
+      ],
+      "asked": "2026-12-16",
+      "status": "decided",
+      "task": "DL554",
+      "chosen": "All three",
+      "decided": "2026-12-16",
+      "owner_words": "All three (peer findings from a project's orchestrator, 16 Dec)"
+    },
+    {
+      "id": "D457",
+      "question": "Should delivery-ci-setup warn when a public repo uses self-hosted runners?",
+      "options": [
+        {
+          "label": "Warn and explain",
+          "summary": "setup and doctor warn"
+        },
+        {
+          "label": "Refuse",
+          "summary": "setup refuses"
+        },
+        {
+          "label": "No change",
+          "summary": "leave as is"
+        }
+      ],
+      "asked": "2026-12-16",
+      "status": "decided",
+      "task": "DL552",
+      "chosen": "No change",
+      "decided": "2026-12-16",
+      "owner_words": "No change (peer findings from a project's orchestrator, 16 Dec)"
     }
   ]
 }
