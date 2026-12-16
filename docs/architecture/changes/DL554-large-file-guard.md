@@ -1,4 +1,5 @@
 ---
+spec: claude/plugins/delivery/references/deliveryspec.md
 plugin: claude/plugins/delivery/.claude-plugin/plugin.json
 change: minor
 task: DL554

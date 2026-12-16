@@ -17,6 +17,7 @@ code:
   - claude/plugins/delivery/adapters/github-actions/*.json
   - claude/plugins/delivery/references/design-gate.md
   - claude/plugins/delivery/references/host-contract.md
+  - claude/plugins/delivery/references/deliveryspec.md
   - claude/plugins/delivery/README.md
   - claude/plugins/delivery/rules/*.md
   - claude/plugins/delivery/templates/shared/scripts/delivery/*.py
