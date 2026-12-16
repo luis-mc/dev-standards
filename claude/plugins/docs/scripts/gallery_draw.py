@@ -501,6 +501,59 @@ def d_number_keypad(d):
     return value + grid + acts
 
 
+def _chip(d, label, on=False):
+    st = (f"background:{d.col('color-primary')};color:{d.col('color-on-primary')};font-weight:600" if on else f"background:{d.col('color-surface')}")
+    return (f'<span style="display:inline-block;padding:6px {d.size("space-3", "12px")};margin:0 8px 8px 0;border:1px solid {d.col("color-border")};'
+            f'min-height:{d.size("target-min", "44px")};box-sizing:border-box;{st}">{label}</span>')
+
+
+def d_text_size(d):
+    return "".join(_chip(d, f"{n}%", n == 100) for n in range(70, 140, 10)) + d.muted("Sample: 8 items are running, 3 are waiting.")
+
+
+def d_trend_bars(d):
+    bars = "".join(f'<span style="display:inline-block;width:6px;margin-right:2px;height:{10 + (i * 7) % 22}px;background:{d.col("color-done")}"></span>' for i in range(32))
+    return f'<div style="height:32px">{bars}</div>' + d.muted("Done. 12 percent faster than the range before.")
+
+
+def d_range_control(d):
+    return "".join(_chip(d, n, n == "30 days") for n in ("7 days", "30 days", "90 days")) + d.muted("One range for every chart on this area.")
+
+
+def d_bulk_confirm(d):
+    return d.card(f'{d.title("Remove 22 items?")}<p>{d.muted("Nothing has changed yet.")}</p>{d.btn("Cancel", "secondary")} {d.btn("Remove 22 items")}')
+
+
+def d_problem_row(d):
+    return (f'<div style="border-bottom:1px solid {d.col("color-divider")};padding:8px 0"><strong>Needs you</strong> Folder is missing<br>{d.muted("The app will create it.")}<br>{d.btn("Fix it")}</div>'
+            f'<details><summary>I\'ll do it myself</summary><p>{_chip(d, "Windows")}{_chip(d, "macOS", True)}{_chip(d, "Linux")}</p><ol><li>Open a terminal.</li><li>Run the line below.</li></ol></details>')
+
+
+def d_pane_columns(d):
+    pane = lambda n, k: d.card("".join(f"<p>Item {i}</p>" for i in range(k)), "flex:1 1 12rem;align-self:flex-start")
+    return f'<div style="display:flex;gap:{d.size("space-4", "16px")};flex-wrap:wrap">{pane(1, 2)}{pane(2, 4)}{pane(3, 3)}</div>'
+
+
+def d_step_list(d):
+    return ('<div>✓ 3 steps passed<br>✕ <strong>Build</strong> failed, 12 s<br>… Test, waiting<br>… Package, waiting</div>' + d.muted("A glyph and a word mark each state."))
+
+
+def d_markdown_lite(d):
+    return '<div><strong>Summary</strong><ul><li>412 files found</li><li>3 skipped</li></ul>Plain line, shown as text.</div>'
+
+
+def d_status_row(d):
+    return ('<div style="display:flex;gap:8px;align-items:center"><span>✓ Done</span><strong>Folder</strong><span style="flex:1">Ready</span></div>'
+            '<p>✓ Download &nbsp; … Install &nbsp; · Restart</p>'
+            f'<div style="font-family:monospace"><span style="color:{d.col("color-problem")}">- removed: old line</span><br><span style="color:{d.col("color-done")}">+ added: new line</span></div>')
+
+
+def d_meter(d):
+    one = lambda n, w: (f'<div style="flex:1 1 8rem"><div>{n}</div><div style="height:8px;background:{d.col("color-divider")}"><div style="width:{w}%;height:8px;background:{d.col("color-primary")}"></div></div>'
+                        f'<div>{d.muted(f"{w} percent used")}</div></div>')
+    return f'<div style="display:flex;gap:16px;flex-wrap:wrap">{one("Memory", 40)}{one("Disk", 85)}</div>'
+
+
 DRAWINGS = {
     "page header": d_page_header, "top menu and breadcrumbs": d_top_menu, "tabs": d_tabs, "wizard": d_wizard,
     "sticky action bar": d_action_bar, "action rows": d_action_rows, "buttons": d_buttons,
@@ -511,6 +564,9 @@ DRAWINGS = {
     "check box row": d_check_row, "slider": d_slider, "time axis list": d_time_axis, "page jump map": d_jump_map,
     "live log": d_live_log, "activity strip": d_activity, "dates, times and numbers": d_dates, "table export": d_export,
     "picture card, grid and rail": d_picture_card, "chart with a text alternative": d_chart,
+    "text size choice": d_text_size, "trend bars": d_trend_bars, "range control": d_range_control, "bulk confirmation": d_bulk_confirm,
+    "problem row and manual fix fold": d_problem_row, "pane columns": d_pane_columns, "step list": d_step_list, "markdown lite": d_markdown_lite,
+    "status row, progress list and code diff": d_status_row, "meter and meter row": d_meter,
     "shared component rules": d_shared_rules, "other shared parts": d_other_parts,
     # Opt-in component templates (design_system.py components).
     "date picker": d_date_picker, "time picker": d_time_picker, "number keypad": d_number_keypad,

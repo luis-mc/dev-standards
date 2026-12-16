@@ -94,6 +94,17 @@ Every rule has an ID. A feature spec and the code cite the ID (`design system UX
 | UX-67 | **Install, update and remove screens use the shared lifecycle parts.** They use tokens only and the words of the lifecycle words table. Every state renders without clipping or overlap at 100% to 200% text scale and at 360 px. Remove stays disabled until the user chooses Keep my data or Delete my data too. | none yet |
 | UX-68 | **The tray only notifies.** It never opens a modal or a Yes/No dialog, and shows one notice per event per 24 hours. A question goes to the one native question window, which is sized from its content. | none yet |
 | UX-69 | **Notifications can open pages on the local server or the web app; those app pages have the actions.** A tray or OS notification has no action buttons. It carries a title, a short body and one click target. A click opens the right page of the local app or the web app, and that page holds the actions (for example "Pair again" and "Not now"). The lifecycle guard `tray-modal.mjs` checks it (LC-34). | none yet |
+| UX-70 | **Text size is one seven-step choice.** The steps are 70 to 130 percent, with 100 in the middle. It is a radio group with arrow keys, and a sample line shows the result at once. Details CORE-4. | none yet |
+| UX-71 | **A few short answers are chips in a real radio group.** Use it for 2 to 5 answers of one to four words. Six or more answers use UX-22. Details CORE-4. | none yet |
+| UX-72 | **One range serves an area.** Every chart and table of an area that shows numbers over time reads one shared range control. Details CORE-1. | none yet |
+| UX-73 | **A trend says its change in words.** The tone and the bars are never the only sign. Details CORE-5. | none yet |
+| UX-74 | **Every page below an area has the trail and one Back.** Back goes up one level. A page never draws a second Back button. Details CORE-4. | none yet |
+| UX-75 | **A removal of many items asks in the page.** It names the count, shows what goes, shows progress while it runs and ends with what happened (UX-9, UX-29). Details CORE-5. | none yet |
+| UX-76 | **A problem offers its fix first.** The way to do it by hand sits in a fold named "I'll do it myself", with steps per operating system. It is closed when the app can fix the problem and open first when it cannot. Details CORE-6. | none yet |
+| UX-77 | **Panes side by side sit at the top.** A short pane never stretches to a tall neighbour. Details CORE-7. | none yet |
+| UX-78 | **Text from a program or a user is drawn as text nodes only.** It never becomes markup, a link or a tag. Details CORE-4. | none yet |
+| UX-79 | **A state or a change is marked by a glyph and a word, never by colour alone.** This holds for steps, rows, meters and diffs. Details CORE-5. | none yet |
+| UX-80 | **A meter says its value in words.** Level colours show only where levels exist, and a level is also written. Details CORE-5. | none yet |
 <!-- rule-table:end -->
 
 ## How to add a rule
