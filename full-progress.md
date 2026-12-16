@@ -1,16 +1,35 @@
 # Full Progress
-**dev-standards** · last update 16 Dec 2026, 21:30 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**dev-standards** · last update 16 Dec 2026, 22:08 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
-| Needs you | Waiting |
+| Needs you | Running |
 |:-:|:-:|
-| <sub>**0**</sub> | <sub>**2**</sub> |
+| <sub>**0**</sub> | <sub>**7**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
-## Releases in flight (1)
+## Releases in flight (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
+
+```mermaid
+%%{init: {'theme': 'base', 'themeVariables': {'doneTaskBkgColor': '#DCEFE4', 'doneTaskBorderColor': '#17784A', 'activeTaskBkgColor': '#FBEBC8', 'activeTaskBorderColor': '#B26A00', 'taskBkgColor': '#DDE6FA', 'taskBorderColor': '#2D46C8', 'taskTextColor': '#141A23', 'taskTextDarkColor': '#141A23', 'taskTextOutsideColor': '#141A23', 'taskTextLightColor': '#141A23', 'todayLineColor': '#C0352B', 'gridColor': '#D5DAE1', 'sectionBkgColor': '#3D63DD', 'altSectionBkgColor': '#9A6BE8', 'sectionBkgColor2': '#3D63DD', 'fontSize': '12px'}, 'gantt': {'barHeight': 18, 'fontSize': 12, 'sectionFontSize': 12}}}%%
+gantt
+  dateFormat YYYY-MM-DDTHH:mm
+  axisFormat %H:%M
+  section RELEASE-256
+  R256 agents :active, r256p0, 2026-12-16T22:10, 2026-12-16T22:30
+  R256 join :r256p1, 2026-12-16T22:30, 2026-12-16T22:40
+  R256 ci :r256p2, 2026-12-16T22:40, 2026-12-16T22:55
+  R256 merge :r256p3, 2026-12-16T22:55, 2026-12-16T23:00
+  R256 Live :milestone, r256m, 2026-12-16T23:00, 0m
+  section RELEASE-257
+  R257 agents :active, r257p0, 2026-12-16T22:10, 2026-12-16T22:30
+  R257 join :r257p1, 2026-12-16T22:30, 2026-12-16T22:40
+  R257 ci :r257p2, 2026-12-16T22:40, 2026-12-16T22:55
+  R257 merge :r257p3, 2026-12-16T22:55, 2026-12-16T23:00
+  R257 Live :milestone, r257m, 2026-12-16T23:00, 0m
+```
 
 ### RELEASE-256 — Release: 13 generic design-system parts, spec only (DS346, D419)
 
@@ -19,11 +38,43 @@
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**17 Dec ~12:00**</sub> | <sub>own run (not opened yet)</sub> | <sub>agent ~60 min once CPU is under 60%, then CI ~10 min</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~23:00**</sub> | <sub>own run (not opened yet)</sub> | <sub>agent ~60 min once CPU is under 60%, then CI ~10 min</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Agents</sub> | <sub>22:10</sub> | <sub>22:30</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>22:30</sub> | <sub>22:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>22:40</sub> | <sub>22:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>22:55</sub> | <sub>23:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`DS346`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Study: design-system parts proposed by a project</sub> | <sub>17 Dec ~11:00</sub> | <sub>—</sub> |
+| <sub>`DS346`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Study: design-system parts proposed by a project</sub> | <sub>16 Dec ~22:30</sub> | <sub>—</sub> |
+
+</details>
+
+### RELEASE-257 — Release: peer CI findings (tests touched, CI cache, guards)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~23:00**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Agents</sub> | <sub>22:10</sub> | <sub>22:30</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>22:30</sub> | <sub>22:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>22:40</sub> | <sub>22:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>22:55</sub> | <sub>23:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+
+| Task | Status | Work | Expected | PR / CI |
+|:--|:--|:--|:--|:--|
+| <sub>`DL552`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Brief: tests your change touches; READY ignores squashed history</sub> | <sub>16 Dec ~22:25</sub> | <sub>—</sub> |
+| <sub>`DL553`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI templates: no per-PR setup cache; needs follow downloads</sub> | <sub>16 Dec ~22:25</sub> | <sub>—</sub> |
+| <sub>`DL554`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Large-file guard at commit and push</sub> | <sub>16 Dec ~22:25</sub> | <sub>—</sub> |
+| <sub>`DL555`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>project_artifacts: errors to stderr only</sub> | <sub>16 Dec ~22:25</sub> | <sub>—</sub> |
 
 </details>
 
@@ -41,14 +92,14 @@
 
 </details>
 
-## All tasks by feature (1072)
+## All tasks by feature (1077)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>0</sub> | <sub>0</sub> | <sub>534</sub> | <sub>550</sub> | <sub>100%</sub> |
+| <sub>delivery-speed</sub> | <sub>5</sub> | <sub>0</sub> | <sub>534</sub> | <sub>555</sub> | <sub>99%</sub> |
 | <sub>project</sub> | <sub>2</sub> | <sub>0</sub> | <sub>347</sub> | <sub>359</sub> | <sub>99%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
