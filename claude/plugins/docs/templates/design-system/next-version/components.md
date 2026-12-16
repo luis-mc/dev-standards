@@ -14,10 +14,10 @@ One numbered section per shared component. A part that nearly fits is extended w
 
 ## 2. Top menu and breadcrumbs
 
-- **Used for:** moving between the main areas, and showing the path back up.
-- **Looks:** a row of the main areas, with the current one marked. A quiet trail of links shows the path back up.
+- **Used for:** moving between the main areas, and showing the path back up. Every page below a main area also shows the trail with one Back link as its first item, which goes up one level. The page has no second Back button.
+- **Looks:** a row of the main areas, with the current one marked. A quiet trail of links shows the path back up. On a narrow screen the trail wraps at any point and never scrolls sideways.
 - **Source:** `src/ui/top-menu`
-- **Rules:** UX-1, UX-3, UX-16, UX-17.
+- **Rules:** UX-1, UX-3, UX-16, UX-17, UX-74.
 - **Guard:** none yet.
 
 ## 3. Tabs
@@ -62,8 +62,8 @@ One numbered section per shared component. A part that nearly fits is extended w
 
 ## 8. Card, card grid and facts list
 
-- **Used for:** a boxed section; the grid that lays cards out; and a short list of name and value pairs inside a card.
-- **Looks:** a boxed section with rounded corners and a soft edge. Cards sit in an even grid. The facts list has the name above its value.
+- **Used for:** a boxed section; the grid that lays cards out; and a short list of name and value pairs inside a card. The facts list also has a grid form, the fact grid: the name and value pairs of a thing's own page, as a description list (`dl`) in two equal columns, and in one column under 30 rem. A name sits above its value, in the order of the page. Use it to show facts; use the facts list when a review must read one fact to a line, and a table to compare many alike rows.
+- **Looks:** a boxed section with rounded corners and a soft edge. Cards sit in an even grid. The facts list has the name above its value. In the grid form a quiet bar marks each fact.
 - **Source:** `src/ui/card`
 - **Rules:** UX-10, UX-1, UX-15, UX-37.
 - **Guard:** none yet.
@@ -157,10 +157,10 @@ The body scrolls when the content is taller than the space. The overlay never gr
 
 ## 12. Segmented choices and filter chips
 
-- **Used for:** picking one of a few views (segmented), or turning filters on and off (chips).
-- **Looks:** a row of joined buttons with one chosen (segmented), or small round-ended chips that show on or off.
+- **Used for:** picking one of a few views (segmented), or turning filters on and off (chips). Choice chips are the radio form: one answer from 2 to 5 short answers (one to four words) that sit side by side, as a real radio group. Use them for an answer with nothing else on its row. An answer with a detail, six answers or more, a setting saved at once, or several answers at once use other parts (components 13 and 14, UX-22).
+- **Looks:** a row of joined buttons with one chosen (segmented), or small round-ended chips that show on or off. A choice chip is a small bordered box with a radio dot and the words on one line. The field's name sits above the row. Chips wrap between chips, never inside one.
 - **Source:** `src/ui/segmented`
-- **Rules:** UX-8, UX-17, UX-22.
+- **Rules:** UX-8, UX-17, UX-22, UX-71.
 - **Guard:** none yet.
 
 ## 13. One-choice list
@@ -181,10 +181,10 @@ The body scrolls when the content is taller than the space. The overlay never gr
 
 ## 15. Tables and list rows
 
-- **Used for:** a table to compare three or more facts; rows for everything else. Rows fold to two lines on a phone. Column heads sort.
+- **Used for:** a table to compare three or more facts; rows for everything else. Rows fold to two lines on a phone. Column heads sort. A row list is a list of rows that each open a page of their own: a title, a value under it and an end word. The row looks like a row and the end word like a link word, never like a button (UX-8). A long value wraps inside the row. A row with its own command is an action row (component 6) or a problem row (component 46).
 - **Looks:** a plain grid with light lines and a bold head row. On a phone each row folds to two lines.
 - **Source:** `src/ui/table`
-- **Rules:** UX-25, UX-16, UX-17, UX-18, UX-39.
+- **Rules:** UX-25, UX-8, UX-16, UX-17, UX-18, UX-39.
 - **Guard:** none yet.
 
 ## 16. Progress bar
@@ -269,10 +269,10 @@ The body scrolls when the content is taller than the space. The overlay never gr
 
 ## 26. Live log
 
-- **Used for:** a program's lines as they are written. It has a title, a Show choice (everything, warnings and errors, errors only), Follow new lines, a Full window button that grows the card over the page (Esc and "Back to normal size" shut it), and one quiet note on what is kept and that secrets are taken out. Each line has a time, the level written out, and the message. Lines come from one helper, so a job writes one started line, a progress line at most once a minute, and one finished line.
+- **Used for:** a program's lines as they are written. It has a title, a Show choice (everything, warnings and errors, errors only), Follow new lines, a Full window button that grows the card over the page (Esc and "Back to normal size" shut it), and one quiet note on what is kept and that secrets are taken out. Each line has a time, the level written out, and the message. Lines come from one helper, so a job writes one started line, a progress line at most once a minute, and one finished line. Its extension, the log viewer, is the log of one job as step folds. Each fold holds its lines. A search over every step can mark matches or show only matching lines, with the count in words. The failed or running step is open first, and its first error line is in view. A line number is a link. Long lines wrap, or scroll when wrapping is off. A line is a text node, never markup (UX-78). A line is also marked by kind for a screen reader. A running step follows its newest line until the reader scrolls up, and then offers a way back to it.
 - **Looks:** a card with a title, a row of controls, and lines that each show a time, a level word and a message, in a monospace face.
 - **Source:** `src/ui/live-log`
-- **Rules:** UX-16, UX-17, UX-35.
+- **Rules:** UX-16, UX-17, UX-35, UX-78, UX-79.
 - **Guard:** none yet.
 
 ## 27. Activity strip
@@ -408,6 +408,86 @@ The body scrolls when the content is taller than the space. The overlay never gr
 - **Source:** `parts/rust/question_window.rs`, `parts/rust/tray_menu.rs`
 - **Rules:** UX-68, UX-69, UX-63, UX-64, UX-65.
 - **Guard:** `guards/lifecycle/tray-modal.mjs` (LC-22, LC-30, LC-34) and `guards/lifecycle/states-render.mjs` (LC-30).
+
+## 42. Text size choice
+
+- **Used for:** the one control for the size of text. Seven steps: 70, 80, 90, 100, 110, 120 and 130 percent. It is a radio group with a roving tab stop: arrow keys move and choose, and Tab enters and leaves the group once. A sample line under the row takes the chosen size at once.
+- **Looks:** seven equal buttons in one row, each label drawn at the size it stands for, so the row reads as a ramp. 100 percent is the middle one. The chosen button is filled and marked as checked, not by colour alone. On a phone the row wraps 3, 1, 3.
+- **Source:** `src/ui/text-size`
+- **Rules:** UX-70, UX-16, UX-17, UX-22.
+- **Guard:** none yet.
+
+## 43. Trend bars
+
+- **Used for:** a small trend of one number in a row of a list. It always draws 32 bars of one fixed height, whatever the range. A bar's height follows its value between the lowest and the highest. A flat series draws mid-height bars. The tone (Done or Needs you) and the change are also said in words in the row (UX-73).
+- **Looks:** a row of thin bars with a small gap, filling the width of the row. The tone colour is a token colour, never the only sign.
+- **Source:** `src/ui/trend-bars`
+- **Rules:** UX-73, UX-26, UX-17, UX-41.
+- **Guard:** none yet.
+
+## 44. Range control
+
+- **Used for:** the one time range of an area that shows numbers over time. Every chart and table of the area reads this one range (UX-72). It is a segmented choice (component 12) without an All choice, with a quiet help line.
+- **Looks:** the segmented choice with the chosen range marked by weight, an underline and the pressed state. The help line wraps under it on a narrow screen.
+- **Source:** `src/ui/range-control`
+- **Rules:** UX-72, UX-17, UX-16, UX-13.
+- **Guard:** none yet.
+
+## 45. Bulk confirmation
+
+- **Used for:** asking before a removal of many items, in the page, and then showing the removal as it runs (UX-75). It names the count and a preview of what goes, asks once, shows progress while it works, and ends with what really happened and an Undo where one exists. It is not for one item: that is the question card (component 9).
+- **Looks:** a card in the Needs you tone with the preview in columns (component 47) and a progress bar (component 16). The one primary is the danger button and says the count ("Remove 22 items").
+- **Source:** `src/ui/bulk-confirm`
+- **Rules:** UX-75, UX-4, UX-7, UX-9, UX-13, UX-29.
+- **Guard:** none yet.
+
+## 46. Problem row and Manual fix fold
+
+- **Used for:** one problem and its fix. A problem row shows a status word and a title, one line of detail, what the app will do, and the button that does it. Under it, a fold named "I'll do it myself" holds the steps to do it by hand: a choice of operating system that starts on the user's own system, the numbered steps, and a line to copy. The fold is closed when the app can fix the problem, and open first when it cannot (UX-76). Passing checks fold under one line, "{n} checks pass". A plain fact is not a problem row: use the fact grid (component 8).
+- **Looks:** rows with a thin divider. The buttons sit at the end of the row and wrap under the text on a narrow screen. The fold uses the shared details look. The system choice is the segmented choice (component 12).
+- **Source:** `src/ui/problem-row`
+- **Rules:** UX-76, UX-6, UX-26, UX-4, UX-17.
+- **Guard:** none yet.
+
+## 47. Pane columns
+
+- **Used for:** two or three panes side by side that each hold their own list. The columns stack when they would be too narrow. Each pane keeps its own height and sits at the top, so a short pane never grows to match a long one (UX-77). Equal cards of one kind use the card grid (component 8).
+- **Looks:** two or three columns aligned at the top. A pane never makes its column wider than its share, and its body does not scroll sideways.
+- **Source:** `src/ui/pane-columns`
+- **Rules:** UX-77, UX-10, UX-15, UX-16, UX-49.
+- **Guard:** none yet.
+
+## 48. Step list
+
+- **Used for:** the steps of a job as a list of glyphs with times. Passed steps fold into one line. The running or failed step is open with its last lines. The next three steps show and the rest are counted. A job that passed folds whole under "All n steps passed". A step with a full log uses the log viewer (component 26).
+- **Looks:** one row per step with a glyph, a name and a time. Each state has its own glyph and word, so colour is not the only sign (UX-79).
+- **Source:** `src/ui/step-list`
+- **Rules:** UX-79, UX-26, UX-17, UX-19.
+- **Guard:** none yet.
+
+## 49. Markdown lite
+
+- **Used for:** a short text a program wrote, drawn safely: lines that start with "### " are headings, lines that start with "- " are list items and other lines are plain text. Nothing else is read: no links, images, bold or HTML. It is rendered as text nodes only, so the text can never add a tag (UX-78).
+- **Looks:** the shared text look. A list is indented by one large step.
+- **Source:** `src/ui/markdown-lite`
+- **Rules:** UX-78, UX-17.
+- **Guard:** none yet.
+
+## 50. Status row, progress list and code diff
+
+- **Used for:** small parts for a setup list. The status row is one line: a status word, a bold title, a detail and actions at the end. The progress list shows steps as done, now and next, in order (a list of a running wizard is component 4; a bar is component 16; a list of changes to review is component 34). The code diff shows one changed line, before and after.
+- **Looks:** the shared row look. In the diff the removed line has a "-" mark and the added line a "+" mark, with the words "removed" and "added" for a screen reader. Tones come with words (UX-79).
+- **Source:** `src/ui/status-row`
+- **Rules:** UX-79, UX-26, UX-17, UX-16.
+- **Guard:** none yet.
+
+## 51. Meter and meter row
+
+- **Used for:** a meter shows one measured value against its limit, as a filled bar with the value in words ("Memory 6.2 of 16 GB"). A meter row puts up to three meters of one thing side by side. A meter for a plain count turns the level colours off. The level is also said in words (UX-80). A wait that runs is a progress bar (component 16), not a meter.
+- **Looks:** a thin filled bar with its name and value above it. Level colours are tokens and come with a word. In a row the meters share one width and one height.
+- **Source:** `src/ui/meter`
+- **Rules:** UX-80, UX-17, UX-26, UX-16.
+- **Guard:** none yet.
 
 ## How to add a component
 
