@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · last update 16 Dec 2026, 22:37 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**dev-standards** · last update 16 Dec 2026, 22:39 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running |
 |:-:|:-:|
@@ -19,14 +19,14 @@ gantt
   axisFormat %H:%M
   section RELEASE-256
   R256 agents :done, r256p0, 2026-12-16T22:10, 2026-12-16T22:30
-  R256 join :active, r256p1, 2026-12-16T22:30, 2026-12-16T22:40
-  R256 ci :r256p2, 2026-12-16T22:40, 2026-12-16T22:55
+  R256 join :done, r256p1, 2026-12-16T22:30, 2026-12-16T22:40
+  R256 ci :active, r256p2, 2026-12-16T22:40, 2026-12-16T22:55
   R256 merge :r256p3, 2026-12-16T22:55, 2026-12-16T23:00
   R256 Live :milestone, r256m, 2026-12-16T23:00, 0m
   section RELEASE-257
   R257 agents :done, r257p0, 2026-12-16T22:10, 2026-12-16T22:30
-  R257 join :active, r257p1, 2026-12-16T22:30, 2026-12-16T22:40
-  R257 ci :r257p2, 2026-12-16T22:40, 2026-12-16T22:55
+  R257 join :done, r257p1, 2026-12-16T22:30, 2026-12-16T22:40
+  R257 ci :active, r257p2, 2026-12-16T22:40, 2026-12-16T22:55
   R257 merge :r257p3, 2026-12-16T22:55, 2026-12-16T23:00
   R257 Live :milestone, r257m, 2026-12-16T23:00, 0m
 ```
@@ -38,13 +38,13 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~23:00**</sub> | <sub>own run (not opened yet)</sub> | <sub>agent ~60 min once CPU is under 60%, then CI ~10 min</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~23:00**</sub> | <sub>[PR #390](https://github.com/luis-mc/dev-standards/pull/390)</sub> | <sub>agent ~60 min once CPU is under 60%, then CI ~10 min</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
 | <sub>Agents</sub> | <sub>22:10</sub> | <sub>22:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>22:30</sub> | <sub>22:40</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>22:40</sub> | <sub>22:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>22:30</sub> | <sub>22:40</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>22:40</sub> | <sub>22:55</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>22:55</sub> | <sub>23:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
@@ -65,8 +65,8 @@ gantt
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
 | <sub>Agents</sub> | <sub>22:10</sub> | <sub>22:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>22:30</sub> | <sub>22:40</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>22:40</sub> | <sub>22:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>22:30</sub> | <sub>22:40</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>22:40</sub> | <sub>22:55</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>22:55</sub> | <sub>23:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
