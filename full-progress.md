@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · last update 16 Dec 2026, 22:41 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**dev-standards** · last update 16 Dec 2026, 22:42 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running |
 |:-:|:-:|
@@ -40,12 +40,12 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~23:00**</sub> | <sub>[PR #390](https://github.com/luis-mc/dev-standards/pull/390)</sub> | <sub>agent ~60 min once CPU is under 60%, then CI ~10 min</sub> |
 
-**RELEASE-256 CI as of 22:41 UTC** · CI 2 workflows: 1 running, 1 passed
+**RELEASE-256 CI as of 22:42 UTC** · CI 2 workflows: 2 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
 | <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:39 UTC</sub> | <sub>in 20s</sub> | <sub>[secret-scan run 49923103446 · pull request on DS361-integration](https://github.com/luis-mc/dev-standards/actions/runs/49923103446 "secret-scan run 49923103446 · pull request on DS361-integration")</sub> |
-| <sub>spec-lint</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>22:39 UTC</sub> | <sub>elapsed 1m 27s</sub> | <sub>[spec-lint run 49923103376 · pull request on DS361-integration](https://github.com/luis-mc/dev-standards/actions/runs/49923103376 "spec-lint run 49923103376 · pull request on DS361-integration")</sub> |
+| <sub>spec-lint</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:39 UTC</sub> | <sub>in 2m 44s</sub> | <sub>[spec-lint run 49923103376 · pull request on DS361-integration](https://github.com/luis-mc/dev-standards/actions/runs/49923103376 "spec-lint run 49923103376 · pull request on DS361-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
