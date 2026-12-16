@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-16T22:37+00:00",
+  "updated": "2026-12-16T22:51+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -12385,7 +12385,7 @@
       "rides": "DL551",
       "started": "2026-12-16T22:10+00:00",
       "ci_runs": {
-        "fetched_at": "2026-12-16T22:37+00:00",
+        "fetched_at": "2026-12-16T22:49+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -12413,7 +12413,7 @@
       "rides": "DL551",
       "started": "2026-12-16T22:10+00:00",
       "ci_runs": {
-        "fetched_at": "2026-12-16T22:37+00:00",
+        "fetched_at": "2026-12-16T22:49+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -12451,7 +12451,7 @@
       "rides": "DL551",
       "started": "2026-12-16T22:10+00:00",
       "ci_runs": {
-        "fetched_at": "2026-12-16T22:37+00:00",
+        "fetched_at": "2026-12-16T22:49+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -12477,7 +12477,22 @@
       "changed": "2026-12-16T22:08+00:00",
       "expected_basis": "default ETA, agent: 15 min",
       "rides": "DL551",
-      "started": "2026-12-16T22:10+00:00"
+      "started": "2026-12-16T22:10+00:00",
+      "ci_runs": {
+        "fetched_at": "2026-12-16T22:49+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "failed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/49922834895",
+            "created": "2026-12-16T22:38:05Z",
+            "updated": "2026-12-16T22:46:02Z",
+            "branch": "DL555-artifacts-stderr",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DP1",
@@ -18629,16 +18644,15 @@
       "id": "DS346",
       "owner": "project",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "Study: design-system parts proposed by a project",
       "detail": "D453: go now. Study done 7 Dec; D419: 13 Tier A parts as spec entries, neutral names, generic UX rules, no code.",
-      "expected": "16 Dec ~22:30",
-      "changed": "2026-12-16T22:08+00:00",
-      "expected_basis": "cloud agent ~15-20 min",
+      "expected": "16 Dec",
+      "changed": "2026-12-16T22:51+00:00",
       "started": "2026-12-16T22:08+00:00",
       "rides": "DS361",
       "ci_runs": {
-        "fetched_at": "2026-12-16T22:37+00:00",
+        "fetched_at": "2026-12-16T22:49+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -19336,12 +19350,11 @@
       "id": "DS361",
       "owner": "project",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "Release: 13 generic design-system parts, spec only (DS346, D419)",
       "detail": "Ships DS346: Tier A parts from a project's v5 as starter component entries with neutral names and generic UX rules in the luismc-docs design-system template. No code.",
-      "expected": "16 Dec ~23:00",
-      "changed": "2026-12-16T22:08+00:00",
-      "expected_basis": "agent ~60 min once CPU is under 60%, then CI ~10 min",
+      "expected": "16 Dec",
+      "changed": "2026-12-16T22:51+00:00",
       "release": 256,
       "phases": [
         {
@@ -19365,7 +19378,73 @@
           "end": "2026-12-16T23:00+00:00"
         }
       ],
-      "started": "2026-12-16T22:08+00:00"
+      "started": "2026-12-16T22:08+00:00",
+      "pr": 390,
+      "ci_runs": {
+        "fetched_at": "2026-12-16T22:49+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/49923103376",
+            "created": "2026-12-16T22:39:33Z",
+            "updated": "2026-12-16T22:42:17Z",
+            "branch": "DS361-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/49923103446",
+            "created": "2026-12-16T22:39:33Z",
+            "updated": "2026-12-16T22:39:53Z",
+            "branch": "DS361-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "Train cleanup",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/49924738642",
+            "created": "2026-12-16T22:48:29Z",
+            "updated": "2026-12-16T22:48:44Z",
+            "branch": "DS361-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "spec-lint",
+            "state": "failed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/49924739252",
+            "created": "2026-12-16T22:48:29Z",
+            "updated": "2026-12-16T22:48:44Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/49924739403",
+            "created": "2026-12-16T22:48:29Z",
+            "updated": "2026-12-16T22:48:54Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
+          },
+          {
+            "name": "Plugin smoke",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/49924739211",
+            "created": "2026-12-16T22:48:29Z",
+            "updated": "2026-12-16T22:49:00Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
+          }
+        ]
+      }
     },
     {
       "id": "DU1",
