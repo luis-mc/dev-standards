@@ -90,7 +90,7 @@ class ContentWritersRebuild(RecordCase):
         I.build(self.root)
         d = self.decisions()
         out, err = self.ok("edit-content", "alpha", "--from", str(d))
-        self.assertIn("docs index rebuilt (docs_index.py build): docs/architecture/decisions.md", out)
+        self.assertIn("docs index rebuilt (docs_index.py build): docs/architecture/decisions.md", err)  # DL555: notes on stderr
         self.assertNotIn("run docs_index.py build:", out + err)
         self.assertEqual(I.stale_generated(self.root), [])
         self.assertIn("D1", (self.root / "docs/architecture/decisions.md").read_text(encoding="utf-8"))
@@ -98,7 +98,7 @@ class ContentWritersRebuild(RecordCase):
     def test_no_docs_config_keeps_the_note_with_the_reason(self):
         out, err = self.ok("edit-content", "alpha", "--from", str(self.decisions()))
         self.assertIn("run docs_index.py build: docs/architecture/decisions.md is now stale "
-                      "(docs index not rebuilt: this project has no docs/docs.json)", out)
+                      "(docs index not rebuilt: this project has no docs/docs.json)", err)  # DL555
 
 
 if __name__ == "__main__":
