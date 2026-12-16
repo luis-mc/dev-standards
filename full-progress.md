@@ -1,9 +1,9 @@
 # Full Progress
 **dev-standards** · last update 16 Dec 2026, 17:41 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
-| Needs you | Live in 24 h |
-|:-:|:-:|
-| <sub>**1**</sub> | <sub>**2**</sub> |
+| Needs you |
+|:-:|
+| <sub>**1**</sub> |
 
 ![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `DS346` Study: design-system parts proposed by a project
 
