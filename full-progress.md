@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · last update 16 Dec 2026, 22:55 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.0
+**dev-standards** · last update 16 Dec 2026, 23:00 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.0
 
 | Needs you | Running | Live in 24 h |
 |:-:|:-:|:-:|
@@ -21,7 +21,7 @@ gantt
   R257 agents :done, r257p0, 2026-12-16T22:10, 2026-12-16T22:30
   R257 join :done, r257p1, 2026-12-16T22:30, 2026-12-16T22:40
   R257 ci :done, r257p2, 2026-12-16T22:40, 2026-12-16T22:55
-  R257 merge :active, r257p3, 2026-12-16T22:55, 2026-12-16T23:00
+  R257 merge :done, r257p3, 2026-12-16T22:55, 2026-12-16T23:00
   R257 Live :milestone, r257m, 2026-12-16T23:00, 0m
 ```
 
@@ -39,14 +39,14 @@ gantt
 | <sub>Agents</sub> | <sub>22:10</sub> | <sub>22:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>22:30</sub> | <sub>22:40</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>22:40</sub> | <sub>22:55</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>22:55</sub> | <sub>23:00</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>22:55</sub> | <sub>23:00</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`DL552`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Brief: tests your change touches; READY ignores squashed history</sub> | <sub>16 Dec ~22:25</sub> | <sub>CI 1 workflows: 1 passed</sub> |
 | <sub>`DL553`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI templates: no per-PR setup cache; needs follow downloads</sub> | <sub>16 Dec ~22:25</sub> | <sub>CI 1 workflows: 1 passed</sub> |
 | <sub>`DL554`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Large-file guard at commit and push</sub> | <sub>16 Dec ~22:25</sub> | <sub>CI 1 workflows: 1 passed</sub> |
-| <sub>`DL555`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>project_artifacts: errors to stderr only</sub> | <sub>16 Dec ~22:25</sub> | <sub>CI 1 workflows: 1 running</sub> |
+| <sub>`DL555`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>project_artifacts: errors to stderr only</sub> | <sub>16 Dec ~22:25</sub> | <sub>CI 1 workflows: 1 passed</sub> |
 
 </details>
 
