@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-16T22:08+00:00",
+  "updated": "2026-12-16T22:37+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -12383,7 +12383,22 @@
       "changed": "2026-12-16T22:08+00:00",
       "expected_basis": "default ETA, agent: 15 min",
       "rides": "DL551",
-      "started": "2026-12-16T22:10+00:00"
+      "started": "2026-12-16T22:10+00:00",
+      "ci_runs": {
+        "fetched_at": "2026-12-16T22:37+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/49918388046",
+            "created": "2026-12-16T22:14:44Z",
+            "updated": "2026-12-16T22:21:47Z",
+            "branch": "DL552-tests-touched-brief",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DL553",
@@ -12396,7 +12411,32 @@
       "changed": "2026-12-16T22:08+00:00",
       "expected_basis": "default ETA, agent: 15 min",
       "rides": "DL551",
-      "started": "2026-12-16T22:10+00:00"
+      "started": "2026-12-16T22:10+00:00",
+      "ci_runs": {
+        "fetched_at": "2026-12-16T22:37+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/49919151059",
+            "created": "2026-12-16T22:18:38Z",
+            "updated": "2026-12-16T22:27:07Z",
+            "branch": "DL553-ci-cache-needs",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/49919169426",
+            "created": "2026-12-16T22:18:44Z",
+            "updated": "2026-12-16T22:32:54Z",
+            "branch": "DL553-ci-cache-needs",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DL554",
@@ -12409,7 +12449,22 @@
       "changed": "2026-12-16T22:08+00:00",
       "expected_basis": "default ETA, agent: 15 min",
       "rides": "DL551",
-      "started": "2026-12-16T22:10+00:00"
+      "started": "2026-12-16T22:10+00:00",
+      "ci_runs": {
+        "fetched_at": "2026-12-16T22:37+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/49918712426",
+            "created": "2026-12-16T22:16:23Z",
+            "updated": "2026-12-16T22:21:57Z",
+            "branch": "DL554-large-file-guard",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DL555",
@@ -18581,7 +18636,22 @@
       "changed": "2026-12-16T22:08+00:00",
       "expected_basis": "cloud agent ~15-20 min",
       "started": "2026-12-16T22:08+00:00",
-      "rides": "DS361"
+      "rides": "DS361",
+      "ci_runs": {
+        "fetched_at": "2026-12-16T22:37+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/49920108774",
+            "created": "2026-12-16T22:23:34Z",
+            "updated": "2026-12-16T22:28:47Z",
+            "branch": "DS346-generic-ds-parts",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DS347",
