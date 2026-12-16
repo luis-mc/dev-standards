@@ -27,7 +27,7 @@ code:
   - claude/plugins/delivery/tests/test_delivery_*.py
   - claude/plugins/delivery/tests/*.py
   - claude/plugins/delivery/tests/test_delivery_cloud.py
-last_verified: 2026-12-15
+last_verified: 2026-12-16
 ---
 # Delivery guard rails
 
@@ -595,6 +595,8 @@ flowchart LR
 **R13.91** — **Windows deferred** (DL192). On the rust track the installer writes `windows-msi-check.yml` and `package-windows.yml` only when `ci.options.windows` in `.delivery/config.json` holds a CI option. When it is absent (or the value is `deferred`), Windows is deferred: both files are skipped and the installer says so. `package.yml` runs its cargo-xwin steps only when the repository variable `CI_WINDOWS` is `on`. To turn Windows on, run `delivery_ci.py set`, set `CI_WINDOWS` to `on`, and run `install` again; no file is edited by hand. The other tracks are unchanged.
 
 **R13.96a** — **Guards on input** (DL307). `gate.json` may list `always_on_guards`: `{name, command, inputs: [globs]}`. `fast_guards.py` runs, after the `pre_push` steps, each guard whose `inputs` match a file changed since the base, one at a time. The others are skipped with one line each. `["**"]` always runs. A failed guard fails the run and prints its name and the tail of its output. With no list, nothing changes. The ts template declares the boundary check (dependency-cruiser) this way.
+
+**R13.96b** — **Large files** (DL554, DL-135, D456). The pre-commit hook (`.githooks/pre-commit`, `large_files.py --staged`) and `fast_guards.py` on push (`large_files.py --commit`) refuse a file the commit or push adds or changes that is (a) larger than `large_files.max_kb` in `.delivery/config.json` (default 5120, 5 MB; 0 turns the size check off), or (b) a binary under `dist/`, `build/`, `out/`, `target/`, `bin/` or `obj/`, or a file with the extension `.exe .dll .so .dylib .msi .zip .tar .tgz .gz .7z .jar .whl`. A path that matches a `large_files.allow` glob passes. A Git LFS pointer file is small and passes. One line per hit says the path, the size, why, and how to fix it (add it to `.gitignore`, or to `large_files.allow`). Only the files of that commit or push are read, never the history. The guard exits non-zero on a hit. It uses the standard library only.
 
 The cloud runner (`cloud_shard.py`) and the poster (`cloud_status.py`) are tested versions of this contract. A product may contribute a proven runner later. It keeps the result JSON, the result branch name, the claim and the status rules.
 

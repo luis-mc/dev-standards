@@ -71,6 +71,9 @@
     "claude/plugins/delivery/templates/rust/scripts/delivery/*.py": [
       "docs/features/delivery-speed/spec.md"
     ],
+    "claude/plugins/delivery/templates/shared/.githooks/pre-commit": [
+      "docs/features/delivery-speed/spec.md"
+    ],
     "claude/plugins/delivery/templates/shared/.githooks/pre-push": [
       "docs/features/delivery-speed/spec.md"
     ],

@@ -10,11 +10,12 @@ type: explanation
 code:
   - claude/plugins/delivery/templates/shared/scripts/delivery/*.py
   - claude/plugins/delivery/templates/shared/.githooks/pre-push
+  - claude/plugins/delivery/templates/shared/.githooks/pre-commit
   - claude/plugins/delivery/templates/lifecycle/**
   - claude/plugins/delivery/templates/rust/scripts/delivery/*.py
   - claude/plugins/delivery/references/release-asset-names.md
   - claude/plugins/delivery/tests/test_delivery_*.py
-last_verified: 2026-12-15
+last_verified: 2026-12-16
 artifact: feature-delivery-speed.html
 ---
 # Delivery speed
@@ -149,6 +150,8 @@ flowchart LR
 **R5.40** — A run is not graded when its shards are not a full set (DL532). `ci_run_times.py` writes `shardSkipped` with the reason when a shard failed, was cancelled or timed out, when the run is a rerun (attempt above 1), or when the dispatch was narrowed to failed tests (env `CI_RERUN_FAILED_ONLY`). `shard_balance.py check` prints `skipped: <reason>` and exits 0.
 
 **R5.41** — `delivery_doctor.py` check `run-times-shape` warns when an artifact named `ci-run-times` (a local `ci-run-times.json`, else the newest one found with `gh`) lacks `wallSeconds`, `jobs` or `shards` with numeric ratios, since `shard_balance.py check` cannot read it. It never fails.
+
+**R5.42** — Implements DL-135 (task DL554, D456) in `large_files.py`, which `fast_guards.py` runs on a push and `.githooks/pre-commit` runs on a commit. It reads only the files the commit or push adds or changes, never the history. It refuses a file over `large_files.max_kb` (default 5120 KB) and a build-output binary or archive that `.gitignore` misses, unless a `large_files.allow` glob matches; a Git LFS pointer passes. The full rule is R13.96b of the delivery spec.
 
 ## 6. Non-functional requirements
 
