@@ -1,11 +1,11 @@
 # Full Progress
-**dev-standards** · last update 16 Dec 2026, 23:22 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.0
+**dev-standards** · last update 16 Dec 2026, 23:27 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.0
 
 | Needs you | Running | Live in 24 h |
 |:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**4**</sub> | <sub>**2**</sub> |
+| <sub>**4**</sub> | <sub>**1**</sub> | <sub>**2**</sub> |
 
-![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `DL555` project_artifacts: errors to stderr only
+![Needs you](https://img.shields.io/badge/4%20need%20you-cf222e?style=flat-square) `DL552` Brief: tests your change touches; READY ignores squashed history; `DL553` CI templates: no per-PR setup cache; needs follow downloads; `DL554` Large-file guard at commit and push; `DL555` project_artifacts: errors to stderr only
 
 ## Releases in flight (1)
 
@@ -43,9 +43,9 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`DL552`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Brief: tests your change touches; READY ignores squashed history</sub> | <sub>16 Dec ~22:25</sub> | <sub>CI 1 workflows: 1 passed</sub> |
-| <sub>`DL553`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI templates: no per-PR setup cache; needs follow downloads</sub> | <sub>16 Dec ~22:25</sub> | <sub>CI 1 workflows: 1 passed</sub> |
-| <sub>`DL554`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Large-file guard at commit and push</sub> | <sub>16 Dec ~22:25</sub> | <sub>CI 1 workflows: 1 passed</sub> |
+| <sub>`DL552`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Brief: tests your change touches; READY ignores squashed history</sub> | <sub>16 Dec ~22:25</sub> | <sub>CI 1 workflows: 1 passed</sub> |
+| <sub>`DL553`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>CI templates: no per-PR setup cache; needs follow downloads</sub> | <sub>16 Dec ~22:25</sub> | <sub>CI 1 workflows: 1 passed</sub> |
+| <sub>`DL554`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Large-file guard at commit and push</sub> | <sub>16 Dec ~22:25</sub> | <sub>CI 1 workflows: 1 passed</sub> |
 | <sub>`DL555`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>project_artifacts: errors to stderr only</sub> | <sub>16 Dec ~22:25</sub> | <sub>CI 1 workflows: 1 passed</sub> |
 
 </details>
