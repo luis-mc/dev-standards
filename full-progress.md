@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · last update 16 Dec 2026, 22:16 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**dev-standards** · last update 16 Dec 2026, 22:21 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running |
 |:-:|:-:|
@@ -72,7 +72,7 @@ gantt
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`DL552`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Brief: tests your change touches; READY ignores squashed history</sub> | <sub>16 Dec ~22:25</sub> | <sub>CI 1 workflows: 1 running</sub> |
-| <sub>`DL553`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI templates: no per-PR setup cache; needs follow downloads</sub> | <sub>16 Dec ~22:25</sub> | <sub>—</sub> |
+| <sub>`DL553`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI templates: no per-PR setup cache; needs follow downloads</sub> | <sub>16 Dec ~22:25</sub> | <sub>CI 1 workflows: 1 queued</sub> |
 | <sub>`DL554`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Large-file guard at commit and push</sub> | <sub>16 Dec ~22:25</sub> | <sub>CI 1 workflows: 1 running</sub> |
 | <sub>`DL555`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>project_artifacts: errors to stderr only</sub> | <sub>16 Dec ~22:25</sub> | <sub>—</sub> |
 
