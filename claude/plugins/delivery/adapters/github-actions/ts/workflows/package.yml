@@ -113,7 +113,8 @@ jobs:
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
-          cache: pnpm
+          # DL553: no cache on pull requests. Each PR ref would write its own copy that no other ref reads and fill the 10 GB repository cache limit. Push and manual runs keep it.
+          cache: ${{ github.event_name != 'pull_request' && 'pnpm' || '' }}
 
       - name: Install (frozen lockfile)
         if: steps.guard.outputs.skip != 'true'

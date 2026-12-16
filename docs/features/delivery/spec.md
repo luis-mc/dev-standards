@@ -20,6 +20,7 @@ code:
   - claude/plugins/delivery/README.md
   - claude/plugins/delivery/rules/*.md
   - claude/plugins/delivery/templates/shared/scripts/delivery/*.py
+  - claude/plugins/delivery/adapters/github-actions/*/workflows/*.yml
   - claude/plugins/delivery/templates/**
   - claude/plugins/delivery/adapters/shell-runner/*
   - claude/plugins/delivery/adapters/github-actions/shared/actions/*/action.yml
@@ -27,7 +28,7 @@ code:
   - claude/plugins/delivery/tests/test_delivery_*.py
   - claude/plugins/delivery/tests/*.py
   - claude/plugins/delivery/tests/test_delivery_cloud.py
-last_verified: 2026-12-15
+last_verified: 2026-12-16
 ---
 # Delivery guard rails
 
@@ -779,3 +780,5 @@ Older rows are in [history.md](history.md).
 **R5.363** — Refreshing a release branch after another release merged needs no workaround (DL543). (1) The staged change-note check (`docs_fold.py check --staged`, called by `change_notes.py` and the pre-commit hook) judges a merge commit of the default branch against what the merge brings in: when `MERGE_HEAD` is the default branch or an ancestor of it, it compares the index with `MERGE_HEAD`, so only the paths where the result differs from `MERGE_HEAD` are the branch's own. The default branch's fold edits then pass; the branch's own version or change-log edits still fail. A merge of any other branch is judged against `HEAD` as before. (2) `join.py --into X --create`, when X on the remote does not contain the current default branch, starts X from the default branch if X holds nothing more (a fast-forward), with one line that says so; when X (remote or local) has commits the default branch lacks, it refuses with one line that gives the command to start X fresh. (3) `delivery_wake.py` tells each ledger event once: the event's key (time, kind, ref, writer) is kept in `wake.json` and in the `events.jsonl` line that told it (`event`), so an older cursor or a lost `wake.json` never tells it again. Proof: `claude/plugins/delivery/tests/test_change_notes.py` (`staged-merge`), `claude/plugins/delivery/tests/test_dl543_join_create_stale.py`, `claude/plugins/delivery/tests/test_dl543_wake_event_once.py`.
 
 **R5.364** — Tests follow the code (DL550, D452). The shipped rule `rules/test-cost.md` has a first line that says to change or delete any test the change makes obsolete, with no proof or approval, and to keep a lean set that proves features and UX. `references/test-cost-guidance.md` opens with a section "Tests follow the code": change or delete the test in the same branch, never stop a task because a test must change, delete a test that adds CI time but catches nothing new, and do not weaken a test whose behaviour is still wanted. Nothing in the gate warns or fails on a removed test. Proof: `claude/plugins/delivery/tests/test_dl515_test_cost_lints.py` (`TestsFollowCode`).
+
+**R5.365** — CI caches and needs (DL553, D455). The shipped go and ts `ci.yml` and `package.yml` set the setup-go and setup-node `cache:` to `${{ github.event_name != 'pull_request' ... }}`. A pull request writes no cache, so per-ref copies cannot fill the 10 GB repository cache limit and evict shared layer caches; push and manual runs keep it. `test_dl147_workflow_needs.py` also reports a `needs:` entry that the job never uses: it reads no `needs.<job>.outputs` or `needs.<job>.result` and downloads no artifact that job uploads. A line with `# needs-use: allow <reason>` is skipped. Proof: `claude/plugins/delivery/tests/test_dl147_workflow_needs.py`.
