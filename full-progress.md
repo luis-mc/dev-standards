@@ -1,15 +1,15 @@
 # Full Progress
-**dev-standards** · last update 15 Dec 2026, 17:51 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**dev-standards** · last update 16 Dec 2026, 17:41 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
-| Needs you | Waiting | Live in 24 h |
-|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**1**</sub> | <sub>**2**</sub> |
+| Needs you | Live in 24 h |
+|:-:|:-:|
+| <sub>**1**</sub> | <sub>**2**</sub> |
 
-![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
+![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `DS346` Study: design-system parts proposed by a project
 
-## Waiting and on hold (1)
+## Needs you (1)
 
-<details>
+<details open>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
