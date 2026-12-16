@@ -1,13 +1,13 @@
 # Full Progress
-**dev-standards** · last update 16 Dec 2026, 22:49 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**dev-standards** · last update 16 Dec 2026, 22:51 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
-| Needs you | Running |
-|:-:|:-:|
-| <sub>**0**</sub> | <sub>**7**</sub> |
+| Needs you | Running | Live in 24 h |
+|:-:|:-:|:-:|
+| <sub>**0**</sub> | <sub>**5**</sub> | <sub>**2**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
-## Releases in flight (2)
+## Releases in flight (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -17,12 +17,6 @@
 gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
-  section RELEASE-256
-  R256 agents :done, r256p0, 2026-12-16T22:10, 2026-12-16T22:30
-  R256 join :done, r256p1, 2026-12-16T22:30, 2026-12-16T22:40
-  R256 ci :active, r256p2, 2026-12-16T22:40, 2026-12-16T22:55
-  R256 merge :r256p3, 2026-12-16T22:55, 2026-12-16T23:00
-  R256 Live :milestone, r256m, 2026-12-16T23:00, 0m
   section RELEASE-257
   R257 agents :done, r257p0, 2026-12-16T22:10, 2026-12-16T22:30
   R257 join :done, r257p1, 2026-12-16T22:30, 2026-12-16T22:40
@@ -30,37 +24,6 @@ gantt
   R257 merge :r257p3, 2026-12-16T22:55, 2026-12-16T23:00
   R257 Live :milestone, r257m, 2026-12-16T23:00, 0m
 ```
-
-### RELEASE-256 — Release: 13 generic design-system parts, spec only (DS346, D419)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~23:00**</sub> | <sub>[PR #390](https://github.com/luis-mc/dev-standards/pull/390)</sub> | <sub>agent ~60 min once CPU is under 60%, then CI ~10 min</sub> |
-
-**RELEASE-256 CI as of 22:49 UTC** · CI 4 workflows: 1 failed, 3 passed
-
-| CI workflow | State | Started | Time | Run |
-|:--|:--|:-:|--:|:-:|
-| <sub>Plugin smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:48 UTC</sub> | <sub>in 31s</sub> | <sub>[Plugin smoke run 49924739211 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/49924739211 "Plugin smoke run 49924739211 · push on main")</sub> |
-| <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:48 UTC</sub> | <sub>in 25s</sub> | <sub>[secret-scan run 49924739403 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/49924739403 "secret-scan run 49924739403 · push on main")</sub> |
-| <sub>spec-lint</sub> | <sub>![Needs you](https://img.shields.io/badge/failed-cf222e?style=flat-square)</sub> | <sub>22:48 UTC</sub> | <sub>in 15s</sub> | <sub>[spec-lint run 49924739252 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/49924739252 "spec-lint run 49924739252 · push on main")</sub> |
-| <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:48 UTC</sub> | <sub>in 15s</sub> | <sub>[Train cleanup run 49924738642 · pull request on DS361-integration](https://github.com/luis-mc/dev-standards/actions/runs/49924738642 "Train cleanup run 49924738642 · pull request on DS361-integration")</sub> |
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>22:10</sub> | <sub>22:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>22:30</sub> | <sub>22:40</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>22:40</sub> | <sub>22:55</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>22:55</sub> | <sub>23:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-
-| Task | Status | Work | Expected | PR / CI |
-|:--|:--|:--|:--|:--|
-| <sub>`DS346`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Study: design-system parts proposed by a project</sub> | <sub>16 Dec ~22:30</sub> | <sub>CI 1 workflows: 1 passed</sub> |
-
-</details>
 
 ### RELEASE-257 — Release: peer CI findings (tests touched, CI cache, guards)
 
@@ -89,13 +52,15 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (2)
+## Shipped in the last 48 hours (4)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`DS346`</sub> | <sub>Study: design-system parts proposed by a project</sub> | <sub>DS361</sub> | <sub>16 Dec 22:51</sub> |
+| <sub>`DS361`</sub> | <sub>Release: 13 generic design-system parts, spec only (DS346, D419)</sub> | <sub>RELEASE-256</sub> | <sub>16 Dec 22:51</sub> |
 | <sub>`DL549`</sub> | <sub>Release: tests follow the code (DL550)</sub> | <sub>RELEASE-255</sub> | <sub>15 Dec 17:51</sub> |
 | <sub>`DL550`</sub> | <sub>Tests follow the code: rule line, guidance, drop DL520 dup-check</sub> | <sub>DL549</sub> | <sub>15 Dec 17:51</sub> |
 
@@ -109,7 +74,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>delivery-speed</sub> | <sub>5</sub> | <sub>0</sub> | <sub>534</sub> | <sub>555</sub> | <sub>99%</sub> |
-| <sub>project</sub> | <sub>2</sub> | <sub>0</sub> | <sub>347</sub> | <sub>359</sub> | <sub>99%</sub> |
+| <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
 | <sub>delivery-plugin-review</sub> | <sub>0</sub> | <sub>0</sub> | <sub>16</sub> | <sub>17</sub> | <sub>100%</sub> |
