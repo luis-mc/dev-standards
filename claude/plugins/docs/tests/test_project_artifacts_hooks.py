@@ -1038,7 +1038,7 @@ def start_queues_merged_closed_and_ignores_the_rest():
     for frag in ('AR5 -> Live', 'AR9 -> On hold'):
         assert frag in res['systemMessage'], res
     args = open(os.path.join(os.path.dirname(work), 'ghstub', 'gh.log')).read().split('\n')
-    assert 'pr list --state all --json headRefName,state,mergedAt --limit 200' in args, args
+    assert 'pr list --state all --json number,headRefName,state,mergedAt --limit 200' in args, args
 
 
 @test
@@ -1694,7 +1694,7 @@ def start_asks_gh_for_200_pull_requests_whatever_the_open_count():
     for statuses in (['Running'] * 3, ['To do'] * 30, ['Running', 'Built', 'Live']):
         work = make_repo(branch='main', statuses=statuses)
         start(work, gh_env(work, prs=[]))
-        line = 'pr list --state all --json headRefName,state,mergedAt --limit 200'
+        line = 'pr list --state all --json number,headRefName,state,mergedAt --limit 200'
         assert line in gh_log(work).split('\n'), (statuses[:1], len(statuses), gh_log(work))
 
 

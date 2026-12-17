@@ -1801,10 +1801,21 @@ delivery watcher, merges are caught up at session start (R8.5).
 ### 8.3 Session-start hook (SessionStart)
 
 - **R8.5** — The hook writes no git state (R4.13). It lists pull requests with
-  `gh pr list --state all --json headRefName,state,mergedAt --limit 200`, and
+  `gh pr list --state all --json number,headRefName,state,mergedAt --limit 200`, and
   queues `merged_status` for every task in Running, Waiting or To do whose
   branch `<ID>-*` was merged, and `On hold` for one whose only pull request
   was closed unmerged.
+- **R8.5a** — A merge event carries the pull request numbers it is about
+  (`prs`). When a task's queued events are removed without the task taking the
+  suggested status (`queue clear`, or `set-task-status` to another status), the
+  queue file remembers each (task ID, pull request number) pair in a `dismissed`
+  list next to `events`. The catch-up queues no merge event for a task whose
+  merged pull requests are all dismissed. A new merged pull request queues as
+  before.
+- **R8.5b** — A merge suggests `Built`, not `Live`, for a release task (it has a
+  release number) and for a task that rides a release that is not `Live`. The
+  event text says the release is not out yet. Where the manifest's
+  `merged_status` is `Built`, nothing changes.
 - **R8.6** — When `gh` is missing or not signed in, the hook queues nothing and
   prints one `systemMessage` saying the catch-up was skipped. The catch-up is
   informational, so it fails open.

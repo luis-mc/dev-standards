@@ -2673,7 +2673,7 @@ def cmd_set_task_status(args):
     if artifact_queue.read_queue(str(ctx.root)) and any(
             e.get('id') == args.id for e in artifact_queue.read_queue(str(ctx.root))):
         removed = len([e for e in artifact_queue.read_queue(str(ctx.root)) if e.get('id') == args.id])
-        artifact_queue.remove_events(str(ctx.root), args.id)
+        artifact_queue.remove_events(str(ctx.root), args.id, accepted_status=status)
     res['removed_events'] = removed
     emit(args, res, '%s %s -> %s (%s)' % (res['id'], res['previous'], res['status'], short(res)))
     return 0
