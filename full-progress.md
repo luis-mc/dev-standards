@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · last update 17 Dec 2026, 14:41 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.1
+**dev-standards** · last update 17 Dec 2026, 14:46 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.1
 
 | Needs you | Running | Built | Live in 24 h |
 |:-:|:-:|:-:|:-:|
@@ -18,8 +18,8 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-258
-  R258 fix :active, r258p0, 2026-12-17T13:28, 2026-12-17T14:45
-  R258 ci :r258p1, 2026-12-17T14:45, 2026-12-17T15:00
+  R258 fix :done, r258p0, 2026-12-17T13:28, 2026-12-17T14:45
+  R258 ci :active, r258p1, 2026-12-17T14:45, 2026-12-17T15:00
   R258 merge :r258p2, 2026-12-17T15:00, 2026-12-17T15:30
   R258 Live :milestone, r258m, 2026-12-17T15:30, 0m
 ```
@@ -33,7 +33,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~15:30**</sub> | <sub>[PR #392](https://github.com/luis-mc/dev-standards/pull/392)</sub> | <sub>—</sub> |
 
-**RELEASE-258 CI as of 14:41 UTC** · CI 4 workflows: 1 failed, 3 passed
+**RELEASE-258 CI as of 14:46 UTC** · CI 4 workflows: 1 failed, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -44,8 +44,8 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Fix</sub> | <sub>13:28</sub> | <sub>14:45</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>14:45</sub> | <sub>15:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Fix</sub> | <sub>13:28</sub> | <sub>14:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>14:45</sub> | <sub>15:00</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>15:00</sub> | <sub>15:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
