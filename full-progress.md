@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · last update 17 Dec 2026, 18:40 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.1
+**dev-standards** · last update 17 Dec 2026, 18:43 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.1
 
 | Needs you | Running | Live in 24 h |
 |:-:|:-:|:-:|
@@ -43,11 +43,11 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`DL564`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>agent-check clears a stalled agent found alive</sub> | <sub>17 Dec ~19:00</sub> | <sub>—</sub> |
-| <sub>`DL565`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Overdue: wake at Expected+5, re-arm loop, sweep finds docs plugin</sub> | <sub>17 Dec ~19:10</sub> | <sub>—</sub> |
-| <sub>`DL566`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Progress branch redraws within ~30 s of a record change</sub> | <sub>17 Dec ~19:05</sub> | <sub>—</sub> |
-| <sub>`DL567`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>e2e enforced: smoke gate runs full e2e; join refuses required-not-run</sub> | <sub>17 Dec ~19:15</sub> | <sub>—</sub> |
-| <sub>`DL568`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Merge catch-up: no repeat after clear, no Live before release</sub> | <sub>17 Dec ~19:20</sub> | <sub>—</sub> |
+| <sub>`DL564`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>agent-check clears a stalled agent found alive</sub> | <sub>17 Dec ~19:00</sub> | <sub>CI 1 workflows: 1 running</sub> |
+| <sub>`DL565`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Overdue: wake at Expected+5, re-arm loop, sweep finds docs plugin</sub> | <sub>17 Dec ~19:10</sub> | <sub>CI 1 workflows: 1 queued</sub> |
+| <sub>`DL566`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Progress branch redraws within ~30 s of a record change</sub> | <sub>17 Dec ~19:05</sub> | <sub>CI 1 workflows: 1 running</sub> |
+| <sub>`DL567`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>e2e enforced: smoke gate runs full e2e; join refuses required-not-run</sub> | <sub>17 Dec ~19:15</sub> | <sub>CI 1 workflows: 1 running</sub> |
+| <sub>`DL568`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Merge catch-up: no repeat after clear, no Live before release</sub> | <sub>17 Dec ~19:20</sub> | <sub>CI 1 workflows: 1 queued</sub> |
 
 </details>
 
