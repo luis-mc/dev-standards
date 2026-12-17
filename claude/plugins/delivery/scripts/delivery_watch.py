@@ -92,6 +92,7 @@ class Shell:
 
 
 OK_CONCLUSIONS = ("success", "skipped")      # a skipped run counts as success (DL-03)
+HARD_FAIL_CONCLUSIONS = ("failure", "timed_out", "startup_failure")  # DL560: never hidden by a newer run
 _ON_PR_RE = re.compile(r"\bpull_request(?:_target)?\b")
 
 
@@ -184,6 +185,14 @@ def ci_state_from_runs(runs: list[dict], required: list[str] | None = None) -> s
         if key not in latest or (r.get("id") or 0) >= (latest[key].get("id") or 0):
             latest[key] = r
     mine = [latest[w] for w in required if w in latest]
+    # DL560: a run that failed on this head stays red. Only a re-run of that same run (same id, a new
+    # attempt) can clear it; a newer run of the workflow (a PR edit, reopen or base change, often with
+    # its jobs skipped) never hides it.
+    for r in runs or []:
+        key = r.get("_workflow") or r.get("workflow") or WORKFLOW
+        if key in required and r is not latest.get(key) and r.get("id") != (latest.get(key) or {}).get("id") \
+                and r.get("status") == "completed" and r.get("conclusion") in HARD_FAIL_CONCLUSIONS:
+            return "failure"
     if any(r.get("status") != "completed" for r in mine):
         return "running"
     if any(r.get("conclusion") not in OK_CONCLUSIONS for r in mine):
