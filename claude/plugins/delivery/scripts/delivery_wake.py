@@ -35,8 +35,9 @@ What it catches, for any project with a .delivery/ folder:
   local      a local agent row with a log_path: a final READY / NOT READY line, or a quiet log.
   CI         every workflow run on the head of an open, non-draft pull request finished: green or red, once
              per head.
-  overdue    a Running or Waiting task over 60 minutes past its Expected is moved to Needs you by the record's
-             `overdue-sweep` (at most every 10 minutes, no model), so the Stop hook has nothing to force (DL460).
+  overdue    a Running or Waiting task 5 minutes past its Expected wakes the session once per Expected value (DL565).
+             A new Expected re-arms it. A task still 10 minutes past its Expected moves to Needs you by the
+             record's `overdue-sweep` (no model). The check reads the record in-process, at most once a minute.
   --status   prints the whole status in one line and exits: the last check line and whether Full Progress is pending.
   events     ledger events of the kinds in `wake.kinds` (default: agent.needs_you, agent.stalled, agent.lost,
              agent.head_mismatch, train.green, train.red, train.merged, merge.failed, push.failed,
@@ -81,7 +82,10 @@ import forge  # noqa: E402  the one place that starts the forge program (DS349)
 
 DEFAULT_EVERY_S = 300
 DEFAULT_QUIET_MIN = 20
-OVERDUE_EVERY_MIN = 10          # DL460: how often the wake script sweeps overdue tasks
+OVERDUE_EVERY_MIN = 10          # DL460: how often a failed progress refresh is retried
+OVERDUE_CHECK_SEC = 60          # DL565: the overdue check runs at most this often
+OVERDUE_WAKE_MIN = 5            # DL565: a task this long past its Expected wakes the session
+OVERDUE_MOVE_MIN = 10           # DL565: a task this long past its Expected moves to Needs you
 CI_REFRESH_EVERY_MIN = 5        # DL541: refresh the record's CI runs this often while a stored run is queued or running
 CI_REFRESH_GAP_S = 60           # DL541: never two CI refreshes closer than this, even on a change
 LIVE_RUN_STATES = ("queued", "running")
@@ -539,22 +543,81 @@ class Wake:
                 return p
         return None
 
-    def overdue_sweep(self):
-        """DL460: move a Running or Waiting task over 60 minutes past its Expected to Needs you, with no model.
+    def overdue_hourly(self):
+        """The docs plugin's artifact_hourly module (DL565), or None. Not record_script: it only reads the Expected parser."""
+        if hasattr(self, "_hourly"):
+            return self._hourly
+        self._hourly = None
+        for d in (self.root / "claude" / "plugins" / "docs" / "scripts", self.root / "scripts",
+                  Path(HERE).parent.parent / "docs" / "scripts"):
+            f = d / "artifact_hourly.py"
+            if f.is_file():
+                try:
+                    import importlib.util
+                    spec = importlib.util.spec_from_file_location("dl565_artifact_hourly", str(f))
+                    mod = importlib.util.module_from_spec(spec)
+                    spec.loader.exec_module(mod)
+                    self._hourly = mod
+                except Exception:   # noqa: BLE001
+                    self._hourly = None
+                break
+        return self._hourly
 
-        The Stop hook used to block the session until a model ran this. Once every 10 minutes at most."""
-        script = self.record_script()
-        if script is None or not (self.root / "docs" / "project").is_dir():
+    def overdue_rows(self):
+        """DL565: (wake rows, move rows) of Running and Waiting tasks past due, read in-process. ([], []) when unreadable."""
+        docs = load_json(self.root / "docs" / "docs.json", {})
+        rec = docs.get("record_dir") if isinstance(docs, dict) else None
+        base = self.root / (rec or "docs/project")
+        reg = load_json(base / "registry.json", {})
+        man = load_json(base / "manifest.json", {})
+        tasks = reg.get("tasks") if isinstance(reg, dict) else None
+        hourly = self.overdue_hourly()
+        if hourly is None or not isinstance(tasks, list) or not isinstance(man, dict):
+            return [], []
+        try:
+            ref = hourly.local_now(man, self.now())
+            wake, move = [], []
+            for t, when in hourly.overdue_tasks(tasks, man, self.now()):
+                if t.get("status") not in ("Running", "Waiting"):
+                    continue
+                late = (ref - when).total_seconds() / 60.0
+                if late >= OVERDUE_MOVE_MIN:
+                    move.append(t)
+                if late >= OVERDUE_WAKE_MIN:
+                    wake.append(t)
+            return wake, move
+        except Exception:   # noqa: BLE001
+            return [], []
+
+    def overdue_sweep(self):
+        """DL565 (D461): wake once per task and Expected value at Expected plus 5 minutes; at plus 10 minutes run the
+        record's `overdue-sweep` as a backstop. Checked at most once a minute, in-process; the sweep subprocess runs only
+        when a task is due to move."""
+        last = parse_iso(self.state.get("overdue_check"))
+        if last and (self.now() - last).total_seconds() < OVERDUE_CHECK_SEC:
             return []
-        last = parse_iso(self.state.get("overdue_sweep"))
-        if last and (self.now() - last).total_seconds() < OVERDUE_EVERY_MIN * 60:
-            return []
-        self.state["overdue_sweep"] = iso(self.now())
-        rc, out = self.sh.run([sys.executable, str(script), "overdue-sweep"], cwd=str(self.root), timeout=60)
-        moved = re.search(r"overdue-sweep (.+)$", out.strip().splitlines()[-1] if out.strip() else "")
-        if rc == 0 and moved and moved.group(1).strip() != "nothing":
-            return ["OVERDUE moved to Needs you: %s" % moved.group(1).strip()[:200]]
-        return []
+        self.state["overdue_check"] = iso(self.now())
+        wake, move = self.overdue_rows()
+        news = []
+        live = set()
+        for t in wake:
+            key = "%s|%s" % (t.get("id"), t.get("expected"))
+            live.add(key)
+            if t in move:
+                continue                          # the backstop moves it this tick
+            if self.told("overdue:" + str(t.get("id")), key):
+                news.append(
+                    "OVERDUE %s expected %s: set a new Expected (cloud agent: read its run log; local agent: ask it; "
+                    "owner: ask the owner), then set-task-status %s <status> --expected ... --basis ..."
+                    % (t.get("id"), t.get("expected"), t.get("id")))
+        if move:
+            script = self.record_script()
+            if script is not None and (self.root / "docs" / "project").is_dir():
+                rc, out = self.sh.run([sys.executable, str(script), "overdue-sweep"], cwd=str(self.root), timeout=60)
+                moved = re.search(r"overdue-sweep (.+)$", out.strip().splitlines()[-1] if out.strip() else "")
+                if rc == 0 and moved and moved.group(1).strip() != "nothing":
+                    news.append("OVERDUE moved to Needs you: %s" % moved.group(1).strip()[:200])
+        return news
 
     def record_fingerprint(self):
         """A hash of the record's registry and manifest bytes, or None when the project has no record."""
