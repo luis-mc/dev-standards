@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · last update 17 Dec 2026, 05:04 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.0
+**dev-standards** · last update 17 Dec 2026, 05:11 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.0
 
 | Needs you | Live in 24 h |
 |:-:|:-:|
@@ -34,12 +34,13 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>**16 Dec ~23:00**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
 
-**RELEASE-257 CI as of 05:04 UTC** · CI 2 workflows: 1 running, 1 passed
+**RELEASE-257 CI as of 05:11 UTC** · CI 3 workflows: 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
 | <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>05:03 UTC</sub> | <sub>in 26s</sub> | <sub>[secret-scan run 49980502138 · pull request on DL551-integration](https://github.com/luis-mc/dev-standards/actions/runs/49980502138 "secret-scan run 49980502138 · pull request on DL551-integration")</sub> |
-| <sub>spec-lint</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>05:03 UTC</sub> | <sub>elapsed 44s</sub> | <sub>[spec-lint run 49980502169 · pull request on DL551-integration](https://github.com/luis-mc/dev-standards/actions/runs/49980502169 "spec-lint run 49980502169 · pull request on DL551-integration")</sub> |
+| <sub>spec-lint</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>05:03 UTC</sub> | <sub>in 6m 05s</sub> | <sub>[spec-lint run 49980502169 · pull request on DL551-integration](https://github.com/luis-mc/dev-standards/actions/runs/49980502169 "spec-lint run 49980502169 · pull request on DL551-integration")</sub> |
+| <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>05:10 UTC</sub> | <sub>in 26s</sub> | <sub>[Train cleanup run 49981438521 · pull request on DL551-integration](https://github.com/luis-mc/dev-standards/actions/runs/49981438521 "Train cleanup run 49981438521 · pull request on DL551-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
