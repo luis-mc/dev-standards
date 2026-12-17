@@ -145,7 +145,7 @@ def emit(args, result, human=None):
     elif human is not None:
         print(human if isinstance(human, str) else '\n'.join(human))
         for n in (result or {}).get('notes') or []:
-            print('note: ' + n)
+            print('note: ' + n, file=sys.stderr)       # DL555: never the last line of stdout
 
 
 # --------------------------------------------------------------------------
@@ -3124,7 +3124,7 @@ def cmd_render(args):
         try:
             _ctx, rec = load_for_read(args)
             for f, m in stale_lede_warnings(rec):
-                print('note: %s: %s' % (f, m))
+                print('note: %s: %s' % (f, m), file=sys.stderr)
         except Exception:
             pass
     return 0
@@ -4565,7 +4565,7 @@ def main(argv=None):
         if getattr(args, 'json_out', False):
             print(json.dumps({'ok': False, 'exit': e.code, 'error': e.msg,
                               'findings': [{'req': r, 'file': f, 'message': m} for r, f, m in e.findings]},
-                             indent=2, ensure_ascii=False))
+                             indent=2, ensure_ascii=False), file=sys.stderr)       # DL555: errors go to stderr only
         for fd in e.findings:
             print(fmt_finding(fd), file=sys.stderr)
         print('project_artifacts: %s (exit %d)' % (e.msg, e.code), file=sys.stderr)

@@ -56,6 +56,10 @@ class Res:
     def all(self):
         return self.out + self.err
 
+    def err_json(self):
+        """DL555: the --json error object is the first thing on stderr."""
+        return json.JSONDecoder().raw_decode(self.err)[0]
+
     def json(self):
         return json.loads(self.out)
 
@@ -1661,7 +1665,7 @@ def test_mark_published_refuses_a_feature_artifact(env):
         assert 'only the full-progress artifact is' in r.err and 'feature-' in r.err, r.err
         assert p.head() == before and dirty(p) == []
     r = p.run('mark-published', 'site', '--url', 'https://claude.ai/artifact/zzz', '--json')
-    assert r.code == 1 and r.json()['ok'] is False and 'never published' in r.json()['error']
+    assert r.code == 1 and r.err_json()['ok'] is False and 'never published' in r.err_json()['error']
     assert all('url' not in e for e in p.man()['feature_artifacts'])
 
 
@@ -2315,7 +2319,7 @@ def test_earlier_findings_do_not_block_a_change(env):
     assert r.code == 1 and has_line(r.out, 'R6.6'), r.all
     r = p.ok('set-task-status', 'SI1', 'Waiting')
     assert p.task('SI1')['status'] == 'Waiting' and dirty(p)
-    assert re.search(r'note: \d earlier findings? remains?; run check', r.out), r.all
+    assert re.search(r'note: \d earlier findings? remains?; run check', r.err), r.all
     r = p.run('check')
     assert r.code == 1 and has_line(r.out, 'R6.6'), r.all
     # the fixing command is allowed, and ends the finding
@@ -2340,7 +2344,7 @@ def test_a_new_finding_is_refused_beside_earlier_ones(env):
     assert r.code == 1 and has_line(r.err, 'R4.8'), r.err
     assert p.head() == before and dirty(p) == []
     r = p.run('set-task-status', 'SI1', 'Waiting', '--json', '--expected', 'next week')
-    out = r.json()
+    out = r.err_json()
     assert r.code == 1 and out['ok'] is False and {f['req'] for f in out['findings']} == {'R6.6'}, out
     assert not [f for f in out['findings'] if 'AR1' in f['message']], 'only what the change added is printed'
     assert p.head() == before
@@ -2373,7 +2377,7 @@ def test_validation_after_blocks_writes(env):
     assert r.code == 1 and has_line(r.err, 'R4.8'), r.err
     assert p.head() == before and dirty(p) == []
     r = p.run('set-task-status', 'AR1', 'Waiting', '--json', '--expected', 'next week')
-    assert r.code == 1 and r.json()['ok'] is False and r.json()['findings'][0]['req'] == 'R6.6'
+    assert r.code == 1 and r.err_json()['ok'] is False and r.err_json()['findings'][0]['req'] == 'R6.6'
 
 
 @case
@@ -2386,7 +2390,7 @@ def test_a_record_with_two_stuck_features_repairs_in_two_edits(env):
     assert r.code == 1 and has_line(r.out, 'R5.19', 'content/artifacts') and has_line(r.out, 'R5.19', 'content/site'), r.all
     # the other writing commands work meanwhile, for tasks that need no stuck feature's file
     r = p.ok('task-add', '--owner', 'project', '--prefix', 'DS', '--item', 'More', '--detail', 'Later.', '--expected', '14 Oct')
-    assert 'note: 2 earlier findings remain; run check' in r.out, r.all
+    assert 'note: 2 earlier findings remain; run check' in r.err, r.all
     r = p.ok('set-task-status', 'DS1', 'Waiting', '--json')
     assert r.json()['notes'] == ['2 earlier findings remain; run check'], r.out
     assert 'Waiting' in p.show('docs/artifacts/' + p.man()['full_progress_artifact']['file'])
@@ -2400,7 +2404,7 @@ def test_a_record_with_two_stuck_features_repairs_in_two_edits(env):
     d = export(p, 'artifacts', 'stuck1')
     (d / '02-decisions.html').unlink()
     r = p.ok('edit-content', 'artifacts', '--from', d)
-    assert 'note: 1 earlier finding remains; run check' in r.out, r.all
+    assert 'note: 1 earlier finding remains; run check' in r.err, r.all
     r = p.run('check')
     assert r.code == 1 and has_line(r.out, 'R5.19', 'content/site') and not has_line(r.out, 'R5.19', 'content/artifacts'), r.all
     assert not has_line(r.out, 'INV-3'), r.all           # the repaired feature was rendered again
@@ -2457,7 +2461,7 @@ def test_a_record_that_is_migrating_and_stuck_repairs_one_edit_at_a_time(env):
     (d / '02-decisions.html').unlink()
     r = p.ok('edit-content', 'artifacts', '--from', d)
     assert p.task('AR2')['status'] == 'Built', p.task('AR2')
-    assert 'note: 1 earlier finding remains; run check' in r.out and 'not rendered' in r.out and 'site' in r.out, r.all
+    assert 'note: 1 earlier finding remains; run check' in r.err and 'not rendered' in r.all and 'site' in r.all, r.all
     r = p.run('check', '--json')
     assert [(f['req'], f['file']) for f in r.json()['findings']] == [('R5.19', 'content/site')], r.out
     d = export(p, 'site', 'mig2')
@@ -2489,7 +2493,7 @@ def test_render_with_earlier_findings(env):
     assert sorted(r.json()['rendered']) == ['artifacts', 'full-progress'], r.out
     assert p.show('docs/artifacts/feature-the-site.html') == site_html and p.head() == before
     r = p.ok('render')
-    assert 'record already rendered' in r.out and 'note: 1 earlier finding remains; run check' in r.out, r.all
+    assert 'record already rendered' in r.all and 'note: 1 earlier finding remains; run check' in r.err, r.all
     assert dirty_outside(p) == []
 
 
@@ -2874,7 +2878,7 @@ def test_an_invalid_decisions_file_is_left_alone_until_edit_content_fixes_it(env
                                                           '--detail', 'x', '--expected', '12 Oct'),
                  ('render', '--all')):
         r = p.run(*args, env=later(5) if args[0] == 'render' else None)
-        assert r.code == 0 and re.search(r'note: \d earlier findings? remains?; run check', r.out), (args, r.all)
+        assert r.code == 0 and re.search(r'note: \d earlier findings? remains?; run check', r.err), (args, r.all)
         assert p.show('docs/artifacts/feature-artifacts.html') == html, args
     r = p.run('check')
     assert r.code == 1 and has_line(r.out, 'R5.16', 'content/artifacts'), r.all
@@ -3131,14 +3135,14 @@ def test_stale_rule_copy_is_removed_with_the_migration_commit(env):
     local = p.clone / STALE
     head = p.head()
     r = p.ok('set-task-status', 'AR1', 'Waiting')
-    assert 'removed .claude/rules/project-artifacts.md' in r.out, r.out
+    assert 'removed .claude/rules/project-artifacts.md' in r.all, r.all
     assert p.show(STALE) is None and not local.exists()
     assert p.head() == head and ' D %s' % STALE in git(p.clone, 'status', '--porcelain').stdout, 'deleted, not committed'
     assert p.show('docs/artifacts/manifest.json') is not None
     # the current plugin rule is also a copy that can go
     push_file(p, 's2', STALE, (env.plugin / 'rules' / 'project-artifacts.md').read_text(encoding='utf-8'))
     r = p.ok('render', '--all')
-    assert p.show(STALE) is None and 'removed .claude/rules' in r.out, r.out
+    assert p.show(STALE) is None and 'removed .claude/rules' in r.all, r.all
 
 
 @case
@@ -3969,8 +3973,8 @@ def test_promote_to_spec_writes_the_feature_spec(env):
     _promote_setup(p)
     rec_before = {k: v for k, v in p.files().items() if k.startswith('docs/artifacts')} if isinstance(p.files(), dict) else None
     r = p.run('promote-to-spec', 'artifacts', '--feature', 'artifact-pages', '--yes')
-    assert r.code == 0 and 'wrote docs/features/artifact-pages/spec.md' in r.out, r.all
-    assert 'open decisions are not promoted: D2' in r.out, r.all
+    assert r.code == 0 and 'wrote docs/features/artifact-pages/spec.md' in r.all, r.all
+    assert 'open decisions are not promoted: D2' in r.all, r.all
     text = (p.clone / 'docs/features/artifact-pages/spec.md').read_text(encoding='utf-8')
     head, body = text.split('\n---\n', 1)
     for k in ('id: artifact-pages', 'title: Artifacts', 'apps: [plugin]', 'topics: []', 'status: proposed', 'version: 0.1.0',
