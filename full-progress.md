@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · last update 17 Dec 2026, 19:36 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.1
+**dev-standards** · last update 17 Dec 2026, 19:39 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.1
 
 | Needs you | Running | Built | Live in 24 h |
 |:-:|:-:|:-:|:-:|
@@ -34,12 +34,12 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~19:50**</sub> | <sub>[PR #395](https://github.com/luis-mc/dev-standards/pull/395)</sub> | <sub>agents done; PR #395 CI ~15-20 min heavy areas, then watcher merge and fold</sub> |
 
-**RELEASE-261 CI as of 19:36 UTC** · CI 2 workflows: 1 running, 1 passed
+**RELEASE-261 CI as of 19:39 UTC** · CI 2 workflows: 1 running, 1 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
 | <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>19:35 UTC</sub> | <sub>in 19s</sub> | <sub>[secret-scan run 50139853519 · pull request on RELEASE-261-integration](https://github.com/luis-mc/dev-standards/actions/runs/50139853519 "secret-scan run 50139853519 · pull request on RELEASE-261-integration")</sub> |
-| <sub>spec-lint</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>19:35 UTC</sub> | <sub>elapsed 42s</sub> | <sub>[spec-lint run 50139854356 · pull request on RELEASE-261-integration](https://github.com/luis-mc/dev-standards/actions/runs/50139854356 "spec-lint run 50139854356 · pull request on RELEASE-261-integration")</sub> |
+| <sub>spec-lint</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>19:35 UTC</sub> | <sub>elapsed 3m 42s</sub> | <sub>[spec-lint run 50139854356 · pull request on RELEASE-261-integration](https://github.com/luis-mc/dev-standards/actions/runs/50139854356 "spec-lint run 50139854356 · pull request on RELEASE-261-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
