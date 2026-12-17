@@ -64,6 +64,8 @@ def main(argv: list[str] | None = None) -> int:
     for p in problems:
         dc.eprint("  - " + p)
     dc.eprint("  Run them (at most 2 workers on a PC), then push again: " + dc.E2E_COMMAND)
+    # DL559 (D459): this check reads only the local result, so a session that cannot publish still passes it
+    dc.eprint("  Where publishing the result is refused (a cloud session): " + dc.E2E_COMMAND + " --no-publish")
     return dc.EXIT_FAIL
 
 
