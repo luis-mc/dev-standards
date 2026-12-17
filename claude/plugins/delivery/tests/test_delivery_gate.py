@@ -1384,6 +1384,14 @@ def sc_e2e_agent(t: T, shared: Path) -> None:
     box.clear_log()
     r = box.gate("--e2e-only")
     t.eq("--e2e-only with no UI change: nothing to run, exit 0", (r.code, box.ran()), (0, []))
+    # DL559 (D459): publishing refused (a cloud proxy): the specs passed, so exit 0 and say why
+    url = box.g("remote", "get-url", "origin").strip()
+    box.g("checkout", "-q", "feat/ci2")
+    box.g("remote", "set-url", "origin", url + "-refused")
+    r = box.gate("--e2e-only")
+    box.g("remote", "set-url", "origin", url)
+    t.eq("--e2e-only, publish refused, specs passed: exit 0", r.code, 0)
+    t.has("... and the note names the local result", r.out, "satisfies the pre-push e2e check")
 
     # 5. a changed spec file is run, alone, and recorded
     box.branch("feat/spec", {"e2e/checkout.spec.ts": "test\n"})
