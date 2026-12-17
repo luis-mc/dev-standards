@@ -1,11 +1,11 @@
 # Full Progress
-**dev-standards** · last update 16 Dec 2026, 23:54 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.0
+**dev-standards** · last update 17 Dec 2026, 00:00 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.0
 
-| Needs you | Running | Live in 24 h |
-|:-:|:-:|:-:|
-| <sub>**4**</sub> | <sub>**1**</sub> | <sub>**2**</sub> |
+| Needs you | Live in 24 h |
+|:-:|:-:|
+| <sub>**5**</sub> | <sub>**2**</sub> |
 
-![Needs you](https://img.shields.io/badge/4%20need%20you-cf222e?style=flat-square) `DL552` Brief: tests your change touches; READY ignores squashed history; `DL553` CI templates: no per-PR setup cache; needs follow downloads; `DL554` Large-file guard at commit and push; `DL555` project_artifacts: errors to stderr only
+![Needs you](https://img.shields.io/badge/5%20need%20you-cf222e?style=flat-square) `DL551` Release: peer CI findings (tests touched, CI cache, guards); `DL552` Brief: tests your change touches; READY ignores squashed history; `DL553` CI templates: no per-PR setup cache; needs follow downloads; `DL554` Large-file guard at commit and push; `DL555` project_artifacts: errors to stderr only
 
 ## Releases in flight (1)
 
@@ -32,7 +32,7 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~23:00**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
+| <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>**16 Dec ~23:00**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
