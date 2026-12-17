@@ -1167,10 +1167,23 @@ def _cmd_agent_check(root, args) -> int:
                 return
             raise LedgerError("no open agent %s" % key)
         a = rows[0]
+        prev = parse_iso(a.get("last_checked")) or parse_iso(a.get("started"))
         a["last_checked"] = iso()
         if getattr(args, "note", None):
             a["note"] = args.note          # DL392
         box["at"] = a["last_checked"]
+        # DL564 (D460): a check that finds the agent alive clears a stall: a newer sign of life than the last
+        # check, or a note given without --stalled. The Stop hook then ignores the older stall flag.
+        flagged = a.get("state") == "stalled" or a.get("stalled") is True
+        alive = not getattr(args, "stalled", False) and (
+            bool(getattr(args, "note", None)) or (live_at is not None and (prev is None or live_at > prev)))
+        if flagged and alive:
+            if a.get("state") == "stalled":
+                a["state"] = "running"
+            a["stalled"] = False
+            a.pop("check_note", None)
+            a["alive_checked_at"] = a["last_checked"]
+            add_event(led, "agent.stall_cleared", str(a.get("task") or a.get("id") or ""), "delivery_ledger")
         a["liveness_source"] = source
         if live_at is not None:
             a["liveness_at"] = iso(live_at)
@@ -1727,6 +1740,7 @@ def main(argv=None) -> int:
     p.add_argument("--note", help="a short note stored on the agent row")
     p.add_argument("--reopen", metavar="TRIGGER", help="reopen a closed agent row (the trigger id or task); logs a reopen event")
     p.add_argument("--last-event-at", help="the run's last_event_at from RemoteTrigger list_runs (the fallback time)")
+    p.add_argument("--stalled", action="store_true", help="DL564: this check does not clear a stall, even with a note")
     p = sub.add_parser("show")
     p.add_argument("--json", action="store_true")
     for sp in sub.choices.values():  # --root also works after the subcommand

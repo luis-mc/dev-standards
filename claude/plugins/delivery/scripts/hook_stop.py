@@ -428,6 +428,9 @@ def check_agents(ledger, cfg, at):
         cloud_late = a.get('where') == 'cloud' and (due is not None or eta.get('total_min')) and \
             _past_eta(a, eta, due, at)
         stalled = a.get('stalled') is True or a.get('state') == 'stalled'       # DS33: the watcher flags it when it checks
+        alive_at = H.parse_ts(a.get('alive_checked_at'))
+        if stalled and alive_at is not None and (H.parse_ts(a.get('last_checked')) or alive_at) <= alive_at:
+            stalled = False      # DL564: the latest check found it alive; a stall flag older than that never blocks
         if cloud_late:
             trig = a.get('trigger_id') or (a.get('id') if str(a.get('id', '')).startswith('trig_') else None)
             out.append(('DL-32:' + str(a.get('id')), 'DL-32 cloud agent %s is past its ETA and its branch gave no done '
