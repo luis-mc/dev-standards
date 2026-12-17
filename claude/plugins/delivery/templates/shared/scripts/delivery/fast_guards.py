@@ -23,7 +23,9 @@ docs-index-fresh guard (DL452) runs `docs_index.py check` of the luismc-docs plu
 the pushed tree and fails when `docs_index.py build` would change a generated doc; it
 writes nothing, and it skips with one line when the project has no docs plugin. A push that
 changes only docs, markdown, config or .delivery/ files (gate.json "inert_paths" plus those) skips the
-typecheck and lint steps (DL425); a push with code runs them. Never writes or
+typecheck and lint steps (DL425); a push with code runs them. The large-files guard (DL-135) runs
+large_files.py on the files the push adds or changes since the base, and fails on a file over
+large_files.max_kb or a build-output binary or archive that .gitignore misses (see large_files.py). Never writes or
 publishes a gate result; the pre-push hook calls it once per pushed ref.
 
 --commit SHA names the commit to check (the hook passes the one being pushed).
@@ -451,6 +453,26 @@ def run_docs_index_guard(work: Path, files: list[str], timeout_seconds: float = 
     return False
 
 
+def run_large_files_guard(work: Path, base: str, head: str) -> bool:
+    """DL-135: refuse a push that adds or changes a file over large_files.max_kb, or a
+    build-output binary or archive. Reads only base..head. A scan that cannot run is reported
+    and never blocks, except a refusal itself."""
+    try:
+        import large_files as lf
+    except ImportError:
+        print("always-on guard large-files: not run, large_files.py is not installed", flush=True)
+        return True
+    code = lf.run(work, [base, head], head + ":")
+    if code == 0:
+        print("always-on guard large-files: pass", flush=True)
+        return True
+    if code == 1:
+        print("FAIL always-on guard large-files: see the lines above", flush=True)
+        return False
+    print("always-on guard large-files: not run, see the message above", flush=True)
+    return True
+
+
 def _run_steps(root: Path, steps: list[dict], ctx, args: argparse.Namespace) -> int:
     print("fast_guards: head %s, base %s, limit %g min per step" % (ctx.head[:10], ctx.base[:10], args.timeout_minutes))
     entries, _ = dc.execute_steps(
@@ -468,6 +490,7 @@ def _run_steps(root: Path, steps: list[dict], ctx, args: argparse.Namespace) -> 
     guards = ctx.cfg.get("always_on_guards") or []
     guards_ok = run_always_on_guards(root, guards, ctx, args) if guards else True
     guards_ok = run_test_guardrails(ctx.root) and guards_ok
+    guards_ok = run_large_files_guard(ctx.root, ctx.base, ctx.head) and guards_ok
     guards_ok = run_docs_index_guard(ctx.root, getattr(ctx, "files", None) or [],
                                      args.timeout_minutes * 60) and guards_ok
     if dc.overall_pass(entries):

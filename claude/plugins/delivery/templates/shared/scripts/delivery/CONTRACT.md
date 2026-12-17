@@ -59,6 +59,7 @@ hook, language guard tests). tech-stack-setup and claude-setup carry no CI or de
 | `scripts/delivery/tools.json` | same | gate |
 | `scripts/delivery/gate.json` | `templates/<track>/scripts/delivery/gate.json` | gate |
 | `.githooks/pre-push` | `templates/shared/.githooks/pre-push` (`install` moves a different existing hook to `pre-push.local`; DL172) | gate |
+| `.githooks/pre-commit` | `templates/shared/.githooks/pre-commit` (runs `large_files.py --staged`, then `pre-commit.local`; DL-135) | gate |
 | `.githooks/commit-msg` | `templates/shared/.githooks/commit-msg` (acts only when `.delivery/config.json` sets `no_attribution`; DL172) | gate |
 | `.delivery/config.json` | `templates/shared/.delivery/config.json`, written without its `_` keys; written when absent, never overwritten, also by `update` (DL172) | gate |
 | `.claude/settings.json` | not copied: `delivery_ci_install.py` merges the `session_guard.py` PreToolUse entry for `Bash`; other entries stay; added once (DL172) | gate |

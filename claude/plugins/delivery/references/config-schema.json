@@ -665,6 +665,14 @@
       "default": "Production smoke",
       "description": "Name of the workflow that `delivery_ledger.py smoke` looks for on the PR's merge commit."
     },
+    "large_files": {
+      "type": "object",
+      "description": "DL-135 (D456): the large-files guard. The pre-commit and pre-push hooks refuse a file the commit or push adds or changes that is over max_kb, or a build-output binary or archive .gitignore misses (a binary under dist/, build/, out/, target/, bin/ or obj/; or .exe .dll .so .dylib .msi .zip .tar .tgz .gz .7z .jar .whl). A Git LFS pointer file passes. allow lists glob patterns of paths that pass.",
+      "properties": {
+        "max_kb": {"type": "number", "minimum": 0, "default": 5120, "description": "Size limit in KB (default 5 MB). 0 turns the size check off."},
+        "allow": {"type": "array", "default": [], "items": {"type": "string"}, "description": "Glob patterns of paths the guard lets through. `*` stays in one directory, `**` crosses directories, a pattern with no slash matches in any directory."}
+      }
+    },
     "test_budget": {
       "type": "object",
       "description": "test_budget.py settings (DL495). warn_pct: warn when a spec file grows by more than this percent of its test-minutes on main. min_delta_min: and by more than this many test-minutes. hard_cap_min: with --strict, fail when a file is over this many test-minutes unless the PR body has a `Test-cost:` line; 0 = no cap.",

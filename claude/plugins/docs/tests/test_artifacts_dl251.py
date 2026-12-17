@@ -72,7 +72,7 @@ def exit_code_unchanged():
 @case
 def render_prints_note():
     r = project_with('RELEASE-1 is live.').run('render', '--all')
-    assert 'note: content/full-progress/meta.json: the lede names RELEASE-1' in r.out, r.all
+    assert 'note: content/full-progress/meta.json: the lede names RELEASE-1' in r.err, r.all
 
 
 def main():

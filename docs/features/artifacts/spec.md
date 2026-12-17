@@ -41,7 +41,7 @@ code:
   - claude/plugins/docs/tests/test_render_artifacts.py
   - claude/plugins/delivery/tests/test_artifact_prune.py
   - claude/plugins/docs/tests/test_artifacts_ar*.py
-last_verified: 2026-12-10
+last_verified: 2026-12-16
 ---
 # Project artifacts
 
@@ -271,6 +271,8 @@ flowchart LR
 **R6.5** — Implements ARTIFACTSPEC R5.13.
 
 **R6.6** — Times are shown in the project's own time zone, named in the page.
+
+**R6.7** — Every error and refusal of `project_artifacts.py` goes to stderr only and exits non-zero (DL555). With `--json` too: the error object is on stderr. Notes and warnings go to stderr. Stdout carries only results, so `ID=$(project_artifacts.py task-add ... | tail -1)` never captures an error. Verified by `test_dl555_artifacts_stderr.py`.
 
 Limit: 200 publishes a day per account (a claude.ai limit). The plugin spends at most one per turn.
 

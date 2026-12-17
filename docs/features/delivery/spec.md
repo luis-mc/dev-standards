@@ -17,9 +17,12 @@ code:
   - claude/plugins/delivery/adapters/github-actions/*.json
   - claude/plugins/delivery/references/design-gate.md
   - claude/plugins/delivery/references/host-contract.md
+  - claude/plugins/delivery/references/agent-brief-template.md
+  - claude/plugins/delivery/references/deliveryspec.md
   - claude/plugins/delivery/README.md
   - claude/plugins/delivery/rules/*.md
   - claude/plugins/delivery/templates/shared/scripts/delivery/*.py
+  - claude/plugins/delivery/adapters/github-actions/*/workflows/*.yml
   - claude/plugins/delivery/templates/**
   - claude/plugins/delivery/adapters/shell-runner/*
   - claude/plugins/delivery/adapters/github-actions/shared/actions/*/action.yml
@@ -27,7 +30,7 @@ code:
   - claude/plugins/delivery/tests/test_delivery_*.py
   - claude/plugins/delivery/tests/*.py
   - claude/plugins/delivery/tests/test_delivery_cloud.py
-last_verified: 2026-12-15
+last_verified: 2026-12-16
 ---
 # Delivery guard rails
 
@@ -596,6 +599,8 @@ flowchart LR
 
 **R13.96a** — **Guards on input** (DL307). `gate.json` may list `always_on_guards`: `{name, command, inputs: [globs]}`. `fast_guards.py` runs, after the `pre_push` steps, each guard whose `inputs` match a file changed since the base, one at a time. The others are skipped with one line each. `["**"]` always runs. A failed guard fails the run and prints its name and the tail of its output. With no list, nothing changes. The ts template declares the boundary check (dependency-cruiser) this way.
 
+**R13.96b** — **Large files** (DL554, DL-135, D456). The pre-commit hook (`.githooks/pre-commit`, `large_files.py --staged`) and `fast_guards.py` on push (`large_files.py --commit`) refuse a file the commit or push adds or changes that is (a) larger than `large_files.max_kb` in `.delivery/config.json` (default 5120, 5 MB; 0 turns the size check off), or (b) a binary under `dist/`, `build/`, `out/`, `target/`, `bin/` or `obj/`, or a file with the extension `.exe .dll .so .dylib .msi .zip .tar .tgz .gz .7z .jar .whl`. A path that matches a `large_files.allow` glob passes. A Git LFS pointer file is small and passes. One line per hit says the path, the size, why, and how to fix it (add it to `.gitignore`, or to `large_files.allow`). Only the files of that commit or push are read, never the history. The guard exits non-zero on a hit. It uses the standard library only.
+
 The cloud runner (`cloud_shard.py`) and the poster (`cloud_status.py`) are tested versions of this contract. A product may contribute a proven runner later. It keeps the result JSON, the result branch name, the claim and the status rules.
 
 Failure modes:
@@ -779,3 +784,6 @@ Older rows are in [history.md](history.md).
 **R5.363** — Refreshing a release branch after another release merged needs no workaround (DL543). (1) The staged change-note check (`docs_fold.py check --staged`, called by `change_notes.py` and the pre-commit hook) judges a merge commit of the default branch against what the merge brings in: when `MERGE_HEAD` is the default branch or an ancestor of it, it compares the index with `MERGE_HEAD`, so only the paths where the result differs from `MERGE_HEAD` are the branch's own. The default branch's fold edits then pass; the branch's own version or change-log edits still fail. A merge of any other branch is judged against `HEAD` as before. (2) `join.py --into X --create`, when X on the remote does not contain the current default branch, starts X from the default branch if X holds nothing more (a fast-forward), with one line that says so; when X (remote or local) has commits the default branch lacks, it refuses with one line that gives the command to start X fresh. (3) `delivery_wake.py` tells each ledger event once: the event's key (time, kind, ref, writer) is kept in `wake.json` and in the `events.jsonl` line that told it (`event`), so an older cursor or a lost `wake.json` never tells it again. Proof: `claude/plugins/delivery/tests/test_change_notes.py` (`staged-merge`), `claude/plugins/delivery/tests/test_dl543_join_create_stale.py`, `claude/plugins/delivery/tests/test_dl543_wake_event_once.py`.
 
 **R5.364** — Tests follow the code (DL550, D452). The shipped rule `rules/test-cost.md` has a first line that says to change or delete any test the change makes obsolete, with no proof or approval, and to keep a lean set that proves features and UX. `references/test-cost-guidance.md` opens with a section "Tests follow the code": change or delete the test in the same branch, never stop a task because a test must change, delete a test that adds CI time but catches nothing new, and do not weaken a test whose behaviour is still wanted. Nothing in the gate warns or fails on a removed test. Proof: `claude/plugins/delivery/tests/test_dl515_test_cost_lints.py` (`TestsFollowCode`).
+
+**R5.365** — Tests your change touches, and READY on a squashed branch (DL552, D454, D456). The brief template has a short section "Tests your change touches". Before READY the agent greps the names, routes, tables, config keys and words the change touches across the unit tests, the end-to-end specs and the lifecycle and upgrade checks. It updates, deletes or runs each test that reaches them. It names in the report each release-only lane the change reaches (one CI skips on task branches), so the orchestrator can run it before the release. The report line also says that history on a branch that will be squash-merged does not block READY: the agent judges the branch's final tree. The READY rule lives only in the template. No shipped rule file changes. Proof: `claude/plugins/delivery/tests/test_brief_template.py` (`TouchedTestsTests`).
+**R5.366** — CI caches and needs (DL553, D455). The shipped go and ts `ci.yml` and `package.yml` set the setup-go and setup-node `cache:` to `${{ github.event_name != 'pull_request' ... }}`. A pull request writes no cache, so per-ref copies cannot fill the 10 GB repository cache limit and evict shared layer caches; push and manual runs keep it. `test_dl147_workflow_needs.py` also reports a `needs:` entry that the job never uses: it reads no `needs.<job>.outputs` or `needs.<job>.result` and downloads no artifact that job uploads. A line with `# needs-use: allow <reason>` is skipped. Proof: `claude/plugins/delivery/tests/test_dl147_workflow_needs.py`.

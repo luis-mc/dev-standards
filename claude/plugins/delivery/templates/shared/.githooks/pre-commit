@@ -1,0 +1,37 @@
+#!/bin/sh
+# Refuses a commit that adds or changes a file over large_files.max_kb (default 5 MB) or a
+# build-output binary or archive that .gitignore misses (DL-135). It reads only the staged
+# files. Settings: "large_files": {"max_kb": 5120, "allow": []} in .delivery/config.json.
+# A project's own pre-commit check lives beside this file as `pre-commit.local`; it runs
+# after this guard passes. Bypass only for a reason you can state:
+#   git commit --no-verify
+
+hooks_dir=$(cd "$(dirname "$0")" 2>/dev/null && pwd) || hooks_dir=""
+repo_root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+cd "$repo_root" || exit 0
+
+if [ -f scripts/delivery/large_files.py ]; then
+  py=""
+  for candidate in python3 python; do
+    if command -v "$candidate" >/dev/null 2>&1 &&
+       "$candidate" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 8) else 1)' >/dev/null 2>&1; then
+      py=$candidate
+      break
+    fi
+  done
+  if [ -n "$py" ]; then
+    "$py" scripts/delivery/large_files.py --staged || {
+      echo "pre-commit: blocked by the large-files guard (DL-135)." >&2
+      exit 1
+    }
+  fi
+fi
+
+if [ -n "$hooks_dir" ] && [ -f "$hooks_dir/pre-commit.local" ]; then
+  if [ -x "$hooks_dir/pre-commit.local" ]; then
+    "$hooks_dir/pre-commit.local" "$@"
+  else
+    sh "$hooks_dir/pre-commit.local" "$@"
+  fi || exit 1
+fi
+exit 0
