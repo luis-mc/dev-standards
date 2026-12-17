@@ -80,3 +80,19 @@ class DocsBeforePushTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TouchedTestsTests(unittest.TestCase):
+    """DL552: the brief tells the agent to check the tests its change touches, and how READY treats history."""
+
+    def setUp(self):
+        self.text = TEMPLATE.read_text(encoding="utf-8")
+
+    def test_touched_tests_section(self):
+        self.assertIn("Tests your change touches", self.text)
+        self.assertIn("end-to-end specs", self.text)
+        self.assertIn("release-only lane", self.text)
+
+    def test_squash_history_does_not_block_ready(self):
+        self.assertIn("squash-merged does not block READY", self.text)
+        self.assertIn("Judge the final tree", self.text)
