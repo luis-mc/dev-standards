@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · last update 17 Dec 2026, 15:11 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.1
+**dev-standards** · last update 17 Dec 2026, 15:13 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.1
 
 | Needs you | Running | Built | Live in 24 h |
 |:-:|:-:|:-:|:-:|
@@ -38,12 +38,12 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~16:30**</sub> | <sub>[PR #393](https://github.com/luis-mc/dev-standards/pull/393)</sub> | <sub>—</sub> |
 
-**RELEASE-259 CI as of 15:11 UTC** · CI 2 workflows: 1 running, 1 queued
+**RELEASE-259 CI as of 15:13 UTC** · CI 2 workflows: 1 running, 1 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>secret-scan</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>15:11 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[secret-scan run 50084964372 · pull request on DL557-integration](https://github.com/luis-mc/dev-standards/actions/runs/50084964372 "secret-scan run 50084964372 · pull request on DL557-integration")</sub> |
-| <sub>spec-lint</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>15:11 UTC</sub> | <sub>—</sub> | <sub>[spec-lint run 50084964434 · pull request on DL557-integration](https://github.com/luis-mc/dev-standards/actions/runs/50084964434 "spec-lint run 50084964434 · pull request on DL557-integration")</sub> |
+| <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>15:11 UTC</sub> | <sub>in 32s</sub> | <sub>[secret-scan run 50084964372 · pull request on DL557-integration](https://github.com/luis-mc/dev-standards/actions/runs/50084964372 "secret-scan run 50084964372 · pull request on DL557-integration")</sub> |
+| <sub>spec-lint</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>15:11 UTC</sub> | <sub>elapsed 1m 52s</sub> | <sub>[spec-lint run 50084964434 · pull request on DL557-integration](https://github.com/luis-mc/dev-standards/actions/runs/50084964434 "spec-lint run 50084964434 · pull request on DL557-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
@@ -53,7 +53,6 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`DL559`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Cloud e2e-only: --no-publish in e2e-push message; publish failure exits 0</sub> | <sub>17 Dec ~16:00</sub> | <sub>—</sub> |
 | <sub>`DL560`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Watcher: a later run on the same head never hides a failed run</sub> | <sub>17 Dec</sub> | <sub>—</sub> |
 
 </details>
@@ -76,6 +75,7 @@ gantt
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`DL558`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>e2e gate runs specs no e2e_map entry names; doctor and gate list them</sub> | <sub>17 Dec ~16:45</sub> | <sub>—</sub> |
+| <sub>`DL559`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Cloud e2e-only: --no-publish in e2e-push message; publish failure exits 0</sub> | <sub>17 Dec ~16:45</sub> | <sub>—</sub> |
 
 </details>
 
