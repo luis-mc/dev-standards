@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-16T22:51+00:00",
+  "updated": "2026-12-17T05:12+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -12338,11 +12338,11 @@
       "id": "DL551",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "Release: peer CI findings (tests touched, CI cache, guards)",
       "detail": "Ships DL552-DL555: owner picks D454-D456 on a project's 16 Dec findings.",
-      "expected": "16 Dec ~23:00",
-      "changed": "2026-12-16T22:08+00:00",
+      "expected": "17 Dec",
+      "changed": "2026-12-17T05:11+00:00",
       "release": 257,
       "phases": [
         {
@@ -12370,22 +12370,56 @@
         "label": "+1 fix round",
         "minutes": 15
       },
-      "started": "2026-12-16T22:10+00:00"
+      "started": "2026-12-16T22:10+00:00",
+      "ci_runs": {
+        "fetched_at": "2026-12-17T05:11+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/49980502169",
+            "created": "2026-12-17T05:03:16Z",
+            "updated": "2026-12-17T05:09:21Z",
+            "branch": "DL551-integration",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/49980502138",
+            "created": "2026-12-17T05:03:16Z",
+            "updated": "2026-12-17T05:03:42Z",
+            "branch": "DL551-integration",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "Train cleanup",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/49981438521",
+            "created": "2026-12-17T05:10:05Z",
+            "updated": "2026-12-17T05:10:31Z",
+            "branch": "DL551-integration",
+            "event": "pull_request",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DL552",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "Brief: tests your change touches; READY ignores squashed history",
       "detail": "D454 + D456: code briefs gain a 'Tests your change touches' section (grep changed names across unit/e2e/lifecycle tests; update, delete or run; name reached release-only lanes). READY rule: a squash-merged branch's history never blocks READY.",
-      "expected": "16 Dec ~22:25",
-      "changed": "2026-12-16T22:08+00:00",
-      "expected_basis": "default ETA, agent: 15 min",
+      "expected": "17 Dec",
+      "changed": "2026-12-17T05:11+00:00",
       "rides": "DL551",
       "started": "2026-12-16T22:10+00:00",
       "ci_runs": {
-        "fetched_at": "2026-12-16T22:49+00:00",
+        "fetched_at": "2026-12-17T05:11+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -12404,16 +12438,15 @@
       "id": "DL553",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "CI templates: no per-PR setup cache; needs follow downloads",
       "detail": "D455: generated workflows set cache: false on setup-* in per-PR jobs; a job needs only the build jobs whose artifacts it downloads, checked by the workflow-needs check.",
-      "expected": "16 Dec ~22:25",
-      "changed": "2026-12-16T22:08+00:00",
-      "expected_basis": "default ETA, agent: 15 min",
+      "expected": "17 Dec",
+      "changed": "2026-12-17T05:11+00:00",
       "rides": "DL551",
       "started": "2026-12-16T22:10+00:00",
       "ci_runs": {
-        "fetched_at": "2026-12-16T22:49+00:00",
+        "fetched_at": "2026-12-17T05:11+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -12442,16 +12475,15 @@
       "id": "DL554",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "Large-file guard at commit and push",
       "detail": "D456: refuse files over a size limit and build-output binaries .gitignore misses; config key for the limit; allow list.",
-      "expected": "16 Dec ~22:25",
-      "changed": "2026-12-16T22:08+00:00",
-      "expected_basis": "default ETA, agent: 15 min",
+      "expected": "17 Dec",
+      "changed": "2026-12-17T05:12+00:00",
       "rides": "DL551",
       "started": "2026-12-16T22:10+00:00",
       "ci_runs": {
-        "fetched_at": "2026-12-16T22:49+00:00",
+        "fetched_at": "2026-12-17T05:11+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -12470,16 +12502,15 @@
       "id": "DL555",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "project_artifacts: errors to stderr only",
       "detail": "D456: task-add and other commands print errors on stderr, so $(...) never captures an error as an ID.",
-      "expected": "16 Dec ~22:25",
-      "changed": "2026-12-16T22:08+00:00",
-      "expected_basis": "default ETA, agent: 15 min",
+      "expected": "17 Dec",
+      "changed": "2026-12-17T05:12+00:00",
       "rides": "DL551",
       "started": "2026-12-16T22:10+00:00",
       "ci_runs": {
-        "fetched_at": "2026-12-16T22:49+00:00",
+        "fetched_at": "2026-12-17T05:11+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -12487,6 +12518,16 @@
             "url": "https://github.com/luis-mc/dev-standards/actions/runs/49922834895",
             "created": "2026-12-16T22:38:05Z",
             "updated": "2026-12-16T22:46:02Z",
+            "branch": "DL555-artifacts-stderr",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/49925173383",
+            "created": "2026-12-16T22:50:55Z",
+            "updated": "2026-12-16T22:58:59Z",
             "branch": "DL555-artifacts-stderr",
             "event": "workflow_dispatch",
             "kind": "branch"
