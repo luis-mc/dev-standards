@@ -1,11 +1,69 @@
 # Full Progress
-**dev-standards** · last update 17 Dec 2026, 05:12 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.1
+**dev-standards** · last update 17 Dec 2026, 13:31 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.1
 
-| Needs you | Live in 24 h |
-|:-:|:-:|
-| <sub>**0**</sub> | <sub>**7**</sub> |
+| Needs you | Running | Built | Live in 24 h |
+|:-:|:-:|:-:|:-:|
+| <sub>**0**</sub> | <sub>**2**</sub> | <sub>**1**</sub> | <sub>**7**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
+
+## Releases in flight (1)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+```mermaid
+%%{init: {'theme': 'base', 'themeVariables': {'doneTaskBkgColor': '#DCEFE4', 'doneTaskBorderColor': '#17784A', 'activeTaskBkgColor': '#FBEBC8', 'activeTaskBorderColor': '#B26A00', 'taskBkgColor': '#DDE6FA', 'taskBorderColor': '#2D46C8', 'taskTextColor': '#141A23', 'taskTextDarkColor': '#141A23', 'taskTextOutsideColor': '#141A23', 'taskTextLightColor': '#141A23', 'todayLineColor': '#C0352B', 'gridColor': '#D5DAE1', 'sectionBkgColor': '#3D63DD', 'altSectionBkgColor': '#9A6BE8', 'sectionBkgColor2': '#3D63DD', 'fontSize': '12px'}, 'gantt': {'barHeight': 18, 'fontSize': 12, 'sectionFontSize': 12}}}%%
+gantt
+  dateFormat YYYY-MM-DDTHH:mm
+  axisFormat %H:%M
+  section RELEASE-258
+  R258 fix :active, r258p0, 2026-12-17T13:28, 2026-12-17T14:45
+  R258 ci :r258p1, 2026-12-17T14:45, 2026-12-17T15:00
+  R258 merge :r258p2, 2026-12-17T15:00, 2026-12-17T15:30
+  R258 Live :milestone, r258m, 2026-12-17T15:30, 0m
+```
+
+### RELEASE-258 — transcript-folds unavailable-diff fold
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~15:30**</sub> | <sub>[PR #392](https://github.com/luis-mc/dev-standards/pull/392)</sub> | <sub>—</sub> |
+
+**RELEASE-258 CI as of 13:30 UTC** · CI 2 workflows: 2 queued
+
+| CI workflow | State | Started | Time | Run |
+|:--|:--|:-:|--:|:-:|
+| <sub>secret-scan</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>13:30 UTC</sub> | <sub>—</sub> | <sub>[secret-scan run 50064427793 · pull request on TF8-integration](https://github.com/luis-mc/dev-standards/actions/runs/50064427793 "secret-scan run 50064427793 · pull request on TF8-integration")</sub> |
+| <sub>spec-lint</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>13:30 UTC</sub> | <sub>—</sub> | <sub>[spec-lint run 50064427941 · pull request on TF8-integration](https://github.com/luis-mc/dev-standards/actions/runs/50064427941 "spec-lint run 50064427941 · pull request on TF8-integration")</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Fix</sub> | <sub>13:28</sub> | <sub>14:45</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>14:45</sub> | <sub>15:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>15:00</sub> | <sub>15:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+
+| Task | Status | Work | Expected | PR / CI |
+|:--|:--|:--|:--|:--|
+| <sub>`TF9`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Fold Bash diffs when bashEditDiff is unavailable</sub> | <sub>17 Dec</sub> | <sub>—</sub> |
+
+</details>
+
+</details>
+
+## Running outside a release (1)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Task | Work | Expected | Waiting on |
+|:--|:--|:--|:--|
+| <sub>`DL556`</sub> | <sub>Answer crsp e2e branch-gate questions (LOOK439 stale specs)</sub> | <sub>17 Dec ~13:50</sub> | <sub>default ETA, study: 20 min</sub> |
+
+</details>
 
 ## Shipped in the last 48 hours (9)
 
@@ -26,14 +84,14 @@
 
 </details>
 
-## All tasks by feature (1077)
+## All tasks by feature (1080)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>0</sub> | <sub>0</sub> | <sub>539</sub> | <sub>555</sub> | <sub>100%</sub> |
+| <sub>delivery-speed</sub> | <sub>1</sub> | <sub>0</sub> | <sub>539</sub> | <sub>556</sub> | <sub>99%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
@@ -41,8 +99,8 @@
 | <sub>design-field-updates</sub> | <sub>0</sub> | <sub>0</sub> | <sub>15</sub> | <sub>15</sub> | <sub>100%</sub> |
 | <sub>test-cost</sub> | <sub>0</sub> | <sub>0</sub> | <sub>13</sub> | <sub>13</sub> | <sub>100%</sub> |
 | <sub>setup-offers</sub> | <sub>0</sub> | <sub>0</sub> | <sub>8</sub> | <sub>9</sub> | <sub>100%</sub> |
+| <sub>transcript-folds</sub> | <sub>1</sub> | <sub>1</sub> | <sub>7</sub> | <sub>9</sub> | <sub>77%</sub> |
 | <sub>design-starter</sub> | <sub>0</sub> | <sub>0</sub> | <sub>8</sub> | <sub>8</sub> | <sub>100%</sub> |
-| <sub>transcript-folds</sub> | <sub>0</sub> | <sub>0</sub> | <sub>7</sub> | <sub>7</sub> | <sub>100%</sub> |
 
 </details>
 
