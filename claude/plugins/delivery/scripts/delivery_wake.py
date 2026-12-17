@@ -86,6 +86,8 @@ OVERDUE_EVERY_MIN = 10          # DL460: how often a failed progress refresh is 
 OVERDUE_CHECK_SEC = 60          # DL565: the overdue check runs at most this often
 OVERDUE_WAKE_MIN = 5            # DL565: a task this long past its Expected wakes the session
 OVERDUE_MOVE_MIN = 10           # DL565: a task this long past its Expected moves to Needs you
+PROGRESS_RETRY_S = 60           # DL566: after a failed progress-branch push, retry no sooner than this (a new fingerprint retries at once)
+PROGRESS_POLL_S = 10            # DL566: the writer checks the record this often between ticks, so a change reaches the progress branch in ~30 s
 CI_REFRESH_EVERY_MIN = 5        # DL541: refresh the record's CI runs this often while a stored run is queued or running
 CI_REFRESH_GAP_S = 60           # DL541: never two CI refreshes closer than this, even on a change
 LIVE_RUN_STATES = ("queued", "running")
@@ -368,6 +370,7 @@ class Wake:
             news += self.cloud_runs(heads, act)
         news += self.local_logs(act)
         news += self.cloud_results(led)
+        news += self.no_script_notice()
         news += self.overdue_sweep()
         news += self.ci(act)
         news += self.ci_runs_refresh()
@@ -541,15 +544,36 @@ class Wake:
                   Path(HERE).parent.parent / "docs" / "scripts" / "project_artifacts.py"):
             if p.is_file():
                 return p
+        try:                                   # DL566: the plugin cache, the env override, the project checkout
+            import ds_scripts
+            found = ds_scripts.resolve(project=str(self.root), home=os.path.expanduser("~"))
+        except Exception:   # noqa: BLE001
+            found = None
+        if found:
+            p = Path(found) / "project_artifacts.py"
+            if p.is_file():
+                return p
         return None
+
+    def no_script_notice(self):
+        """DL566: one wake line, once, when the project has a record but no record script is found."""
+        if self.state.get("no_record_script") or not (self.root / "docs" / "project").is_dir():
+            return []
+        if self.record_script() is not None:
+            return []
+        self.state["no_record_script"] = iso(self.now())
+        return ["RECORD SCRIPT not found: the progress branch, the overdue sweep and the status line are off. "
+                "Install the luismc-docs plugin or set DEV_STANDARDS_SCRIPTS."]
 
     def overdue_hourly(self):
         """The docs plugin's artifact_hourly module (DL565), or None. Not record_script: it only reads the Expected parser."""
         if hasattr(self, "_hourly"):
             return self._hourly
         self._hourly = None
-        for d in (self.root / "claude" / "plugins" / "docs" / "scripts", self.root / "scripts",
-                  Path(HERE).parent.parent / "docs" / "scripts"):
+        rs = self.record_script()                   # DL566: also the cached luismc-docs scripts
+        dirs = [self.root / "claude" / "plugins" / "docs" / "scripts", self.root / "scripts",
+                Path(HERE).parent.parent / "docs" / "scripts"] + ([rs.parent] if rs is not None else [])
+        for d in dirs:
             f = d / "artifact_hourly.py"
             if f.is_file():
                 try:
@@ -700,17 +724,20 @@ class Wake:
         if fp is None or fp == self.state.get("progress_fp"):
             return []
         last = parse_iso(self.state.get("progress_try"))
-        if self.state.get("progress_failed") and last and (self.now() - last).total_seconds() < OVERDUE_EVERY_MIN * 60:
+        if self.state.get("progress_failed") and last and (self.now() - last).total_seconds() < PROGRESS_RETRY_S \
+                and fp == self.state.get("progress_failed_fp"):
             return []
         self.state["progress_try"] = iso(self.now())
         rc, out = self.sh.run([sys.executable, str(script), "progress-branch", "--push"], cwd=str(self.root), timeout=240)
         if rc == 0:
             self.state["progress_fp"] = fp
             self.state.pop("progress_failed", None)
+            self.state.pop("progress_failed_fp", None)
             return []
         msg = (out.strip().splitlines() or ["no output"])[-1][:200]
         again = self.state.get("progress_failed") == msg
         self.state["progress_failed"] = msg
+        self.state["progress_failed_fp"] = fp
         return [] if again else ["PROGRESS BRANCH not written: %s" % msg]
 
     def status_one_line(self):
@@ -1323,6 +1350,15 @@ def writer_cycle(w, args) -> list:
     return news
 
 
+def progress_poll(w) -> list:
+    """DL566: between ticks, sync the progress branch when the record changed. One cheap fingerprint per poll."""
+    news = w.progress_branch_sync()
+    if news:
+        append_events(w.root, news, w.now())
+    w.save()
+    return news
+
+
 def run_writer(w, args) -> int:
     try:
         import delivery_ledger as _L
@@ -1336,7 +1372,13 @@ def run_writer(w, args) -> int:
             writer_cycle(w, args)
             if args.once:
                 return 0
-            time.sleep(max(1, w.every))
+            left = max(1, w.every)
+            while left > 0:
+                step = min(PROGRESS_POLL_S, left)
+                time.sleep(step)
+                left -= step
+                if left > 0:
+                    progress_poll(w)
             if not take_lock(w.root, w.every, version):
                 return 0                          # lost the lock: another writer took over
     finally:

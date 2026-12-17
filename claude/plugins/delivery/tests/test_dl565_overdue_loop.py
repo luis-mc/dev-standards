@@ -1,5 +1,6 @@
 """DL565 (D461): an overdue task wakes the session at Expected + 5 minutes, once per Expected value."""
 import json
+import shutil
 import sys
 import tempfile
 import unittest
@@ -27,7 +28,12 @@ class OverdueLoop(unittest.TestCase):
         rec = self.root / "docs" / "project"
         rec.mkdir(parents=True)
         (self.root / "claude" / "plugins").mkdir(parents=True)
-        (self.root / "claude" / "plugins" / "docs").symlink_to(ROOT / "claude" / "plugins" / "docs")
+        try:
+            (self.root / "claude" / "plugins" / "docs").symlink_to(ROOT / "claude" / "plugins" / "docs")
+        except OSError:                           # Windows without the symlink privilege
+            shutil.copytree(ROOT / "claude" / "plugins" / "docs" / "scripts",
+                            self.root / "claude" / "plugins" / "docs" / "scripts",
+                            ignore=shutil.ignore_patterns("__pycache__"))
         (self.root / "scripts").mkdir()
         (self.root / "scripts" / "project_artifacts.py").write_text("print('x')\n")
         (rec / "manifest.json").write_text(json.dumps({"timezone": "UTC"}))
