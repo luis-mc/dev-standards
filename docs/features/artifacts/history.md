@@ -4,6 +4,7 @@ The oldest rows of the Versions table of [spec.md](spec.md), newest first. The r
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.27.3 | 2026-11-29 | RELEASE-215 | The artifacts hook scripts are renamed to hook_<event>[_<purpose>].py (D355): hook_post_tool_use.py, hook_stop_artifacts.py, hook_user_prompt_submit.py. | DS330 |
 | 0.27.2 | 2026-11-29 | RELEASE-213 | Name the record folder as record_dir (default docs/project); drop the retired artifact page and the old plugin history line. | DS324 |
 | 0.27.1 | 2026-11-27 | RELEASE-211 | Test paths only: the tests that lived in tools/ now sit in their plugin's tests/ folder (DS307). No requirement changes. | DS307 |
 | 0.27.0 | 2026-11-27 | RELEASE-210 | mark-deferred keeps the local page path and opened flag in the git-ignored .claude/artifacts-local.json, not the manifest; the R5.9a proof names the folded cases in test_project_artifacts.py (U5, U11). Past-due Expected follows ARTIFACTSPEC R8.19 (R5.25, owner C12). The spec cites ARTIFACTSPEC for statuses, section 0, hooks, the record folder and the charset and token rules instead of restating them (D19). The session hook is scripts/hook_session_start_artifacts.py (S4); the before-command script and the CI-runs mockup are gone (U4, U10). | DS304 |

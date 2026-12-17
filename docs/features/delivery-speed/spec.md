@@ -4,7 +4,7 @@ title: Delivery speed
 apps: [luismc-delivery, luismc-project-setup]
 topics: [delivery, ci]
 status: live
-version: 0.23.4
+version: 0.24.0
 owner: agents
 type: explanation
 code:
@@ -240,6 +240,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.24.0 | 2026-12-17 | RELEASE-257 | The push guard fast_guards.py also refuses a large file or a build-output binary (R5.42). | DL554 |
 | 0.23.4 | 2026-12-15 | RELEASE-255 | The removed-test WARN (test_budget.py --dup-check, D445) is gone; D452 supersedes it (delivery R5.212, R5.364). | DL550 |
 | 0.23.3 | 2026-12-10 | RELEASE-253 | join.py --into X --create starts a stale X from the default branch, or refuses when X has its own commits; change_notes.py check --staged ignores what a merge of the default branch brings in (delivery R5.363). | DL543 |
 | 0.23.2 | 2026-12-10 | RELEASE-251 | same_tree_pass.py prints its lines as 'same-tree check:' so the pre-commit secret pattern scan passes (delivery R5.341); the skip decision is unchanged. | DL540 |
@@ -259,6 +260,5 @@ Written by the release fold. Do not edit by hand.
 | 0.20.2 | 2026-11-29 | RELEASE-213 | The plan table points to the R5 rules instead of restating them; DL1 names record_dir; R5.7 cites R5.32 for the log switch. | DS324 |
 | 0.20.1 | 2026-11-27 | RELEASE-211 | Test paths only: the tests that lived in tools/ now sit in their plugin's tests/ folder (DS307). No requirement changes. | DS307 |
 | 0.20.0 | 2026-11-27 | RELEASE-210 | Speed point DL3 is superseded by DELIVERYSPEC DL-12. The plan table names its rows speed points, so DL1 to DL7 are not read as DELIVERYSPEC rows or tasks. R5.7 says the delivery log is off by default. R6.1 adds exit 5 for ci_watch.py and join.py. | DS306 |
-| 0.19.1 | 2026-11-26 | RELEASE-202 | change_notes.py fold takes --release and --all (R5.84); no change to the speed rules. | DS274 |
 
 Older rows are in [history.md](history.md).
