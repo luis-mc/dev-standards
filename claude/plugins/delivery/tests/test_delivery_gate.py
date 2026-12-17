@@ -1230,6 +1230,23 @@ def e2e_gate_json(with_map: bool = True, placeholder: bool = True) -> dict:
     return cfg
 
 
+def sc_e2e_unmapped(t: T, shared: Path) -> None:
+    """DL558 (D458): a tracked spec that no e2e_map entry names runs with every affected run."""
+    box = Box(shared, gate_json=e2e_gate_json())
+    box.g("checkout", "-q", "main")
+    box.commit({"e2e/flows.spec.ts": "flows\n"}, "an unmapped spec")
+    box.push("main")
+    box.branch("feat/e", {"apps/web/checkout/a.txt": "a\n"})
+    box.clear_log()
+    r = box.gate("--no-publish")
+    entry = {s["name"]: s for s in box.result()["steps"]}["e2e"]
+    t.eq("an affected run also runs the unmapped spec", [x for x in box.ran() if x[0] == "e2e"],
+         [["e2e", "e2e/checkout.spec.ts", "e2e/flows.spec.ts"]])
+    t.eq("... recorded", (entry.get("selection"), entry.get("specs")),
+         ("affected", ["e2e/checkout.spec.ts", "e2e/flows.spec.ts"]))
+    t.check("... and the gate names it", "no e2e_map entry names" in r.out and "e2e/flows.spec.ts" in r.out, r.out)
+
+
 def sc_e2e_map(t: T, shared: Path) -> None:
     """U1: the e2e step runs only the specs the changed files map to."""
     box = Box(shared, gate_json=e2e_gate_json())
@@ -3150,7 +3167,8 @@ def sc_e2e_graph(t: T, shared: Path) -> None:
                                          "e2e_map": {"specs": [{"spec": "e2e/only.spec.txt", "paths": ["packages/ui/"]}],
                                                      "full_on": []}})
     r, ran, entry = e2e({"packages/ui/a.txt": "a\n"}, b=mapped)
-    t.eq("e2e_map present: it wins over the graph", ran, [["e2e", "e2e/only.spec.txt"]])
+    t.eq("e2e_map present: it wins over the graph; tracked specs it does not name run too (DL558)", ran,
+         [["e2e", "apps/web/e2e/web.spec.txt", "e2e/only.spec.txt", "e2e/ui/ui.spec.txt"]])
 
 
 # --------------------------------------------------------------------------
@@ -3745,6 +3763,7 @@ SCENARIOS = {
     "hook_local": sc_hook_local,
     "hook_auto": sc_hook_auto,
     "e2e_map": sc_e2e_map,
+    "e2e_unmapped": sc_e2e_unmapped,
     "e2e_agent": sc_e2e_agent,
     "base_fetch": sc_base_fetch,
     "fork_point": sc_fork_point,

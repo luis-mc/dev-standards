@@ -439,6 +439,11 @@ def main(argv: list[str] | None = None) -> int:
     rec = result["e2e"]
     if rec["required"]:
         print("e2e     : %s (%s: %s)" % (rec["outcome"], rec["selection"], ", ".join(rec["specs"]) or "whole suite"))
+    unmapped = dc.unmapped_e2e_specs(root, ctx.cfg)
+    if unmapped:
+        # DL558 (D458): an affected run includes these; naming them in e2e_map keeps the run small
+        print("e2e     : %d spec(s) no e2e_map entry names (they run with every affected run; add them "
+              "to e2e_map): %s" % (len(unmapped), ", ".join(unmapped)))
     if args.e2e_only and not rec["required"]:
         print("e2e     : nothing to run, this branch changes no UI path or e2e spec")
         return dc.EXIT_OK

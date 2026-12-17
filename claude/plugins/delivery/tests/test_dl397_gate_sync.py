@@ -89,6 +89,21 @@ class Doctor(unittest.TestCase):
         self.assertIsNone(DOC.check_gate_steps(str(self.root), {}))
 
 
+    def test_warns_on_specs_the_map_does_not_name(self):
+        # DL558 (D458)
+        (self.root / "e2e" / "b.spec.ts").write_text("y\n")
+        step = {"name": "e2e", "scope": "ui-changed", "run": "x"}
+        self.gate({"steps": [step], "e2e_map": {"specs": [{"spec": "e2e/a.spec.ts", "paths": ["web/"]}]}})
+        res = DOC.check_gate_steps(str(self.root), {})
+        self.assertTrue(res[0])
+        self.assertIn("WARN gate.e2e_map", res[1])
+        self.assertIn("e2e/b.spec.ts", res[1])
+        self.assertNotIn("e2e/a.spec.ts", res[1])
+        self.gate({"steps": [step], "e2e_map": {"specs": [{"spec": "e2e/a.spec.ts", "paths": ["web/"]},
+                                                          {"spec": "e2e/b.spec.ts", "paths": ["web/"]}]}})
+        self.assertIsNone(DOC.check_gate_steps(str(self.root), {}))
+
+
 class PushCheck(unittest.TestCase):
     def test_no_e2e_step_gives_a_hint_not_a_block(self):
         d = Path(tempfile.mkdtemp())
