@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · last update 17 Dec 2026, 19:46 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.1
+**dev-standards** · last update 17 Dec 2026, 19:51 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.1
 
 | Needs you | Running | Built | Live in 24 h |
 |:-:|:-:|:-:|:-:|
@@ -21,7 +21,7 @@ gantt
   R261 agents :done, r261p0, 2026-12-17T18:39, 2026-12-17T19:12
   R261 join :done, r261p1, 2026-12-17T19:12, 2026-12-17T19:20
   R261 ci :done, r261p2, 2026-12-17T19:20, 2026-12-17T19:40
-  R261 merge :active, r261p3, 2026-12-17T19:40, 2026-12-17T19:50
+  R261 merge :done, r261p3, 2026-12-17T19:40, 2026-12-17T19:50
   R261 Live :milestone, r261m, 2026-12-17T19:50, 0m
 ```
 
@@ -34,7 +34,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~19:50**</sub> | <sub>[PR #395](https://github.com/luis-mc/dev-standards/pull/395)</sub> | <sub>agents done; PR #395 CI ~15-20 min heavy areas, then watcher merge and fold</sub> |
 
-**RELEASE-261 CI as of 19:46 UTC** · CI 4 workflows: 1 failed, 3 passed
+**RELEASE-261 CI as of 19:51 UTC** · CI 4 workflows: 1 failed, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -48,7 +48,7 @@ gantt
 | <sub>Agents</sub> | <sub>18:39</sub> | <sub>19:12</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>19:12</sub> | <sub>19:20</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>19:20</sub> | <sub>19:40</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>19:40</sub> | <sub>19:50</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>19:40</sub> | <sub>19:50</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
