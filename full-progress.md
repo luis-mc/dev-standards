@@ -1,11 +1,11 @@
 # Full Progress
-**dev-standards** · last update 17 Dec 2026, 14:52 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.1
+**dev-standards** · last update 17 Dec 2026, 15:07 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.1
 
 | Needs you | Running | Live in 24 h |
 |:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**9**</sub> |
+| <sub>**1**</sub> | <sub>**4**</sub> | <sub>**9**</sub> |
 
-![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
+![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `DL556` Answer crsp e2e branch-gate questions (LOOK439 stale specs)
 
 ## Releases in flight (1)
 
@@ -43,12 +43,13 @@ gantt
 |:--|:--|:--|:--|:--|
 | <sub>`DL558`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>e2e gate runs specs no e2e_map entry names; doctor and gate list them</sub> | <sub>17 Dec ~15:40</sub> | <sub>—</sub> |
 | <sub>`DL559`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Cloud e2e-only: --no-publish in e2e-push message; publish failure exits 0</sub> | <sub>17 Dec ~16:00</sub> | <sub>—</sub> |
+| <sub>`DL560`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Watcher: a later run on the same head never hides a failed run</sub> | <sub>17 Dec ~16:15</sub> | <sub>—</sub> |
 
 </details>
 
 </details>
 
-## Running outside a release (1)
+## Needs you (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -80,14 +81,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1083)
+## All tasks by feature (1084)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>4</sub> | <sub>0</sub> | <sub>539</sub> | <sub>559</sub> | <sub>99%</sub> |
+| <sub>delivery-speed</sub> | <sub>5</sub> | <sub>0</sub> | <sub>539</sub> | <sub>560</sub> | <sub>99%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
