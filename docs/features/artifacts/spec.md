@@ -41,7 +41,7 @@ code:
   - claude/plugins/docs/tests/test_render_artifacts.py
   - claude/plugins/delivery/tests/test_artifact_prune.py
   - claude/plugins/docs/tests/test_artifacts_ar*.py
-last_verified: 2026-12-16
+last_verified: 2026-12-17
 ---
 # Project artifacts
 
@@ -194,7 +194,7 @@ flowchart LR
 
 **R5.24** — Implements ARTIFACTSPEC R6.16 (DP7, owner decision D2). Proof: `claude/plugins/docs/tests/test_artifacts_dp7.py`.
 
-**R5.25** — Past-due Expected follows ARTIFACTSPEC R8.19, the one past-due check: warn once, then block a Running or Waiting row more than 60 minutes past due, naming `overdue-sweep`. `overdue-sweep` is this plugin's command that moves such a row to Needs you. (DP7, owner decisions D2 and C12)
+**R5.25** — Past-due Expected follows ARTIFACTSPEC R8.19, the one past-due check: warn once, then block a Running or Waiting row more than 5 minutes past due, naming `overdue-sweep`. `overdue-sweep` is this plugin's command that moves a row more than 10 minutes past due to Needs you (DL565). (DP7, owner decisions D2 and C12)
 
 **R5.26** — Implements ARTIFACTSPEC R5.55 and R5.60 (DS256).
 

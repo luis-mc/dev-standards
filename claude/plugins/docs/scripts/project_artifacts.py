@@ -2340,7 +2340,7 @@ def default_eta_basis(kind):
 
 
 def cmd_overdue_sweep(args):
-    """DP7 (D2): a Running or Waiting row more than 60 minutes past its Expected moves to Needs you."""
+    """DP7 (D2): a Running or Waiting row more than 10 minutes past its Expected moves to Needs you."""
     ctx = make_ctx(args)
 
     def apply(rec):
@@ -4431,7 +4431,7 @@ def build_parser():
                    help='task type for the default Expected when --expected is not given: agent 15 min, ci 5, join 10, test 10, docs 15, study 20, release 30, other 30 (DP7)')
     s.set_defaults(func=cmd_set_task_status)
 
-    s = sub.add_parser('overdue-sweep', parents=[w], help='move Running and Waiting rows over 60 minutes past Expected to Needs you (DP7)')
+    s = sub.add_parser('overdue-sweep', parents=[w], help='move Running and Waiting rows over 10 minutes past Expected to Needs you (DP7)')
     s.set_defaults(func=cmd_overdue_sweep)
 
     s = sub.add_parser('export-content', parents=[j], help="copy an artifact's content files out of the record")

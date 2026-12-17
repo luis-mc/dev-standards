@@ -470,19 +470,7 @@ class WakeTest(unittest.TestCase):
         self.clock[0] += timedelta(minutes=DW.CI_REFRESH_EVERY_MIN)
         self.assertEqual(w.ci_runs_refresh(), [])
 
-    # -- DL460: no model for overdue rows and status --
-    def test_overdue_sweep_runs_the_record_script_and_tells_what_moved(self):
-        (self.root / "docs" / "project").mkdir(parents=True)
-        script = self.root / "scripts" / "project_artifacts.py"
-        script.parent.mkdir(parents=True)
-        script.write_text("print('x: overdue-sweep DL1 DL2')" + chr(10))
-        w = DW.Wake(self.root, sh=self.sh, now=lambda: self.clock[0], cfg={})
-        self.assertEqual(w.overdue_sweep(), ["OVERDUE moved to Needs you: DL1 DL2"])
-        self.assertEqual(w.overdue_sweep(), [])                   # at most every 10 minutes
-        self.clock[0] += timedelta(minutes=11)
-        script.write_text("print('x: overdue-sweep nothing')" + chr(10))
-        self.assertEqual(w.overdue_sweep(), [])
-
+    # -- DL460/DL565: no model for overdue rows and status (see test_dl565_overdue_loop.py) --
     def test_overdue_sweep_is_silent_without_a_record(self):
         w = DW.Wake(self.root, sh=self.sh, now=lambda: self.clock[0], cfg={})
         self.assertEqual(w.overdue_sweep(), [])
