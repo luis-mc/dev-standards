@@ -46,6 +46,9 @@
     "claude/plugins/delivery/references/agent-brief-template.md": [
       "docs/features/delivery/spec.md"
     ],
+    "claude/plugins/delivery/references/deliveryspec.md": [
+      "docs/features/delivery/spec.md"
+    ],
     "claude/plugins/delivery/references/design-gate.md": [
       "docs/features/delivery/spec.md"
     ],
@@ -75,6 +78,9 @@
       "docs/features/lifecycle/spec.md"
     ],
     "claude/plugins/delivery/templates/rust/scripts/delivery/*.py": [
+      "docs/features/delivery-speed/spec.md"
+    ],
+    "claude/plugins/delivery/templates/shared/.githooks/pre-commit": [
       "docs/features/delivery-speed/spec.md"
     ],
     "claude/plugins/delivery/templates/shared/.githooks/pre-push": [
