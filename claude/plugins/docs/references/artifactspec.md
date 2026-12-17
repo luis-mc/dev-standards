@@ -1,7 +1,7 @@
 # ARTIFACTSPEC — Project Artifacts Specification
 
 **Status:** Normative
-**Version:** 1.40.0
+**Version:** 1.40.1
 **Applies to:** every project that keeps feature artifacts and a full-progress artifact with the `luismc-docs` plugin
 **Audience:** Claude Code sessions in those projects, and the implementers of `luismc-docs`
 **Owner:** Luis Carvalho
@@ -105,6 +105,11 @@ sections are never renumbered to close a gap. Invariants are numbered
 
 ### 0.4 What changed in 1.1.0
 
+**1.40.1 — 2026-12-17.**
+
+- R8.19: the Stop hook warns or blocks a Running or Waiting row 5 minutes past its Expected, and `overdue-sweep` moves a row 10 minutes past it to Needs you (D461, replaces 60 minutes).
+- The session-start catch-up no longer queues a merge event again after the session cleared it (R8.5a). A release task, or a task riding a release that is not Live, gets Built instead of Live from a merge (R8.5b).
+
 **1.40.0 — 2026-12-10.**
 
 - Full Progress marks a CI snapshot older than 10 minutes as stale, ends a running run's elapsed time at the fetch, shows `on hold` in place of an On hold release's or task's Expected, and names the release on its CI table, which sits in that release's own block (new R5.71 to R5.74). `progress-branch` now refreshes the CI runs when the snapshot is due (new R5.75).
@@ -181,10 +186,6 @@ sections are never renumbered to close a gap. Invariants are numbered
 **1.27.0 — 2026-11-26.**
 
 - DS256: the Full Progress release timeline is a tree. A PR carries its releases, dashed arrows show a release waiting on a release, and a table lists them. Releases take `--pr`, `--release-start` and `--release-waits-on`; a dependent release is never live before what it waits on (R5.55 to R5.58).
-
-**1.26.0 — 2026-11-22.**
-
-- Numbered phase repeats (ci2, fix2); decisions-migrate fills empty option summaries; task-add warns, not refuses, for decisions asked before 2026-11-14.
 
 Older entries are in [artifactspec.history.md](artifactspec.history.md).
 

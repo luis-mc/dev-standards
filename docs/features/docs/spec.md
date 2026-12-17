@@ -4,7 +4,7 @@ title: Documentation standard plugin (luismc-docs)
 apps: [luismc-docs]
 topics: [docs, hooks]
 status: live
-version: 1.25.1
+version: 1.25.2
 owner: agents
 type: reference
 code:
@@ -216,6 +216,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 1.25.2 | 2026-12-17 | RELEASE-261 | ARTIFACTSPEC R8.19: overdue rows warn or block at Expected plus 5 minutes and move to Needs you at plus 10 minutes. | DL565 |
 | 1.25.1 | 2026-12-17 | RELEASE-257 | project_artifacts.py sends errors, refusals and notes to stderr only; the contract is artifacts spec R6.7. | DL555 |
 | 1.25.0 | 2026-12-16 | RELEASE-256 | The design-system template gains generic starter parts (components 42 to 51) and UX-70 to UX-80, and the gallery draws them. | DS346 |
 | 1.24.1 | 2026-12-10 | RELEASE-253 | docs_fold.py check --staged judges a merge of the default branch against MERGE_HEAD, so the default branch's fold edits no longer block the merge commit of a release branch (delivery R5.363). | DL543 |
@@ -235,6 +236,5 @@ Written by the release fold. Do not edit by hand.
 | 1.21.3 | 2026-12-08 | RELEASE-228 | Full Progress is published by a plugin module; the fail-safe is 24 hours (see the artifacts spec R5.19). | DL463 |
 | 1.21.2 | 2026-12-08 | RELEASE-229 | set-task-status --release none and --merge-into for a release merged into another (artifacts spec R5.20). | DL465 |
 | 1.21.1 | 2026-11-29 | RELEASE-217 | Rows R5.1 to R5.15, R5.21 to R5.24, R6.1 and R6.2 now cite DOCSPEC and hold no rule text; R5.9a and R5.11b cite the new DOCSPEC R7.8 and R7.9 (D359). | DS338 |
-| 1.21.0 | 2026-11-29 | RELEASE-216 | docs_fold.py is the one change-note tool: it gains check, and fold and pending take --shipped or --config for shipped spec and plugin notes (D357). The fold keeps the newest 20 change-log or Versions rows and moves the oldest to a history file beside the doc (D360, DOCSPEC R7.7). | DS333 |
 
 Older rows are in [history.md](history.md).

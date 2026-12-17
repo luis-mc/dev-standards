@@ -2,6 +2,10 @@
 
 The oldest change-log entries of [artifactspec.md](artifactspec.md), newest first. The release fold moves them here when the doc holds more than 20 (DOCSPEC R7.7). Do not edit by hand.
 
+**1.26.0 — 2026-11-22.**
+
+- Numbered phase repeats (ci2, fix2); decisions-migrate fills empty option summaries; task-add warns, not refuses, for decisions asked before 2026-11-14.
+
 **1.25.0 — 2026-11-20.**
 
 - Added R5.53 and R5.54: the Where it stands cell of Full Progress section 1 is derived from the record and kept short; R5.37 also warns on a train label or #NN in a lede.

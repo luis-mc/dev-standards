@@ -4,6 +4,7 @@ The oldest rows of the Versions table of [spec.md](spec.md), newest first. The r
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 1.21.0 | 2026-11-29 | RELEASE-216 | docs_fold.py is the one change-note tool: it gains check, and fold and pending take --shipped or --config for shipped spec and plugin notes (D357). The fold keeps the newest 20 change-log or Versions rows and moves the oldest to a history file beside the doc (D360, DOCSPEC R7.7). | DS333 |
 | 1.20.0 | 2026-11-29 | RELEASE-215 | The docs hook scripts are renamed to hook_stop_docs.py and hook_session_start_docs.py (D355). A replaced doc is deleted, not archived (D364): setup no longer creates or fills docs/archive/, and a design-system version deleted with `retired` in approvals.json is not a gap. An existing docs/archive/ still passes the check. | DS330 |
 | 1.19.2 | 2026-11-29 | RELEASE-213 | R5.27 cites DL-128 and names record_dir; the summary drops the old plugin names. | DS324 |
 | 1.19.1 | 2026-11-27 | RELEASE-211 | Test paths only: the tests that lived in tools/ now sit in their plugin's tests/ folder (DS307). No requirement changes. | DS307 |

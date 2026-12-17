@@ -4,6 +4,7 @@ The oldest rows of the Versions table of [spec.md](spec.md), newest first. The r
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.63.0 | 2026-12-08 | T-2026-12-08-09 | R5.107: delivery_wake.py runs progress-branch --push when the record changes (opt-in), with no model turn. The Watcher pane draws a check-in red when its news is a red CI, a failed pass, an agent with no push or a NOT READY verdict, and shows that news line in red. | DL476 |
 | 0.62.3 | 2026-12-08 | RELEASE-233 | Wording checks DL-31, DL-64 and DL-124 no longer block; one note line at the next prompt. Shorter SessionStart text (R5.106). | DL475 |
 | 0.62.2 | 2026-12-08 | RELEASE-232 | Watcher pane: no repeated news in the check line, word-wrapped row count, and a taken command name no longer stops the readers. | DL471 |
 | 0.62.1 | 2026-12-08 | RELEASE-230 | Watcher.auto_close: the watcher runs cleanup and records the cleanup and the smoke of a merged PR, so DL-14 and DL-18 need no session turn. Off by default. | DL467 |

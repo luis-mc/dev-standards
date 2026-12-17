@@ -4,6 +4,7 @@ The oldest rows of the Versions table of [spec.md](spec.md), newest first. The r
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.28.0 | 2026-11-29 | RELEASE-216 | ARTIFACTSPEC R5.67: repository-wide decisions live in content/project/decisions.json, written by export-content and edit-content project; decision IDs are one series across the record (D358). | DS333 |
 | 0.27.3 | 2026-11-29 | RELEASE-215 | The artifacts hook scripts are renamed to hook_<event>[_<purpose>].py (D355): hook_post_tool_use.py, hook_stop_artifacts.py, hook_user_prompt_submit.py. | DS330 |
 | 0.27.2 | 2026-11-29 | RELEASE-213 | Name the record folder as record_dir (default docs/project); drop the retired artifact page and the old plugin history line. | DS324 |
 | 0.27.1 | 2026-11-27 | RELEASE-211 | Test paths only: the tests that lived in tools/ now sit in their plugin's tests/ folder (DS307). No requirement changes. | DS307 |
