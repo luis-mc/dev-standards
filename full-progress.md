@@ -1,13 +1,13 @@
 # Full Progress
-**dev-standards** · last update 17 Dec 2026, 15:19 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.1
+**dev-standards** · last update 17 Dec 2026, 15:20 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.1
 
-| Needs you | Running | Built | Live in 24 h |
-|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**4**</sub> | <sub>**1**</sub> | <sub>**9**</sub> |
+| Needs you | Running | Live in 24 h |
+|:-:|:-:|:-:|
+| <sub>**1**</sub> | <sub>**3**</sub> | <sub>**11**</sub> |
 
 ![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `DL556` Answer crsp e2e branch-gate questions (LOOK439 stale specs)
 
-## Releases in flight (2)
+## Releases in flight (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -17,47 +17,12 @@
 gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
-  section RELEASE-259
-  R259 fix :active, r259p0, 2026-12-17T14:53, 2026-12-17T16:00
-  R259 ci :r259p1, 2026-12-17T16:00, 2026-12-17T16:15
-  R259 merge :r259p2, 2026-12-17T16:15, 2026-12-17T16:30
-  R259 Live :milestone, r259m, 2026-12-17T16:30, 0m
   section RELEASE-260
   R260 fix :r260p0, 2026-12-17T16:00, 2026-12-17T16:45
   R260 ci :r260p1, 2026-12-17T16:45, 2026-12-17T17:00
   R260 merge :r260p2, 2026-12-17T17:00, 2026-12-17T17:15
   R260 Live :milestone, r260m, 2026-12-17T17:15, 0m
 ```
-
-### RELEASE-259 — e2e unmapped specs and cloud e2e-only
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~16:30**</sub> | <sub>[PR #393](https://github.com/luis-mc/dev-standards/pull/393)</sub> | <sub>—</sub> |
-
-**RELEASE-259 CI as of 15:19 UTC** · CI 4 workflows: 1 failed, 3 passed
-
-| CI workflow | State | Started | Time | Run |
-|:--|:--|:-:|--:|:-:|
-| <sub>Plugin smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>15:19 UTC</sub> | <sub>in 27s</sub> | <sub>[Plugin smoke run 50086707903 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/50086707903 "Plugin smoke run 50086707903 · push on main")</sub> |
-| <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>15:19 UTC</sub> | <sub>in 13s</sub> | <sub>[secret-scan run 50086708271 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/50086708271 "secret-scan run 50086708271 · push on main")</sub> |
-| <sub>spec-lint</sub> | <sub>![Needs you](https://img.shields.io/badge/failed-cf222e?style=flat-square)</sub> | <sub>15:19 UTC</sub> | <sub>in 17s</sub> | <sub>[spec-lint run 50086708349 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/50086708349 "spec-lint run 50086708349 · push on main")</sub> |
-| <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>15:19 UTC</sub> | <sub>in 16s</sub> | <sub>[Train cleanup run 50086710551 · pull request on DL557-integration](https://github.com/luis-mc/dev-standards/actions/runs/50086710551 "Train cleanup run 50086710551 · pull request on DL557-integration")</sub> |
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Fix</sub> | <sub>14:53</sub> | <sub>16:00</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>16:00</sub> | <sub>16:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>16:15</sub> | <sub>16:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-
-| Task | Status | Work | Expected | PR / CI |
-|:--|:--|:--|:--|:--|
-| <sub>`DL560`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Watcher: a later run on the same head never hides a failed run</sub> | <sub>17 Dec</sub> | <sub>—</sub> |
-
-</details>
 
 ### RELEASE-260 — e2e unmapped specs and cloud e2e-only
 
@@ -94,13 +59,15 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (11)
+## Shipped in the last 48 hours (13)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`DL557`</sub> | <sub>RELEASE-259: e2e unmapped specs and cloud e2e-only</sub> | <sub>RELEASE-259</sub> | <sub>17 Dec 15:20</sub> |
+| <sub>`DL560`</sub> | <sub>Watcher: a later run on the same head never hides a failed run</sub> | <sub>DL557</sub> | <sub>17 Dec 15:20</sub> |
 | <sub>`TF8`</sub> | <sub>RELEASE-258: transcript-folds unavailable-diff fold</sub> | <sub>RELEASE-258</sub> | <sub>17 Dec 14:51</sub> |
 | <sub>`TF9`</sub> | <sub>Fold Bash diffs when bashEditDiff is unavailable</sub> | <sub>TF8</sub> | <sub>17 Dec 14:51</sub> |
 | <sub>`DL554`</sub> | <sub>Large-file guard at commit and push</sub> | <sub>DL551</sub> | <sub>17 Dec 05:12</sub> |
@@ -122,7 +89,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>5</sub> | <sub>1</sub> | <sub>539</sub> | <sub>561</sub> | <sub>98%</sub> |
+| <sub>delivery-speed</sub> | <sub>4</sub> | <sub>0</sub> | <sub>541</sub> | <sub>561</sub> | <sub>99%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
