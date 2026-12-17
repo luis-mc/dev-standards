@@ -913,13 +913,13 @@ def pr_commits(number, timeout=40):
 
 # DL509
 def prs_all(limit=200, cwd=None, timeout=None, prog=None):
-    """Every pull request, any state: [{head_ref, state, merged_at}]. ForgeError when the host fails
+    """Every pull request, any state: [{number, head_ref, state, merged_at}]. ForgeError when the host fails
     (returncode is the exit code) or prints output that is not JSON (returncode 0); OSError and
     TimeoutExpired pass through."""
     options = {"encoding": "utf-8", "errors": "replace", "stdin": subprocess.DEVNULL}
     if cwd is not None:
         options["cwd"] = cwd
-    p = run(["pr", "list", "--state", "all", "--json", "headRefName,state,mergedAt", "--limit", str(limit)],
+    p = run(["pr", "list", "--state", "all", "--json", "number,headRefName,state,mergedAt", "--limit", str(limit)],
             timeout=timeout, prog=prog, text=True, **options)
     if p.returncode != 0:
         raise ForgeError("pr list failed (%s)" % p.returncode, p.returncode, p.stdout, p.stderr)
@@ -929,7 +929,8 @@ def prs_all(limit=200, cwd=None, timeout=None, prog=None):
         raise ForgeError("pr list returned invalid JSON: %s" % exc, 0, p.stdout, p.stderr) from exc
     if not isinstance(raw, list):
         return []
-    return [{"head_ref": r.get("headRefName"), "state": r.get("state"), "merged_at": r.get("mergedAt")}
+    return [{"number": r.get("number"), "head_ref": r.get("headRefName"), "state": r.get("state"),
+             "merged_at": r.get("mergedAt")}
             for r in raw if isinstance(r, dict)]
 
 
