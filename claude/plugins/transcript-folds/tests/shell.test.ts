@@ -134,6 +134,14 @@ test('F49: a shell call with edit data unavailable is not folded', () => {
   assert.equal(planCommand({ ...call, output: { stdout: 'x', bashEditDiff: { skipped: true } } }, null, true, 5), 'engine')
 })
 
+test('TF9: unavailable edit data that still lists files folds', () => {
+  const call = { isRunning: false, isErrored: false, isInterrupted: false }
+  const diff = { files: [{ filePath: '/a', hunks: [{ oldStart: 1, oldLines: 0, newStart: 1, newLines: 9, lines: Array(9).fill('+n') }] }], moreFiles: 1, unavailable: true }
+  const change: Change = { kind: 'bash', path: '', paths: ['/a'], files: 2, added: 9, removed: 0, firstLine: 0, cell: '' }
+  assert.equal(planCommand({ ...call, output: { stdout: 'x', bashEditDiff: diff } }, change, true, 5), 'fold')
+  assert.equal(planCommand({ ...call, output: { stdout: 'x', bashEditDiff: diff } }, change, false, 5), 'engine')
+})
+
 test('F52: a call with no result yet keeps the engine row', () => {
   const call = { isRunning: false, isErrored: false, isInterrupted: false }
   assert.equal(planCommand({ ...call, output: undefined }, null, true, 5), 'engine')

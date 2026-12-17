@@ -42,13 +42,13 @@
 | [Delivery speed](delivery-speed/spec.md) | luismc-delivery, luismc-project-setup | delivery, ci | live | 0.24.0 | 2026-12-16 |
 | [Model and effort profiles](models/spec.md) | luismc-project-setup, luismc-agents | models | live | 0.5.6 | 2026-12-08 |
 | [Project setup (luismc-project-setup)](project-setup/spec.md) | luismc-project-setup | stack, auth, delivery, models, testing, ci | live | 0.24.0 | 2026-12-09 |
-| [Transcript folds](transcript-folds/spec.md) | luismc-transcript-folds, luismc-project-setup | transcripts | live | 0.4.2 | 2026-11-29 |
+| [Transcript folds](transcript-folds/spec.md) | luismc-transcript-folds, luismc-project-setup | transcripts | live | 0.4.2 | 2026-12-17 |
 
 ### luismc-transcript-folds
 
 | Feature | Apps | Topics | Status | Version | Last verified |
 |---|---|---|---|---|---|
-| [Transcript folds](transcript-folds/spec.md) | luismc-transcript-folds, luismc-project-setup | transcripts | live | 0.4.2 | 2026-11-29 |
+| [Transcript folds](transcript-folds/spec.md) | luismc-transcript-folds, luismc-project-setup | transcripts | live | 0.4.2 | 2026-12-17 |
 
 ## By topic
 
@@ -136,7 +136,7 @@
 
 | Feature | Apps | Topics | Status | Version | Last verified |
 |---|---|---|---|---|---|
-| [Transcript folds](transcript-folds/spec.md) | luismc-transcript-folds, luismc-project-setup | transcripts | live | 0.4.2 | 2026-11-29 |
+| [Transcript folds](transcript-folds/spec.md) | luismc-transcript-folds, luismc-project-setup | transcripts | live | 0.4.2 | 2026-12-17 |
 
 ## By status
 
@@ -155,7 +155,7 @@
 | [Project setup (luismc-project-setup)](project-setup/spec.md) | luismc-project-setup | stack, auth, delivery, models, testing, ci | live | 0.24.0 | 2026-12-09 |
 | [Spec authoring and checking (luismc-docs)](specs/spec.md) | luismc-docs | specs | live | 0.2.5 | 2026-12-08 |
 | [Test and validation cost](test-cost/spec.md) |  | ci, testing | live | 0.6.3 | 2026-12-15 |
-| [Transcript folds](transcript-folds/spec.md) | luismc-transcript-folds, luismc-project-setup | transcripts | live | 0.4.2 | 2026-11-29 |
+| [Transcript folds](transcript-folds/spec.md) | luismc-transcript-folds, luismc-project-setup | transcripts | live | 0.4.2 | 2026-12-17 |
 
 ## Gaps
 

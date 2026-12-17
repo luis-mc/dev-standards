@@ -106,9 +106,22 @@ function fromNotebook(output: Rec): Change | null {
   return make('notebook', path, counts, { cell })
 }
 
+/**
+ * Whether the engine gave up on a shell call's edit data and draws no diff:
+ * skipped, or unavailable with no file listed. An unavailable record that
+ * still lists files is partial: the engine draws those files, so they fold.
+ */
+export function shellDiffGivenUp(diff: unknown): boolean {
+  if (!isRec(diff)) return false
+  if (diff.skipped === true) return true
+  if (diff.unavailable !== true) return false
+  const list = Array.isArray(diff.files) ? diff.files : []
+  return !list.some(f => isRec(f) && hunksOf(f.hunks).some(h => h.lines.length > 0))
+}
+
 function fromShell(output: Rec): Change | null {
   const diff = output.bashEditDiff
-  if (!isRec(diff) || diff.unavailable === true || diff.skipped === true) return null
+  if (!isRec(diff) || shellDiffGivenUp(diff)) return null
   const list = Array.isArray(diff.files) ? diff.files : []
   const more = Math.max(0, Math.floor(num(diff.moreFiles)))
   let added = 0
