@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · last update 17 Dec 2026, 13:31 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.1
+**dev-standards** · last update 17 Dec 2026, 13:36 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.1
 
 | Needs you | Running | Built | Live in 24 h |
 |:-:|:-:|:-:|:-:|
@@ -33,12 +33,12 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~15:30**</sub> | <sub>[PR #392](https://github.com/luis-mc/dev-standards/pull/392)</sub> | <sub>—</sub> |
 
-**RELEASE-258 CI as of 13:30 UTC** · CI 2 workflows: 2 queued
+**RELEASE-258 CI as of 13:36 UTC** · CI 2 workflows: 2 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>secret-scan</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>13:30 UTC</sub> | <sub>—</sub> | <sub>[secret-scan run 50064427793 · pull request on TF8-integration](https://github.com/luis-mc/dev-standards/actions/runs/50064427793 "secret-scan run 50064427793 · pull request on TF8-integration")</sub> |
-| <sub>spec-lint</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>13:30 UTC</sub> | <sub>—</sub> | <sub>[spec-lint run 50064427941 · pull request on TF8-integration](https://github.com/luis-mc/dev-standards/actions/runs/50064427941 "spec-lint run 50064427941 · pull request on TF8-integration")</sub> |
+| <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>13:30 UTC</sub> | <sub>in 23s</sub> | <sub>[secret-scan run 50064427793 · pull request on TF8-integration](https://github.com/luis-mc/dev-standards/actions/runs/50064427793 "secret-scan run 50064427793 · pull request on TF8-integration")</sub> |
+| <sub>spec-lint</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>13:30 UTC</sub> | <sub>in 52s</sub> | <sub>[spec-lint run 50064427941 · pull request on TF8-integration](https://github.com/luis-mc/dev-standards/actions/runs/50064427941 "spec-lint run 50064427941 · pull request on TF8-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
