@@ -176,12 +176,25 @@ def read_queue(root):
     return data.get('events', []) if isinstance(data, dict) else []
 
 
-def _write(root, events):
+def read_dismissed(root):
+    """DL568: [[task id, pull request number], ...] the session cleared without taking the suggested status."""
+    try:
+        with open(queue_path(root), encoding='utf-8') as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return []
+    raw = data.get('dismissed', []) if isinstance(data, dict) else []
+    return [[p[0], p[1]] for p in raw if isinstance(p, (list, tuple)) and len(p) == 2]
+
+
+def _write(root, events, dismissed=None):
+    if dismissed is None:
+        dismissed = read_dismissed(root)
     p = queue_path(root)
     os.makedirs(os.path.dirname(p), exist_ok=True)
     tmp = '%s.%d.tmp' % (p, os.getpid())
     with open(tmp, 'w', encoding='utf-8', newline='\n') as f:
-        json.dump({'events': events}, f, indent=1)
+        json.dump({'events': events, 'dismissed': dismissed}, f, indent=1)
         f.write('\n')
     os.replace(tmp, p)
 
@@ -219,8 +232,9 @@ def _locked(root, wait=5.0):
                 pass
 
 
-def append_event(root, task_id, suggested_status, event, command=''):
-    """Queue one event; an identical (id, status, event) entry is not added twice."""
+def append_event(root, task_id, suggested_status, event, command='', prs=None, release_pending=False):
+    """Queue one event; an identical (id, status, event) entry is not added twice. `prs` (DL568) are the
+    pull request numbers a merge event is about; `release_pending` marks a merge whose release is not out."""
     with _locked(root):
         events = read_queue(root)
         if any(e.get('id') == task_id and e.get('suggested_status') == suggested_status
@@ -228,14 +242,27 @@ def append_event(root, task_id, suggested_status, event, command=''):
             return events
         events.append({'id': task_id, 'suggested_status': suggested_status, 'event': event,
                        'command': command[:200],
+                       **({'prs': sorted(prs)} if prs else {}),
+                       **({'release_pending': True} if release_pending else {}),
                        'time': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')})
         _write(root, events)
         return events
 
 
-def remove_events(root, task_id=None):
-    """Remove the events of one task, or all events when task_id is None."""
+def remove_events(root, task_id=None, accepted_status=None):
+    """Remove the events of one task, or all events when task_id is None. DL568: the (task id, pull request
+    number) pairs of a removed event that carries `prs` are remembered as dismissed, unless the event's
+    suggested status is `accepted_status` (the status the session just set)."""
     with _locked(root):
-        events = [] if task_id is None else [e for e in read_queue(root) if e.get('id') != task_id]
-        _write(root, events)
-        return events
+        dismissed = read_dismissed(root)
+        keep = []
+        for e in read_queue(root):
+            if task_id is None or e.get('id') == task_id:
+                if accepted_status is None or e.get('suggested_status') != accepted_status:
+                    for n in e.get('prs') or []:
+                        if [e.get('id'), n] not in dismissed:
+                            dismissed.append([e.get('id'), n])
+            else:
+                keep.append(e)
+        _write(root, keep, dismissed)
+        return keep

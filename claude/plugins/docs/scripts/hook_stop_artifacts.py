@@ -143,7 +143,8 @@ def merge_queue(root, queue, manifest=None):
     for e in list(queue) + list(read_queue(root)):
         if not isinstance(e, dict):
             continue
-        if status and e.get('event') in MERGE_EVENTS and e.get('suggested_status') in ('Live', 'Built'):
+        if (status and e.get('event') in MERGE_EVENTS and e.get('suggested_status') in ('Live', 'Built')
+                and not e.get('release_pending')):
             e = dict(e, suggested_status=status)
         k = (e.get('id'), e.get('suggested_status'), e.get('event'))
         if k not in seen:
