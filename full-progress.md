@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · last update 17 Dec 2026, 13:36 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.1
+**dev-standards** · last update 17 Dec 2026, 13:41 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.1
 
 | Needs you | Running | Built | Live in 24 h |
 |:-:|:-:|:-:|:-:|
@@ -33,11 +33,11 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~15:30**</sub> | <sub>[PR #392](https://github.com/luis-mc/dev-standards/pull/392)</sub> | <sub>—</sub> |
 
-**RELEASE-258 CI as of 13:36 UTC** · CI 4 workflows: 1 failed, 1 running, 2 passed
+**RELEASE-258 CI as of 13:41 UTC** · CI 4 workflows: 1 failed, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>Plugin smoke</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>13:36 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[Plugin smoke run 50065537448 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/50065537448 "Plugin smoke run 50065537448 · push on main")</sub> |
+| <sub>Plugin smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>13:36 UTC</sub> | <sub>in 53s</sub> | <sub>[Plugin smoke run 50065537448 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/50065537448 "Plugin smoke run 50065537448 · push on main")</sub> |
 | <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>13:36 UTC</sub> | <sub>in 19s</sub> | <sub>[secret-scan run 50065537377 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/50065537377 "secret-scan run 50065537377 · push on main")</sub> |
 | <sub>spec-lint</sub> | <sub>![Needs you](https://img.shields.io/badge/failed-cf222e?style=flat-square)</sub> | <sub>13:36 UTC</sub> | <sub>in 14s</sub> | <sub>[spec-lint run 50065537425 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/50065537425 "spec-lint run 50065537425 · push on main")</sub> |
 | <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>13:36 UTC</sub> | <sub>in 18s</sub> | <sub>[Train cleanup run 50065538455 · pull request on TF8-integration](https://github.com/luis-mc/dev-standards/actions/runs/50065538455 "Train cleanup run 50065538455 · pull request on TF8-integration")</sub> |
