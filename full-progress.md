@@ -1,13 +1,13 @@
 # Full Progress
-**dev-standards** · last update 17 Dec 2026, 15:07 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.1
+**dev-standards** · last update 17 Dec 2026, 15:11 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.1
 
-| Needs you | Running | Live in 24 h |
-|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**4**</sub> | <sub>**9**</sub> |
+| Needs you | Running | Built | Live in 24 h |
+|:-:|:-:|:-:|:-:|
+| <sub>**1**</sub> | <sub>**4**</sub> | <sub>**1**</sub> | <sub>**9**</sub> |
 
 ![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `DL556` Answer crsp e2e branch-gate questions (LOOK439 stale specs)
 
-## Releases in flight (1)
+## Releases in flight (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -22,6 +22,11 @@ gantt
   R259 ci :r259p1, 2026-12-17T16:00, 2026-12-17T16:15
   R259 merge :r259p2, 2026-12-17T16:15, 2026-12-17T16:30
   R259 Live :milestone, r259m, 2026-12-17T16:30, 0m
+  section RELEASE-260
+  R260 fix :r260p0, 2026-12-17T16:00, 2026-12-17T16:45
+  R260 ci :r260p1, 2026-12-17T16:45, 2026-12-17T17:00
+  R260 merge :r260p2, 2026-12-17T17:00, 2026-12-17T17:15
+  R260 Live :milestone, r260m, 2026-12-17T17:15, 0m
 ```
 
 ### RELEASE-259 — e2e unmapped specs and cloud e2e-only
@@ -31,7 +36,14 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~16:30**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~16:30**</sub> | <sub>[PR #393](https://github.com/luis-mc/dev-standards/pull/393)</sub> | <sub>—</sub> |
+
+**RELEASE-259 CI as of 15:11 UTC** · CI 2 workflows: 1 running, 1 queued
+
+| CI workflow | State | Started | Time | Run |
+|:--|:--|:-:|--:|:-:|
+| <sub>secret-scan</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>15:11 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[secret-scan run 50084964372 · pull request on DL557-integration](https://github.com/luis-mc/dev-standards/actions/runs/50084964372 "secret-scan run 50084964372 · pull request on DL557-integration")</sub> |
+| <sub>spec-lint</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>15:11 UTC</sub> | <sub>—</sub> | <sub>[spec-lint run 50084964434 · pull request on DL557-integration](https://github.com/luis-mc/dev-standards/actions/runs/50084964434 "spec-lint run 50084964434 · pull request on DL557-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
@@ -41,9 +53,29 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`DL558`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>e2e gate runs specs no e2e_map entry names; doctor and gate list them</sub> | <sub>17 Dec ~15:40</sub> | <sub>—</sub> |
 | <sub>`DL559`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Cloud e2e-only: --no-publish in e2e-push message; publish failure exits 0</sub> | <sub>17 Dec ~16:00</sub> | <sub>—</sub> |
-| <sub>`DL560`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Watcher: a later run on the same head never hides a failed run</sub> | <sub>17 Dec ~16:15</sub> | <sub>—</sub> |
+| <sub>`DL560`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Watcher: a later run on the same head never hides a failed run</sub> | <sub>17 Dec</sub> | <sub>—</sub> |
+
+</details>
+
+### RELEASE-260 — e2e unmapped specs and cloud e2e-only
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~17:15**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Fix</sub> | <sub>16:00</sub> | <sub>16:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>16:45</sub> | <sub>17:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>17:00</sub> | <sub>17:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+
+| Task | Status | Work | Expected | PR / CI |
+|:--|:--|:--|:--|:--|
+| <sub>`DL558`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>e2e gate runs specs no e2e_map entry names; doctor and gate list them</sub> | <sub>17 Dec ~16:45</sub> | <sub>—</sub> |
 
 </details>
 
@@ -81,14 +113,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1084)
+## All tasks by feature (1085)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>5</sub> | <sub>0</sub> | <sub>539</sub> | <sub>560</sub> | <sub>99%</sub> |
+| <sub>delivery-speed</sub> | <sub>5</sub> | <sub>1</sub> | <sub>539</sub> | <sub>561</sub> | <sub>98%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
