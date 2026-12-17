@@ -4,7 +4,7 @@ title: Delivery guard rails
 apps: [luismc-delivery, luismc-project-setup]
 topics: [delivery, hooks, ci]
 status: live
-version: 0.76.1
+version: 0.76.2
 owner: agents
 type: reference
 code:
@@ -624,6 +624,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.76.2 | 2026-12-17 | RELEASE-260 | DL-86: an affected e2e run also runs every spec file e2e_map does not name; the gate and the doctor list them.<br>DL-88: the pre-push e2e check names --e2e-only --no-publish for a session that cannot publish; --e2e-only exits 0 when the specs passed and only the publish failed. | DL558, DL559 |
 | 0.76.1 | 2026-12-17 | RELEASE-259 | DL-03: a failed run on the head keeps the train red until that same run is re-run and passes; a newer run of the workflow (a PR edit or reopen, often with every job skipped) never hides it. | DL560 |
 | 0.76.0 | 2026-12-17 | RELEASE-257 | R5.365: the brief template gains Tests your change touches and says squash-merged history does not block READY.<br>R5.366: shipped go and ts workflows turn the setup cache off on pull requests; the workflow-needs check reports unused needs entries.<br>A commit or push that adds a file over large_files.max_kb (default 5 MB) or a build-output binary or archive is refused (R13.96b). | DL552, DL553, DL554 |
 | 0.75.0 | 2026-12-15 | RELEASE-255 | Tests follow the code: the test-cost rule tells agents to change or delete obsolete tests with no proof, the guidance opens with a lean-tests section, and test_budget.py --dup-check (DL520) is removed (R5.212, R5.364, D452). | DL550 |
@@ -643,7 +644,6 @@ Written by the release fold. Do not edit by hand.
 | 0.65.0 | 2026-12-09 | RELEASE-239 | Plugin-smoke, secret-scan and template-build skip their work when an earlier green run of the same workflow proved the same tree (R5.160, R5.161); the job stays green. | DL488 |
 | 0.64.0 | 2026-12-08 | RELEASE-236 | R5.108, R5.109: join carries only a branch's own commits past a squash-merged PR, and names the missing pnpm install in a fresh worktree (join_pnpm_install, default off).<br>R5.120: the test guardrails skip gitignored paths and still report real breaks. | DL480, DL481 |
 | 0.63.0 | 2026-12-08 | T-2026-12-08-09 | R5.107: delivery_wake.py runs progress-branch --push when the record changes (opt-in), with no model turn. The Watcher pane draws a check-in red when its news is a red CI, a failed pass, an agent with no push or a NOT READY verdict, and shows that news line in red. | DL476 |
-| 0.62.3 | 2026-12-08 | RELEASE-233 | Wording checks DL-31, DL-64 and DL-124 no longer block; one note line at the next prompt. Shorter SessionStart text (R5.106). | DL475 |
 
 Older rows are in [history.md](history.md).
 

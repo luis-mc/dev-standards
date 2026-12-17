@@ -4,6 +4,7 @@ The oldest rows of the Versions table of [spec.md](spec.md), newest first. The r
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.62.3 | 2026-12-08 | RELEASE-233 | Wording checks DL-31, DL-64 and DL-124 no longer block; one note line at the next prompt. Shorter SessionStart text (R5.106). | DL475 |
 | 0.62.2 | 2026-12-08 | RELEASE-232 | Watcher pane: no repeated news in the check line, word-wrapped row count, and a taken command name no longer stops the readers. | DL471 |
 | 0.62.1 | 2026-12-08 | RELEASE-230 | Watcher.auto_close: the watcher runs cleanup and records the cleanup and the smoke of a merged PR, so DL-14 and DL-18 need no session turn. Off by default. | DL467 |
 | 0.62.0 | 2026-12-08 | RELEASE-228 | R5.104: delivery_wake.py sweeps overdue tasks itself and has --status (one line); no hourly check-in turn.<br>R5.105: the pane reads cloud agent results with no model; CLOUD lines; clearer status line and short form; no wake for the session's own agent-done. | DL460, DL462 |
