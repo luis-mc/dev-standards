@@ -1182,8 +1182,8 @@ def plan_step(step: dict, ctx: Context) -> tuple[bool, str | None, str]:
             if selection == "affected":
                 cmd, why, e2e_specs = step["run"], "affected specs (dependency graph)", " ".join(specs)
         if not e2e_specs and smoke_gate(ctx):
-            # DS264, DL-12: no way to name the touched specs, so the local gate leaves the whole suite to CI
-            return False, None, "smoke gate: touched specs not derived, CI is the one full run"
+            # DS267 (D462): a UI change whose specs cannot be named runs the whole suite; only a gate with no UI change skips e2e
+            cmd, why = step.get("run_full") or step["run"], "smoke gate: specs not derived, whole e2e suite"
     if step.get("requires"):
         cmd, why = _apply_requires(step, ctx, cmd, why)
         if cmd is None:

@@ -1038,7 +1038,7 @@ def start_queues_merged_closed_and_ignores_the_rest():
     for frag in ('AR5 -> Live', 'AR9 -> On hold'):
         assert frag in res['systemMessage'], res
     args = open(os.path.join(os.path.dirname(work), 'ghstub', 'gh.log')).read().split('\n')
-    assert 'pr list --state all --json headRefName,state,mergedAt --limit 200' in args, args
+    assert 'pr list --state all --json number,headRefName,state,mergedAt --limit 200' in args, args
 
 
 @test
@@ -1593,8 +1593,8 @@ def stop_blocks_when_a_release_task_changed_since_the_publish():
 @test
 def stop_warns_once_on_open_rows_past_their_expected_time():
     # DP7 (D2): one message, no block; the same row is silent at the next stop; Live and not-yet-due rows are not named
-    rows = [{'id': 'AR33', 'status': 'Running', 'expected': '14 Oct ~10:15'},
-            {'id': 'AR34', 'status': 'Live', 'expected': '14 Oct ~10:15'},
+    rows = [{'id': 'AR33', 'status': 'Running', 'expected': '14 Oct ~10:27'},
+            {'id': 'AR34', 'status': 'Live', 'expected': '14 Oct ~10:27'},
             {'id': 'AR35', 'status': 'Waiting', 'expected': '14 Oct ~23:00'},
             {'id': 'AR36', 'status': 'To do', 'expected': '13 Oct'}]
     work = published_repo(rows)
@@ -1602,7 +1602,7 @@ def stop_warns_once_on_open_rows_past_their_expected_time():
     res = parse_stop(stop(work, env)[1])
     assert res.get('decision') is None, res
     r = res['systemMessage']
-    assert 'AR33' in r and 'AR36' in r and 'AR34' not in r and 'AR35' not in r and '"14 Oct ~10:15" has passed' in r, r
+    assert 'AR33' in r and 'AR36' in r and 'AR34' not in r and 'AR35' not in r and '"14 Oct ~10:27" has passed' in r, r
     assert parse_stop(stop(work, env, session='s2')[1]) == {}      # told once
     # a new Expected on the same row is told again when it passes
     work = published_repo([dict(rows[0], expected='14 Oct ~12:00'), rows[1], rows[2]])
@@ -1610,20 +1610,20 @@ def stop_warns_once_on_open_rows_past_their_expected_time():
 
 
 @test
-def stop_blocks_once_to_move_a_row_over_an_hour_past_due_and_leaves_needs_you_alone():
-    # DP7 (D2): 60 minutes past due, a Running row blocks once, naming overdue-sweep; a Needs you row is never named
+def stop_blocks_once_to_move_a_row_over_five_minutes_past_due_and_leaves_needs_you_alone():
+    # DP7 (D2), DL565: 6 minutes past due, a Running row blocks once, naming overdue-sweep; a Needs you row is never named
     rows = [{'id': 'AR37', 'status': 'Running', 'expected': '14 Oct ~09:00'},
             {'id': 'AR38', 'status': 'Needs you', 'expected': '14 Oct ~09:00'}]
     work = published_repo(rows)
-    env = at(work, '2026-10-14T10:05:00+01:00')
+    env = at(work, '2026-10-14T09:06:00+01:00')
     res = parse_stop(stop(work, env)[1])
     assert res.get('decision') == 'block', res
     assert 'AR37' in res['reason'] and 'AR38' not in res['reason'] and 'overdue-sweep' in res['reason'], res
     again = parse_stop(stop(work, env, session='s2')[1])
     assert again.get('decision') is None and 'AR37' not in json.dumps(again), again
-    # at exactly 60 minutes it is still only a warning
+    # at exactly 5 minutes it is still only a warning
     work = published_repo(rows[:1])
-    res = parse_stop(stop(work, at(work, '2026-10-14T10:00:00+01:00'))[1])
+    res = parse_stop(stop(work, at(work, '2026-10-14T09:05:00+01:00'))[1])
     assert res.get('decision') is None and 'AR37' in res['systemMessage'], res
 
 
@@ -1694,7 +1694,7 @@ def start_asks_gh_for_200_pull_requests_whatever_the_open_count():
     for statuses in (['Running'] * 3, ['To do'] * 30, ['Running', 'Built', 'Live']):
         work = make_repo(branch='main', statuses=statuses)
         start(work, gh_env(work, prs=[]))
-        line = 'pr list --state all --json headRefName,state,mergedAt --limit 200'
+        line = 'pr list --state all --json number,headRefName,state,mergedAt --limit 200'
         assert line in gh_log(work).split('\n'), (statuses[:1], len(statuses), gh_log(work))
 
 

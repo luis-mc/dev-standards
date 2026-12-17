@@ -223,9 +223,9 @@ class DL509Reads(unittest.TestCase):
             self.assertIsNone(forge.run_head(1))
 
     def test_prs_all(self):
-        raw = '[{"headRefName": "a", "state": "OPEN", "mergedAt": null}]'
+        raw = '[{"number": 7, "headRefName": "a", "state": "OPEN", "mergedAt": null}]'
         with mock.patch.object(forge, "run", return_value=self.done(raw)):
-            self.assertEqual(forge.prs_all(), [{"head_ref": "a", "state": "OPEN", "merged_at": None}])
+            self.assertEqual(forge.prs_all(), [{"number": 7, "head_ref": "a", "state": "OPEN", "merged_at": None}])
         with mock.patch.object(forge, "run", return_value=self.done("", 2)):
             with self.assertRaises(forge.ForgeError) as cm:
                 forge.prs_all()

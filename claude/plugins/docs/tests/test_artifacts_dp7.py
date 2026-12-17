@@ -59,10 +59,10 @@ def dp7_set_task_status_running_without_expected_takes_the_default():
 
 
 @case
-def dp7_overdue_sweep_moves_only_rows_over_an_hour_past_due():
+def dp7_overdue_sweep_moves_only_rows_over_ten_minutes_past_due():
     p = ENV.baseline()
     p.ok('set-task-status', 'AR1', 'Running', '--expected', '14 Oct ~08:00', '--rides', 'RELEASE-1', env=NOW)
-    p.ok('set-task-status', 'SI1', 'Running', '--expected', '14 Oct ~09:30', '--rides', 'RELEASE-1', env=NOW)
+    p.ok('set-task-status', 'SI1', 'Running', '--expected', '14 Oct ~09:55', '--rides', 'RELEASE-1', env=NOW)
     r = p.ok('overdue-sweep', env=NOW)
     assert p.task('AR1')['status'] == 'Needs you', p.task('AR1')
     assert p.task('SI1')['status'] == 'Running', p.task('SI1')

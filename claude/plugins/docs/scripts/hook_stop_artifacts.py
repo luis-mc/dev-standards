@@ -143,7 +143,8 @@ def merge_queue(root, queue, manifest=None):
     for e in list(queue) + list(read_queue(root)):
         if not isinstance(e, dict):
             continue
-        if status and e.get('event') in MERGE_EVENTS and e.get('suggested_status') in ('Live', 'Built'):
+        if (status and e.get('event') in MERGE_EVENTS and e.get('suggested_status') in ('Live', 'Built')
+                and not e.get('release_pending')):
             e = dict(e, suggested_status=status)
         k = (e.get('id'), e.get('suggested_status'), e.get('event'))
         if k not in seen:
@@ -390,14 +391,14 @@ def build_stale_reason(script, stale):
 
 def split_overdue_once(state_path, manifest, overdue):
     """DP7 (D2): (rows to block on, message). A row past its Expected is told once, in a message and no block.
-    A Running or Waiting row more than H.OVERDUE_MOVE_MINUTES past due blocks once, to run `overdue-sweep`.
+    A Running or Waiting row more than H.OVERDUE_WAKE_MINUTES past due blocks once (DL565).
     Each row is told once per Expected value; a row no longer overdue is forgotten. Fails open."""
     if H is None:
         return [], ''
     try:
         state = read_state(state_path)
         entry = state.get('overdue') if isinstance(state.get('overdue'), dict) else {}
-        warn_rows, move_rows = H.overdue_split([t for t, _w in overdue], manifest)
+        warn_rows, move_rows = H.overdue_split([t for t, _w in overdue], manifest, move_after=H.OVERDUE_WAKE_MINUTES)
         live = {H.overdue_key(t) for t, _w in warn_rows + move_rows}
         warned = {k for k in entry.get('warned') or [] if k in live}
         moved = {k for k in entry.get('moved') or [] if k in live}
@@ -412,8 +413,8 @@ def split_overdue_once(state_path, manifest, overdue):
             write_state(state_path, state)
         text = ''
         if new_warn:
-            text = 'luismc-docs: past Expected, told once: %s. Set the real status or a new Expected; a Running or '                    'Waiting row moves to Needs you %d minutes after it is due.' % (
-                       '; '.join(H.overdue_text(t) for t, _w in new_warn), H.OVERDUE_MOVE_MINUTES)
+            text = 'luismc-docs: past Expected, told once: %s. Set the real status or a new Expected; a Running or '                    'Waiting row is told to the session %d minutes after it is due.' % (
+                       '; '.join(H.overdue_text(t) for t, _w in new_warn), H.OVERDUE_WAKE_MINUTES)
         return new_move, text
     except Exception as exc:
         warn('overdue check skipped (%s: %s)' % (type(exc).__name__, exc))
@@ -424,9 +425,9 @@ def build_overdue_reason(script, overdue):
     py = 'python "%s"' % script
     rows = '; '.join(H.overdue_text(t) for t, _w in overdue)
     return ('Open rows are more than %d minutes past their Expected time: %s. Move them to Needs you with one command '
-            '(%s overdue-sweep), or set the real status or a new Expected (%s set-task-status <ID> <status> '
-            '--expected "DD Mon ~HH:MM"), then publish Full Progress if pending lists it.'
-            % (H.OVERDUE_MOVE_MINUTES, rows, py, py))
+            '(%s overdue-sweep, which moves rows %d minutes past due), or set the real status or a new Expected (%s '
+            'set-task-status <ID> <status> --expected "DD Mon ~HH:MM" --basis ...), then publish Full Progress if pending lists it.'
+            % (H.OVERDUE_WAKE_MINUTES, rows, py, H.OVERDUE_MOVE_MINUTES, py))
 
 
 def build_background_reason(script):

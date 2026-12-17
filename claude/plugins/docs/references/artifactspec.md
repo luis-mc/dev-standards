@@ -1697,7 +1697,7 @@ they do nothing (R4.17).
 | `worktree` | Deprecated alias of `path` (R4.24). |
 | `path` | Prints the record folder, `<root>/<record_dir>` (R4.37). |
 | `pr-links [--provider P] [--repo R] [--host H] [--template T]` | Sets where pull requests live, so Full Progress links them. With no options it reads `git config --get remote.origin.url` (R5.66). |
-| `overdue-sweep` | Moves Running and Waiting rows more than 60 minutes past their Expected to Needs you (R8.19). |
+| `overdue-sweep` | Moves Running and Waiting rows more than 10 minutes past their Expected to Needs you (R8.19). |
 | `mark-deferred KEY --until ISO [--local DIR] [--no-open]` | Records that claude.ai refused the publish for its daily limit; `pending` stops asking until then (R9.7). |
 | `decisions-migrate --feature KEY [--fill-from-title] [--dry-run]` | Fills empty option summaries of a feature's decisions (R5.14). |
 | `migrate` | Copies the old record worktree's `docs/artifacts/` into the working tree when it is newer, and prints the one-line note only when it copies; otherwise prints nothing. Idempotent; exit 0 (R4.24). |
@@ -1801,10 +1801,21 @@ delivery watcher, merges are caught up at session start (R8.5).
 ### 8.3 Session-start hook (SessionStart)
 
 - **R8.5** — The hook writes no git state (R4.13). It lists pull requests with
-  `gh pr list --state all --json headRefName,state,mergedAt --limit 200`, and
+  `gh pr list --state all --json number,headRefName,state,mergedAt --limit 200`, and
   queues `merged_status` for every task in Running, Waiting or To do whose
   branch `<ID>-*` was merged, and `On hold` for one whose only pull request
   was closed unmerged.
+- **R8.5a** — A merge event carries the pull request numbers it is about
+  (`prs`). When a task's queued events are removed without the task taking the
+  suggested status (`queue clear`, or `set-task-status` to another status), the
+  queue file remembers each (task ID, pull request number) pair in a `dismissed`
+  list next to `events`. The catch-up queues no merge event for a task whose
+  merged pull requests are all dismissed. A new merged pull request queues as
+  before.
+- **R8.5b** — A merge suggests `Built`, not `Live`, for a release task (it has a
+  release number) and for a task that rides a release that is not `Live`. The
+  event text says the release is not out yet. Where the manifest's
+  `merged_status` is `Built`, nothing changes.
 - **R8.6** — When `gh` is missing or not signed in, the hook queues nothing and
   prints one `systemMessage` saying the catch-up was skipped. The catch-up is
   informational, so it fails open.
@@ -1935,13 +1946,15 @@ delivery watcher, merges are caught up at session start (R8.5).
   warning and not a finding, so a writing command is never refused for it.
   For a past-due row the hook first warns: it prints a `systemMessage`
   naming each row and the fix, and does not block. It tells again only when the
-  row gets a new Expected. A Running or Waiting row more than 60 minutes past
-  due blocks the stop once, naming `overdue-sweep` (which moves it to Needs you)
-  and the `set-task-status ... --expected` command. A Needs you row is not
+  row gets a new Expected. A Running or Waiting row more than 5 minutes past
+  due blocks the stop once, naming `overdue-sweep` (which moves a row 10 minutes
+  past due to Needs you) and the `set-task-status ... --expected` command. The
+  delivery watcher wakes the session once per Expected value at 5 minutes past
+  due, and runs `overdue-sweep` itself at 10 minutes (DL565). A Needs you row is not
   named. The R8.4 ceiling applies. Verified by
   `test_check_flags_open_rows_past_their_expected_time`,
   `stop_warns_once_on_open_rows_past_their_expected_time` and
-  `stop_blocks_once_to_move_a_row_over_an_hour_past_due_and_leaves_needs_you_alone`.
+  `stop_blocks_once_to_move_a_row_over_five_minutes_past_due_and_leaves_needs_you_alone`.
 
 ### 8.7 Turn-start hook (UserPromptSubmit) and plan rows
 

@@ -167,9 +167,10 @@ timed out. A script never exits 0 when it could not decide.
   `*packages.lock.json`).
 - `local_gate` (optional, default `full`; DS264, DL-12): `smoke` makes the local gate run
   only the suites of the touched areas. A `ui-changed` step (the e2e suite) runs only when
-  its specs can be named (`e2e_map` or the dependency graph); otherwise it is skipped with
-  the reason `smoke gate: touched specs not derived, CI is the one full run`, and
-  `branch_gate.py` prints one line saying CI is the one full run. `--full` still runs
+  its specs can be named (`e2e_map` or the dependency graph); when a UI path changed and they
+  cannot be named, it runs the step's full command (`run_full`, else `run`) with the reason
+  `smoke gate: specs not derived, whole e2e suite` (D462). Only a gate with no UI change skips
+  e2e. `branch_gate.py` prints one line saying CI is the one full run for the other suites. `--full` still runs
   everything. `full` changes nothing.
 - `lockfile_scope` (optional, default `widen`): how a lockfile change is scoped.
   `widen`: the lockfile is whatever `widen_on` says (an entry there widens the gate
@@ -494,6 +495,8 @@ classified like any other branch. Every mode that touches local branches
 pull-request state.
 
 **Closing a release's PRs and sweeping stale branches (DL448, D404-D406).** `cleanup.py --pr N` closes every open pull request whose base is the merged head branch and deletes its branch, never with a comment (GitHub Actions adapter: `gh pr close <n> --delete-branch`); a head on the keep list is closed without deleting the branch; a host error keeps the pull request. `cleanup.py --sweep` (also run by `--pr N`, never with `--local`) deletes remote branches whose task is Live in `docs/project/registry.json` (and has no open pull request), and for a Dropped task closes its open pull requests first; without the record it does nothing. Keep list: the default branch, `ci-pass-records`, the names or `*` globs in `.delivery/config.json` `cleanup.keep_branches`, and any branch linked from `docs/project/` or `.claude/artifacts-publish/`. On-main check: pull requests into a swept branch are closed only when the branch's changes are on the default branch; otherwise the row is `kept: N file(s) not on <default>`. New rows: `pr #N closed`, `would close pr #N`.
+
+**Stalled agents (DL564).** `agent-check` clears a stall when its check finds the agent alive: a newer `--last-event-at` or a `--note` (not with `--stalled`). The row goes back to `running`, `stalled` is false and the event is `agent.stall_cleared`. The Stop hook does not block on a stall older than that check.
 
 **Stale reports (DL450).** `agent-check` closes an open agent row whose task is Live or Dropped in the record (`done_by` `task-live` or `task-dropped`, event `agent.closed_by_record`). The doctor check `stale-prs-branches` counts open pull requests and remote branches of Live or Dropped tasks (the keep list above is skipped) and warns with the fix `cleanup.py --sweep`; the SessionStart summary adds one line when the count is above 0 (cached in .delivery/stale-cache.json for 60 minutes).
 
@@ -891,7 +894,7 @@ workspace. A present `e2e_map` wins and is applied exactly as above.
 
 - A changed e2e spec file (gate.json `e2e_spec_paths`, default `["e2e/*.spec.*", "*/e2e/*.spec.*"]`, `widen_on` match rules) counts as a UI change and is always among the specs the e2e step runs. A change of only spec files runs just those; a widened gate or a `full_on` hit still runs the whole suite.
 - `gate-result.json` adds `ui_changed`, `e2e_only` and `e2e`: `required` (the e2e step is planned to run), `step`, `outcome` (`pass`, `fail`, `skip`, `none`), `selection` (`affected`, `full`, `none`), `specs`, `changed_specs`.
-- `branch_gate.py --e2e-only` runs setup and the e2e step alone, writes a partial result and publishes it at `refs/gate-results/<branch>`; with no UI change or spec change it says so and exits 0. `gate_verify.py` still refuses a partial result as a whole; `gate_verify.e2e_gate_check()` judges only the e2e record for the branch head, and `agent_ci.py` calls it (`agent_ci.require_e2e`, default true) before it starts a CI run.
+- `branch_gate.py --e2e-only` runs setup and the e2e step alone, writes a partial result and publishes it at `refs/gate-results/<branch>`; with no UI change or spec change it says so and exits 0. `gate_verify.py` still refuses a partial result as a whole; `gate_verify.e2e_gate_check()` judges only the e2e record for the branch head, and `agent_ci.py` calls it (`agent_ci.require_e2e`, default true) before it starts a CI run. When no result is published, it reads the local `.delivery/gate-result.json` if that file is for the branch head. `join.py` calls it too (D462): a branch that changes a UI path or an e2e spec and whose e2e did not pass for its head is skipped and listed (`skipped <branch>: e2e not passed ...`), naming `E2E_COMMAND` (`--no-publish` in a cloud session); the other branches still join.
 - `gate_verify.py` refuses a result when the branch changed `ui_paths` or an e2e spec and the record is absent, or `required` with an outcome other than `pass`.
 - `e2e_push_check.py --commit SHA --base-ref REF` (the pre-push hook passes the same range as `fast_guards.py`): for the e2e spec files the push adds or changes it needs `.delivery/gate-result.json` with `head` equal to SHA and a passing `e2e` record that ran each spec (or `selection` `full`). Else exit 1, naming the specs and `branch_gate.py --e2e-only`.
 - Workers: a step that needs a cap sets it through its `env` (for example `E2E_WORKERS=2` read by `playwright.config`); on a PC at most 2.

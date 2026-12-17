@@ -68,7 +68,7 @@ def list_pull_requests(root, adapter=None):
         return None, 'gh printed output that is not JSON'
     except (OSError, subprocess.SubprocessError):
         return None, 'gh is not installed or did not answer'
-    return [{'headRefName': p.get('head_ref'), 'state': p.get('state'), 'mergedAt': p.get('merged_at')}
+    return [{'number': p.get('number'), 'headRefName': p.get('head_ref'), 'state': p.get('state'), 'mergedAt': p.get('merged_at')}
             for p in prs], None
 
 
@@ -90,6 +90,33 @@ def outcomes_by_task(prs):
     return result
 
 
+def merged_prs_by_task(prs):
+    """DL568: {task id: sorted numbers of its merged pull requests}."""
+    result = {}
+    for pr in prs:
+        m = TASK_ID_RE.match(str(pr.get('headRefName') or ''))
+        if m and (str(pr.get('state') or '').upper() == 'MERGED' or pr.get('mergedAt')) \
+                and isinstance(pr.get('number'), int):
+            result.setdefault(m.group(1), set()).add(pr['number'])
+    return {k: sorted(v) for k, v in result.items()}
+
+
+def release_not_out(task, by_id):
+    """DL568: True for a release task (it has a release number) or a task riding one, when that release is
+    not Live."""
+    def is_release(t):     # as project_artifacts.is_release (R5.40, R5.45)
+        n = t.get('release') if isinstance(t, dict) else None
+        return isinstance(t, dict) and (n is True or (isinstance(n, int) and not isinstance(n, bool) and n > 0))
+    if is_release(task):
+        target = task
+    else:
+        rides = task.get('rides')
+        target = by_id.get(rides) if isinstance(rides, str) else None
+        if not is_release(target):
+            return False
+    return target.get('status') != 'Live'
+
+
 def rule_context(root, manifest):
     """The rule file's text, then what this session must do about the record, for additionalContext;
     '' when the plugin has no rule (R8.9, R8.12 to R8.15)."""
@@ -98,7 +125,7 @@ def rule_context(root, manifest):
 
 def catch_up(root, manifest):
     """The pull request catch-up (R8.5 to R8.7); returns the systemMessage lines."""
-    from artifact_queue import append_event, read_queue
+    from artifact_queue import append_event, read_dismissed, read_queue
     branch = manifest.get('default_branch') if isinstance(manifest.get('default_branch'), str) else 'main'
     merged_status = merged_status_of(manifest)
     messages = []
@@ -117,12 +144,22 @@ def catch_up(root, manifest):
                             'Statuses change only through commands this session runs.' % skipped)
         else:
             outcomes = outcomes_by_task(prs)
+            merged_prs = merged_prs_by_task(prs)
+            dismissed = set(tuple(p) for p in read_dismissed(root))
+            by_id = {t.get('id'): t for t in tasks if isinstance(t, dict)}
             for task in open_tasks:
                 kinds = outcomes.get(task.get('id'), set())
                 if 'merged' in kinds and 'open' in kinds:
                     continue      # F24: a newer pull request is still open, so the task is not finished
                 if 'merged' in kinds:
-                    append_event(root, task['id'], merged_status, 'pull request merged')
+                    numbers = merged_prs.get(task['id'], [])
+                    if numbers and all((task['id'], n) in dismissed for n in numbers):
+                        continue      # DL568: the session already cleared these merges
+                    if merged_status == 'Live' and release_not_out(task, by_id):
+                        append_event(root, task['id'], 'Built', 'pull request merged (the release is not out yet)',
+                                     prs=numbers, release_pending=True)
+                    else:
+                        append_event(root, task['id'], merged_status, 'pull request merged', prs=numbers)
                 elif kinds == {'closed'}:
                     append_event(root, task['id'], 'On hold', 'pull request closed unmerged')
 

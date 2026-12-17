@@ -852,6 +852,17 @@ def main(argv: list[str] | None = None) -> int:
             skips[branch] = "not ready, no trusted passing gate result: " + stop_reason
             break
 
+        if gated:  # D462: a branch whose required e2e did not pass for its head is skipped; the others still join
+            e2e_why = gate_verify.e2e_gate_check(branch, integ_ref, remote, root=root)
+            if e2e_why:
+                dc.eprint("join: %s is skipped, its e2e specs are required and did not pass for its head:" % branch)
+                for reason in e2e_why:
+                    dc.eprint("  - " + reason)
+                dc.eprint("  run on %s: %s (add --no-publish in a cloud session)" % (branch, dc.E2E_COMMAND))
+                skips[branch] = "e2e not passed for its head; run on %s: %s (--no-publish in a cloud session)" % (
+                    branch, dc.E2E_COMMAND)
+                continue
+
         older = stacked_on_older(root, remote, branch, args.branches, join_start)  # DL272: only a hint; the merge decides
         older_name = older[0] if older is not None else None
 
