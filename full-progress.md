@@ -1,9 +1,9 @@
 # Full Progress
-**dev-standards** · last update 17 Dec 2026, 19:05 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.1
+**dev-standards** · last update 17 Dec 2026, 19:11 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.1
 
-| Needs you | Running | Live in 24 h |
-|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**7**</sub> | <sub>**15**</sub> |
+| Needs you | Running | Built | Live in 24 h |
+|:-:|:-:|:-:|:-:|
+| <sub>**0**</sub> | <sub>**2**</sub> | <sub>**5**</sub> | <sub>**15**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -18,11 +18,11 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-261
-  R261 agents :active, r261p0, 2026-12-17T18:34, 2026-12-17T20:15
-  R261 join :r261p1, 2026-12-17T20:15, 2026-12-17T20:30
-  R261 ci :r261p2, 2026-12-17T20:30, 2026-12-17T20:45
-  R261 merge :r261p3, 2026-12-17T20:45, 2026-12-17T21:00
-  R261 Live :milestone, r261m, 2026-12-17T21:00, 0m
+  R261 agents :active, r261p0, 2026-12-17T18:39, 2026-12-17T19:12
+  R261 join :r261p1, 2026-12-17T19:12, 2026-12-17T19:20
+  R261 ci :r261p2, 2026-12-17T19:20, 2026-12-17T19:40
+  R261 merge :r261p3, 2026-12-17T19:40, 2026-12-17T19:50
+  R261 Live :milestone, r261m, 2026-12-17T19:50, 0m
 ```
 
 ### RELEASE-261 — overdue loop, stalled flag, progress sync, e2e enforcement
@@ -32,22 +32,29 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~21:00**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~19:50**</sub> | <sub>[PR #395](https://github.com/luis-mc/dev-standards/pull/395)</sub> | <sub>agents done; PR #395 CI ~15-20 min heavy areas, then watcher merge and fold</sub> |
+
+**RELEASE-261 CI as of 19:11 UTC** · CI 2 workflows: 1 running, 1 passed
+
+| CI workflow | State | Started | Time | Run |
+|:--|:--|:-:|--:|:-:|
+| <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>19:10 UTC</sub> | <sub>in 27s</sub> | <sub>[secret-scan run 50134859142 · pull request on RELEASE-261-integration](https://github.com/luis-mc/dev-standards/actions/runs/50134859142 "secret-scan run 50134859142 · pull request on RELEASE-261-integration")</sub> |
+| <sub>spec-lint</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>19:10 UTC</sub> | <sub>elapsed 30s</sub> | <sub>[spec-lint run 50134859144 · pull request on RELEASE-261-integration](https://github.com/luis-mc/dev-standards/actions/runs/50134859144 "spec-lint run 50134859144 · pull request on RELEASE-261-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>18:34</sub> | <sub>20:15</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>20:15</sub> | <sub>20:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>20:30</sub> | <sub>20:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>20:45</sub> | <sub>21:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>18:39</sub> | <sub>19:12</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>19:12</sub> | <sub>19:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>19:20</sub> | <sub>19:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>19:40</sub> | <sub>19:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`DL564`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>agent-check clears a stalled agent found alive</sub> | <sub>17 Dec ~19:00</sub> | <sub>CI 1 workflows: 1 passed</sub> |
-| <sub>`DL565`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Overdue: wake at Expected+5, re-arm loop, sweep finds docs plugin</sub> | <sub>17 Dec ~19:10</sub> | <sub>CI 1 workflows: 1 passed</sub> |
-| <sub>`DL566`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Progress branch redraws within ~30 s of a record change</sub> | <sub>17 Dec ~19:05</sub> | <sub>CI 1 workflows: 1 passed</sub> |
-| <sub>`DL567`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>e2e enforced: smoke gate runs full e2e; join refuses required-not-run</sub> | <sub>17 Dec ~19:15</sub> | <sub>CI 1 workflows: 1 passed</sub> |
-| <sub>`DL568`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Merge catch-up: no repeat after clear, no Live before release</sub> | <sub>17 Dec ~19:20</sub> | <sub>CI 1 workflows: 1 failed</sub> |
+| <sub>`DL564`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>agent-check clears a stalled agent found alive</sub> | <sub>17 Dec</sub> | <sub>CI 1 workflows: 1 passed</sub> |
+| <sub>`DL565`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Overdue: wake at Expected+5, re-arm loop, sweep finds docs plugin</sub> | <sub>17 Dec</sub> | <sub>CI 1 workflows: 1 passed</sub> |
+| <sub>`DL566`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Progress branch redraws within ~30 s of a record change</sub> | <sub>17 Dec</sub> | <sub>CI 1 workflows: 1 passed</sub> |
+| <sub>`DL567`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>e2e enforced: smoke gate runs full e2e; join refuses required-not-run</sub> | <sub>17 Dec</sub> | <sub>CI 1 workflows: 1 passed</sub> |
+| <sub>`DL568`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Merge catch-up: no repeat after clear, no Live before release</sub> | <sub>17 Dec</sub> | <sub>CI 1 workflows: 1 failed</sub> |
 
 </details>
 
@@ -96,7 +103,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>7</sub> | <sub>0</sub> | <sub>545</sub> | <sub>568</sub> | <sub>98%</sub> |
+| <sub>delivery-speed</sub> | <sub>2</sub> | <sub>5</sub> | <sub>545</sub> | <sub>568</sub> | <sub>98%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
