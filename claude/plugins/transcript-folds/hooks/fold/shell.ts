@@ -2,7 +2,7 @@
 // Pure: no engine import, no Node API.
 
 import type { Change } from './change.ts'
-import { isOverThreshold } from './change.ts'
+import { isOverThreshold, shellDiffGivenUp } from './change.ts'
 import { countLines } from './lines.ts'
 import { cutPieces, filesLine, piecesWidth } from './summary.ts'
 import type { Piece } from './summary.ts'
@@ -107,10 +107,9 @@ export function planCommand(
   if (call.isInterrupted) return 'engine'
   // No result yet (queued, waiting for permission): the engine's row stays.
   if (!call.isErrored && (call.output === undefined || call.output === null)) return 'engine'
-  // Edit data the engine could not read or skipped: show its output.
-  if (isRec(call.output) && isRec(call.output.bashEditDiff)) {
-    if (call.output.bashEditDiff.unavailable === true || call.output.bashEditDiff.skipped === true) return 'engine'
-  }
+  // Edit data the engine skipped, or could not read at all: show its output.
+  // Unavailable with files listed is partial and folds (TF9).
+  if (isRec(call.output) && shellDiffGivenUp(call.output.bashEditDiff)) return 'engine'
   if (isRec(call.output)) {
     if (call.output.interrupted === true) return 'engine'
     if (typeof call.output.backgroundTaskId === 'string' && call.output.backgroundTaskId !== '') return 'engine'

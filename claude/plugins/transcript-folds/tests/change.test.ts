@@ -96,6 +96,22 @@ test('Bash without edit data, or with it unavailable: no change', () => {
   assert.equal(changeOf('Bash', { bashEditDiff: { files: [{ filePath: '/a', hunks: [] }], moreFiles: 0, skipped: true } }), null)
 })
 
+test('TF9: unavailable edit data that still lists files is counted', () => {
+  const diff = {
+    files: [
+      { filePath: '/p/a.html', hunks: [{ oldStart: 1, oldLines: 2, newStart: 1, newLines: 3, lines: [' x', '-y', '+y2', '+z'] }] },
+    ],
+    moreFiles: 2,
+    unavailable: true,
+    shared: true,
+    screened: true,
+  }
+  const c = changeOf('Bash', { stdout: '', stderr: '', bashEditDiff: diff })
+  assert.ok(c !== null)
+  assert.deepEqual([c.files, c.added, c.removed], [3, 2, 1])
+  assert.equal(changeOf('Bash', { bashEditDiff: { ...diff, files: [{ filePath: '/p/a', hunks: [] }] } }), null)
+})
+
 test('PowerShell and other tools carry no change', () => {
   assert.equal(changeOf('PowerShell', { stdout: 'x', stderr: '' }), null)
   assert.equal(changeOf('Read', { filePath: '/a' }), null)
