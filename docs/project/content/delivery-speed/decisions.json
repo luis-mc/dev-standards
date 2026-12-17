@@ -10347,6 +10347,10 @@
           "summary": "doctor and gate list specs e2e_map does not name"
         },
         {
+          "label": "Run unmapped specs and doctor flags",
+          "summary": "both of the first two (multi-select)"
+        },
+        {
           "label": "Refuse READY on map gap",
           "summary": "READY fails while any spec is unmapped"
         }
@@ -10354,7 +10358,7 @@
       "asked": "2026-12-17",
       "status": "decided",
       "task": "DL558",
-      "chosen": "Run unmapped specs; Doctor flags unmapped specs",
+      "chosen": "Run unmapped specs and doctor flags",
       "decided": "2026-12-17",
       "owner_words": "Run unmapped specs (Recommended), Doctor flags unmapped specs (Recommended)"
     },

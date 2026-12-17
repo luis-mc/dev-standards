@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-17T14:52+00:00",
+  "updated": "2026-12-17T15:20+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -12539,11 +12539,11 @@
       "id": "DL556",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Needs you",
       "item": "Answer crsp e2e branch-gate questions (LOOK439 stale specs)",
       "detail": "Why the branch gate did not run specs covering changed screens; tests-follow-the-code enforcement; cloud e2e-push command",
       "expected": "17 Dec ~13:50",
-      "changed": "2026-12-17T13:31+00:00",
+      "changed": "2026-12-17T15:07+00:00",
       "expected_basis": "default ETA, study: 20 min",
       "no_release": "answer to a peer; any fix becomes its own task",
       "started": "2026-12-17T13:31+00:00"
@@ -12552,11 +12552,11 @@
       "id": "DL557",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "RELEASE-259: e2e unmapped specs and cloud e2e-only",
-      "detail": "Release for DL558, DL559",
-      "expected": "17 Dec ~16:30",
-      "changed": "2026-12-17T14:51+00:00",
+      "detail": "Release for DL560 (urgent watcher fix)",
+      "expected": "17 Dec",
+      "changed": "2026-12-17T15:20+00:00",
       "release": 259,
       "phases": [
         {
@@ -12575,7 +12575,73 @@
           "end": "2026-12-17T16:30+00:00"
         }
       ],
-      "started": "2026-12-17T14:53+00:00"
+      "started": "2026-12-17T14:53+00:00",
+      "pr": 393,
+      "ci_runs": {
+        "fetched_at": "2026-12-17T15:19+00:00",
+        "runs": [
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/50084964372",
+            "created": "2026-12-17T15:11:08Z",
+            "updated": "2026-12-17T15:11:40Z",
+            "branch": "DL557-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/50084964434",
+            "created": "2026-12-17T15:11:08Z",
+            "updated": "2026-12-17T15:15:36Z",
+            "branch": "DL557-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/50086708271",
+            "created": "2026-12-17T15:19:12Z",
+            "updated": "2026-12-17T15:19:25Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
+          },
+          {
+            "name": "spec-lint",
+            "state": "failed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/50086708349",
+            "created": "2026-12-17T15:19:12Z",
+            "updated": "2026-12-17T15:19:29Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
+          },
+          {
+            "name": "Plugin smoke",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/50086707903",
+            "created": "2026-12-17T15:19:12Z",
+            "updated": "2026-12-17T15:19:39Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
+          },
+          {
+            "name": "Train cleanup",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/50086710551",
+            "created": "2026-12-17T15:19:13Z",
+            "updated": "2026-12-17T15:19:29Z",
+            "branch": "DL557-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          }
+        ]
+      }
     },
     {
       "id": "DL558",
@@ -12584,10 +12650,10 @@
       "status": "Running",
       "item": "e2e gate runs specs no e2e_map entry names; doctor and gate list them",
       "detail": "D458: an affected e2e selection also runs every spec file under e2e_spec_paths that e2e_map does not name; delivery_doctor and the gate print them",
-      "expected": "17 Dec ~15:40",
-      "changed": "2026-12-17T14:52+00:00",
+      "expected": "17 Dec ~16:45",
+      "changed": "2026-12-17T15:11+00:00",
       "expected_basis": "code+tests ~45 min",
-      "rides": "DL557",
+      "rides": "DL561",
       "started": "2026-12-17T14:53+00:00"
     },
     {
@@ -12597,11 +12663,52 @@
       "status": "Running",
       "item": "Cloud e2e-only: --no-publish in e2e-push message; publish failure exits 0",
       "detail": "D459",
-      "expected": "17 Dec ~16:00",
-      "changed": "2026-12-17T14:52+00:00",
+      "expected": "17 Dec ~16:45",
+      "changed": "2026-12-17T15:11+00:00",
       "expected_basis": "after DL558, ~20 min",
-      "rides": "DL557",
+      "rides": "DL561",
       "started": "2026-12-17T14:53+00:00"
+    },
+    {
+      "id": "DL560",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Live",
+      "item": "Watcher: a later run on the same head never hides a failed run",
+      "detail": "crsp PR 1079 merged red: ci_state_from_runs kept only the newest run per workflow; a PR-edit run with jobs skipped hid failures",
+      "expected": "17 Dec",
+      "changed": "2026-12-17T15:20+00:00",
+      "rides": "DL557",
+      "started": "2026-12-17T15:35+00:00"
+    },
+    {
+      "id": "DL561",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Running",
+      "item": "RELEASE-260: e2e unmapped specs and cloud e2e-only",
+      "detail": "Release for DL558, DL559",
+      "expected": "17 Dec ~17:15",
+      "changed": "2026-12-17T15:11+00:00",
+      "release": 260,
+      "phases": [
+        {
+          "name": "fix",
+          "start": "2026-12-17T16:00+00:00",
+          "end": "2026-12-17T16:45+00:00"
+        },
+        {
+          "name": "ci",
+          "start": "2026-12-17T16:45+00:00",
+          "end": "2026-12-17T17:00+00:00"
+        },
+        {
+          "name": "merge",
+          "start": "2026-12-17T17:00+00:00",
+          "end": "2026-12-17T17:15+00:00"
+        }
+      ],
+      "started": "2026-12-17T16:00+00:00"
     },
     {
       "id": "DP1",
