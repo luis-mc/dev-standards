@@ -439,6 +439,11 @@ def main(argv: list[str] | None = None) -> int:
     rec = result["e2e"]
     if rec["required"]:
         print("e2e     : %s (%s: %s)" % (rec["outcome"], rec["selection"], ", ".join(rec["specs"]) or "whole suite"))
+    unmapped = dc.unmapped_e2e_specs(root, ctx.cfg)
+    if unmapped:
+        # DL558 (D458): an affected run includes these; naming them in e2e_map keeps the run small
+        print("e2e     : %d spec(s) no e2e_map entry names (they run with every affected run; add them "
+              "to e2e_map): %s" % (len(unmapped), ", ".join(unmapped)))
     if args.e2e_only and not rec["required"]:
         print("e2e     : nothing to run, this branch changes no UI path or e2e spec")
         return dc.EXIT_OK
@@ -451,10 +456,16 @@ def main(argv: list[str] | None = None) -> int:
             publish_result(root, remote, branch, result_file)
             print("publish : %s%s on %s" % (dc.RESULT_REF_PREFIX, branch, remote))
         except dc.DeliveryError as exc:
-            dc.eprint("error: could not publish the result: %s" % exc)
-            dc.eprint("        pass --no-publish to run without a remote")
-            if ok:
-                exit_code = dc.EXIT_USAGE
+            if args.e2e_only and ok:
+                # DL559 (D459): the specs passed and the local result is written; the pre-push e2e check
+                # reads that file, so a session that cannot publish (a cloud proxy) is not failed for it
+                print("note    : the result was not published (%s); the local %s satisfies the pre-push e2e "
+                      "check. Next time pass --no-publish here." % (exc, dc.GATE_RESULT_PATH))
+            else:
+                dc.eprint("error: could not publish the result: %s" % exc)
+                dc.eprint("        pass --no-publish to run without a remote")
+                if ok:
+                    exit_code = dc.EXIT_USAGE
     if not any(e["outcome"] != "skip" for e in entries):
         dc.eprint("error: no step ran, so the gate cannot decide (exit 1)")
     return exit_code

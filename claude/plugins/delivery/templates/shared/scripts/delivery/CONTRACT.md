@@ -862,7 +862,10 @@ When the e2e step runs at the gate (scope `ui-changed`) and `e2e_map` exists:
 every changed file under a `ui_paths` prefix must match some spec's `paths`
 (same prefix/glob rules as `widen_on`), and no changed file may match
 `full_on`; then the step's command gets `{e2e_specs}` = the matched specs,
-space-separated, sorted. Otherwise (no map, an unmapped UI file, a `full_on`
+plus every tracked spec file (`e2e_spec_paths`) that no map entry names (DL558:
+the gate cannot know which screens it visits), space-separated, sorted. The
+gate prints those unnamed specs, and `delivery_doctor.py` warns of them
+(`gate.e2e_map`). Otherwise (no map, an unmapped UI file, a `full_on`
 hit, a widened gate) `{e2e_specs}` is empty and the step runs `run_full` (the
 whole suite). The result entry for e2e adds `"selection": "affected"|"full"` and
 `"specs": [...]`. The ready PR's CI is untouched: it always runs every spec.
