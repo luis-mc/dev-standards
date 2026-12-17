@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · last update 17 Dec 2026, 19:39 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.1
+**dev-standards** · last update 17 Dec 2026, 19:46 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.1
 
 | Needs you | Running | Built | Live in 24 h |
 |:-:|:-:|:-:|:-:|
@@ -20,8 +20,8 @@ gantt
   section RELEASE-261
   R261 agents :done, r261p0, 2026-12-17T18:39, 2026-12-17T19:12
   R261 join :done, r261p1, 2026-12-17T19:12, 2026-12-17T19:20
-  R261 ci :active, r261p2, 2026-12-17T19:20, 2026-12-17T19:40
-  R261 merge :r261p3, 2026-12-17T19:40, 2026-12-17T19:50
+  R261 ci :done, r261p2, 2026-12-17T19:20, 2026-12-17T19:40
+  R261 merge :active, r261p3, 2026-12-17T19:40, 2026-12-17T19:50
   R261 Live :milestone, r261m, 2026-12-17T19:50, 0m
 ```
 
@@ -34,19 +34,21 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~19:50**</sub> | <sub>[PR #395](https://github.com/luis-mc/dev-standards/pull/395)</sub> | <sub>agents done; PR #395 CI ~15-20 min heavy areas, then watcher merge and fold</sub> |
 
-**RELEASE-261 CI as of 19:39 UTC** · CI 2 workflows: 1 running, 1 passed
+**RELEASE-261 CI as of 19:46 UTC** · CI 4 workflows: 1 failed, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>19:35 UTC</sub> | <sub>in 19s</sub> | <sub>[secret-scan run 50139853519 · pull request on RELEASE-261-integration](https://github.com/luis-mc/dev-standards/actions/runs/50139853519 "secret-scan run 50139853519 · pull request on RELEASE-261-integration")</sub> |
-| <sub>spec-lint</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>19:35 UTC</sub> | <sub>elapsed 3m 42s</sub> | <sub>[spec-lint run 50139854356 · pull request on RELEASE-261-integration](https://github.com/luis-mc/dev-standards/actions/runs/50139854356 "spec-lint run 50139854356 · pull request on RELEASE-261-integration")</sub> |
+| <sub>Plugin smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>19:45 UTC</sub> | <sub>in 33s</sub> | <sub>[Plugin smoke run 50141792334 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/50141792334 "Plugin smoke run 50141792334 · push on main")</sub> |
+| <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>19:45 UTC</sub> | <sub>in 16s</sub> | <sub>[secret-scan run 50141792088 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/50141792088 "secret-scan run 50141792088 · push on main")</sub> |
+| <sub>spec-lint</sub> | <sub>![Needs you](https://img.shields.io/badge/failed-cf222e?style=flat-square)</sub> | <sub>19:45 UTC</sub> | <sub>in 20s</sub> | <sub>[spec-lint run 50141792243 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/50141792243 "spec-lint run 50141792243 · push on main")</sub> |
+| <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>19:45 UTC</sub> | <sub>in 25s</sub> | <sub>[Train cleanup run 50141794246 · pull request on RELEASE-261-integration](https://github.com/luis-mc/dev-standards/actions/runs/50141794246 "Train cleanup run 50141794246 · pull request on RELEASE-261-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
 | <sub>Agents</sub> | <sub>18:39</sub> | <sub>19:12</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>19:12</sub> | <sub>19:20</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>19:20</sub> | <sub>19:40</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>19:40</sub> | <sub>19:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>19:20</sub> | <sub>19:40</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>19:40</sub> | <sub>19:50</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
