@@ -11,7 +11,7 @@ code:
   - claude/plugins/transcript-folds/**
   - claude/plugins/project-setup/skills/claude-setup/assets/keybindings.json
   - claude/plugins/project-setup/tests/test_model_profiles.py
-last_verified: 2026-11-29
+last_verified: 2026-12-17
 artifact: feature-transcript-folds.html
 ---
 # Transcript folds
@@ -113,7 +113,8 @@ flowchart TB
 
 | Situation | Behaviour | Why |
 |---|---|---|
-| Edit data unavailable on a Bash result | No change, no fold | Show the engine's output rather than guess |
+| Edit data unavailable on a Bash result, no file listed | No change, no fold | Show the engine's output rather than guess |
+| Edit data unavailable but some files listed (partial) | The listed files are counted and fold (TF9) | The engine still draws those files' diffs |
 | A call was interrupted | Never folded | The detail matters most then |
 | A call errored | Folded to its first error line (R5.4) | The row keeps the error text in view |
 | A chord is already bound to another action | `claude-setup` reports a conflict | Never overwrite a binding |
