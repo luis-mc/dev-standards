@@ -124,14 +124,14 @@ class SmokeGateTests(unittest.TestCase):
         go, cmd, why = dc.plan_step(E2E_STEP, ctx_for(["apps/web/a.txt"], "smoke", MAP))
         self.assertEqual((go, cmd), (True, "e2e e2e/web.spec.txt"))
 
-    def test_smoke_leaves_an_underivable_suite_to_ci(self):
+    def test_smoke_runs_the_whole_suite_when_specs_are_not_derived(self):  # D462
         go, cmd, why = dc.plan_step(E2E_STEP, ctx_for(["packages/ui/a.txt"], "smoke"))
-        self.assertFalse(go)
-        self.assertIn("CI is the one full run", why)
+        self.assertEqual((go, cmd), (True, "e2e FULL"))
+        self.assertEqual(why, "smoke gate: specs not derived, whole e2e suite")
 
-    def test_smoke_with_a_map_that_falls_back_to_full_skips(self):
+    def test_smoke_with_a_map_that_falls_back_to_full_runs_the_suite(self):  # D462
         go, cmd, why = dc.plan_step(E2E_STEP, ctx_for(["packages/ui/a.txt"], "smoke", MAP))
-        self.assertFalse(go)
+        self.assertEqual((go, cmd), (True, "e2e FULL"))
 
     def test_explicit_full_still_runs_everything(self):
         go, cmd, why = dc.plan_step(E2E_STEP, ctx_for(["packages/ui/a.txt"], "smoke", full=True))
