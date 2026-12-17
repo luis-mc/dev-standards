@@ -4,7 +4,7 @@ title: Transcript folds
 apps: [luismc-transcript-folds, luismc-project-setup]
 topics: [transcripts]
 status: live
-version: 0.4.2
+version: 0.4.3
 owner: agents
 type: reference
 code:
@@ -174,6 +174,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.4.3 | 2026-12-17 | RELEASE-258 | A Bash or PowerShell result whose edit data is marked unavailable but still lists files now folds: the engine draws those files, so the module counts them. Only skipped data, or unavailable data with no file, is left to the engine. | TF9 |
 | 0.4.2 | 2026-11-29 | RELEASE-214 | The plugin has a README and its manifest states the licence, homepage, repository and keywords. | DS325 |
 | 0.4.1 | 2026-11-27 | RELEASE-211 | Test paths only: the tests that lived in tools/ now sit in their plugin's tests/ folder (DS307). No requirement changes. | DS307 |
 | 0.4.0 | 2026-11-26 | RELEASE-204 | Remove the hooks fold (switch, band button, /fold-hooks, foldHooksAbove): the engine gives no component for hook rows. R5.8 to R5.10 retired. Changes claude/plugins/transcript-folds/.claude-plugin/plugin.json. | DS281 |
