@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-17T05:12+00:00",
+  "updated": "2026-12-17T14:52+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -12536,6 +12536,74 @@
       }
     },
     {
+      "id": "DL556",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Running",
+      "item": "Answer crsp e2e branch-gate questions (LOOK439 stale specs)",
+      "detail": "Why the branch gate did not run specs covering changed screens; tests-follow-the-code enforcement; cloud e2e-push command",
+      "expected": "17 Dec ~13:50",
+      "changed": "2026-12-17T13:31+00:00",
+      "expected_basis": "default ETA, study: 20 min",
+      "no_release": "answer to a peer; any fix becomes its own task",
+      "started": "2026-12-17T13:31+00:00"
+    },
+    {
+      "id": "DL557",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Running",
+      "item": "RELEASE-259: e2e unmapped specs and cloud e2e-only",
+      "detail": "Release for DL558, DL559",
+      "expected": "17 Dec ~16:30",
+      "changed": "2026-12-17T14:51+00:00",
+      "release": 259,
+      "phases": [
+        {
+          "name": "fix",
+          "start": "2026-12-17T14:53+00:00",
+          "end": "2026-12-17T16:00+00:00"
+        },
+        {
+          "name": "ci",
+          "start": "2026-12-17T16:00+00:00",
+          "end": "2026-12-17T16:15+00:00"
+        },
+        {
+          "name": "merge",
+          "start": "2026-12-17T16:15+00:00",
+          "end": "2026-12-17T16:30+00:00"
+        }
+      ],
+      "started": "2026-12-17T14:53+00:00"
+    },
+    {
+      "id": "DL558",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Running",
+      "item": "e2e gate runs specs no e2e_map entry names; doctor and gate list them",
+      "detail": "D458: an affected e2e selection also runs every spec file under e2e_spec_paths that e2e_map does not name; delivery_doctor and the gate print them",
+      "expected": "17 Dec ~15:40",
+      "changed": "2026-12-17T14:52+00:00",
+      "expected_basis": "code+tests ~45 min",
+      "rides": "DL557",
+      "started": "2026-12-17T14:53+00:00"
+    },
+    {
+      "id": "DL559",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Running",
+      "item": "Cloud e2e-only: --no-publish in e2e-push message; publish failure exits 0",
+      "detail": "D459",
+      "expected": "17 Dec ~16:00",
+      "changed": "2026-12-17T14:52+00:00",
+      "expected_basis": "after DL558, ~20 min",
+      "rides": "DL557",
+      "started": "2026-12-17T14:53+00:00"
+    },
+    {
       "id": "DP1",
       "owner": "delivery-plugin-review",
       "app": "luismc-delivery",
@@ -20366,6 +20434,113 @@
       "changed": "2026-11-27T11:31+00:00",
       "rides": "DS286",
       "started": "2026-11-27T11:22+00:00"
+    },
+    {
+      "id": "TF8",
+      "owner": "transcript-folds",
+      "app": "",
+      "status": "Live",
+      "item": "RELEASE-258: transcript-folds unavailable-diff fold",
+      "detail": "Release for TF9",
+      "expected": "17 Dec",
+      "changed": "2026-12-17T14:51+00:00",
+      "release": 258,
+      "phases": [
+        {
+          "name": "fix",
+          "start": "2026-12-17T13:28+00:00",
+          "end": "2026-12-17T14:45+00:00"
+        },
+        {
+          "name": "ci",
+          "start": "2026-12-17T14:45+00:00",
+          "end": "2026-12-17T15:00+00:00"
+        },
+        {
+          "name": "merge",
+          "start": "2026-12-17T15:00+00:00",
+          "end": "2026-12-17T15:30+00:00"
+        }
+      ],
+      "started": "2026-12-17T13:28+00:00",
+      "ci_runs": {
+        "fetched_at": "2026-12-17T14:46+00:00",
+        "runs": [
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/50064427793",
+            "created": "2026-12-17T13:30:45Z",
+            "updated": "2026-12-17T13:31:08Z",
+            "branch": "TF8-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/50064427941",
+            "created": "2026-12-17T13:30:46Z",
+            "updated": "2026-12-17T13:31:38Z",
+            "branch": "TF8-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "spec-lint",
+            "state": "failed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/50065537425",
+            "created": "2026-12-17T13:36:26Z",
+            "updated": "2026-12-17T13:36:40Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/50065537377",
+            "created": "2026-12-17T13:36:26Z",
+            "updated": "2026-12-17T13:36:45Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
+          },
+          {
+            "name": "Plugin smoke",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/50065537448",
+            "created": "2026-12-17T13:36:26Z",
+            "updated": "2026-12-17T13:37:19Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
+          },
+          {
+            "name": "Train cleanup",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/50065538455",
+            "created": "2026-12-17T13:36:27Z",
+            "updated": "2026-12-17T13:36:45Z",
+            "branch": "TF8-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          }
+        ]
+      },
+      "pr": 392
+    },
+    {
+      "id": "TF9",
+      "owner": "transcript-folds",
+      "app": "",
+      "status": "Live",
+      "item": "Fold Bash diffs when bashEditDiff is unavailable",
+      "detail": "Engine marks bashEditDiff unavailable/shared yet lists files with hunks and draws them; module handed off to engine. Fold when files are listed.",
+      "expected": "17 Dec",
+      "changed": "2026-12-17T14:51+00:00",
+      "rides": "TF8",
+      "started": "2026-12-17T13:28+00:00"
     }
   ]
 }

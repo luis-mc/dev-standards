@@ -10333,6 +10333,54 @@
       "chosen": "No change",
       "decided": "2026-12-16",
       "owner_words": "No change (peer findings from a project's orchestrator, 16 Dec)"
+    },
+    {
+      "id": "D458",
+      "question": "A project's hand-written e2e_map missed a spec, so the gate's affected run skipped it and an agent said READY with stale specs. What should the delivery plugin change?",
+      "options": [
+        {
+          "label": "Run unmapped specs",
+          "summary": "an affected run also runs every spec no map entry names"
+        },
+        {
+          "label": "Doctor flags unmapped specs",
+          "summary": "doctor and gate list specs e2e_map does not name"
+        },
+        {
+          "label": "Refuse READY on map gap",
+          "summary": "READY fails while any spec is unmapped"
+        }
+      ],
+      "asked": "2026-12-17",
+      "status": "decided",
+      "task": "DL558",
+      "chosen": "Run unmapped specs; Doctor flags unmapped specs",
+      "decided": "2026-12-17",
+      "owner_words": "Run unmapped specs (Recommended), Doctor flags unmapped specs (Recommended)"
+    },
+    {
+      "id": "D459",
+      "question": "In a cloud session branch_gate.py --e2e-only cannot publish its result, yet the e2e-push guard tells the agent to run it. What should change?",
+      "options": [
+        {
+          "label": "Say --no-publish, keep exit 0",
+          "summary": "guard names --e2e-only --no-publish; a publish failure after passing specs exits 0"
+        },
+        {
+          "label": "Message only",
+          "summary": "only the guard message"
+        },
+        {
+          "label": "No change",
+          "summary": "leave as is"
+        }
+      ],
+      "asked": "2026-12-17",
+      "status": "decided",
+      "task": "DL559",
+      "chosen": "Say --no-publish, keep exit 0",
+      "decided": "2026-12-17",
+      "owner_words": "Say --no-publish, keep exit 0 (Recommended)"
     }
   ]
 }
