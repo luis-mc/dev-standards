@@ -973,50 +973,35 @@ details.status-fold.release-group > summary { color: var(--ink); }
 <div class="layout"><nav aria-label="Contents" class="contents"><button class="contents-toggle" id="contents-toggle" type="button" aria-expanded="true" aria-controls="contents-links"><span class="contents-toggle-icon" aria-hidden="true">&lsaquo;</span><span class="contents-toggle-label">Hide contents</span></button><div class="contents-title">Contents</div><div class="contents-links" id="contents-links"><a href="#s0"><b>0</b>Status and checklist</a><a href="#s1"><b>1</b>What and why</a><a href="#s2"><b>2</b>The plan (rewritten prompt)</a><a href="#s3"><b>3</b>Decisions</a><a href="#s4"><b>4</b>History</a></div><button class="theme-toggle" id="theme-toggle" type="button">Light / dark</button></nav><main>
 <header class="artifact-header"><span class="gen-badge" data-gen-state="latest">luismc-docs 2.49.0 <span class="gen-flag gen-latest">latest</span></span><div class="artifact-kind">Feature artifact &middot; dev-standards</div><h1>Feature: Delivery speed</h1><p>Each delivery layer does only its share, so a finished change goes live sooner</p><div class="artifact-meta">dev-standards &middot; feature artifact</div></header>
 <section id="s0"><h2><span class="section-number">&sect; 0</span>Status and checklist</h2>
-<p class="last-update">Last update: <time datetime="2026-12-17T15:20+00:00">17 Dec 15:20</time> (Lisbon)</p>
+<p class="last-update">Last update: <time datetime="2026-12-17T15:43+00:00">17 Dec 15:43</time> (Lisbon)</p>
 <p class="full-progress-published">Full Progress published: <a href="https://claude.ai/artifact/Niw1dVxGJczpzPrnyg2arv">08 Dec 20:18</a> (Lisbon)</p>
 <p class="lede">Live: RELEASE-156 (luismc-delivery 1.51.0, 20 Nov): red release runs finish, rerun narrowing for every test job, test guardrails G1-G7. Waiting: DL346-DL348 on the new pool (about 23 Nov); then DL349.</p>
 <div class="at-a-glance">
-<details class="glance-group glance-you" data-glance="you" open><summary><span class="glance-label">Needs you</span><span class="fold-count">1 task</span></summary>
-<ul>
-<li data-glance-task="DL556"><span class="task-id">DL556</span><span class="glance-dep">default ETA, study: 20 min</span> Answer crsp e2e branch-gate questions (LOOK439 stale specs) <span class="glance-expected">17 Dec ~13:50</span></li>
-</ul>
+<details class="glance-group glance-you" data-glance="you" open><summary><span class="glance-label">Needs you</span><span class="fold-count">0 tasks</span></summary>
+<p class="glance-none">Nothing needs you.</p>
 </details>
-<details class="glance-group glance-running" data-glance="running" open><summary><span class="glance-label">Running now</span><span class="fold-count">3 tasks</span></summary>
+<details class="glance-group glance-live" data-glance="live"><summary><span class="glance-label">Live in the last 24 hours</span><span class="fold-count">11 tasks</span></summary>
 <ul>
-<li data-glance-task="DL558"><span class="task-id">DL558</span>e2e gate runs specs no e2e_map entry names; doctor and gate list them <span class="glance-expected">17 Dec ~16:45</span><span class="glance-basis">code+tests ~45 min</span></li>
-<li data-glance-task="DL559"><span class="task-id">DL559</span>Cloud e2e-only: --no-publish in e2e-push message; publish failure exits 0 <span class="glance-expected">17 Dec ~16:45</span><span class="glance-basis">after DL558, ~20 min</span></li>
-<li data-glance-task="DL561"><span class="task-id">DL561</span><span class="release-name">RELEASE-260</span>e2e unmapped specs and cloud e2e-only <span class="glance-expected">17 Dec ~17:15</span></li>
-</ul>
-</details>
-<details class="glance-group glance-live" data-glance="live"><summary><span class="glance-label">Live in the last 24 hours</span><span class="fold-count">7 tasks</span></summary>
-<ul>
+<li data-glance-task="DL558"><span class="task-id">DL558</span>e2e gate runs specs no e2e_map entry names; doctor and gate list them</li>
+<li data-glance-task="DL559"><span class="task-id">DL559</span>Cloud e2e-only: --no-publish in e2e-push message; publish failure exits 0</li>
+<li data-glance-task="DL561"><span class="task-id">DL561</span><span class="release-name">RELEASE-260</span>e2e unmapped specs and cloud e2e-only</li>
+<li data-glance-task="DL556"><span class="task-id">DL556</span>Answer crsp e2e branch-gate questions (LOOK439 stale specs)</li>
 <li data-glance-task="DL557"><span class="task-id">DL557</span><span class="release-name">RELEASE-259</span>e2e unmapped specs and cloud e2e-only</li>
 <li data-glance-task="DL560"><span class="task-id">DL560</span>Watcher: a later run on the same head never hides a failed run</li>
 <li data-glance-task="DL554"><span class="task-id">DL554</span>Large-file guard at commit and push</li>
 <li data-glance-task="DL555"><span class="task-id">DL555</span>project_artifacts: errors to stderr only</li>
-<li data-glance-task="DL551"><span class="task-id">DL551</span><span class="release-name">RELEASE-257</span>Release: peer CI findings (tests touched, CI cache, guards)</li>
-<li data-glance-task="DL552"><span class="task-id">DL552</span>Brief: tests your change touches; READY ignores squashed history</li>
-<li data-glance-task="DL553"><span class="task-id">DL553</span>CI templates: no per-PR setup cache; needs follow downloads</li>
+<li class="glance-more">and 3 more</li>
 </ul>
 </details>
 </div>
-<div class="status-count-tiles"><div class="status-count-tile status-live"><div class="count">541</div><div class="label">tasks live</div></div><div class="status-count-tile status-running"><div class="count">3</div><div class="label">tasks running</div></div><div class="status-count-tile status-needs-you"><div class="count">1</div><div class="label">task needs you</div></div><div class="status-count-tile status-dropped"><div class="count">16</div><div class="label">tasks dropped</div></div></div>
+<div class="status-count-tiles"><div class="status-count-tile status-live"><div class="count">545</div><div class="label">tasks live</div></div><div class="status-count-tile status-dropped"><div class="count">16</div><div class="label">tasks dropped</div></div></div>
 <p class="note">Key: <span class="status-chip status-live">Live</span> · <span class="status-chip status-built">Built</span> · <span class="status-chip status-running">Running</span> · <span class="status-chip status-needs-you">Needs you</span> · <span class="status-chip status-waiting">Waiting</span> · <span class="status-chip status-to-do">To do</span> · <span class="status-chip status-on-hold">On hold</span> · <span class="status-chip status-failed">Failed</span> · <span class="status-chip status-dropped">Dropped</span>. Times are Lisbon time; each estimate names what sets it.</p>
-<details class="status-fold" data-group="now" open><summary><strong>Running now and next</strong><span class="fold-count">3 tasks</span></summary>
+<details class="status-fold" data-group="built"><summary><strong>Live or built</strong><span class="fold-count">561 tasks</span></summary>
 <div class="table-scroll"><table class="status-checklist"><colgroup><col class="col-status"><col class="col-item"><col class="col-detail"><col class="col-expected"></colgroup><thead><tr><th>Status</th><th>Item</th><th>Detail</th><th>Expected (Lisbon)</th></tr></thead><tbody>
-<tr data-task="DL558"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL558</span>e2e gate runs specs no e2e_map entry names; doctor and gate list them<span class="release-line"><span class="release-name">RELEASE-260</span></span></td><td>D458: an affected e2e selection also runs every spec file under e2e_spec_paths that e2e_map does not name; delivery_doctor and the gate print them</td><td>17 Dec ~16:45<span class="expected-basis">code+tests ~45 min</span></td></tr>
-<tr data-task="DL559"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL559</span>Cloud e2e-only: --no-publish in e2e-push message; publish failure exits 0<span class="release-line"><span class="release-name">RELEASE-260</span></span></td><td>D459</td><td>17 Dec ~16:45<span class="expected-basis">after DL558, ~20 min</span></td></tr>
-<tr data-task="DL561"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL561</span><span class="release-name">RELEASE-260</span>e2e unmapped specs and cloud e2e-only</td><td>Release for DL558, DL559</td><td>17 Dec ~17:15</td></tr>
-</tbody></table></div>
-</details>
-<details class="status-fold" data-group="you" open><summary><strong>Needs you, failed or on hold</strong><span class="fold-count">1 task</span></summary>
-<div class="table-scroll"><table class="status-checklist"><colgroup><col class="col-status"><col class="col-item"><col class="col-detail"><col class="col-expected"></colgroup><thead><tr><th>Status</th><th>Item</th><th>Detail</th><th>Expected (Lisbon)</th></tr></thead><tbody>
-<tr data-task="DL556"><td><span class="status-chip status-needs-you">Needs you</span></td><td><span class="task-id">DL556</span>Answer crsp e2e branch-gate questions (LOOK439 stale specs)<span class="no-release-line">ships nothing: answer to a peer; any fix becomes its own task</span></td><td>Why the branch gate did not run specs covering changed screens; tests-follow-the-code enforcement; cloud e2e-push command</td><td>17 Dec ~13:50<span class="expected-basis">default ETA, study: 20 min</span></td></tr>
-</tbody></table></div>
-</details>
-<details class="status-fold" data-group="built"><summary><strong>Live or built</strong><span class="fold-count">557 tasks</span></summary>
-<div class="table-scroll"><table class="status-checklist"><colgroup><col class="col-status"><col class="col-item"><col class="col-detail"><col class="col-expected"></colgroup><thead><tr><th>Status</th><th>Item</th><th>Detail</th><th>Expected (Lisbon)</th></tr></thead><tbody>
+<tr data-task="DL558"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL558</span>e2e gate runs specs no e2e_map entry names; doctor and gate list them<span class="release-line"><span class="release-name">RELEASE-260</span></span></td><td>D458: an affected e2e selection also runs every spec file under e2e_spec_paths that e2e_map does not name; delivery_doctor and the gate print them</td><td>17 Dec</td></tr>
+<tr data-task="DL559"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL559</span>Cloud e2e-only: --no-publish in e2e-push message; publish failure exits 0<span class="release-line"><span class="release-name">RELEASE-260</span></span></td><td>D459</td><td>17 Dec</td></tr>
+<tr data-task="DL561"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL561</span><span class="release-name">RELEASE-260</span>e2e unmapped specs and cloud e2e-only</td><td>Release for DL558, DL559</td><td>17 Dec</td></tr>
+<tr data-task="DL556"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL556</span>Answer crsp e2e branch-gate questions (LOOK439 stale specs)<span class="no-release-line">ships nothing: answer to a peer; any fix becomes its own task</span></td><td>Why the branch gate did not run specs covering changed screens; tests-follow-the-code enforcement; cloud e2e-push command</td><td>17 Dec</td></tr>
 <tr data-task="DL557"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL557</span><span class="release-name">RELEASE-259</span>e2e unmapped specs and cloud e2e-only</td><td>Release for DL560 (urgent watcher fix)</td><td>17 Dec</td></tr>
 <tr data-task="DL560"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL560</span>Watcher: a later run on the same head never hides a failed run<span class="release-line"><span class="release-name">RELEASE-259</span></span></td><td>crsp PR 1079 merged red: ci_state_from_runs kept only the newest run per workflow; a PR-edit run with jobs skipped hid failures</td><td>17 Dec</td></tr>
 <tr data-task="DL554"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL554</span>Large-file guard at commit and push<span class="release-line"><span class="release-name">RELEASE-257</span></span></td><td>D456: refuse files over a size limit and build-output binaries .gitignore misses; config key for the limit; allow list.</td><td>17 Dec</td></tr>
