@@ -3,7 +3,7 @@
 
 | Needs you | Running | Live in 24 h |
 |:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**9**</sub> |
+| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**9**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -18,7 +18,7 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-259
-  R259 fix :r259p0, 2026-12-17T14:53, 2026-12-17T16:00
+  R259 fix :active, r259p0, 2026-12-17T14:53, 2026-12-17T16:00
   R259 ci :r259p1, 2026-12-17T16:00, 2026-12-17T16:15
   R259 merge :r259p2, 2026-12-17T16:15, 2026-12-17T16:30
   R259 Live :milestone, r259m, 2026-12-17T16:30, 0m
@@ -35,13 +35,14 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Fix</sub> | <sub>14:53</sub> | <sub>16:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Fix</sub> | <sub>14:53</sub> | <sub>16:00</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>16:00</sub> | <sub>16:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>16:15</sub> | <sub>16:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`DL558`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>e2e gate runs specs no e2e_map entry names; doctor and gate list them</sub> | <sub>17 Dec ~15:40</sub> | <sub>—</sub> |
+| <sub>`DL559`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Cloud e2e-only: --no-publish in e2e-push message; publish failure exits 0</sub> | <sub>17 Dec ~16:00</sub> | <sub>—</sub> |
 
 </details>
 
@@ -79,14 +80,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1082)
+## All tasks by feature (1083)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>3</sub> | <sub>0</sub> | <sub>539</sub> | <sub>558</sub> | <sub>99%</sub> |
+| <sub>delivery-speed</sub> | <sub>4</sub> | <sub>0</sub> | <sub>539</sub> | <sub>559</sub> | <sub>99%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
