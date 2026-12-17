@@ -1293,7 +1293,7 @@ def check_plugins(root, cfg):
     return True, "WARN plugins.compat: " + "; ".join(i["detail"] for i in items), items
 
 
-E2E_SPEC_DEFAULT = ["e2e/*.spec.*", "*/e2e/*.spec.*"]
+E2E_SPEC_DEFAULT = ["e2e/*.spec.*", "*/e2e/*.spec.*", "**/*.cy.*", "tests/e2e/test_*.py", "**/e2e/**/*.spec.*"]  # as delivery_common
 
 
 def e2e_gate_problem(root):
@@ -1320,11 +1320,35 @@ def e2e_gate_problem(root):
             "branch_gate.py --e2e-only and the pre-push e2e check cannot pass." % (len(hit), hit[0]))
 
 
+def e2e_unmapped_specs(root):
+    """DL558 (D458): the tracked e2e spec files that gate.json's e2e_map names in no entry."""
+    import fnmatch
+    gate = _read_json(os.path.join(root, "scripts", "delivery", "gate.json"))
+    emap = gate.get("e2e_map")
+    if not isinstance(emap, dict) or not isinstance(emap.get("specs"), list):
+        return []
+    mapped = {str(m.get("spec", "")).strip() for m in emap["specs"] if isinstance(m, dict)}
+    pats = gate.get("e2e_spec_paths")
+    pats = pats if isinstance(pats, list) and pats else E2E_SPEC_DEFAULT
+    try:
+        out = subprocess.run(["git", "ls-files"], cwd=root, capture_output=True, text=True, timeout=30)
+        files = out.stdout.splitlines() if out.returncode == 0 else []
+    except (OSError, subprocess.SubprocessError):
+        return []
+    return sorted(f for f in files if any(fnmatch.fnmatchcase(f, str(p)) for p in pats) and f not in mapped)
+
+
 def check_gate_steps(root, cfg):
     problem = e2e_gate_problem(root)
-    if problem is None:
+    if problem is not None:
+        return False, problem, [_item("gate.e2e_step", "fail", problem)]
+    unmapped = e2e_unmapped_specs(root)
+    if not unmapped:
         return None
-    return False, problem, [_item("gate.e2e_step", "fail", problem)]
+    detail = ("%d e2e spec(s) no e2e_map entry names (%s%s). The gate runs them with every affected run; "
+              "add each to e2e_map with the screen paths it visits." % (
+                  len(unmapped), ", ".join(unmapped[:5]), ", ..." if len(unmapped) > 5 else ""))
+    return True, "WARN gate.e2e_map: " + detail, [_item("gate.e2e_map", "warn", detail)]
 
 
 def _stack_module():

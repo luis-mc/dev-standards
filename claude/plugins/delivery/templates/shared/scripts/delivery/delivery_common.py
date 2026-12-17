@@ -942,7 +942,28 @@ def ui_files(ctx: Context) -> list[str]:
     return ui + changed_e2e_specs(ctx.files, ctx.cfg, ctx.root)
 
 
+def unmapped_e2e_specs(root: Path, cfg: dict) -> list[str]:
+    """DL558 (D458): the tracked e2e spec files (e2e_spec_paths) that no "e2e_map" entry
+    names. An affected run cannot know which screens they visit, so it runs them too,
+    and the gate and the doctor list them. Empty without a map."""
+    emap = cfg.get("e2e_map")
+    if not emap:
+        return []
+    out = run_git(["ls-files", "-z"], cwd=root, check=False)
+    if out.returncode != 0:
+        return []
+    mapped = {m["spec"] for m in emap["specs"]}
+    return sorted(f for f in out.stdout.split("\0") if f and is_e2e_spec(f, cfg) and f not in mapped)
+
+
 def _e2e_selection_ui(ctx: Context) -> tuple[str, list[str]]:
+    selection, specs = _e2e_selection_map(ctx)
+    if selection == "affected" and ctx.cfg.get("e2e_map"):
+        specs = sorted(set(specs) | set(unmapped_e2e_specs(ctx.root, ctx.cfg)))  # DL558
+    return selection, specs
+
+
+def _e2e_selection_map(ctx: Context) -> tuple[str, list[str]]:
     emap = ctx.cfg.get("e2e_map")
     if not emap or ctx.full:
         specs = e2e_derived(ctx) if not emap and not ctx.full else []
