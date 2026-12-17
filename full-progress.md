@@ -1,9 +1,9 @@
 # Full Progress
-**dev-standards** · last update 17 Dec 2026, 22:47 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.1
+**dev-standards** · last update 17 Dec 2026, 22:52 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.1
 
 | Needs you | Running | Built | Live in 24 h |
 |:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**1**</sub> | <sub>**5**</sub> | <sub>**15**</sub> |
+| <sub>**1**</sub> | <sub>**1**</sub> | <sub>**5**</sub> | <sub>**13**</sub> |
 
 ![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `DL563` RELEASE-261: overdue loop, stalled flag, progress sync, e2e enforcement
 
@@ -34,7 +34,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>**17 Dec ~19:50**</sub> | <sub>[PR #395](https://github.com/luis-mc/dev-standards/pull/395)</sub> | <sub>agents done; PR #395 CI ~15-20 min heavy areas, then watcher merge and fold</sub> |
 
-**RELEASE-261 CI as of 22:47 UTC** · CI 4 workflows: 1 failed, 3 passed
+**RELEASE-261 CI as of 22:52 UTC** · CI 4 workflows: 1 failed, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
