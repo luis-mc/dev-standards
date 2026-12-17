@@ -264,8 +264,13 @@ class GreenNeedsEveryRequiredWorkflowTests(unittest.TestCase):
         self.assertEqual((t["state"], t["green_at"]), ("ci", None))
         self.assertEqual([c for c in sh.calls if c[:3] == ["gh", "pr", "merge"]], [])
 
-    def test_latest_run_of_a_workflow_counts(self):
+    def test_a_newer_run_never_hides_a_failed_one(self):
+        # DL560: a second run on the same head (a PR edit, jobs skipped) once hid a red run and the PR merged red
         root, _ = self.run_with({}, {"ci.yml": [(1, "completed", "failure", SHA, "r"), (2, "completed", "success", SHA, "r")]})
+        self.assertEqual((self.train(root)["state"], self.train(root)["green_at"]), ("red", None))
+
+    def test_latest_run_of_a_workflow_counts(self):
+        root, _ = self.run_with({}, {"ci.yml": [(1, "completed", "cancelled", SHA, "r"), (2, "completed", "success", SHA, "r")]})
         self.assertTrue(self.train(root)["green_at"])
 
 
