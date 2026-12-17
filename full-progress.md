@@ -18,7 +18,7 @@
 
 </details>
 
-## Shipped in the last 48 hours (17)
+## Shipped in the last 48 hours (15)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -40,8 +40,6 @@
 | <sub>`DL553`</sub> | <sub>CI templates: no per-PR setup cache; needs follow downloads</sub> | <sub>DL551</sub> | <sub>17 Dec 05:11</sub> |
 | <sub>`DS346`</sub> | <sub>Study: design-system parts proposed by a project</sub> | <sub>DS361</sub> | <sub>16 Dec 22:51</sub> |
 | <sub>`DS361`</sub> | <sub>Release: 13 generic design-system parts, spec only (DS346, D419)</sub> | <sub>RELEASE-256</sub> | <sub>16 Dec 22:51</sub> |
-| <sub>`DL549`</sub> | <sub>Release: tests follow the code (DL550)</sub> | <sub>RELEASE-255</sub> | <sub>15 Dec 17:51</sub> |
-| <sub>`DL550`</sub> | <sub>Tests follow the code: rule line, guidance, drop DL520 dup-check</sub> | <sub>DL549</sub> | <sub>15 Dec 17:51</sub> |
 
 </details>
 
