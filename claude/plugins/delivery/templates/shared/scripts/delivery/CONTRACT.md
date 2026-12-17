@@ -167,9 +167,10 @@ timed out. A script never exits 0 when it could not decide.
   `*packages.lock.json`).
 - `local_gate` (optional, default `full`; DS264, DL-12): `smoke` makes the local gate run
   only the suites of the touched areas. A `ui-changed` step (the e2e suite) runs only when
-  its specs can be named (`e2e_map` or the dependency graph); otherwise it is skipped with
-  the reason `smoke gate: touched specs not derived, CI is the one full run`, and
-  `branch_gate.py` prints one line saying CI is the one full run. `--full` still runs
+  its specs can be named (`e2e_map` or the dependency graph); when a UI path changed and they
+  cannot be named, it runs the step's full command (`run_full`, else `run`) with the reason
+  `smoke gate: specs not derived, whole e2e suite` (D462). Only a gate with no UI change skips
+  e2e. `branch_gate.py` prints one line saying CI is the one full run for the other suites. `--full` still runs
   everything. `full` changes nothing.
 - `lockfile_scope` (optional, default `widen`): how a lockfile change is scoped.
   `widen`: the lockfile is whatever `widen_on` says (an entry there widens the gate
@@ -893,7 +894,7 @@ workspace. A present `e2e_map` wins and is applied exactly as above.
 
 - A changed e2e spec file (gate.json `e2e_spec_paths`, default `["e2e/*.spec.*", "*/e2e/*.spec.*"]`, `widen_on` match rules) counts as a UI change and is always among the specs the e2e step runs. A change of only spec files runs just those; a widened gate or a `full_on` hit still runs the whole suite.
 - `gate-result.json` adds `ui_changed`, `e2e_only` and `e2e`: `required` (the e2e step is planned to run), `step`, `outcome` (`pass`, `fail`, `skip`, `none`), `selection` (`affected`, `full`, `none`), `specs`, `changed_specs`.
-- `branch_gate.py --e2e-only` runs setup and the e2e step alone, writes a partial result and publishes it at `refs/gate-results/<branch>`; with no UI change or spec change it says so and exits 0. `gate_verify.py` still refuses a partial result as a whole; `gate_verify.e2e_gate_check()` judges only the e2e record for the branch head, and `agent_ci.py` calls it (`agent_ci.require_e2e`, default true) before it starts a CI run.
+- `branch_gate.py --e2e-only` runs setup and the e2e step alone, writes a partial result and publishes it at `refs/gate-results/<branch>`; with no UI change or spec change it says so and exits 0. `gate_verify.py` still refuses a partial result as a whole; `gate_verify.e2e_gate_check()` judges only the e2e record for the branch head, and `agent_ci.py` calls it (`agent_ci.require_e2e`, default true) before it starts a CI run. When no result is published, it reads the local `.delivery/gate-result.json` if that file is for the branch head. `join.py` calls it too (D462): a branch that changes a UI path or an e2e spec and whose e2e did not pass for its head is skipped and listed (`skipped <branch>: e2e not passed ...`), naming `E2E_COMMAND` (`--no-publish` in a cloud session); the other branches still join.
 - `gate_verify.py` refuses a result when the branch changed `ui_paths` or an e2e spec and the record is absent, or `required` with an outcome other than `pass`.
 - `e2e_push_check.py --commit SHA --base-ref REF` (the pre-push hook passes the same range as `fast_guards.py`): for the e2e spec files the push adds or changes it needs `.delivery/gate-result.json` with `head` equal to SHA and a passing `e2e` record that ran each spec (or `selection` `full`). Else exit 1, naming the specs and `branch_gate.py --e2e-only`.
 - Workers: a step that needs a cap sets it through its `env` (for example `E2E_WORKERS=2` read by `playwright.config`); on a PC at most 2.

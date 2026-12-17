@@ -256,7 +256,7 @@ use: { launchOptions: { executablePath: process.env.E2E_CHROMIUM_PATH || undefin
 
 **R5.79** — Implements DL-121 (DS264). The file format is `{"tests": [{"test", "task", "review", "reason"}]}`; `test`, `task` and `review` (YYYY-MM-DD) are required. `quarantine_check.py names` prints the names for the project's steps. The session line reads `Quarantined tests (N): ...`. Proof: `claude/plugins/delivery/tests/test_ds264_quarantine_smoke.py`.
 
-**R5.80** — Implements DL-122 (DS264). Here the e2e step has scope `ui-changed`, its specs are named by `e2e_map` or the dependency graph, and its skip reason reads `smoke gate: touched specs not derived, CI is the one full run`. Proof: `claude/plugins/delivery/tests/test_ds264_quarantine_smoke.py`.
+**R5.80** — Implements DL-122 (DS264). Here the e2e step has scope `ui-changed`, its specs are named by `e2e_map` or the dependency graph, and when a UI path changed and its specs cannot be named, it runs the whole suite with the reason `smoke gate: specs not derived, whole e2e suite`; with no UI change it is skipped. Proof: `claude/plugins/delivery/tests/test_ds264_quarantine_smoke.py`.
 
 **R5.81** — Implements DL-123 and DL-124 (DS267) in `hook_post_tool.py` and `hook_stop.py`. Tests: `claude/plugins/delivery/tests/test_ds267_record_local_agents.py`.
 

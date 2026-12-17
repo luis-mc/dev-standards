@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from pathlib import Path
 import re
 import sys
 
@@ -185,6 +186,15 @@ def verify(
     return verdict
 
 
+def _local_result_text(root, head: str) -> str:
+    """The local .delivery/gate-result.json text when it is for `head`; else ''."""
+    try:
+        text = (Path(root) / dc.GATE_RESULT_PATH).read_text(encoding="utf-8")
+        return text if json.loads(text).get("head") == head else ""
+    except (OSError, ValueError, AttributeError):
+        return ""
+
+
 def e2e_gate_check(branch: str, base_ref: str, remote: str = "origin", root=None) -> list[str]:
     """Reasons the published result of `branch` does not show its e2e specs ran and passed for the
     branch's current head (DL-87); [] when the branch changes no UI code or e2e spec, or when it does
@@ -205,11 +215,16 @@ def e2e_gate_check(branch: str, base_ref: str, remote: str = "origin", root=None
     if not (any(f.startswith(p) for f in changed for p in gate["ui_paths"]) or specs):
         return []
     fetched = dc.FETCHED_REF_PREFIX + "%s/%s" % (remote, branch)
-    if not _fetch(remote, dc.RESULT_REF_PREFIX + branch, fetched, root):
-        return ["no e2e record published for '%s'; run: %s" % (branch, dc.E2E_COMMAND)]
-    shown = dc.run_git(["show", "%s:%s" % (fetched, dc.RESULT_FILE_IN_REF)], cwd=root, check=False)
+    text = ""
+    if _fetch(remote, dc.RESULT_REF_PREFIX + branch, fetched, root):
+        text = dc.run_git(["show", "%s:%s" % (fetched, dc.RESULT_FILE_IN_REF)], cwd=root, check=False).stdout
+    if not text.strip():
+        text = _local_result_text(root, head)  # D462: a cloud session runs with --no-publish
+        if not text:
+            return ["no e2e record published for '%s'; run: %s" % (branch, dc.E2E_COMMAND + " --no-publish")]
+    result_text = text
     try:
-        result = json.loads(shown.stdout)
+        result = json.loads(result_text)
     except ValueError:
         return ["the published result is not valid JSON; run: " + dc.E2E_COMMAND]
     if not isinstance(result, dict):
