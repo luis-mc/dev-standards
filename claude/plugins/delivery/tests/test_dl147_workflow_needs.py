@@ -97,6 +97,78 @@ def check_text(text, label="workflow"):
     return findings
 
 
+ALLOW = re.compile(r"#\s*needs-use:\s*allow\s+\S")
+
+
+def _job_blocks(text):
+    """Return {job: (needs_entries {name: allowed}, own text lines)} for the top-level `jobs:` block."""
+    blocks, cur, in_jobs, in_needs = {}, None, False, False
+    for line in text.splitlines():
+        if line.strip() and not line.lstrip().startswith("#"):
+            indent = len(line) - len(line.lstrip())
+            if indent == 0:
+                in_jobs, cur, in_needs = line.startswith("jobs:"), None, False
+                continue
+            m = re.match(r"^  ([\w.-]+):\s*(#.*)?$", line)
+            if in_jobs and indent == 2 and m:
+                cur = blocks.setdefault(m.group(1), ({}, []))
+                in_needs = False
+                continue
+        if cur is None:
+            continue
+        allowed = bool(ALLOW.search(line))
+        stripped = line.strip()
+        if re.match(r"^    needs:", line):
+            in_needs = True
+            val = _strip_comment(stripped.partition(":")[2])
+            for n in val.strip("[]").split(","):
+                if n.strip():
+                    cur[0][n.strip().strip("'\"")] = allowed
+            if val:
+                in_needs = False
+            continue
+        if in_needs and re.match(r"^\s+-\s+\S", line):
+            cur[0][_strip_comment(stripped[1:]).strip("'\"")] = allowed
+            continue
+        if stripped and not stripped.startswith("#"):
+            in_needs = False
+        if not stripped.startswith("#"):
+            cur[1].append(line)
+    return blocks
+
+
+def _uploads(lines):
+    names = []
+    for i, line in enumerate(lines):
+        if "actions/upload-artifact" in line:
+            for nxt in lines[i + 1:i + 8]:
+                m = re.search(r"\bname:\s*['\"]?([\w.${}\- ]+?)['\"]?\s*$", nxt)
+                if m:
+                    names.append(m.group(1).strip())
+                    break
+    return names
+
+
+def check_unused_needs(text, label="workflow"):
+    """DL553: a `needs:` entry must be used. Used means the job reads `needs.<n>.outputs` or
+    `needs.<n>.result`, uses `needs.*`, downloads an artifact the need uploads (its name appears in
+    the job), or downloads with no name. Allow with `# needs-use: allow <reason>` on the line."""
+    blocks = _job_blocks(text)
+    findings = []
+    for name, (needs, lines) in blocks.items():
+        body = "\n".join(lines)
+        for need, allowed in needs.items():
+            if allowed or need not in blocks:
+                continue
+            if re.search(r"needs\.%s\.(outputs|result)\b|needs\.\*|needs\[['\"]%s['\"]\]" % (re.escape(need), re.escape(need)), body):
+                continue
+            if any(n in body for n in _uploads(blocks[need][1])):
+                continue
+            findings.append(f"{label}: job '{name}' needs '{need}': never reads its outputs or downloads its artifacts; "
+                            "drop it from `needs:` or add `# needs-use: allow <reason>`")
+    return findings
+
+
 def template_files():
     return sorted(TEMPLATES.parent.joinpath("adapters/github-actions").glob("*/workflows/*.yml"))
 
@@ -104,7 +176,8 @@ def template_files():
 def check_all():
     out = []
     for path in template_files():
-        out += check_text(path.read_text(encoding="utf-8"), str(path.relative_to(TEMPLATES.parent / "adapters" / "github-actions")).replace("\\", "/"))
+        text, label = path.read_text(encoding="utf-8"), str(path.relative_to(TEMPLATES.parent / "adapters" / "github-actions")).replace("\\", "/")
+        out += check_text(text, label) + check_unused_needs(text, label)
     return out
 
 
@@ -166,6 +239,33 @@ jobs:
 """
 
 
+UNUSED = """
+jobs:
+  build-a:
+    steps:
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bin-a
+  build-b:
+    steps:
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bin-b
+  plan:
+    runs-on: x
+  use:
+    needs: [build-a, build-b, plan]
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: bin-a
+      - run: echo ${{ needs.plan.outputs.scope }}
+  ok:
+    needs:
+      - build-b  # needs-use: allow orders after the build
+"""
+
+
 class WorkflowNeeds(unittest.TestCase):
     def test_reader_reads_needs_and_if(self):
         jobs = read_jobs(GOOD)
@@ -183,6 +283,19 @@ class WorkflowNeeds(unittest.TestCase):
 
     def test_good_sample_passes(self):
         self.assertEqual(check_text(GOOD, "f.yml"), [])
+
+    def test_unused_need_is_reported(self):
+        found = check_unused_needs(UNUSED, "f.yml")
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("f.yml: job 'use' needs 'build-b': never reads its outputs or downloads its artifacts", found[0])
+
+    def test_setup_caches_are_off_on_pull_requests(self):
+        """DL553: setup-go and setup-node in per-PR workflows must not write a cache for a PR ref."""
+        for path in template_files():
+            if path.parent.parent.name not in ("go", "ts") or path.name == "nightly-full.yml":
+                continue
+            for m in re.finditer(r"^\s+cache:\s*(.+)$", path.read_text(encoding="utf-8"), re.M):
+                self.assertIn("github.event_name != 'pull_request'", m.group(1), f"{path.name}: {m.group(0).strip()}")
 
     def test_templates_found(self):
         self.assertGreaterEqual(len(template_files()), 10)

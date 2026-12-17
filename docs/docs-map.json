@@ -25,6 +25,9 @@
     "claude/plugins/delivery/adapters/github-actions/*.json": [
       "docs/features/delivery/spec.md"
     ],
+    "claude/plugins/delivery/adapters/github-actions/*/workflows/*.yml": [
+      "docs/features/delivery/spec.md"
+    ],
     "claude/plugins/delivery/adapters/github-actions/shared/actions/*/action.yml": [
       "docs/features/delivery/spec.md"
     ],

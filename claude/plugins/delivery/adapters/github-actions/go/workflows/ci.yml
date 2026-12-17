@@ -158,7 +158,8 @@ jobs:
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version-file: go.mod
-          cache: true
+          # DL553: no cache on pull requests. Each PR ref would write its own copy that no other ref reads and fill the 10 GB repository cache limit. Push and manual runs keep it.
+          cache: ${{ github.event_name != 'pull_request' }}
 
       # §2.2: CI installs from the committed lockfile in frozen mode. `go mod
       # download` honours go.sum; `verify` then asserts nothing in the module
@@ -308,7 +309,8 @@ jobs:
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version-file: go.mod
-          cache: true
+          # DL553: no cache on pull requests. Each PR ref would write its own copy that no other ref reads and fill the 10 GB repository cache limit. Push and manual runs keep it.
+          cache: ${{ github.event_name != 'pull_request' }}
 
       - run: go mod download
 
