@@ -10385,6 +10385,82 @@
       "chosen": "Say --no-publish, keep exit 0",
       "decided": "2026-12-17",
       "owner_words": "Say --no-publish, keep exit 0 (Recommended)"
+    },
+    {
+      "id": "D460",
+      "question": "agent-check never clears a 'stalled' agent, so the stop hook keeps flagging DL-32 after a later check finds it alive. Open a delivery task to fix it?",
+      "options": [
+        {
+          "label": "Open task and fix",
+          "summary": "agent-check clears stalled; the hook reads the latest check"
+        },
+        {
+          "label": "Open task, fix later",
+          "summary": "record only"
+        },
+        {
+          "label": "No change",
+          "summary": "keep marking agents done"
+        }
+      ],
+      "asked": "2026-12-17",
+      "status": "decided",
+      "task": "DL564",
+      "chosen": "Open task and fix",
+      "decided": "2026-12-17",
+      "owner_words": "Open task and fix (Recommended)"
+    },
+    {
+      "id": "D461",
+      "question": "Overdue tasks: replace the 60-minute grace with a wake at Expected + 5 min that asks for a new Expected and re-arms in a loop, with Needs you as the backstop and the Stop hook at 5 min?",
+      "options": [
+        {
+          "label": "Build it as described",
+          "summary": "5-min wake, new Expected, re-arm, loop; Needs you backstop; Stop hook 5 min"
+        },
+        {
+          "label": "Only fix the sweep bug",
+          "summary": "keep 60 minutes"
+        },
+        {
+          "label": "Different timing",
+          "summary": "other minutes"
+        }
+      ],
+      "asked": "2026-12-17",
+      "status": "decided",
+      "task": "DL565",
+      "chosen": "Build it as described",
+      "decided": "2026-12-17",
+      "owner_words": "Relayed by a project's session at ~18:10 (\"60 minutes is too much; change it to 5 minutes past expected time, ask for a new expected time and recheck after 5 minutes past the new expected time (make a loop out of this)\"); confirmed here: Build it as described (Recommended)"
+    },
+    {
+      "id": "D462",
+      "question": "Stale e2e specs reach the join when the smoke gate cannot name a UI change's specs and skips e2e. What enforces it?",
+      "options": [
+        {
+          "label": "Smoke gate runs the full e2e",
+          "summary": "no skip; whole suite in the sandbox"
+        },
+        {
+          "label": "join refuses required-not-run",
+          "summary": "join.py refuses a branch whose e2e was required and did not pass"
+        },
+        {
+          "label": "Smoke gate runs full e2e and join refuses required-not-run",
+          "summary": "both of the first two (multi-select)"
+        },
+        {
+          "label": "Ask the brief for the map",
+          "summary": "advice and a doctor warning"
+        }
+      ],
+      "asked": "2026-12-17",
+      "status": "decided",
+      "task": "DL567",
+      "chosen": "Smoke gate runs full e2e and join refuses required-not-run",
+      "decided": "2026-12-17",
+      "owner_words": "join refuses 'required, not run' (Recommended), Smoke gate runs the full e2e (Recommended)"
     }
   ]
 }

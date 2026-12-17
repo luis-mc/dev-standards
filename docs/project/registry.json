@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-17T15:43+00:00",
+  "updated": "2026-12-17T18:34+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -12772,6 +12772,105 @@
           }
         ]
       }
+    },
+    {
+      "id": "DL562",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Running",
+      "item": "Watch delivery events for this session (wake watcher)",
+      "detail": "Background delivery_wake.py --wake; restarted after each event batch; no work queued",
+      "expected": "17 Dec ~23:59",
+      "changed": "2026-12-17T15:44+00:00",
+      "expected_basis": "runs until the session ends",
+      "no_release": "background event monitor",
+      "started": "2026-12-17T15:45+00:00"
+    },
+    {
+      "id": "DL563",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Running",
+      "item": "RELEASE-261: overdue loop, stalled flag, progress sync, e2e enforcement",
+      "detail": "Release for the four fixes below",
+      "expected": "17 Dec ~21:00",
+      "changed": "2026-12-17T18:34+00:00",
+      "release": 261,
+      "phases": [
+        {
+          "name": "agents",
+          "start": "2026-12-17T18:34+00:00",
+          "end": "2026-12-17T20:15+00:00"
+        },
+        {
+          "name": "join",
+          "start": "2026-12-17T20:15+00:00",
+          "end": "2026-12-17T20:30+00:00"
+        },
+        {
+          "name": "ci",
+          "start": "2026-12-17T20:30+00:00",
+          "end": "2026-12-17T20:45+00:00"
+        },
+        {
+          "name": "merge",
+          "start": "2026-12-17T20:45+00:00",
+          "end": "2026-12-17T21:00+00:00"
+        }
+      ],
+      "started": "2026-12-17T18:34+00:00"
+    },
+    {
+      "id": "DL564",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Running",
+      "item": "agent-check clears a stalled agent found alive",
+      "detail": "D460: the stop hook no longer flags DL-32 after a later check finds the agent alive",
+      "expected": "17 Dec ~20:15",
+      "changed": "2026-12-17T18:34+00:00",
+      "expected_basis": "local agent ~60-90 min incl. tests",
+      "rides": "DL563",
+      "started": "2026-12-17T18:35+00:00"
+    },
+    {
+      "id": "DL565",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Running",
+      "item": "Overdue: wake at Expected+5, re-arm loop, sweep finds docs plugin",
+      "detail": "D461: 5-minute overdue wake loop replacing the 60-minute grace; Needs you backstop; Stop hook 5 min; record_script uses ds_scripts",
+      "expected": "17 Dec ~20:15",
+      "changed": "2026-12-17T18:34+00:00",
+      "expected_basis": "local agent ~60-90 min incl. tests",
+      "rides": "DL563",
+      "started": "2026-12-17T18:35+00:00"
+    },
+    {
+      "id": "DL566",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Running",
+      "item": "Progress branch redraws within ~30 s of a record change",
+      "detail": "Peer: progress_branch_sync lagged over a minute after set-task-status; check poll interval and progress_failed skip",
+      "expected": "17 Dec ~20:15",
+      "changed": "2026-12-17T18:34+00:00",
+      "expected_basis": "local agent ~60-90 min incl. tests",
+      "rides": "DL563",
+      "started": "2026-12-17T18:35+00:00"
+    },
+    {
+      "id": "DL567",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Running",
+      "item": "e2e enforced: smoke gate runs full e2e; join refuses required-not-run",
+      "detail": "D462: no stale e2e specs reach a join",
+      "expected": "17 Dec ~20:15",
+      "changed": "2026-12-17T18:34+00:00",
+      "expected_basis": "local agent ~60-90 min incl. tests",
+      "rides": "DL563",
+      "started": "2026-12-17T18:35+00:00"
     },
     {
       "id": "DP1",

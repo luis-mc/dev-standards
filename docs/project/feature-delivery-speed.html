@@ -971,14 +971,24 @@ details.status-fold.release-group > summary { color: var(--ink); }
 </head>
 <body>
 <div class="layout"><nav aria-label="Contents" class="contents"><button class="contents-toggle" id="contents-toggle" type="button" aria-expanded="true" aria-controls="contents-links"><span class="contents-toggle-icon" aria-hidden="true">&lsaquo;</span><span class="contents-toggle-label">Hide contents</span></button><div class="contents-title">Contents</div><div class="contents-links" id="contents-links"><a href="#s0"><b>0</b>Status and checklist</a><a href="#s1"><b>1</b>What and why</a><a href="#s2"><b>2</b>The plan (rewritten prompt)</a><a href="#s3"><b>3</b>Decisions</a><a href="#s4"><b>4</b>History</a></div><button class="theme-toggle" id="theme-toggle" type="button">Light / dark</button></nav><main>
-<header class="artifact-header"><span class="gen-badge" data-gen-state="latest">luismc-docs 2.49.0 <span class="gen-flag gen-latest">latest</span></span><div class="artifact-kind">Feature artifact &middot; dev-standards</div><h1>Feature: Delivery speed</h1><p>Each delivery layer does only its share, so a finished change goes live sooner</p><div class="artifact-meta">dev-standards &middot; feature artifact</div></header>
+<header class="artifact-header"><span class="gen-badge" data-gen-state="update">luismc-docs 2.49.0 <span class="gen-flag gen-update">update: 2.50.1</span></span><div class="artifact-kind">Feature artifact &middot; dev-standards</div><h1>Feature: Delivery speed</h1><p>Each delivery layer does only its share, so a finished change goes live sooner</p><div class="artifact-meta">dev-standards &middot; feature artifact</div></header>
 <section id="s0"><h2><span class="section-number">&sect; 0</span>Status and checklist</h2>
-<p class="last-update">Last update: <time datetime="2026-12-17T15:43+00:00">17 Dec 15:43</time> (Lisbon)</p>
+<p class="last-update">Last update: <time datetime="2026-12-17T18:34+00:00">17 Dec 18:34</time> (Lisbon)</p>
 <p class="full-progress-published">Full Progress published: <a href="https://claude.ai/artifact/Niw1dVxGJczpzPrnyg2arv">08 Dec 20:18</a> (Lisbon)</p>
 <p class="lede">Live: RELEASE-156 (luismc-delivery 1.51.0, 20 Nov): red release runs finish, rerun narrowing for every test job, test guardrails G1-G7. Waiting: DL346-DL348 on the new pool (about 23 Nov); then DL349.</p>
 <div class="at-a-glance">
 <details class="glance-group glance-you" data-glance="you" open><summary><span class="glance-label">Needs you</span><span class="fold-count">0 tasks</span></summary>
 <p class="glance-none">Nothing needs you.</p>
+</details>
+<details class="glance-group glance-running" data-glance="running" open><summary><span class="glance-label">Running now</span><span class="fold-count">6 tasks</span></summary>
+<ul>
+<li data-glance-task="DL564"><span class="task-id">DL564</span>agent-check clears a stalled agent found alive <span class="glance-expected">17 Dec ~20:15</span><span class="glance-basis">local agent ~60-90 min incl. tests</span></li>
+<li data-glance-task="DL565"><span class="task-id">DL565</span>Overdue: wake at Expected+5, re-arm loop, sweep finds docs plugin <span class="glance-expected">17 Dec ~20:15</span><span class="glance-basis">local agent ~60-90 min incl. tests</span></li>
+<li data-glance-task="DL566"><span class="task-id">DL566</span>Progress branch redraws within ~30 s of a record change <span class="glance-expected">17 Dec ~20:15</span><span class="glance-basis">local agent ~60-90 min incl. tests</span></li>
+<li data-glance-task="DL567"><span class="task-id">DL567</span>e2e enforced: smoke gate runs full e2e; join refuses required-not-run <span class="glance-expected">17 Dec ~20:15</span><span class="glance-basis">local agent ~60-90 min incl. tests</span></li>
+<li data-glance-task="DL563"><span class="task-id">DL563</span><span class="release-name">RELEASE-261</span>overdue loop, stalled flag, progress sync, e2e enforcement <span class="glance-expected">17 Dec ~21:00</span></li>
+<li data-glance-task="DL562"><span class="task-id">DL562</span>Watch delivery events for this session (wake watcher) <span class="glance-expected">17 Dec ~23:59</span><span class="glance-basis">runs until the session ends</span></li>
+</ul>
 </details>
 <details class="glance-group glance-live" data-glance="live"><summary><span class="glance-label">Live in the last 24 hours</span><span class="fold-count">11 tasks</span></summary>
 <ul>
@@ -994,8 +1004,18 @@ details.status-fold.release-group > summary { color: var(--ink); }
 </ul>
 </details>
 </div>
-<div class="status-count-tiles"><div class="status-count-tile status-live"><div class="count">545</div><div class="label">tasks live</div></div><div class="status-count-tile status-dropped"><div class="count">16</div><div class="label">tasks dropped</div></div></div>
+<div class="status-count-tiles"><div class="status-count-tile status-live"><div class="count">545</div><div class="label">tasks live</div></div><div class="status-count-tile status-running"><div class="count">6</div><div class="label">tasks running</div></div><div class="status-count-tile status-dropped"><div class="count">16</div><div class="label">tasks dropped</div></div></div>
 <p class="note">Key: <span class="status-chip status-live">Live</span> · <span class="status-chip status-built">Built</span> · <span class="status-chip status-running">Running</span> · <span class="status-chip status-needs-you">Needs you</span> · <span class="status-chip status-waiting">Waiting</span> · <span class="status-chip status-to-do">To do</span> · <span class="status-chip status-on-hold">On hold</span> · <span class="status-chip status-failed">Failed</span> · <span class="status-chip status-dropped">Dropped</span>. Times are Lisbon time; each estimate names what sets it.</p>
+<details class="status-fold" data-group="now" open><summary><strong>Running now and next</strong><span class="fold-count">6 tasks</span></summary>
+<div class="table-scroll"><table class="status-checklist"><colgroup><col class="col-status"><col class="col-item"><col class="col-detail"><col class="col-expected"></colgroup><thead><tr><th>Status</th><th>Item</th><th>Detail</th><th>Expected (Lisbon)</th></tr></thead><tbody>
+<tr data-task="DL564"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL564</span>agent-check clears a stalled agent found alive<span class="release-line"><span class="release-name">RELEASE-261</span></span></td><td>D460: the stop hook no longer flags DL-32 after a later check finds the agent alive</td><td>17 Dec ~20:15<span class="expected-basis">local agent ~60-90 min incl. tests</span></td></tr>
+<tr data-task="DL565"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL565</span>Overdue: wake at Expected+5, re-arm loop, sweep finds docs plugin<span class="release-line"><span class="release-name">RELEASE-261</span></span></td><td>D461: 5-minute overdue wake loop replacing the 60-minute grace; Needs you backstop; Stop hook 5 min; record_script uses ds_scripts</td><td>17 Dec ~20:15<span class="expected-basis">local agent ~60-90 min incl. tests</span></td></tr>
+<tr data-task="DL566"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL566</span>Progress branch redraws within ~30 s of a record change<span class="release-line"><span class="release-name">RELEASE-261</span></span></td><td>Peer: progress_branch_sync lagged over a minute after set-task-status; check poll interval and progress_failed skip</td><td>17 Dec ~20:15<span class="expected-basis">local agent ~60-90 min incl. tests</span></td></tr>
+<tr data-task="DL567"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL567</span>e2e enforced: smoke gate runs full e2e; join refuses required-not-run<span class="release-line"><span class="release-name">RELEASE-261</span></span></td><td>D462: no stale e2e specs reach a join</td><td>17 Dec ~20:15<span class="expected-basis">local agent ~60-90 min incl. tests</span></td></tr>
+<tr data-task="DL563"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL563</span><span class="release-name">RELEASE-261</span>overdue loop, stalled flag, progress sync, e2e enforcement</td><td>Release for the four fixes below</td><td>17 Dec ~21:00</td></tr>
+<tr data-task="DL562"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL562</span>Watch delivery events for this session (wake watcher)<span class="no-release-line">ships nothing: background event monitor</span></td><td>Background delivery_wake.py --wake; restarted after each event batch; no work queued</td><td>17 Dec ~23:59<span class="expected-basis">runs until the session ends</span></td></tr>
+</tbody></table></div>
+</details>
 <details class="status-fold" data-group="built"><summary><strong>Live or built</strong><span class="fold-count">561 tasks</span></summary>
 <div class="table-scroll"><table class="status-checklist"><colgroup><col class="col-status"><col class="col-item"><col class="col-detail"><col class="col-expected"></colgroup><thead><tr><th>Status</th><th>Item</th><th>Detail</th><th>Expected (Lisbon)</th></tr></thead><tbody>
 <tr data-task="DL558"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL558</span>e2e gate runs specs no e2e_map entry names; doctor and gate list them<span class="release-line"><span class="release-name">RELEASE-260</span></span></td><td>D458: an affected e2e selection also runs every spec file under e2e_spec_paths that e2e_map does not name; delivery_doctor and the gate print them</td><td>17 Dec</td></tr>
@@ -1594,6 +1614,67 @@ details.status-fold.release-group > summary { color: var(--ink); }
 </section>
 <section id="s3"><h2><span class="section-number">&sect; 3</span>Decisions</h2>
 <div class="decision-list">
+<article class="decision decision-decided" data-decision="D462">
+<h3 class="decision-head"><span class="decision-id">D462</span> <span class="decision-question">Stale e2e specs reach the join when the smoke gate cannot name a UI change&#x27;s specs and skips e2e. What enforces it?</span></h3>
+<p class="decision-meta">Asked 17 Dec · Decided 17 Dec · Task DL567</p>
+<div class="decision-options">
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Smoke gate runs the full e2e</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">no skip; whole suite in the sandbox</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">join refuses required-not-run</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">join.py refuses a branch whose e2e was required and did not pass</p>
+</div>
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Smoke gate runs full e2e and join refuses required-not-run</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 17 Dec</span></div>
+<p class="decision-summary">both of the first two (multi-select)</p>
+<blockquote class="decision-words">&ldquo;join refuses &#x27;required, not run&#x27; (Recommended), Smoke gate runs the full e2e (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Ask the brief for the map</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">advice and a doctor warning</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D461">
+<h3 class="decision-head"><span class="decision-id">D461</span> <span class="decision-question">Overdue tasks: replace the 60-minute grace with a wake at Expected + 5 min that asks for a new Expected and re-arms in a loop, with Needs you as the backstop and the Stop hook at 5 min?</span></h3>
+<p class="decision-meta">Asked 17 Dec · Decided 17 Dec · Task DL565</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Build it as described</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 17 Dec</span></div>
+<p class="decision-summary">5-min wake, new Expected, re-arm, loop; Needs you backstop; Stop hook 5 min</p>
+<blockquote class="decision-words">&ldquo;Relayed by a project&#x27;s session at ~18:10 (&quot;60 minutes is too much; change it to 5 minutes past expected time, ask for a new expected time and recheck after 5 minutes past the new expected time (make a loop out of this)&quot;); confirmed here: Build it as described (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Only fix the sweep bug</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">keep 60 minutes</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Different timing</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">other minutes</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D460">
+<h3 class="decision-head"><span class="decision-id">D460</span> <span class="decision-question">agent-check never clears a &#x27;stalled&#x27; agent, so the stop hook keeps flagging DL-32 after a later check finds it alive. Open a delivery task to fix it?</span></h3>
+<p class="decision-meta">Asked 17 Dec · Decided 17 Dec · Task DL564</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Open task and fix</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 17 Dec</span></div>
+<p class="decision-summary">agent-check clears stalled; the hook reads the latest check</p>
+<blockquote class="decision-words">&ldquo;Open task and fix (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Open task, fix later</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">record only</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">No change</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">keep marking agents done</p>
+</div>
+</div>
+</article>
 <article class="decision decision-decided" data-decision="D459">
 <h3 class="decision-head"><span class="decision-id">D459</span> <span class="decision-question">In a cloud session branch_gate.py --e2e-only cannot publish its result, yet the e2e-push guard tells the agent to run it. What should change?</span></h3>
 <p class="decision-meta">Asked 17 Dec · Decided 17 Dec · Task DL559</p>
