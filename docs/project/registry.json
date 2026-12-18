@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-17T18:34+00:00",
+  "updated": "2026-12-18T00:50+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -12790,87 +12790,256 @@
       "id": "DL563",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "RELEASE-261: overdue loop, stalled flag, progress sync, e2e enforcement",
       "detail": "Release for the four fixes below",
-      "expected": "17 Dec ~21:00",
-      "changed": "2026-12-17T18:34+00:00",
+      "expected": "18 Dec",
+      "changed": "2026-12-18T00:50+00:00",
       "release": 261,
       "phases": [
         {
           "name": "agents",
-          "start": "2026-12-17T18:34+00:00",
-          "end": "2026-12-17T20:15+00:00"
+          "start": "2026-12-17T18:39+00:00",
+          "end": "2026-12-17T19:12+00:00"
         },
         {
           "name": "join",
-          "start": "2026-12-17T20:15+00:00",
-          "end": "2026-12-17T20:30+00:00"
+          "start": "2026-12-17T19:12+00:00",
+          "end": "2026-12-17T19:20+00:00"
         },
         {
           "name": "ci",
-          "start": "2026-12-17T20:30+00:00",
-          "end": "2026-12-17T20:45+00:00"
+          "start": "2026-12-17T19:20+00:00",
+          "end": "2026-12-17T19:40+00:00"
         },
         {
           "name": "merge",
-          "start": "2026-12-17T20:45+00:00",
-          "end": "2026-12-17T21:00+00:00"
+          "start": "2026-12-17T19:40+00:00",
+          "end": "2026-12-17T19:50+00:00"
         }
       ],
-      "started": "2026-12-17T18:34+00:00"
+      "started": "2026-12-17T18:34+00:00",
+      "pr": 395,
+      "ci_runs": {
+        "fetched_at": "2026-12-18T00:47+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/50139854356",
+            "created": "2026-12-17T19:35:18Z",
+            "updated": "2026-12-17T19:43:21Z",
+            "branch": "RELEASE-261-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/50139853519",
+            "created": "2026-12-17T19:35:18Z",
+            "updated": "2026-12-17T19:35:37Z",
+            "branch": "RELEASE-261-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "Train cleanup",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/50141794246",
+            "created": "2026-12-17T19:45:05Z",
+            "updated": "2026-12-17T19:45:30Z",
+            "branch": "RELEASE-261-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/50141792088",
+            "created": "2026-12-17T19:45:05Z",
+            "updated": "2026-12-17T19:45:21Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
+          },
+          {
+            "name": "spec-lint",
+            "state": "failed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/50141792243",
+            "created": "2026-12-17T19:45:05Z",
+            "updated": "2026-12-17T19:45:25Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
+          },
+          {
+            "name": "Plugin smoke",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/50141792334",
+            "created": "2026-12-17T19:45:05Z",
+            "updated": "2026-12-17T19:45:38Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
+          }
+        ]
+      }
     },
     {
       "id": "DL564",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "agent-check clears a stalled agent found alive",
       "detail": "D460: the stop hook no longer flags DL-32 after a later check finds the agent alive",
-      "expected": "17 Dec ~20:15",
-      "changed": "2026-12-17T18:34+00:00",
-      "expected_basis": "local agent ~60-90 min incl. tests",
+      "expected": "18 Dec",
+      "changed": "2026-12-18T00:50+00:00",
       "rides": "DL563",
-      "started": "2026-12-17T18:35+00:00"
+      "started": "2026-12-17T18:35+00:00",
+      "ci_runs": {
+        "fetched_at": "2026-12-18T00:47+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/50128856627",
+            "created": "2026-12-17T18:40:32Z",
+            "updated": "2026-12-17T18:44:22Z",
+            "branch": "DL564-stalled-cleared",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DL565",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "Overdue: wake at Expected+5, re-arm loop, sweep finds docs plugin",
       "detail": "D461: 5-minute overdue wake loop replacing the 60-minute grace; Needs you backstop; Stop hook 5 min; record_script uses ds_scripts",
-      "expected": "17 Dec ~20:15",
-      "changed": "2026-12-17T18:34+00:00",
-      "expected_basis": "local agent ~60-90 min incl. tests",
+      "expected": "18 Dec",
+      "changed": "2026-12-18T00:50+00:00",
       "rides": "DL563",
-      "started": "2026-12-17T18:35+00:00"
+      "started": "2026-12-17T18:35+00:00",
+      "ci_runs": {
+        "fetched_at": "2026-12-18T00:47+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "failed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/50129267855",
+            "created": "2026-12-17T18:42:35Z",
+            "updated": "2026-12-17T18:47:34Z",
+            "branch": "DL565-overdue-loop",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/50129301411",
+            "created": "2026-12-17T18:42:45Z",
+            "updated": "2026-12-17T18:54:04Z",
+            "branch": "DL565-overdue-loop",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DL566",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "Progress branch redraws within ~30 s of a record change",
       "detail": "Peer: progress_branch_sync lagged over a minute after set-task-status; check poll interval and progress_failed skip",
-      "expected": "17 Dec ~20:15",
-      "changed": "2026-12-17T18:34+00:00",
-      "expected_basis": "local agent ~60-90 min incl. tests",
+      "expected": "18 Dec",
+      "changed": "2026-12-18T00:50+00:00",
       "rides": "DL563",
-      "started": "2026-12-17T18:35+00:00"
+      "started": "2026-12-17T18:35+00:00",
+      "ci_runs": {
+        "fetched_at": "2026-12-18T00:47+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/50128930746",
+            "created": "2026-12-17T18:40:54Z",
+            "updated": "2026-12-17T18:48:58Z",
+            "branch": "DL566-record-script-progress",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DL567",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "e2e enforced: smoke gate runs full e2e; join refuses required-not-run",
       "detail": "D462: no stale e2e specs reach a join",
-      "expected": "17 Dec ~20:15",
-      "changed": "2026-12-17T18:34+00:00",
-      "expected_basis": "local agent ~60-90 min incl. tests",
+      "expected": "18 Dec",
+      "changed": "2026-12-18T00:50+00:00",
       "rides": "DL563",
-      "started": "2026-12-17T18:35+00:00"
+      "started": "2026-12-17T18:35+00:00",
+      "ci_runs": {
+        "fetched_at": "2026-12-18T00:47+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/50129236748",
+            "created": "2026-12-17T18:42:26Z",
+            "updated": "2026-12-17T18:48:50Z",
+            "branch": "DL567-e2e-enforced",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          }
+        ]
+      }
+    },
+    {
+      "id": "DL568",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Live",
+      "item": "Merge catch-up: no repeat after clear, no Live before release",
+      "detail": "Peer report 17 Dec: session-start catch-up re-queues 'Live (pull request merged)' every start for a task still open, and suggests Live before the release is tagged.",
+      "expected": "18 Dec",
+      "changed": "2026-12-18T00:50+00:00",
+      "rides": "DL563",
+      "started": "2026-12-17T18:40+00:00",
+      "ci_runs": {
+        "fetched_at": "2026-12-18T00:47+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/50129460592",
+            "created": "2026-12-17T18:43:34Z",
+            "updated": "2026-12-17T18:49:34Z",
+            "branch": "DL568-catchup-dedupe",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "failed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/50129506197",
+            "created": "2026-12-17T18:43:48Z",
+            "updated": "2026-12-17T18:54:55Z",
+            "branch": "DL568-catchup-dedupe",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DP1",
