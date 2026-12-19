@@ -18,7 +18,7 @@
 
 </details>
 
-## Shipped in the last 48 hours (19)
+## Shipped in the last 48 hours (14)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -39,11 +39,6 @@
 | <sub>`DL560`</sub> | <sub>Watcher: a later run on the same head never hides a failed run</sub> | <sub>DL557</sub> | <sub>17 Dec 15:20</sub> |
 | <sub>`TF8`</sub> | <sub>RELEASE-258: transcript-folds unavailable-diff fold</sub> | <sub>RELEASE-258</sub> | <sub>17 Dec 14:51</sub> |
 | <sub>`TF9`</sub> | <sub>Fold Bash diffs when bashEditDiff is unavailable</sub> | <sub>TF8</sub> | <sub>17 Dec 14:51</sub> |
-| <sub>`DL554`</sub> | <sub>Large-file guard at commit and push</sub> | <sub>DL551</sub> | <sub>17 Dec 05:12</sub> |
-| <sub>`DL555`</sub> | <sub>project_artifacts: errors to stderr only</sub> | <sub>DL551</sub> | <sub>17 Dec 05:12</sub> |
-| <sub>`DL551`</sub> | <sub>Release: peer CI findings (tests touched, CI cache, guards)</sub> | <sub>RELEASE-257</sub> | <sub>17 Dec 05:11</sub> |
-| <sub>`DL552`</sub> | <sub>Brief: tests your change touches; READY ignores squashed history</sub> | <sub>DL551</sub> | <sub>17 Dec 05:11</sub> |
-| <sub>`DL553`</sub> | <sub>CI templates: no per-PR setup cache; needs follow downloads</sub> | <sub>DL551</sub> | <sub>17 Dec 05:11</sub> |
 
 </details>
 
