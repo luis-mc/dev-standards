@@ -18,30 +18,6 @@
 
 </details>
 
-## Shipped in the last 48 hours (14)
-
-<details>
-<summary><sub>Show / hide</sub></summary>
-
-| Task | Work | Release | Live since |
-|:--|:--|:--|:--|
-| <sub>`DL563`</sub> | <sub>RELEASE-261: overdue loop, stalled flag, progress sync, e2e enforcement</sub> | <sub>RELEASE-261</sub> | <sub>18 Dec 00:50</sub> |
-| <sub>`DL564`</sub> | <sub>agent-check clears a stalled agent found alive</sub> | <sub>DL563</sub> | <sub>18 Dec 00:50</sub> |
-| <sub>`DL565`</sub> | <sub>Overdue: wake at Expected+5, re-arm loop, sweep finds docs plugin</sub> | <sub>DL563</sub> | <sub>18 Dec 00:50</sub> |
-| <sub>`DL566`</sub> | <sub>Progress branch redraws within ~30 s of a record change</sub> | <sub>DL563</sub> | <sub>18 Dec 00:50</sub> |
-| <sub>`DL567`</sub> | <sub>e2e enforced: smoke gate runs full e2e; join refuses required-not-run</sub> | <sub>DL563</sub> | <sub>18 Dec 00:50</sub> |
-| <sub>`DL568`</sub> | <sub>Merge catch-up: no repeat after clear, no Live before release</sub> | <sub>DL563</sub> | <sub>18 Dec 00:50</sub> |
-| <sub>`DL558`</sub> | <sub>e2e gate runs specs no e2e_map entry names; doctor and gate list them</sub> | <sub>DL561</sub> | <sub>17 Dec 15:43</sub> |
-| <sub>`DL559`</sub> | <sub>Cloud e2e-only: --no-publish in e2e-push message; publish failure exits 0</sub> | <sub>DL561</sub> | <sub>17 Dec 15:43</sub> |
-| <sub>`DL561`</sub> | <sub>RELEASE-260: e2e unmapped specs and cloud e2e-only</sub> | <sub>RELEASE-260</sub> | <sub>17 Dec 15:43</sub> |
-| <sub>`DL556`</sub> | <sub>Answer crsp e2e branch-gate questions (LOOK439 stale specs)</sub> | <sub>—</sub> | <sub>17 Dec 15:33</sub> |
-| <sub>`DL557`</sub> | <sub>RELEASE-259: e2e unmapped specs and cloud e2e-only</sub> | <sub>RELEASE-259</sub> | <sub>17 Dec 15:20</sub> |
-| <sub>`DL560`</sub> | <sub>Watcher: a later run on the same head never hides a failed run</sub> | <sub>DL557</sub> | <sub>17 Dec 15:20</sub> |
-| <sub>`TF8`</sub> | <sub>RELEASE-258: transcript-folds unavailable-diff fold</sub> | <sub>RELEASE-258</sub> | <sub>17 Dec 14:51</sub> |
-| <sub>`TF9`</sub> | <sub>Fold Bash diffs when bashEditDiff is unavailable</sub> | <sub>TF8</sub> | <sub>17 Dec 14:51</sub> |
-
-</details>
-
 ## All tasks by feature (1092)
 
 <details>
