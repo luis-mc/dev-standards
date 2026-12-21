@@ -1,13 +1,13 @@
 # Full Progress
-**dev-standards** · last update 19 Dec 2026, 00:50 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
+**dev-standards** · last update 21 Dec 2026, 00:27 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
 
-| Needs you | Running |
-|:-:|:-:|
-| <sub>**0**</sub> | <sub>**1**</sub> |
+| Needs you |
+|:-:|
+| <sub>**1**</sub> |
 
-![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
+![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `DL562` Watch delivery events for this session (wake watcher)
 
-## Running outside a release (1)
+## Needs you (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
