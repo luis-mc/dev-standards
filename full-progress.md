@@ -1,20 +1,20 @@
 # Full Progress
 **dev-standards** · last update 21 Dec 2026, 00:27 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
 
-| Needs you |
-|:-:|
-| <sub>**1**</sub> |
+| Needs you | Running |
+|:-:|:-:|
+| <sub>**0**</sub> | <sub>**1**</sub> |
 
-![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `DL562` Watch delivery events for this session (wake watcher)
+![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
-## Needs you (1)
+## Running outside a release (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`DL562`</sub> | <sub>Watch delivery events for this session (wake watcher)</sub> | <sub>19 Dec ~23:59</sub> | <sub>runs until the session ends; no work queued</sub> |
+| <sub>`DL562`</sub> | <sub>Watch delivery events for this session (wake watcher)</sub> | <sub>21 Dec ~23:59</sub> | <sub>runs until the session ends; no work queued</sub> |
 
 </details>
 
