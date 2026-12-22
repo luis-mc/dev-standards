@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-21T00:27+00:00",
+  "updated": "2026-12-22T00:07+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -12780,8 +12780,8 @@
       "status": "Running",
       "item": "Watch delivery events for this session (wake watcher)",
       "detail": "Background delivery_wake.py --wake; restarted after each event batch; no work queued",
-      "expected": "21 Dec ~23:59",
-      "changed": "2026-12-21T00:27+00:00",
+      "expected": "22 Dec ~23:59",
+      "changed": "2026-12-22T00:07+00:00",
       "expected_basis": "runs until the session ends; no work queued",
       "no_release": "background event watcher for this session",
       "started": "2026-12-17T15:45+00:00"
