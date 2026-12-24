@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · last update 23 Dec 2026, 00:07 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
+**dev-standards** · last update 24 Dec 2026, 00:07 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
 
 | Needs you | Running |
 |:-:|:-:|
@@ -14,7 +14,7 @@
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`DL562`</sub> | <sub>Watch delivery events for this session (wake watcher)</sub> | <sub>23 Dec ~23:59</sub> | <sub>runs until the session ends; no work queued</sub> |
+| <sub>`DL562`</sub> | <sub>Watch delivery events for this session (wake watcher)</sub> | <sub>24 Dec ~23:59</sub> | <sub>runs until the session ends; no work queued</sub> |
 
 </details>
 
