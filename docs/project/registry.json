@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-25T12:11+00:00",
+  "updated": "2026-12-25T12:13+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -13171,7 +13171,7 @@
       "item": "RELEASE-263: Go gate step and test-cost lint in CI (peer crsp)",
       "detail": "Release for DL572, DL573 (crsp defects 1-2; defect 3 already fixed by DL550)",
       "expected": "25 Dec ~13:05",
-      "changed": "2026-12-25T11:47+00:00",
+      "changed": "2026-12-25T12:13+00:00",
       "expected_basis": "two small installer fixes ~50 min; CI ~7 min; watcher merge ~5 min",
       "release": 263,
       "phases": [
@@ -13191,18 +13191,18 @@
           "end": "2026-12-25T13:05+00:00"
         }
       ],
-      "started": "2026-12-25T11:47+00:00"
+      "started": "2026-12-25T11:47+00:00",
+      "pr": 397
     },
     {
       "id": "DL572",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Built",
       "item": "Installer: no unit-go when a Go test step exists; no flat -timeout",
       "detail": "crsp defect 1, D465: skip adding unit-go when a project step already runs Go tests on the go track; template drops -timeout 10s",
-      "expected": "25 Dec ~12:40",
-      "changed": "2026-12-25T11:47+00:00",
-      "expected_basis": "installer + template + tests, ~50 min",
+      "expected": "25 Dec",
+      "changed": "2026-12-25T12:13+00:00",
       "rides": "DL571",
       "started": "2026-12-25T11:50+00:00",
       "ci_runs": {
@@ -13225,12 +13225,11 @@
       "id": "DL573",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Built",
       "item": "CI installer adds the test-cost lint to the lint job",
       "detail": "crsp defect 2, D466: test_cost_lint.py --root . --strict in CI, --base origin/<base> on PRs, same baseline as the gate",
-      "expected": "25 Dec ~12:40",
-      "changed": "2026-12-25T11:47+00:00",
-      "expected_basis": "workflow templates + installer + tests, ~50 min",
+      "expected": "25 Dec",
+      "changed": "2026-12-25T12:13+00:00",
       "rides": "DL571",
       "started": "2026-12-25T11:50+00:00",
       "ci_runs": {
