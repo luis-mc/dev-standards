@@ -437,6 +437,8 @@ Feature decisions come from each feature's `decisions.json` (and the Decisions t
 | delivery-speed | D462 | Stale e2e specs reach the join when the smoke gate cannot name a UI change's specs and skips e2e. What enforces it? | Smoke gate runs full e2e and join refuses required-not-run | decided | 2026-12-17 |
 | delivery-speed | D463 | DL562 (this session's wake watcher) runs until the session ends but its Expected was one day ahead, so an overdue event came each night with a record commit. Move Expected a week ahead? | Set 31 Dec | decided | 2026-12-25 |
 | delivery-speed | D464 | Study DL486 found config-default gaps (tz conflict, keys missing from the schema, unread keys). What to do with the findings? | Make tasks, start | decided | 2026-12-25 |
+| delivery-speed | D465 | Peer crsp: unit-go runs go test with a flat 10 s limit per package and is added even when the project runs Go tests itself. How to fix? | Skip + no flat limit | decided | 2026-12-25 |
+| delivery-speed | D466 | Peer crsp: test_cost_lint.py runs only in the branch gate, never in CI. Should the CI installer add it to the lint job? | Yes, add to CI | decided | 2026-12-25 |
 | delivery-speed | D47 | Where is the combined CI design written and approved? | PR #140 rewritten | decided | 2026-11-04 |
 | delivery-speed | D48 | Shared CI design: approve as is, or add to it? | Approve with an addition | decided | 2026-11-04 |
 | delivery-speed | D49 | Old commits in the public repository still hold personal and other-project names. What to do with history? | Flatten all history | decided | 2026-11-04 |

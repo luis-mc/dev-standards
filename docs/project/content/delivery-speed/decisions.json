@@ -10505,6 +10505,54 @@
       "chosen": "Make tasks, start",
       "decided": "2026-12-25",
       "owner_words": "Make tasks, start"
+    },
+    {
+      "id": "D465",
+      "question": "Peer crsp: unit-go runs go test with a flat 10 s limit per package and is added even when the project runs Go tests itself. How to fix?",
+      "options": [
+        {
+          "label": "Skip + no flat limit",
+          "summary": "installer adds no unit-go when a project step already runs Go tests on the go track; template drops -timeout 10s"
+        },
+        {
+          "label": "Config go_test_command",
+          "summary": "new key; unit-go runs it when set"
+        },
+        {
+          "label": "Both",
+          "summary": "skip, go_test_command and no flat limit"
+        }
+      ],
+      "asked": "2026-12-25",
+      "status": "decided",
+      "task": "DL572",
+      "chosen": "Skip + no flat limit",
+      "decided": "2026-12-25",
+      "owner_words": "Skip + no flat limit (Recommended)"
+    },
+    {
+      "id": "D466",
+      "question": "Peer crsp: test_cost_lint.py runs only in the branch gate, never in CI. Should the CI installer add it to the lint job?",
+      "options": [
+        {
+          "label": "Yes, add to CI",
+          "summary": "--strict, --base origin/<base> on PRs, same baseline"
+        },
+        {
+          "label": "Warn only in CI",
+          "summary": "runs without --strict"
+        },
+        {
+          "label": "No",
+          "summary": "leave CI as it is"
+        }
+      ],
+      "asked": "2026-12-25",
+      "status": "decided",
+      "task": "DL573",
+      "chosen": "Yes, add to CI",
+      "decided": "2026-12-25",
+      "owner_words": "Yes, add to CI (Recommended)"
     }
   ]
 }
