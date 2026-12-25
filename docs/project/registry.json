@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-25T09:54+00:00",
+  "updated": "2026-12-25T10:03+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -13045,12 +13045,11 @@
       "id": "DL569",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "RELEASE-262: claude-setup config key list matches the template",
       "detail": "Release for DL486 follow-up (owner chose: make tasks and start, 25 Dec)",
-      "expected": "25 Dec ~10:35",
-      "changed": "2026-12-25T09:54+00:00",
-      "expected_basis": "one doc fix; CI 5-10 min; watcher merge ~5 min",
+      "expected": "25 Dec",
+      "changed": "2026-12-25T10:03+00:00",
       "release": 262,
       "phases": [
         {
@@ -13070,28 +13069,93 @@
         }
       ],
       "started": "2026-12-25T09:55+00:00",
-      "pr": 396
+      "pr": 396,
+      "ci_runs": {
+        "fetched_at": "2026-12-25T10:02+00:00",
+        "runs": [
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/51766285884",
+            "created": "2026-12-25T09:54:15Z",
+            "updated": "2026-12-25T09:54:44Z",
+            "branch": "RELEASE-262-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/51766286072",
+            "created": "2026-12-25T09:54:15Z",
+            "updated": "2026-12-25T10:01:03Z",
+            "branch": "RELEASE-262-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "Train cleanup",
+            "state": "queued",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/51767238934",
+            "created": "2026-12-25T10:02:07Z",
+            "updated": "2026-12-25T10:02:07Z",
+            "branch": "RELEASE-262-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "secret-scan",
+            "state": "running",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/51767238144",
+            "created": "2026-12-25T10:02:07Z",
+            "updated": "2026-12-25T10:02:14Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
+          },
+          {
+            "name": "spec-lint",
+            "state": "queued",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/51767238053",
+            "created": "2026-12-25T10:02:07Z",
+            "updated": "2026-12-25T10:02:07Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
+          },
+          {
+            "name": "Plugin smoke",
+            "state": "running",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/51767238036",
+            "created": "2026-12-25T10:02:07Z",
+            "updated": "2026-12-25T10:02:14Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
+          }
+        ]
+      }
     },
     {
       "id": "DL570",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Built",
+      "status": "Live",
       "item": "claude-setup: config key list and default zone match the template",
       "detail": "DL486 leftover: rules-and-delivery.md lists eta_table, heavy_commands, outbound_deny, long_pole_globs, update_state_files (gone) and says UTC (D435: Europe/Lisbon)",
       "expected": "25 Dec",
-      "changed": "2026-12-25T09:54+00:00",
+      "changed": "2026-12-25T10:03+00:00",
       "rides": "DL569",
       "started": "2026-12-25T09:45+00:00",
       "ci_runs": {
-        "fetched_at": "2026-12-25T09:47+00:00",
+        "fetched_at": "2026-12-25T10:02+00:00",
         "runs": [
           {
             "name": "spec-lint",
-            "state": "running",
+            "state": "passed",
             "url": "https://github.com/luis-mc/dev-standards/actions/runs/51765246116",
             "created": "2026-12-25T09:45:47Z",
-            "updated": "2026-12-25T09:46:22Z",
+            "updated": "2026-12-25T09:52:05Z",
             "branch": "DL570-claude-setup-config-keys",
             "event": "workflow_dispatch",
             "kind": "branch"
