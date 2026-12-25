@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-25T12:13+00:00",
+  "updated": "2026-12-25T12:21+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -13167,12 +13167,11 @@
       "id": "DL571",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Live",
       "item": "RELEASE-263: Go gate step and test-cost lint in CI (peer crsp)",
       "detail": "Release for DL572, DL573 (crsp defects 1-2; defect 3 already fixed by DL550)",
-      "expected": "25 Dec ~13:05",
-      "changed": "2026-12-25T12:13+00:00",
-      "expected_basis": "two small installer fixes ~50 min; CI ~7 min; watcher merge ~5 min",
+      "expected": "25 Dec",
+      "changed": "2026-12-25T12:21+00:00",
       "release": 263,
       "phases": [
         {
@@ -13192,21 +13191,56 @@
         }
       ],
       "started": "2026-12-25T11:47+00:00",
-      "pr": 397
+      "pr": 397,
+      "ci_runs": {
+        "fetched_at": "2026-12-25T12:17+00:00",
+        "runs": [
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/51783278317",
+            "created": "2026-12-25T12:13:37Z",
+            "updated": "2026-12-25T12:14:02Z",
+            "branch": "RELEASE-263-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "spec-lint",
+            "state": "running",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/51783278303",
+            "created": "2026-12-25T12:13:37Z",
+            "updated": "2026-12-25T12:14:17Z",
+            "branch": "RELEASE-263-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "template-build",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/51783278272",
+            "created": "2026-12-25T12:13:37Z",
+            "updated": "2026-12-25T12:14:52Z",
+            "branch": "RELEASE-263-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          }
+        ]
+      }
     },
     {
       "id": "DL572",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Built",
+      "status": "Live",
       "item": "Installer: no unit-go when a Go test step exists; no flat -timeout",
       "detail": "crsp defect 1, D465: skip adding unit-go when a project step already runs Go tests on the go track; template drops -timeout 10s",
       "expected": "25 Dec",
-      "changed": "2026-12-25T12:13+00:00",
+      "changed": "2026-12-25T12:21+00:00",
       "rides": "DL571",
       "started": "2026-12-25T11:50+00:00",
       "ci_runs": {
-        "fetched_at": "2026-12-25T12:11+00:00",
+        "fetched_at": "2026-12-25T12:17+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -13225,15 +13259,15 @@
       "id": "DL573",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Built",
+      "status": "Live",
       "item": "CI installer adds the test-cost lint to the lint job",
       "detail": "crsp defect 2, D466: test_cost_lint.py --root . --strict in CI, --base origin/<base> on PRs, same baseline as the gate",
       "expected": "25 Dec",
-      "changed": "2026-12-25T12:13+00:00",
+      "changed": "2026-12-25T12:21+00:00",
       "rides": "DL571",
       "started": "2026-12-25T11:50+00:00",
       "ci_runs": {
-        "fetched_at": "2026-12-25T12:11+00:00",
+        "fetched_at": "2026-12-25T12:17+00:00",
         "runs": [
           {
             "name": "spec-lint",
