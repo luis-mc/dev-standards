@@ -10461,6 +10461,50 @@
       "chosen": "Smoke gate runs full e2e and join refuses required-not-run",
       "decided": "2026-12-17",
       "owner_words": "join refuses 'required, not run' (Recommended), Smoke gate runs the full e2e (Recommended)"
+    },
+    {
+      "id": "D463",
+      "question": "DL562 (this session's wake watcher) runs until the session ends but its Expected was one day ahead, so an overdue event came each night with a record commit. Move Expected a week ahead?",
+      "options": [
+        {
+          "label": "Set 31 Dec",
+          "summary": "one update; overdue events stop until 31 Dec"
+        },
+        {
+          "label": "Keep daily",
+          "summary": "move it one day at a time, one record commit each night"
+        }
+      ],
+      "asked": "2026-12-24",
+      "status": "decided",
+      "task": "DL562",
+      "chosen": "Set 31 Dec",
+      "decided": "2026-12-25",
+      "owner_words": "Set 31 Dec (Recommended)"
+    },
+    {
+      "id": "D464",
+      "question": "Study DL486 found config-default gaps (tz conflict, keys missing from the schema, unread keys). What to do with the findings?",
+      "options": [
+        {
+          "label": "Make tasks, start",
+          "summary": "add follow-up tasks, ship in one small release, merge on green"
+        },
+        {
+          "label": "Make tasks only",
+          "summary": "add the tasks as Planned, start nothing"
+        },
+        {
+          "label": "Leave for now",
+          "summary": "no tasks"
+        }
+      ],
+      "asked": "2026-12-24",
+      "status": "decided",
+      "task": "DL570",
+      "chosen": "Make tasks, start",
+      "decided": "2026-12-25",
+      "owner_words": "Make tasks, start"
     }
   ]
 }

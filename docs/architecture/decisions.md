@@ -435,6 +435,8 @@ Feature decisions come from each feature's `decisions.json` (and the Decisions t
 | delivery-speed | D460 | agent-check never clears a 'stalled' agent, so the stop hook keeps flagging DL-32 after a later check finds it alive. Open a delivery task to fix it? | Open task and fix | decided | 2026-12-17 |
 | delivery-speed | D461 | Overdue tasks: replace the 60-minute grace with a wake at Expected + 5 min that asks for a new Expected and re-arms in a loop, with Needs you as the backstop and the Stop hook at 5 min? | Build it as described | decided | 2026-12-17 |
 | delivery-speed | D462 | Stale e2e specs reach the join when the smoke gate cannot name a UI change's specs and skips e2e. What enforces it? | Smoke gate runs full e2e and join refuses required-not-run | decided | 2026-12-17 |
+| delivery-speed | D463 | DL562 (this session's wake watcher) runs until the session ends but its Expected was one day ahead, so an overdue event came each night with a record commit. Move Expected a week ahead? | Set 31 Dec | decided | 2026-12-25 |
+| delivery-speed | D464 | Study DL486 found config-default gaps (tz conflict, keys missing from the schema, unread keys). What to do with the findings? | Make tasks, start | decided | 2026-12-25 |
 | delivery-speed | D47 | Where is the combined CI design written and approved? | PR #140 rewritten | decided | 2026-11-04 |
 | delivery-speed | D48 | Shared CI design: approve as is, or add to it? | Approve with an addition | decided | 2026-11-04 |
 | delivery-speed | D49 | Old commits in the public repository still hold personal and other-project names. What to do with history? | Flatten all history | decided | 2026-11-04 |
