@@ -479,6 +479,21 @@ def merge_changed(items: list, root: str) -> list:
     return out
 
 
+_GO_TEST_RE = re.compile(r"\bgo test\b|go-test")
+
+
+def _runs_go_unit_tests(step: dict) -> bool:
+    """DL572 (D465): a project step that already runs the Go tests, with `go test` or the project's own Go test script.
+    A guard step (`-run ^TestGuard`) does not count."""
+    cmd = " ".join(str(step.get(k) or "") for k in ("run", "run_full"))
+    return bool(_GO_TEST_RE.search(cmd)) and "TestGuard" not in cmd
+
+
+def _is_go_unit_step(step: dict) -> bool:
+    """DL572: the template's Go unit step (`unit`, or `unit-go` in a multi-track gate)."""
+    return str(step.get("name") or "").split("-")[0] == "unit" and "go test" in str(step.get("run") or "")
+
+
 def merge_gate_steps(items: list, root: str) -> list:
     """DL397: gate.json is project-owned. On update, add the template steps the project lacks, matched by step name.
     Every project step stays as it is; none is replaced. The file is written only when a step is added."""
@@ -490,7 +505,12 @@ def merge_gate_steps(items: list, root: str) -> list:
             proj, tpl = _json_of(dst), _json_of(src)
             if proj_text is not None and isinstance(proj.get("steps"), list) and isinstance(tpl.get("steps"), list):
                 have = {s.get("name") for s in proj["steps"] if isinstance(s, dict)}
-                added = [s for s in tpl["steps"] if isinstance(s, dict) and s.get("name") not in have]
+                own_go = any(_runs_go_unit_tests(s) for s in proj["steps"] if isinstance(s, dict))
+                added = [s for s in tpl["steps"] if isinstance(s, dict) and s.get("name") not in have
+                         and not (own_go and _is_go_unit_step(s))]
+                if own_go and any(_is_go_unit_step(s) and s.get("name") not in have for s in tpl["steps"]
+                                  if isinstance(s, dict)):
+                    print("gate.json: a project step already runs the Go tests; the template Go unit step is not added")
                 if added:
                     proj["steps"] = proj["steps"] + added
                     MERGES[rel] = (json.dumps(proj, indent=2, ensure_ascii=False) + "\n", 0, crlf)
