@@ -94,10 +94,10 @@ the file is absent. An existing file is the owner's. Leave it exactly as it is
 `caps`: raise a value that is lower than the template's, after the summary shows
 `current → new` (see "All plugins" in `references/plugins.md`). Keys: `caps`
 (`cloud`, `local`, `total`), `work_root`, `tz`, `train_label_re`,
-`release_branch_re`, `brief_markers`, `min_question_chars`, `eta_table`,
-`heavy_commands`, `outbound_deny`, `no_attribution`, `long_pole_globs`,
-`measure_globs`, `update_state_files`, `watcher_interval_s`. The defaults are
-neutral (no work root, UTC, no attribution rule). Strip every key that starts
+`release_branch_re`, `brief_markers`, `min_question_chars`, `no_attribution`,
+`measure_globs`, `watcher_interval_s`, `enforcement`, `watcher`, `runner_plan`,
+`runners`. Every key declares its default in the delivery `config-schema.json`.
+The template writes no work root, `tz` `Europe/Lisbon` and no attribution rule. Strip every key that starts
 with `_` (the template's `_doc` and `_example_windows_monorepo`) when writing.
 
 Ask once in step 1 whether to fill the project's values. For a Windows monorepo,
