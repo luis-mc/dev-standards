@@ -294,6 +294,18 @@ jobs:
       # not ship pnpm — verified on a real runner: `which pnpm` finds nothing,
       # and setup-node then fails with "Unable to locate executable file:
       # pnpm". Reversing these two steps broke every job in this file.
+      - name: Test cost lint (same check as the branch gate, DL573)
+        # The lint reads .delivery/config.json test_cost.lint (default strict) and the same baseline file as the gate.
+        if: ${{ hashFiles('scripts/delivery/test_cost_lint.py') != '' }}
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ "$EVENT" = "pull_request" ] && [ -n "$BASE_REF" ]; then
+            python3 scripts/delivery/test_cost_lint.py --root . --base "origin/$BASE_REF"
+          else
+            python3 scripts/delivery/test_cost_lint.py --root .
+          fi
       - name: Enable corepack (pnpm from packageManager)
         run: corepack enable
 

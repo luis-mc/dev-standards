@@ -156,6 +156,18 @@ jobs:
       # fails rather than silently resolving a different graph, which requires
       # packages.lock.json to be committed. Without RestorePackagesWithLockFile
       # in Directory.Build.props there is no lockfile and this gate is vacuous.
+      - name: Test cost lint (same check as the branch gate, DL573)
+        # The lint reads .delivery/config.json test_cost.lint (default strict) and the same baseline file as the gate.
+        if: ${{ hashFiles('scripts/delivery/test_cost_lint.py') != '' }}
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ "$EVENT" = "pull_request" ] && [ -n "$BASE_REF" ]; then
+            python3 scripts/delivery/test_cost_lint.py --root . --base "origin/$BASE_REF"
+          else
+            python3 scripts/delivery/test_cost_lint.py --root .
+          fi
       - name: Install (locked)
         run: dotnet restore --locked-mode
 

@@ -7,6 +7,7 @@ Use this when the project's CI service is not the one setup has a ready workflow
 3. Check the design system, only when `docs/design-system/` has guard tests: run those tests.
 4. Check the specs: run `spec_check.py` from the luismc-docs spec-check skill in that copy.
 5. Run the project's own tests and gates (the files in `scripts/delivery/`, if the delivery scripts are installed with `delivery_ci_install.py --service other`).
+   Include the test cost lint, the same check the branch gate runs: `python3 scripts/delivery/test_cost_lint.py --root .`, with `--base origin/<base branch>` on a pull request.
 6. Write each step's result as a plain pass or fail and keep its output as a log the owner can open.
 
 Then make the whole check required for merges, in the service's own settings.

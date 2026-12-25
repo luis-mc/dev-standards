@@ -30,7 +30,7 @@ code:
   - claude/plugins/delivery/tests/test_delivery_*.py
   - claude/plugins/delivery/tests/*.py
   - claude/plugins/delivery/tests/test_delivery_cloud.py
-last_verified: 2026-12-17
+last_verified: 2026-12-25
 ---
 # Delivery guard rails
 
@@ -787,3 +787,5 @@ Older rows are in [history.md](history.md).
 
 **R5.365** — Tests your change touches, and READY on a squashed branch (DL552, D454, D456). The brief template has a short section "Tests your change touches". Before READY the agent greps the names, routes, tables, config keys and words the change touches across the unit tests, the end-to-end specs and the lifecycle and upgrade checks. It updates, deletes or runs each test that reaches them. It names in the report each release-only lane the change reaches (one CI skips on task branches), so the orchestrator can run it before the release. The report line also says that history on a branch that will be squash-merged does not block READY: the agent judges the branch's final tree. The READY rule lives only in the template. No shipped rule file changes. Proof: `claude/plugins/delivery/tests/test_brief_template.py` (`TouchedTestsTests`).
 **R5.366** — CI caches and needs (DL553, D455). The shipped go and ts `ci.yml` and `package.yml` set the setup-go and setup-node `cache:` to `${{ github.event_name != 'pull_request' ... }}`. A pull request writes no cache, so per-ref copies cannot fill the 10 GB repository cache limit and evict shared layer caches; push and manual runs keep it. `test_dl147_workflow_needs.py` also reports a `needs:` entry that the job never uses: it reads no `needs.<job>.outputs` or `needs.<job>.result` and downloads no artifact that job uploads. A line with `# needs-use: allow <reason>` is skipped. Proof: `claude/plugins/delivery/tests/test_dl147_workflow_needs.py`.
+
+**R5.367** — CI runs the test cost lint (DL573, D466). Each shipped `ci.yml` (ts, go, rust, dotnet) runs `scripts/delivery/test_cost_lint.py --root .` after the secret scan, with `--base origin/<base branch>` on a pull request, so CI and the branch gate judge the same thing. It passes no `--strict`: `.delivery/config.json` `test_cost.lint` decides, as in the gate, and the same baseline file applies. The step is skipped when the script is absent. `references/ci-checks.md` (any other CI service) lists the same step. Proof: `claude/plugins/delivery/tests/test_dl573_ci_test_cost_lint.py`.
