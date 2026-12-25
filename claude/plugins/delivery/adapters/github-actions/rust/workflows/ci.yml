@@ -186,6 +186,18 @@ jobs:
 
       # D141: the exact channel from rust-toolchain.toml, installed with the
       # sha256-pinned rustup-init (scripts/delivery/tools.json). Never `stable`.
+      - name: Test cost rules, as the branch gate runs them (DL573)
+        # The lint reads .delivery/config.json test_cost.lint (default strict) and the same baseline file as the gate.
+        if: ${{ hashFiles('scripts/delivery/test_cost_lint.py') != '' }}
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ "$EVENT" = "pull_request" ] && [ -n "$BASE_REF" ]; then
+            python3 scripts/delivery/test_cost_lint.py --root . --base "origin/$BASE_REF"
+          else
+            python3 scripts/delivery/test_cost_lint.py --root .
+          fi
       - name: Install the pinned Rust toolchain
         if: ${{ steps.scope.outputs.run != 'false' }}
         run: |
