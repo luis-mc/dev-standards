@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · last update 25 Dec 2026, 12:07 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
+**dev-standards** · last update 25 Dec 2026, 12:11 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
 
 | Needs you | Running | Live in 24 h |
 |:-:|:-:|:-:|
@@ -42,7 +42,7 @@ gantt
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`DL572`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Installer: no unit-go when a Go test step exists; no flat -timeout</sub> | <sub>25 Dec ~12:40</sub> | <sub>CI 1 workflows: 1 passed</sub> |
-| <sub>`DL573`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI installer adds the test-cost lint to the lint job</sub> | <sub>25 Dec ~12:40</sub> | <sub>CI 1 workflows: 1 running</sub> |
+| <sub>`DL573`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI installer adds the test-cost lint to the lint job</sub> | <sub>25 Dec ~12:40</sub> | <sub>CI 1 workflows: 1 passed</sub> |
 
 </details>
 
