@@ -4,7 +4,7 @@ title: Delivery guard rails
 apps: [luismc-delivery, luismc-project-setup]
 topics: [delivery, hooks, ci]
 status: live
-version: 0.76.3
+version: 0.77.0
 owner: agents
 type: reference
 code:
@@ -624,6 +624,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.77.0 | 2026-12-25 | RELEASE-263 | R13.92b: update adds no template Go unit step when a project step already runs the Go tests; the Go unit step has no flat -timeout (D465).<br>R5.367: every shipped ci.yml runs the test cost lint, with --base on pull requests (D466). | DL572, DL573 |
 | 0.76.3 | 2026-12-17 | RELEASE-261 | A delivery agent the watcher flagged stalled is cleared by a later agent-check that finds it alive; the Stop hook ignores the older stall flag (D460).<br>R5.104: an overdue Running or Waiting task wakes the session at Expected plus 5 minutes, once per Expected value; the sweep backstop moves it at plus 10 minutes.<br>R5.107: the wake writer polls the record every 10 seconds, finds the record script in the plugin cache, says once when it finds none, and retries a failed progress push after a minute.<br>D462: the smoke gate runs the whole e2e suite when a UI path changed and the specs cannot be named; join skips a branch whose required e2e did not pass for its head. | DL564, DL565, DL566, DL567 |
 | 0.76.2 | 2026-12-17 | RELEASE-260 | DL-86: an affected e2e run also runs every spec file e2e_map does not name; the gate and the doctor list them.<br>DL-88: the pre-push e2e check names --e2e-only --no-publish for a session that cannot publish; --e2e-only exits 0 when the specs passed and only the publish failed. | DL558, DL559 |
 | 0.76.1 | 2026-12-17 | RELEASE-259 | DL-03: a failed run on the head keeps the train red until that same run is re-run and passes; a newer run of the workflow (a PR edit or reopen, often with every job skipped) never hides it. | DL560 |
@@ -643,7 +644,6 @@ Written by the release fold. Do not edit by hand.
 | 0.67.0 | 2026-12-09 | RELEASE-241 | Add the test cost lint (R5.180 to R5.182): test_cost_lint.py flags cross-product test loops, time waits and missing test time limits; warn by default.<br>Test budget check test_budget.py (R5.190 to R5.194): per-file test-minute deltas, WARN on growth, PR line, optional hard cap with Test-cost line, unmapped-paths guard. | DL494, DL495 |
 | 0.66.0 | 2026-12-09 | RELEASE-240 | Host contract reference, neutral wrappers in forge.py with a docs plugin copy, adapter.json descriptor and the ci.service key (R5.170 to R5.172). | DL490 |
 | 0.65.0 | 2026-12-09 | RELEASE-239 | Plugin-smoke, secret-scan and template-build skip their work when an earlier green run of the same workflow proved the same tree (R5.160, R5.161); the job stays green. | DL488 |
-| 0.64.0 | 2026-12-08 | RELEASE-236 | R5.108, R5.109: join carries only a branch's own commits past a squash-merged PR, and names the missing pnpm install in a fresh worktree (join_pnpm_install, default off).<br>R5.120: the test guardrails skip gitignored paths and still report real breaks. | DL480, DL481 |
 
 Older rows are in [history.md](history.md).
 
