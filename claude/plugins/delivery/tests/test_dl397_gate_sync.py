@@ -53,6 +53,20 @@ class Sync(unittest.TestCase):
         self.assertIn("added step(s)", out)
         self.assertIn("e2e", out)
 
+    def test_own_go_test_step_keeps_template_unit_go_out(self):
+        # DL572 (D465): a project step that runs the Go tests means no second, template Go unit step
+        run("install", "--track", "ts,go", "--root", str(self.root))
+        gate = json.loads(self.path.read_text())
+        mine = {"name": "unit", "scope": "changed", "run": "bash scripts/ci/go-test.sh -short"}
+        gate["steps"] = [s for s in gate["steps"] if not s["name"].startswith("unit")] + [mine]
+        self.path.write_text(json.dumps(gate, indent=2))
+        code, out = run("update", "--track", "ts,go", "--root", str(self.root))
+        self.assertEqual(code, 0)
+        names = [s["name"] for s in json.loads(self.path.read_text())["steps"]]
+        self.assertNotIn("unit-go", names)
+        self.assertIn("unit-ts", names)
+        self.assertIn("already runs the Go tests", out)
+
     def test_nothing_missing_leaves_file_alone(self):
         gate = json.loads(self.path.read_text())
         gate["steps"][0]["run"] = "changed by the project"
@@ -136,7 +150,10 @@ class Timeouts(unittest.TestCase):
             for step in gate["steps"]:
                 for key in ("run", "run_full"):
                     cmd = step.get(key, "")
-                    if re.search(r"go test|vitest run|dotnet test", cmd):
+                    if track == "go" and step["name"] == "unit":
+                        # DL572 (D465): go test -timeout limits a package binary, not a test; no flat limit here
+                        self.assertNotRegex(cmd, r"-timeout", "go unit %s" % key)
+                    elif re.search(r"go test|vitest run|dotnet test", cmd):
                         self.assertRegex(cmd, pat, "%s %s %s" % (track, step["name"], key))
 
 

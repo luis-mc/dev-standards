@@ -50,7 +50,7 @@
     {
       "name": "unit",
       "scope": "changed",
-      "run": "go test -short -timeout 10s ./..."
+      "run": "go test -short ./..."
     }
   ]
 }
