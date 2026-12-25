@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-25T11:47+00:00",
+  "updated": "2026-12-25T11:52+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -13204,7 +13204,22 @@
       "changed": "2026-12-25T11:47+00:00",
       "expected_basis": "installer + template + tests, ~50 min",
       "rides": "DL571",
-      "started": "2026-12-25T11:50+00:00"
+      "started": "2026-12-25T11:50+00:00",
+      "ci_runs": {
+        "fetched_at": "2026-12-25T11:52+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "running",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/51780598891",
+            "created": "2026-12-25T11:51:06Z",
+            "updated": "2026-12-25T11:51:49Z",
+            "branch": "DL572-go-unit-step",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DL573",
