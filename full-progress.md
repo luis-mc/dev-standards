@@ -1,9 +1,9 @@
 # Full Progress
-**dev-standards** · last update 25 Dec 2026, 09:47 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
+**dev-standards** · last update 25 Dec 2026, 09:57 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
 
-| Needs you | Running |
-|:-:|:-:|
-| <sub>**0**</sub> | <sub>**3**</sub> |
+| Needs you | Running | Built |
+|:-:|:-:|:-:|
+| <sub>**0**</sub> | <sub>**2**</sub> | <sub>**1**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -31,7 +31,14 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**25 Dec ~10:35**</sub> | <sub>own run (not opened yet)</sub> | <sub>one doc fix; CI 5-10 min; watcher merge ~5 min</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**25 Dec ~10:35**</sub> | <sub>[PR #396](https://github.com/luis-mc/dev-standards/pull/396)</sub> | <sub>one doc fix; CI 5-10 min; watcher merge ~5 min</sub> |
+
+**RELEASE-262 CI as of 09:57 UTC** · CI 2 workflows: 1 running, 1 passed
+
+| CI workflow | State | Started | Time | Run |
+|:--|:--|:-:|--:|:-:|
+| <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>09:54 UTC</sub> | <sub>in 29s</sub> | <sub>[secret-scan run 51766285884 · pull request on RELEASE-262-integration](https://github.com/luis-mc/dev-standards/actions/runs/51766285884 "secret-scan run 51766285884 · pull request on RELEASE-262-integration")</sub> |
+| <sub>spec-lint</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>09:54 UTC</sub> | <sub>elapsed 2m 45s</sub> | <sub>[spec-lint run 51766286072 · pull request on RELEASE-262-integration](https://github.com/luis-mc/dev-standards/actions/runs/51766286072 "spec-lint run 51766286072 · pull request on RELEASE-262-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
@@ -41,7 +48,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`DL570`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>claude-setup: config key list and default zone match the template</sub> | <sub>25 Dec ~10:15</sub> | <sub>CI 1 workflows: 1 running</sub> |
+| <sub>`DL570`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>claude-setup: config key list and default zone match the template</sub> | <sub>25 Dec</sub> | <sub>CI 1 workflows: 1 passed</sub> |
 
 </details>
 
@@ -65,7 +72,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>3</sub> | <sub>0</sub> | <sub>551</sub> | <sub>570</sub> | <sub>99%</sub> |
+| <sub>delivery-speed</sub> | <sub>2</sub> | <sub>1</sub> | <sub>551</sub> | <sub>570</sub> | <sub>99%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
