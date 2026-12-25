@@ -165,7 +165,7 @@ jobs:
       # download` honours go.sum; `verify` then asserts nothing in the module
       # cache was tampered with. Without the second step a poisoned cache
       # passes silently.
-      - name: Test cost lint (same check as the branch gate, DL573)
+      - name: Test cost rules, as the branch gate runs them (DL573)
         # The lint reads .delivery/config.json test_cost.lint (default strict) and the same baseline file as the gate.
         if: ${{ hashFiles('scripts/delivery/test_cost_lint.py') != '' }}
         env:

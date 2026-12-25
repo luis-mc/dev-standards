@@ -294,7 +294,7 @@ jobs:
       # not ship pnpm — verified on a real runner: `which pnpm` finds nothing,
       # and setup-node then fails with "Unable to locate executable file:
       # pnpm". Reversing these two steps broke every job in this file.
-      - name: Test cost lint (same check as the branch gate, DL573)
+      - name: Test cost rules, as the branch gate runs them (DL573)
         # The lint reads .delivery/config.json test_cost.lint (default strict) and the same baseline file as the gate.
         if: ${{ hashFiles('scripts/delivery/test_cost_lint.py') != '' }}
         env:
