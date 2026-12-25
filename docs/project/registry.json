@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-25T09:47+00:00",
+  "updated": "2026-12-25T09:54+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -13049,7 +13049,7 @@
       "item": "RELEASE-262: claude-setup config key list matches the template",
       "detail": "Release for DL486 follow-up (owner chose: make tasks and start, 25 Dec)",
       "expected": "25 Dec ~10:35",
-      "changed": "2026-12-25T09:43+00:00",
+      "changed": "2026-12-25T09:54+00:00",
       "expected_basis": "one doc fix; CI 5-10 min; watcher merge ~5 min",
       "release": 262,
       "phases": [
@@ -13069,18 +13069,18 @@
           "end": "2026-12-25T10:35+00:00"
         }
       ],
-      "started": "2026-12-25T09:55+00:00"
+      "started": "2026-12-25T09:55+00:00",
+      "pr": 396
     },
     {
       "id": "DL570",
       "owner": "delivery-speed",
       "app": "",
-      "status": "Running",
+      "status": "Built",
       "item": "claude-setup: config key list and default zone match the template",
       "detail": "DL486 leftover: rules-and-delivery.md lists eta_table, heavy_commands, outbound_deny, long_pole_globs, update_state_files (gone) and says UTC (D435: Europe/Lisbon)",
-      "expected": "25 Dec ~10:15",
-      "changed": "2026-12-25T09:43+00:00",
-      "expected_basis": "one reference file and a change note, ~20 min",
+      "expected": "25 Dec",
+      "changed": "2026-12-25T09:54+00:00",
       "rides": "DL569",
       "started": "2026-12-25T09:45+00:00",
       "ci_runs": {
