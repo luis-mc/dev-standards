@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-25T09:43+00:00",
+  "updated": "2026-12-25T09:47+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -13082,7 +13082,22 @@
       "changed": "2026-12-25T09:43+00:00",
       "expected_basis": "one reference file and a change note, ~20 min",
       "rides": "DL569",
-      "started": "2026-12-25T09:45+00:00"
+      "started": "2026-12-25T09:45+00:00",
+      "ci_runs": {
+        "fetched_at": "2026-12-25T09:47+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "running",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/51765246116",
+            "created": "2026-12-25T09:45:47Z",
+            "updated": "2026-12-25T09:46:22Z",
+            "branch": "DL570-claude-setup-config-keys",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DP1",
