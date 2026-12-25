@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · last update 25 Dec 2026, 09:57 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
+**dev-standards** · last update 25 Dec 2026, 10:02 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
 
 | Needs you | Running | Built |
 |:-:|:-:|:-:|
@@ -18,7 +18,7 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-262
-  R262 fix :r262p0, 2026-12-25T10:00, 2026-12-25T10:15
+  R262 fix :active, r262p0, 2026-12-25T10:00, 2026-12-25T10:15
   R262 ci :r262p1, 2026-12-25T10:15, 2026-12-25T10:25
   R262 merge :r262p2, 2026-12-25T10:25, 2026-12-25T10:35
   R262 Live :milestone, r262m, 2026-12-25T10:35, 0m
@@ -33,16 +33,18 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**25 Dec ~10:35**</sub> | <sub>[PR #396](https://github.com/luis-mc/dev-standards/pull/396)</sub> | <sub>one doc fix; CI 5-10 min; watcher merge ~5 min</sub> |
 
-**RELEASE-262 CI as of 09:57 UTC** · CI 2 workflows: 1 running, 1 passed
+**RELEASE-262 CI as of 10:02 UTC** · CI 4 workflows: 2 running, 2 queued
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>09:54 UTC</sub> | <sub>in 29s</sub> | <sub>[secret-scan run 51766285884 · pull request on RELEASE-262-integration](https://github.com/luis-mc/dev-standards/actions/runs/51766285884 "secret-scan run 51766285884 · pull request on RELEASE-262-integration")</sub> |
-| <sub>spec-lint</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>09:54 UTC</sub> | <sub>elapsed 2m 45s</sub> | <sub>[spec-lint run 51766286072 · pull request on RELEASE-262-integration](https://github.com/luis-mc/dev-standards/actions/runs/51766286072 "spec-lint run 51766286072 · pull request on RELEASE-262-integration")</sub> |
+| <sub>Plugin smoke</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>10:02 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[Plugin smoke run 51767238036 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/51767238036 "Plugin smoke run 51767238036 · push on main")</sub> |
+| <sub>secret-scan</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>10:02 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[secret-scan run 51767238144 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/51767238144 "secret-scan run 51767238144 · push on main")</sub> |
+| <sub>spec-lint</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>10:02 UTC</sub> | <sub>—</sub> | <sub>[spec-lint run 51767238053 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/51767238053 "spec-lint run 51767238053 · push on main")</sub> |
+| <sub>Train cleanup</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>10:02 UTC</sub> | <sub>—</sub> | <sub>[Train cleanup run 51767238934 · pull request on RELEASE-262-integration](https://github.com/luis-mc/dev-standards/actions/runs/51767238934 "Train cleanup run 51767238934 · pull request on RELEASE-262-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Fix</sub> | <sub>10:00</sub> | <sub>10:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Fix</sub> | <sub>10:00</sub> | <sub>10:15</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>10:15</sub> | <sub>10:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>10:25</sub> | <sub>10:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
