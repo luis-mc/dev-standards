@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-25T11:52+00:00",
+  "updated": "2026-12-25T12:11+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -13206,14 +13206,14 @@
       "rides": "DL571",
       "started": "2026-12-25T11:50+00:00",
       "ci_runs": {
-        "fetched_at": "2026-12-25T11:52+00:00",
+        "fetched_at": "2026-12-25T12:11+00:00",
         "runs": [
           {
             "name": "spec-lint",
-            "state": "running",
+            "state": "passed",
             "url": "https://github.com/luis-mc/dev-standards/actions/runs/51780598891",
             "created": "2026-12-25T11:51:06Z",
-            "updated": "2026-12-25T11:51:49Z",
+            "updated": "2026-12-25T11:55:48Z",
             "branch": "DL572-go-unit-step",
             "event": "workflow_dispatch",
             "kind": "branch"
@@ -13232,7 +13232,32 @@
       "changed": "2026-12-25T11:47+00:00",
       "expected_basis": "workflow templates + installer + tests, ~50 min",
       "rides": "DL571",
-      "started": "2026-12-25T11:50+00:00"
+      "started": "2026-12-25T11:50+00:00",
+      "ci_runs": {
+        "fetched_at": "2026-12-25T12:11+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "failed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/51780777810",
+            "created": "2026-12-25T11:52:40Z",
+            "updated": "2026-12-25T11:59:23Z",
+            "branch": "DL573-ci-test-cost-lint",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/51782316817",
+            "created": "2026-12-25T12:05:39Z",
+            "updated": "2026-12-25T12:10:58Z",
+            "branch": "DL573-ci-test-cost-lint",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DP1",
