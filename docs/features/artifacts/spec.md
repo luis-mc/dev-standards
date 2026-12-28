@@ -4,7 +4,7 @@ title: Project artifacts
 apps: [luismc-docs]
 topics: [artifacts]
 status: live
-version: 0.37.2
+version: 0.37.3
 owner: agents
 type: reference
 code:
@@ -414,6 +414,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.37.3 | 2026-12-28 | RELEASE-264 | R5.55: the progress branch writer reads the watcher heartbeat from its own file as well as from the ledger. | DL575 |
 | 0.37.2 | 2026-12-17 | RELEASE-261 | R5.25: the Stop hook blocks an overdue row at 5 minutes past Expected; overdue-sweep moves it at 10 minutes.<br>The session-start catch-up remembers cleared merge events and does not queue them again. A merge suggests Built for a release task or a task riding a release that is not Live (ARTIFACTSPEC R8.5a, R8.5b). | DL565, DL568 |
 | 0.37.1 | 2026-12-17 | RELEASE-257 | Errors and refusals of project_artifacts.py go to stderr only, with a non-zero exit (R6.7). | DL555 |
 | 0.37.0 | 2026-12-10 | RELEASE-252 | Full Progress marks a stale CI snapshot, ends a running run's elapsed at the fetch, shows on hold for an On hold release or task, names the release on its CI table, and progress-branch refreshes CI when due (ARTIFACTSPEC R5.71 to R5.75). | DS360 |
@@ -433,6 +434,5 @@ Written by the release fold. Do not edit by hand.
 | 0.30.0 | 2026-12-08 | RELEASE-228 | R5.21: Full Progress publisher module; daily fail-safe; the Stop hook stays quiet while the publisher is alive. | DL463 |
 | 0.29.0 | 2026-12-08 | RELEASE-229 | R5.20: set-task-status --release none removes a release number; --merge-into merges a release into another and moves its riders. | DL465 |
 | 0.28.2 | 2026-11-29 | RELEASE-218 | Rows that restated ARTIFACTSPEC now cite its ID and hold no rule text (D359, D382). The rules only this spec stated moved into ARTIFACTSPEC. | DS342 |
-| 0.28.1 | 2026-11-29 | RELEASE-217 | The CI runs example chip reads Runner pool (D367); rows that restate ARTIFACTSPEC cite it and hold no rule text (D359). | DS338 |
 
 Older rows are in [history.md](history.md).
