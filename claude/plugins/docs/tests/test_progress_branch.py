@@ -354,6 +354,10 @@ def ds358_defers_to_live_watcher():
         ledger('2026-12-09T17:50:00+00:00')
         assert not PB.watcher_live(d, now=now, alive=lambda p: True)
         assert not PB.watcher_live(os.path.join(d, 'none'), now=now)
+        os.makedirs(os.path.join(d, '.delivery', 'state'))      # DL575: the beat is in its own file, the ledger row is old
+        with open(os.path.join(d, '.delivery', 'state', 'watch-4242.json'), 'w') as f:
+            json.dump({'pid': 4242, 'kind': 'delivery_watch', 'heartbeat_at': '2026-12-09T17:59:30Z'}, f)
+        assert PB.watcher_live(d, now=now, alive=lambda p: True)
     finally:
         shutil.rmtree(d, ignore_errors=True)
 

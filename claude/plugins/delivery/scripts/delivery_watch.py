@@ -29,6 +29,7 @@ pass; --dry-run prints the actions and performs none. Standard library only.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import re
@@ -205,6 +206,10 @@ def ci_state_from_runs(runs: list[dict], required: list[str] | None = None) -> s
 DOCS_SUMMARIES = ".delivery/docs-summaries.md"
 
 
+BATCH_MAX_S = 10.0         # DL575: a waiting ledger change is written at the latest this long after it was made
+LEDGER_BEAT_MIN = 10.0     # DL575: minutes between refreshes of the watcher's ledger row
+
+
 class Watcher:
     def __init__(self, root, sh=None, dry_run=False, now=None, routine_fetcher=None,
                  out=print, repo=None, ci_runs=True):
@@ -225,6 +230,8 @@ class Watcher:
         self.ci_runs = ci_runs
         self.repo_args = ["--repo", repo] if repo else []
         self.actions: list[list[str]] = []
+        self._batch: list | None = None       # DL575: changes waiting for one ledger write; None = write at once
+        self._batch_since = 0.0
 
     # -- seams --
     def now(self) -> datetime:
@@ -277,8 +284,63 @@ class Watcher:
         return self._forge_write("run_rerun", run_id, failed_only=failed_only)
 
     def mut(self, fn) -> None:
-        if not self.dry:
+        if self.dry:
+            return
+        if self._batch is None:
             L.update(self.root, fn, wait=5)
+            return
+        if not self._batch:
+            self._batch_since = time.monotonic()
+        self._batch.append(fn)
+        if time.monotonic() - self._batch_since >= BATCH_MAX_S:
+            self.flush()
+
+    # -- one write for many changes (DL575) --
+    @contextlib.contextmanager
+    def batched(self):
+        """Collect the changes made inside and write the ledger once, at the end or every BATCH_MAX_S seconds, so a
+        slow pass hides nothing from the hooks for long. No lock is held while git or the host is asked. Each change
+        runs on the ledger as freshly loaded. The train passes never batch: a merge or push is recorded at once."""
+        self._batch = []
+        try:
+            yield
+        finally:
+            try:
+                self.flush()
+            finally:
+                self._batch = None
+
+    def flush(self) -> None:
+        fns, self._batch = self._batch or [], []
+        if not fns:
+            return
+
+        def every(led):
+            for fn in fns:
+                fn(led)
+        try:
+            L.update(self.root, every, wait=5)
+        except L.LockBusy:
+            raise                                  # nothing was written; the next pass finds the same changes
+        except Exception as exc:  # noqa: BLE001 - one bad change must not lose the others
+            if len(fns) == 1:
+                raise
+            self.out("delivery_watch: a batch of %d changes failed (%s); writing them one by one" % (len(fns), exc))
+            for fn in fns:
+                try:
+                    L.update(self.root, fn, wait=5)
+                except L.LockBusy:
+                    raise
+                except Exception as one:  # noqa: BLE001
+                    self.out("delivery_watch: change refused: %s" % one)
+
+    def view(self) -> dict:
+        """The ledger with the waiting changes applied (in memory), for a pass that reads what the last one changed."""
+        led = L.load(self.root)
+        for fn in self._batch or []:
+            with contextlib.suppress(Exception):
+                fn(led)
+        return led
 
     # -- agents --
     def pass_agents(self) -> None:
@@ -337,6 +399,7 @@ class Watcher:
             if self._is_lost(a, changes, remote_seen, now):
                 changes.update({"state": "lost", "lost_at": L.iso(now),
                                 "close_reason": "no push to %s after %d min" % (branch, self.lost_after_min())})
+            changes = {k: v for k, v in changes.items() if k not in a or a[k] != v}     # DL575: only what differs
             if changes:
                 self._apply_agent(idx, a, changes)
         self.pass_needs_you()
@@ -382,7 +445,7 @@ class Watcher:
     def pass_needs_you(self) -> None:
         """DL443: each row that closed NOT READY or ended with no push gets one agent.needs_you event, and its
         task is set to Needs you in the project record when one exists. Rows closed long ago are left alone."""
-        led = L.load(self.root)
+        led = self.view()
         now = self.now()
         for a in led["agents"]:
             if a.get("needs_you_at") or a.get("state") not in ENDED_STATES:
@@ -491,8 +554,8 @@ class Watcher:
         def fn(led):
             row = next((x for x in led["agents"] if x.get("id") == before.get("id") and
                         x.get("branch") == before.get("branch") and x.get("task") == before.get("task")), None)
-            if row is None:
-                return
+            if row is None or row.get("state") != before.get("state"):
+                return                  # closed or moved by a hook since it was read: the next pass looks again
             if changes.get("state") and changes["state"] != row.get("state"):
                 by = changes.get("done_by")
                 L.add_event(led, "agent.%s" % changes["state"],
@@ -585,7 +648,7 @@ class Watcher:
     def pass_checks(self) -> None:
         """Every check_interval_min (default 15) each `running` agent row is checked and last_checked recorded,
         independent of the session (its cron only fires when the session is idle: DL-32)."""
-        led = L.load(self.root)
+        led = self.view()
         now = self.now()
         every = self.check_interval_min()
         for a in led["agents"]:
@@ -1486,29 +1549,61 @@ class Watcher:
             col.write(doc)
 
     def heartbeat(self, started: str) -> None:
-        pid, at = os.getpid(), L.iso(self.now())
+        """DL575: beat in .delivery/state/watch-<pid>.json. The ledger row is written at the first beat, then only
+        when it is older than ledger_beat_min, for hooks of an older plugin version."""
+        if self.dry:
+            return
+        now = self.now()
+        row = {"pid": os.getpid(), "kind": "delivery_watch", "started": started, "heartbeat_at": L.iso(now),
+               "version": WATCHER_VERSION}
+        try:
+            L.write_beat(self.root, row)
+            beating = True
+        except OSError as exc:
+            self.out("delivery_watch: heartbeat file not written (%s); using the ledger" % exc)
+            beating = False
 
         def fn(led):
-            led["watchers"] = [w for w in led["watchers"] if w.get("pid") != pid]
-            led["watchers"].append({"pid": pid, "kind": "delivery_watch", "started": started, "heartbeat_at": at,
-                                    "version": WATCHER_VERSION})
-            L.prune_watchers(led, self.now(), H.pid_alive)      # DL118
+            mine = [w for w in led["watchers"] if w.get("pid") == row["pid"]]
+            if beating and len(mine) == 1 and mine[0].get("started") == started and not mine[0].get("ended"):
+                last = L.parse_iso(mine[0].get("heartbeat_at"))
+                if last and 0 <= (now - last).total_seconds() < self.ledger_beat_min() * 60:
+                    return
+            led["watchers"] = [w for w in led["watchers"] if w.get("pid") != row["pid"]] + [row]
+            L.prune_watchers(led, now, H.pid_alive)      # DL118
+            L.drop_old_beats(self.root, now)
         self.mut(fn)
+
+    def ledger_beat_min(self) -> float:
+        """Half of watcher_min (default 20), at most LEDGER_BEAT_MIN: an older hook never sees the row as dead."""
+        try:
+            return min(LEDGER_BEAT_MIN, float(self.cfg.get("watcher_min") or 20) / 2)
+        except (TypeError, ValueError):
+            return LEDGER_BEAT_MIN
 
     def run_once(self, started: str | None = None) -> list[list[str]]:
         self.actions = []
-        for step in (self.pass_agents, self.pass_checks, self.pass_trains, self.pass_close, self.pass_other_runs,
-                     self.pass_installs, self.pass_ci_runs, self.retry_folds):
-            try:
-                step()
-            except Exception as exc:  # noqa: BLE001 - one failing pass never stops the others
-                self.out("delivery_watch: %s failed: %s" % (step.__name__, exc))
-        self.heartbeat(started or L.iso(self.now()))
+
+        def run(*steps):
+            for step in steps:
+                try:
+                    step()
+                except Exception as exc:  # noqa: BLE001 - one failing pass never stops the others
+                    self.out("delivery_watch: %s failed: %s" % (step.__name__, exc))
+        try:
+            with self.batched():
+                run(self.pass_agents, self.pass_checks)
+        except Exception as exc:  # noqa: BLE001
+            self.out("delivery_watch: agent changes not written: %s" % exc)
+        run(self.pass_trains, self.pass_close, self.pass_other_runs, self.pass_installs, self.pass_ci_runs,
+            self.retry_folds)
+        self.heartbeat(started or PROCESS_STARTED)
         return self.actions
 
 
 # DL98: the plugin version this process started with, read once (the file on disk changes on an upgrade)
 WATCHER_VERSION = L.plugin_version()
+PROCESS_STARTED = L.iso()       # DL575: one `started` for a process that runs single passes (delivery_wake)
 
 
 def _stamp(led, train_id, state, now):
