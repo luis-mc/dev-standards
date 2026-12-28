@@ -439,6 +439,8 @@ Feature decisions come from each feature's `decisions.json` (and the Decisions t
 | delivery-speed | D464 | Study DL486 found config-default gaps (tz conflict, keys missing from the schema, unread keys). What to do with the findings? | Make tasks, start | decided | 2026-12-25 |
 | delivery-speed | D465 | Peer crsp: unit-go runs go test with a flat 10 s limit per package and is added even when the project runs Go tests itself. How to fix? | Skip + no flat limit | decided | 2026-12-25 |
 | delivery-speed | D466 | Peer crsp: test_cost_lint.py runs only in the branch gate, never in CI. Should the CI installer add it to the lint job? | Yes, add to CI | decided | 2026-12-25 |
+| delivery-speed | D467 | ledger.json is rewritten in full on every change, even when nothing changed. Which fixes to build? | Fixes 1 + 2 | decided | 2026-12-28 |
+| delivery-speed | D468 | Also move the watcher heartbeat out of ledger.json into its own small file (fix 3)? | Yes, all three | decided | 2026-12-28 |
 | delivery-speed | D47 | Where is the combined CI design written and approved? | PR #140 rewritten | decided | 2026-11-04 |
 | delivery-speed | D48 | Shared CI design: approve as is, or add to it? | Approve with an addition | decided | 2026-11-04 |
 | delivery-speed | D49 | Old commits in the public repository still hold personal and other-project names. What to do with history? | Flatten all history | decided | 2026-11-04 |

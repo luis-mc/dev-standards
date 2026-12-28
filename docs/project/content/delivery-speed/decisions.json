@@ -10553,6 +10553,54 @@
       "chosen": "Yes, add to CI",
       "decided": "2026-12-25",
       "owner_words": "Yes, add to CI (Recommended)"
+    },
+    {
+      "id": "D467",
+      "question": "ledger.json is rewritten in full on every change, even when nothing changed. Which fixes to build?",
+      "options": [
+        {
+          "label": "Fixes 1 + 2",
+          "summary": "prune answered questions past retention, no archive; skip unchanged writes; measure before the heartbeat"
+        },
+        {
+          "label": "Fixes 1 + 2, with archive",
+          "summary": "same, old questions saved to an archive file first"
+        },
+        {
+          "label": "All three",
+          "summary": "also move the watcher heartbeat to its own file"
+        },
+        {
+          "label": "Not now",
+          "summary": "record a planned task only"
+        }
+      ],
+      "asked": "2026-12-28",
+      "status": "decided",
+      "task": "DL575",
+      "chosen": "Fixes 1 + 2",
+      "decided": "2026-12-28",
+      "owner_words": "Fixes 1 + 2 (Recommended)"
+    },
+    {
+      "id": "D468",
+      "question": "Also move the watcher heartbeat out of ledger.json into its own small file (fix 3)?",
+      "options": [
+        {
+          "label": "Yes, all three",
+          "summary": "hooks read the new file and the old field and take the newest beat"
+        },
+        {
+          "label": "No, only 1 + 2",
+          "summary": "measure first, then decide"
+        }
+      ],
+      "asked": "2026-12-28",
+      "status": "decided",
+      "task": "DL575",
+      "chosen": "Yes, all three",
+      "decided": "2026-12-28",
+      "owner_words": "Yes, all three"
     }
   ]
 }

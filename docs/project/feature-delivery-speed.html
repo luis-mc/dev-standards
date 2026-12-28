@@ -973,7 +973,7 @@ details.status-fold.release-group > summary { color: var(--ink); }
 <div class="layout"><nav aria-label="Contents" class="contents"><button class="contents-toggle" id="contents-toggle" type="button" aria-expanded="true" aria-controls="contents-links"><span class="contents-toggle-icon" aria-hidden="true">&lsaquo;</span><span class="contents-toggle-label">Hide contents</span></button><div class="contents-title">Contents</div><div class="contents-links" id="contents-links"><a href="#s0"><b>0</b>Status and checklist</a><a href="#s1"><b>1</b>What and why</a><a href="#s2"><b>2</b>The plan (rewritten prompt)</a><a href="#s3"><b>3</b>Decisions</a><a href="#s4"><b>4</b>History</a></div><button class="theme-toggle" id="theme-toggle" type="button">Light / dark</button></nav><main>
 <header class="artifact-header"><span class="gen-badge" data-gen-state="latest">luismc-docs 2.50.2 <span class="gen-flag gen-latest">latest</span></span><div class="artifact-kind">Feature artifact &middot; dev-standards</div><h1>Feature: Delivery speed</h1><p>Each delivery layer does only its share, so a finished change goes live sooner</p><div class="artifact-meta">dev-standards &middot; feature artifact</div></header>
 <section id="s0"><h2><span class="section-number">&sect; 0</span>Status and checklist</h2>
-<p class="last-update">Last update: <time datetime="2026-12-25T12:21+00:00">25 Dec 12:21</time> (Lisbon)</p>
+<p class="last-update">Last update: <time datetime="2026-12-28T01:01+00:00">28 Dec 01:01</time> (Lisbon)</p>
 <p class="full-progress-published">Full Progress published: <a href="https://claude.ai/artifact/Niw1dVxGJczpzPrnyg2arv">08 Dec 20:18</a> (Lisbon)</p>
 <p class="lede">Live: RELEASE-156 (luismc-delivery 1.51.0, 20 Nov): red release runs finish, rerun narrowing for every test job, test guardrails G1-G7. Waiting: DL346-DL348 on the new pool (about 23 Nov); then DL349.</p>
 <div class="at-a-glance">
@@ -985,25 +985,24 @@ details.status-fold.release-group > summary { color: var(--ink); }
 <li data-glance-task="DL562"><span class="task-id">DL562</span>Watch delivery events for this session (wake watcher) <span class="glance-expected">31 Dec ~23:59</span><span class="glance-basis">runs until the session ends; owner chose a week-ahead Expected</span></li>
 </ul>
 </details>
-<details class="glance-group glance-live" data-glance="live"><summary><span class="glance-label">Live in the last 24 hours</span><span class="fold-count">5 tasks</span></summary>
+<details class="glance-group glance-live" data-glance="live"><summary><span class="glance-label">Live in the last 24 hours</span><span class="fold-count">2 tasks</span></summary>
 <ul>
-<li data-glance-task="DL571"><span class="task-id">DL571</span><span class="release-name">RELEASE-263</span>Go gate step and test-cost lint in CI (peer crsp)</li>
-<li data-glance-task="DL572"><span class="task-id">DL572</span>Installer: no unit-go when a Go test step exists; no flat -timeout</li>
-<li data-glance-task="DL573"><span class="task-id">DL573</span>CI installer adds the test-cost lint to the lint job</li>
-<li data-glance-task="DL569"><span class="task-id">DL569</span><span class="release-name">RELEASE-262</span>claude-setup config key list matches the template</li>
-<li data-glance-task="DL570"><span class="task-id">DL570</span>claude-setup: config key list and default zone match the template</li>
+<li data-glance-task="DL574"><span class="task-id">DL574</span><span class="release-name">RELEASE-264</span>far fewer ledger writes (watcher and hooks)</li>
+<li data-glance-task="DL575"><span class="task-id">DL575</span>Ledger: prune old questions, skip no-op writes, heartbeat file, batch</li>
 </ul>
 </details>
 </div>
-<div class="status-count-tiles"><div class="status-count-tile status-live"><div class="count">556</div><div class="label">tasks live</div></div><div class="status-count-tile status-running"><div class="count">1</div><div class="label">task running</div></div><div class="status-count-tile status-dropped"><div class="count">16</div><div class="label">tasks dropped</div></div></div>
+<div class="status-count-tiles"><div class="status-count-tile status-live"><div class="count">558</div><div class="label">tasks live</div></div><div class="status-count-tile status-running"><div class="count">1</div><div class="label">task running</div></div><div class="status-count-tile status-dropped"><div class="count">16</div><div class="label">tasks dropped</div></div></div>
 <p class="note">Key: <span class="status-chip status-live">Live</span> · <span class="status-chip status-built">Built</span> · <span class="status-chip status-running">Running</span> · <span class="status-chip status-needs-you">Needs you</span> · <span class="status-chip status-waiting">Waiting</span> · <span class="status-chip status-to-do">To do</span> · <span class="status-chip status-on-hold">On hold</span> · <span class="status-chip status-failed">Failed</span> · <span class="status-chip status-dropped">Dropped</span>. Times are Lisbon time; each estimate names what sets it.</p>
 <details class="status-fold" data-group="now" open><summary><strong>Running now and next</strong><span class="fold-count">1 task</span></summary>
 <div class="table-scroll"><table class="status-checklist"><colgroup><col class="col-status"><col class="col-item"><col class="col-detail"><col class="col-expected"></colgroup><thead><tr><th>Status</th><th>Item</th><th>Detail</th><th>Expected (Lisbon)</th></tr></thead><tbody>
 <tr data-task="DL562"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL562</span>Watch delivery events for this session (wake watcher)<span class="no-release-line">ships nothing: background event watcher for this session</span></td><td>Background delivery_wake.py --wake; restarted after each event batch; no work queued</td><td>31 Dec ~23:59<span class="expected-basis">runs until the session ends; owner chose a week-ahead Expected</span></td></tr>
 </tbody></table></div>
 </details>
-<details class="status-fold" data-group="built"><summary><strong>Live or built</strong><span class="fold-count">572 tasks</span></summary>
+<details class="status-fold" data-group="built"><summary><strong>Live or built</strong><span class="fold-count">574 tasks</span></summary>
 <div class="table-scroll"><table class="status-checklist"><colgroup><col class="col-status"><col class="col-item"><col class="col-detail"><col class="col-expected"></colgroup><thead><tr><th>Status</th><th>Item</th><th>Detail</th><th>Expected (Lisbon)</th></tr></thead><tbody>
+<tr data-task="DL574"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL574</span><span class="release-name">RELEASE-264</span>far fewer ledger writes (watcher and hooks)</td><td>Release for DL575 (peer finding: ledger.json rewritten in full ~20+ times a minute)</td><td>28 Dec</td></tr>
+<tr data-task="DL575"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL575</span>Ledger: prune old questions, skip no-op writes, heartbeat file, batch<span class="release-line"><span class="release-name">RELEASE-264</span></span></td><td>Prune answered questions by retention (no archive), skip unchanged writes, watcher beat in its own file, one write per agent pass</td><td>28 Dec</td></tr>
 <tr data-task="DL571"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL571</span><span class="release-name">RELEASE-263</span>Go gate step and test-cost lint in CI (peer crsp)</td><td>Release for DL572, DL573 (crsp defects 1-2; defect 3 already fixed by DL550)</td><td>25 Dec</td></tr>
 <tr data-task="DL572"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL572</span>Installer: no unit-go when a Go test step exists; no flat -timeout<span class="release-line"><span class="release-name">RELEASE-263</span></span></td><td>crsp defect 1, D465: skip adding unit-go when a project step already runs Go tests on the go track; template drops -timeout 10s</td><td>25 Dec</td></tr>
 <tr data-task="DL573"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL573</span>CI installer adds the test-cost lint to the lint job<span class="release-line"><span class="release-name">RELEASE-263</span></span></td><td>crsp defect 2, D466: test_cost_lint.py --root . --strict in CI, --base origin/&lt;base&gt; on PRs, same baseline as the gate</td><td>25 Dec</td></tr>
@@ -1611,6 +1610,44 @@ details.status-fold.release-group > summary { color: var(--ink); }
 </section>
 <section id="s3"><h2><span class="section-number">&sect; 3</span>Decisions</h2>
 <div class="decision-list">
+<article class="decision decision-decided" data-decision="D468">
+<h3 class="decision-head"><span class="decision-id">D468</span> <span class="decision-question">Also move the watcher heartbeat out of ledger.json into its own small file (fix 3)?</span></h3>
+<p class="decision-meta">Asked 28 Dec · Decided 28 Dec · Task DL575</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Yes, all three</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 28 Dec</span></div>
+<p class="decision-summary">hooks read the new file and the old field and take the newest beat</p>
+<blockquote class="decision-words">&ldquo;Yes, all three&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">No, only 1 + 2</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">measure first, then decide</p>
+</div>
+</div>
+</article>
+<article class="decision decision-decided" data-decision="D467">
+<h3 class="decision-head"><span class="decision-id">D467</span> <span class="decision-question">ledger.json is rewritten in full on every change, even when nothing changed. Which fixes to build?</span></h3>
+<p class="decision-meta">Asked 28 Dec · Decided 28 Dec · Task DL575</p>
+<div class="decision-options">
+<div class="decision-option decision-chosen">
+<div class="decision-option-head"><span class="decision-label">Fixes 1 + 2</span> <span class="decision-chip decision-chip-chosen">Chosen by the owner &middot; 28 Dec</span></div>
+<p class="decision-summary">prune answered questions past retention, no archive; skip unchanged writes; measure before the heartbeat</p>
+<blockquote class="decision-words">&ldquo;Fixes 1 + 2 (Recommended)&rdquo;</blockquote>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Fixes 1 + 2, with archive</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">same, old questions saved to an archive file first</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">All three</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">also move the watcher heartbeat to its own file</p>
+</div>
+<div class="decision-option decision-muted">
+<div class="decision-option-head"><span class="decision-label">Not now</span> <span class="decision-chip decision-chip-muted">Not chosen</span></div>
+<p class="decision-summary">record a planned task only</p>
+</div>
+</div>
+</article>
 <article class="decision decision-decided" data-decision="D466">
 <h3 class="decision-head"><span class="decision-id">D466</span> <span class="decision-question">Peer crsp: test_cost_lint.py runs only in the branch gate, never in CI. Should the CI installer add it to the lint job?</span></h3>
 <p class="decision-meta">Asked 25 Dec · Decided 25 Dec · Task DL573</p>

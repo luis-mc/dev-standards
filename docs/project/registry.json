@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-25T12:21+00:00",
+  "updated": "2026-12-28T01:01+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -13286,6 +13286,88 @@
             "created": "2026-12-25T12:05:39Z",
             "updated": "2026-12-25T12:10:58Z",
             "branch": "DL573-ci-test-cost-lint",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          }
+        ]
+      }
+    },
+    {
+      "id": "DL574",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Live",
+      "item": "RELEASE-264: far fewer ledger writes (watcher and hooks)",
+      "detail": "Release for DL575 (peer finding: ledger.json rewritten in full ~20+ times a minute)",
+      "expected": "28 Dec",
+      "changed": "2026-12-28T01:01+00:00",
+      "release": 264,
+      "phases": [
+        {
+          "name": "fix",
+          "start": "2026-12-28T00:44+00:00",
+          "end": "2026-12-28T01:29+00:00"
+        },
+        {
+          "name": "ci",
+          "start": "2026-12-28T01:29+00:00",
+          "end": "2026-12-28T01:39+00:00"
+        },
+        {
+          "name": "merge",
+          "start": "2026-12-28T01:39+00:00",
+          "end": "2026-12-28T01:46+00:00"
+        }
+      ],
+      "started": "2026-12-28T00:44+00:00",
+      "pr": 398,
+      "ci_runs": {
+        "fetched_at": "2026-12-28T00:59+00:00",
+        "runs": [
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/52198303782",
+            "created": "2026-12-28T00:54:31Z",
+            "updated": "2026-12-28T00:54:56Z",
+            "branch": "RELEASE-264-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/52198303800",
+            "created": "2026-12-28T00:54:31Z",
+            "updated": "2026-12-28T00:59:44Z",
+            "branch": "RELEASE-264-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          }
+        ]
+      }
+    },
+    {
+      "id": "DL575",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Live",
+      "item": "Ledger: prune old questions, skip no-op writes, heartbeat file, batch",
+      "detail": "Prune answered questions by retention (no archive), skip unchanged writes, watcher beat in its own file, one write per agent pass",
+      "expected": "28 Dec",
+      "changed": "2026-12-28T01:01+00:00",
+      "rides": "DL574",
+      "started": "2026-12-28T00:44+00:00",
+      "ci_runs": {
+        "fetched_at": "2026-12-28T00:59+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/52197716887",
+            "created": "2026-12-28T00:49:39Z",
+            "updated": "2026-12-28T00:53:41Z",
+            "branch": "DL575-ledger-writes",
             "event": "workflow_dispatch",
             "kind": "branch"
           }
