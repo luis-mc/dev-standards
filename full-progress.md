@@ -1,11 +1,51 @@
 # Full Progress
-**dev-standards** · last update 25 Dec 2026, 12:21 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
+**dev-standards** · last update 28 Dec 2026, 00:44 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
 
 | Needs you | Running |
 |:-:|:-:|
-| <sub>**0**</sub> | <sub>**1**</sub> |
+| <sub>**0**</sub> | <sub>**3**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
+
+## Releases in flight (1)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+```mermaid
+%%{init: {'theme': 'base', 'themeVariables': {'doneTaskBkgColor': '#DCEFE4', 'doneTaskBorderColor': '#17784A', 'activeTaskBkgColor': '#FBEBC8', 'activeTaskBorderColor': '#B26A00', 'taskBkgColor': '#DDE6FA', 'taskBorderColor': '#2D46C8', 'taskTextColor': '#141A23', 'taskTextDarkColor': '#141A23', 'taskTextOutsideColor': '#141A23', 'taskTextLightColor': '#141A23', 'todayLineColor': '#C0352B', 'gridColor': '#D5DAE1', 'sectionBkgColor': '#3D63DD', 'altSectionBkgColor': '#9A6BE8', 'sectionBkgColor2': '#3D63DD', 'fontSize': '12px'}, 'gantt': {'barHeight': 18, 'fontSize': 12, 'sectionFontSize': 12}}}%%
+gantt
+  dateFormat YYYY-MM-DDTHH:mm
+  axisFormat %H:%M
+  section RELEASE-264
+  R264 fix :active, r264p0, 2026-12-28T00:44, 2026-12-28T01:29
+  R264 ci :r264p1, 2026-12-28T01:29, 2026-12-28T01:39
+  R264 merge :r264p2, 2026-12-28T01:39, 2026-12-28T01:46
+  R264 Live :milestone, r264m, 2026-12-28T01:46, 0m
+```
+
+### RELEASE-264 — far fewer ledger writes (watcher and hooks)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**28 Dec ~01:46**</sub> | <sub>own run (not opened yet)</sub> | <sub>one branch: 4 ledger pieces, tests, spec; then CI and merge</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Fix</sub> | <sub>00:44</sub> | <sub>01:29</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>01:29</sub> | <sub>01:39</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>01:39</sub> | <sub>01:46</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+
+| Task | Status | Work | Expected | PR / CI |
+|:--|:--|:--|:--|:--|
+| <sub>`DL575`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Ledger: prune old questions, skip no-op writes, heartbeat file, batch</sub> | <sub>28 Dec ~01:00</sub> | <sub>—</sub> |
+
+</details>
+
+</details>
 
 ## Running outside a release (1)
 
@@ -18,14 +58,14 @@
 
 </details>
 
-## All tasks by feature (1097)
+## All tasks by feature (1099)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>1</sub> | <sub>0</sub> | <sub>556</sub> | <sub>573</sub> | <sub>99%</sub> |
+| <sub>delivery-speed</sub> | <sub>3</sub> | <sub>0</sub> | <sub>556</sub> | <sub>575</sub> | <sub>99%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
