@@ -1,9 +1,9 @@
 # Full Progress
 **dev-standards** · last update 25 Dec 2026, 12:21 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
 
-| Needs you | Running | Live in 24 h |
-|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**1**</sub> | <sub>**5**</sub> |
+| Needs you | Running |
+|:-:|:-:|
+| <sub>**0**</sub> | <sub>**1**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -15,21 +15,6 @@
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`DL562`</sub> | <sub>Watch delivery events for this session (wake watcher)</sub> | <sub>31 Dec ~23:59</sub> | <sub>runs until the session ends; owner chose a week-ahead Expected</sub> |
-
-</details>
-
-## Shipped in the last 48 hours (5)
-
-<details>
-<summary><sub>Show / hide</sub></summary>
-
-| Task | Work | Release | Live since |
-|:--|:--|:--|:--|
-| <sub>`DL571`</sub> | <sub>RELEASE-263: Go gate step and test-cost lint in CI (peer crsp)</sub> | <sub>RELEASE-263</sub> | <sub>25 Dec 12:21</sub> |
-| <sub>`DL572`</sub> | <sub>Installer: no unit-go when a Go test step exists; no flat -timeout</sub> | <sub>DL571</sub> | <sub>25 Dec 12:21</sub> |
-| <sub>`DL573`</sub> | <sub>CI installer adds the test-cost lint to the lint job</sub> | <sub>DL571</sub> | <sub>25 Dec 12:21</sub> |
-| <sub>`DL569`</sub> | <sub>RELEASE-262: claude-setup config key list matches the template</sub> | <sub>RELEASE-262</sub> | <sub>25 Dec 10:03</sub> |
-| <sub>`DL570`</sub> | <sub>claude-setup: config key list and default zone match the template</sub> | <sub>DL569</sub> | <sub>25 Dec 10:03</sub> |
 
 </details>
 
