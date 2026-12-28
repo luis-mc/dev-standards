@@ -308,11 +308,11 @@ One file per repository (git-ignored with `.delivery/`). Only `delivery_ledger.p
 | `agents[].last_checked` | POST hook when the session reads that agent's log/branch/run status; watcher never sets it |
 | `installs[]` | POST hook on `msiexec` / `schtasks /run …UpdateNow`; watcher reads the product's update-state file |
 | `publishes[]` | POST hook on `Artifact` publish (url, version) and on `project_artifacts.py pending`/`mark-published` (hash, copy time) |
-| `watchers[]` | the watcher itself (heartbeat each loop) |
+| `watchers[]` | the watcher itself: one row at its first beat, refreshed about every 10 min. The beat of each loop goes to `.delivery/state/watch-<pid>.json`; readers take the newest of the two |
 | `owner_questions[]` | POST hook on `AskUserQuestion` (asked) and on the next user message (answered) via UserPromptSubmit |
 | `events[]` | every writer (append) |
 
-Finished rows (closed trains, finished or disabled agents, finished installs, events) older than `ledger_retention_days` (default 14; 0 keeps all) are dropped when the ledger is written; open rows, rows with no readable timestamp and trains with an active hold are never dropped.
+Finished rows (closed trains, finished or disabled agents, finished installs, events, answered owner questions except the highest-numbered one) older than `ledger_retention_days` (default 14; 0 keeps all) are dropped when the ledger is written; open rows, rows with no readable timestamp and trains with an active hold are never dropped. A write that would change nothing is skipped, and `updated_at` then stays.
 
 ## 3. Gaps: rules no check can fully enforce, and the best proxy
 

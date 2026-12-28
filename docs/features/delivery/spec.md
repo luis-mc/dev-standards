@@ -30,7 +30,7 @@ code:
   - claude/plugins/delivery/tests/test_delivery_*.py
   - claude/plugins/delivery/tests/*.py
   - claude/plugins/delivery/tests/test_delivery_cloud.py
-last_verified: 2026-12-25
+last_verified: 2026-12-28
 ---
 # Delivery guard rails
 
@@ -789,3 +789,5 @@ Older rows are in [history.md](history.md).
 **R5.366** — CI caches and needs (DL553, D455). The shipped go and ts `ci.yml` and `package.yml` set the setup-go and setup-node `cache:` to `${{ github.event_name != 'pull_request' ... }}`. A pull request writes no cache, so per-ref copies cannot fill the 10 GB repository cache limit and evict shared layer caches; push and manual runs keep it. `test_dl147_workflow_needs.py` also reports a `needs:` entry that the job never uses: it reads no `needs.<job>.outputs` or `needs.<job>.result` and downloads no artifact that job uploads. A line with `# needs-use: allow <reason>` is skipped. Proof: `claude/plugins/delivery/tests/test_dl147_workflow_needs.py`.
 
 **R5.367** — CI runs the test cost lint (DL573, D466). Each shipped `ci.yml` (ts, go, rust, dotnet) runs `scripts/delivery/test_cost_lint.py --root .` after the secret scan, with `--base origin/<base branch>` on a pull request, so CI and the branch gate judge the same thing. It passes no `--strict`: `.delivery/config.json` `test_cost.lint` decides, as in the gate, and the same baseline file applies. The step is skipped when the script is absent. `references/ci-checks.md` (any other CI service) lists the same step. Proof: `claude/plugins/delivery/tests/test_dl573_ci_test_cost_lint.py`.
+
+**R5.368** — Few ledger writes (DL575, D467, D468). (1) A ledger write that would change nothing is skipped. (2) Answered owner questions older than `ledger_retention_days` are dropped with no archive; the highest-numbered one stays, so question ids never restart. (3) The watcher beats in `.delivery/state/watch-<pid>.json`. Its ledger row is refreshed about every 10 minutes (at most half of `watcher_min`), so hooks of an older plugin version still see it. Every reader takes the newest beat of the two places. (4) The agent passes of one watcher cycle make one ledger write, or one every 10 seconds when the pass is slow. No lock is held while git or the host is asked. If one change is refused, the others are still written. Pushes, merges and other train changes are written at once. Verified by `test_dl575_ledger_writes.py`.
