@@ -197,6 +197,7 @@ def load(root) -> dict:
     for key, value in base.items():
         data.setdefault(key, value)
     merge_agent_rows(data)        # DL96: a ledger that holds both ids as two agents reads as one
+    overlay_beats(root, data)     # DL575: the watcher beats in its own file
     return data
 
 
@@ -252,7 +253,7 @@ def locked(root, wait: float = LOCK_WAIT_SECONDS, stale: float = LOCK_STALE_SECO
             except OSError:
                 continue
             if time.monotonic() >= deadline:
-                raise LedgerError("ledger lock busy: %s" % path)
+                raise LockBusy("ledger lock busy: %s" % path)
             time.sleep(0.02)
     try:
         yield
@@ -278,6 +279,10 @@ def replace_retry(tmp, path, replace=None, sleep=None) -> None:
             if attempt == REPLACE_TRIES - 1 or getattr(exc, "winerror", 5) not in (5, None):
                 raise
             sleep(REPLACE_PAUSE * (attempt + 1))
+
+
+class LockBusy(LedgerError):
+    """Another writer held the ledger lock for the whole wait."""
 
 
 def write_atomic(root, data: dict) -> None:
@@ -321,8 +326,9 @@ def prune(led: dict, days: int, now: datetime | None = None) -> int:
     """DS156: drop finished rows older than `days` (0 = keep all). Returns how many rows went.
     Never drops an open row, a row with no readable timestamp, or a train with an active hold.
     Stop checks (DL-02/03/14/18/30/32/33/76) read only open trains, agents and installs,
-    so finished rows are not needed by them. Publishes, watchers and owner
-    questions are left alone."""
+    so finished rows are not needed by them. An answered owner question goes too (DL575): only open and recent
+    ones are read. The highest-numbered question always stays, because the next id is that number + 1.
+    Publishes and watchers are left alone."""
     if not days or days < 0:
         return 0
     from datetime import timedelta
@@ -333,12 +339,21 @@ def prune(led: dict, days: int, now: datetime | None = None) -> int:
         t = _latest(row, fields)
         return t is not None and t < cutoff
 
+    def question_no(q):
+        m = re.fullmatch(r"Q(\d+)", str(q.get("id", "")))
+        return int(m.group(1)) if m else -1
+
+    questions = led.get("owner_questions")
+    top = max((question_no(q) for q in questions if isinstance(q, dict)), default=-1) if isinstance(questions, list) else -1
+
     rules = (
         ("trains", lambda t: t.get("state") in _TRAIN_DONE and not hold_active(t, now)
          and old(t, ("created_at", "joined_at", "pushed_at", "green_at", "merged_at", "live_at", "cleaned_at"))),
         ("agents", lambda a: a.get("state") in _AGENT_DONE and old(a, ("started", "last_checked", "last_activity"))),
         ("installs", lambda i: i.get("state") in _INSTALL_DONE and old(i, ("started", "ended"))),
         ("events", lambda e: old(e, ("at",))),
+        ("owner_questions", lambda q: q.get("answered_at") and question_no(q) != top
+         and old(q, ("asked_at", "answered_at"))),
     )
     dropped = 0
     for key, is_old in rules:
@@ -371,6 +386,74 @@ def prune_watchers(led: dict, now: datetime, alive) -> int:
     return len(rows) - len(kept)
 
 
+# --- watcher heartbeats (DL575) -------------------------------------------------------------
+# A beat a minute rewrote the whole ledger. Each watcher now beats in .delivery/state/watch-<pid>.json. Its ledger
+# row stays, refreshed now and then, so hooks of an older plugin version still see a live watcher.
+
+def beat_path(root, pid) -> Path:
+    return Path(root) / DIR_NAME / "state" / ("watch-%d.json" % int(pid))
+
+
+def write_beat(root, row: dict) -> None:
+    """Replace this watcher's beat file. No fsync: a lost beat is written again a minute later."""
+    path = beat_path(root, row["pid"])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    try:
+        tmp.write_text(json.dumps(row), encoding="utf-8")
+        replace_retry(tmp, path)
+    except BaseException:
+        with contextlib.suppress(OSError):
+            tmp.unlink()
+        raise
+
+
+def read_beats(root) -> list:
+    """Every readable beat file as a watcher row; a broken one is skipped."""
+    out = []
+    try:
+        files = sorted((Path(root) / DIR_NAME / "state").glob("watch-*.json"))
+    except OSError:
+        return out
+    for path in files:
+        try:
+            row = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(row, dict) and isinstance(row.get("pid"), int) and parse_iso(row.get("heartbeat_at")):
+            out.append(row)
+    return out
+
+
+def overlay_beats(root, led: dict) -> None:
+    """Put the newest beat of each watcher in led["watchers"] (in memory only). The ledger row wins when its own beat
+    is newer (a watcher of an older version). A row marked `ended` stays ended unless it beat after that."""
+    rows = led.get("watchers")
+    if not isinstance(rows, list):
+        return
+    for beat in read_beats(root):
+        at = parse_iso(beat["heartbeat_at"])
+        same = [w for w in rows if isinstance(w, dict) and w.get("pid") == beat["pid"]]
+        if any((parse_iso(w.get("heartbeat_at")) or at) > at for w in same):
+            continue
+        ended = [w["ended"] for w in same if w.get("started") == beat.get("started")
+                 and parse_iso(w.get("ended")) and parse_iso(w["ended"]) >= at]
+        new = dict(beat, ended=ended[0]) if ended else beat
+        if same:
+            rows[rows.index(same[0])] = new
+            rows[:] = [w for w in rows if not any(w is s for s in same)]
+        else:
+            rows.append(new)
+
+
+def drop_old_beats(root, now: datetime) -> None:
+    """Remove beat files over 24 hours old (the age at which prune_watchers drops a dead row)."""
+    for row in read_beats(root):
+        if (now - parse_iso(row["heartbeat_at"])).total_seconds() > 24 * 3600:
+            with contextlib.suppress(OSError):
+                beat_path(root, row["pid"]).unlink()
+
+
 def _guard_state(led: dict) -> tuple:
     ids = [t.get("id") for t in led.get("trains") or [] if isinstance(t, dict)]
     dup = {(i, ids.count(i)) for i in ids if ids.count(i) > 1}   # DL163: the count counts, a third copy is new
@@ -394,9 +477,12 @@ def check_write_guards(led: dict, before: tuple) -> None:
 
 
 def update(root, fn, **lock_kw) -> dict:
-    """Lock, load, expire old finished rows, apply fn(ledger), derive phases, cap events, write. Returns the ledger."""
+    """Lock, load, expire old finished rows, apply fn(ledger), derive phases, cap events, write. Returns the ledger.
+    DL575: when nothing differs from the file as loaded, nothing is written and `updated_at` stays."""
     with locked(root, **lock_kw):
+        exists = ledger_path(root).exists()
         led = load_for_write(root)
+        loaded = json.dumps(led)          # before the merge and the prune, so what they change is still saved
         merge_agent_rows(led)
         prune(led, retention_days(load_config(root)))   # before fn: a row fn adds or changes now is never pruned in this write
         before = _guard_state(led)
@@ -406,6 +492,8 @@ def update(root, fn, **lock_kw) -> dict:
             derive_phases(train)
         led["events"] = led.get("events", [])[-EVENT_CAP:]
         led["schema"] = SCHEMA
+        if exists and json.dumps(led) == loaded:
+            return led
         led["updated_at"] = iso()
         write_atomic(root, led)
         return led

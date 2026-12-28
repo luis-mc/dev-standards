@@ -203,6 +203,7 @@ def load_ledger(root):
     try:                          # DL96: one launch with a trig_ and a cse_ row reads as one agent
         import delivery_ledger as _L
         _L.merge_agent_rows(ledger)
+        _L.overlay_beats(root, ledger)      # DL575: the watcher beats in its own file
     except Exception:             # a broken adapter never stops a hook
         pass
     return ledger

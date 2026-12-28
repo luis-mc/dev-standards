@@ -8,6 +8,7 @@ This is the one place where the docs plugin writes git state: a commit (and, wit
 `progress`) made in a separate worktree of that orphan branch. It never touches the project's own working tree,
 index or branch (feature spec R5.43). Standard library only.
 """
+import glob
 import hashlib
 import json
 import os
@@ -135,16 +136,22 @@ def _pid_alive(pid):
 
 
 def watcher_live(root, now=None, alive=None, max_age=180):
-    """DS358 (d): True when a delivery_watch for this root has a fresh heartbeat in .delivery/ledger.json and a live pid."""
+    """DS358 (d): True when a delivery_watch for this root has a fresh heartbeat and a live pid. The beat is in
+    .delivery/state/watch-<pid>.json (DL575) or, from an older watcher, in .delivery/ledger.json."""
     alive = alive or _pid_alive
-    try:
-        with open(os.path.join(str(root), ".delivery", "ledger.json"), encoding="utf-8") as f:
-            led = json.load(f)
-    except (OSError, ValueError):
-        return False
+    folder = os.path.join(str(root), ".delivery")
+    rows = []
+    for path in [os.path.join(folder, "ledger.json")] + sorted(glob.glob(os.path.join(glob.escape(folder), "state", "watch-*.json"))):
+        try:
+            with open(path, encoding="utf-8") as f:
+                data = json.load(f)
+        except (OSError, ValueError):
+            continue
+        if isinstance(data, dict):
+            rows += (data.get("watchers") or []) if path.endswith("ledger.json") else [data]
     import datetime as dt
     now = now or dt.datetime.now(dt.timezone.utc)
-    for w in (led.get("watchers") or []) if isinstance(led, dict) else []:
+    for w in rows:
         if not isinstance(w, dict) or w.get("kind") != "delivery_watch":
             continue
         try:
