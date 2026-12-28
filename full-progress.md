@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · last update 28 Dec 2026, 00:44 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
+**dev-standards** · last update 28 Dec 2026, 00:49 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
 
 | Needs you | Running |
 |:-:|:-:|
@@ -41,7 +41,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`DL575`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Ledger: prune old questions, skip no-op writes, heartbeat file, batch</sub> | <sub>28 Dec ~01:00</sub> | <sub>—</sub> |
+| <sub>`DL575`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Ledger: prune old questions, skip no-op writes, heartbeat file, batch</sub> | <sub>28 Dec ~01:00</sub> | <sub>CI 1 workflows: 1 running</sub> |
 
 </details>
 
