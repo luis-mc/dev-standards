@@ -18,18 +18,6 @@
 
 </details>
 
-## Shipped in the last 48 hours (2)
-
-<details>
-<summary><sub>Show / hide</sub></summary>
-
-| Task | Work | Release | Live since |
-|:--|:--|:--|:--|
-| <sub>`DL574`</sub> | <sub>RELEASE-264: far fewer ledger writes (watcher and hooks)</sub> | <sub>RELEASE-264</sub> | <sub>28 Dec 01:01</sub> |
-| <sub>`DL575`</sub> | <sub>Ledger: prune old questions, skip no-op writes, heartbeat file, batch</sub> | <sub>DL574</sub> | <sub>28 Dec 01:01</sub> |
-
-</details>
-
 ## All tasks by feature (1099)
 
 <details>
