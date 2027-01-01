@@ -130,6 +130,32 @@ INFRA_RETRY_PATTERNS = ("Hash Sum mismatch", "Could not resolve host", "TLS hand
                         "The operation was canceled")
 
 
+def smoke_problem(cfg):
+    """DL-18: text of what is wrong with the `smoke` section, or '' when it is fine (or unset)."""
+    sm = cfg.get("smoke") if isinstance(cfg, dict) else None
+    if sm is None:
+        return ""
+    if not isinstance(sm, dict):
+        return "smoke: expected an object, for example {\"required\": false, \"reason\": \"...\"}"
+    if "required" in sm and not isinstance(sm["required"], bool):
+        return "smoke.required: expected true or false"
+    if sm.get("required") is False and not (isinstance(sm.get("reason"), str) and sm["reason"].strip()):
+        return "smoke.reason: required and non-empty when smoke.required is false (say why there is no production smoke)"
+    return ""
+
+
+def smoke_required(cfg) -> bool:
+    """DL-18: False only when `smoke.required` is false WITH a reason. Unset or invalid: True (DL-18 applies)."""
+    if smoke_problem(cfg):
+        return True
+    return not (isinstance(cfg, dict) and isinstance(cfg.get("smoke"), dict) and cfg["smoke"].get("required") is False)
+
+
+def smoke_reason(cfg) -> str:
+    """DL-18: the stated reason when DL-18 is not applicable, else ''."""
+    return "" if smoke_required(cfg) else cfg["smoke"]["reason"].strip()
+
+
 def merge_result(cfg) -> str:
     """DS259: `watcher.merge_result`. `warn` (default) prints one line when a PR head is behind its base and
     merges as before; `update` updates the branch (`gh pr update-branch`) and waits for the new run. Any other value is warn."""
@@ -396,6 +422,9 @@ def validate_config(cfg, schema=None):
             load_tz(cfg["tz"])
         except ValueError as exc:
             errors.append("tz: %s" % exc)
+    problem = smoke_problem(cfg)
+    if problem:
+        errors.append(problem)
     ci = _section(cfg, "ci")
     for key in WORKFLOW_GUARD_DEFAULTS:
         if key in ci and not (isinstance(ci[key], list) and all(isinstance(x, str) and x.strip() for x in ci[key])):

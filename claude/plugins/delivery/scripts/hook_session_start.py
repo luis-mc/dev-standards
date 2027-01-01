@@ -53,8 +53,9 @@ def merged_catchup(root, ledger):
         t = open_prs.get(pr.get('number')) if isinstance(pr, dict) else None
         if t:
             out.append('%s (PR #%s) merged at %s but the ledger still shows %s: record it '
-                       '(delivery_ledger.py train merged) and run cleanup.py --pr %s, then smoke-test.'
-                       % (H.release_name(t), pr['number'], pr.get('mergedAt'), t.get('state'), pr['number']))
+                       '(delivery_ledger.py train merged) and run cleanup.py --pr %s%s.'
+                       % (H.release_name(t), pr['number'], pr.get('mergedAt'), t.get('state'), pr['number'],
+                          ', then smoke-test' if H.C.smoke_required(H.load_config(root)) else ''))
     return out
 
 

@@ -1468,7 +1468,7 @@ class Watcher:
                     elif tries[key] >= 3:
                         self.mut(lambda led: L.add_event(led, "close.failed", "%s cleanup: %s" % (
                             tid, (err or out).strip()[:120]), "delivery_watch"))
-            if (train.get("smoke") or {}).get("state") is None:
+            if C.smoke_required(self.cfg) and (train.get("smoke") or {}).get("state") is None:   # DL-18 opt-out
                 key = (tid, "smoke")
                 tries[key] = tries.get(key, 0) + 1
                 rc, out, err = self.act([sys.executable, ledger_script, "smoke", "--pr", str(pr)])

@@ -96,6 +96,13 @@ def check_config(root, cfg):
                   else "valid, %d warning(s)" % len(warnings))
 
 
+def check_smoke(root, cfg):
+    """DL-18: a row only when the repository opted out (smoke.required false): prints the reason."""
+    if C.smoke_required(cfg):
+        return None
+    return True, "DL-18 not applicable: %s" % C.smoke_reason(cfg)
+
+
 def check_gh(root, cfg):
     r = H.gh(root, ["auth", "status"])
     if r is None:
@@ -1619,7 +1626,7 @@ def check_stale_prs_branches(root, cfg):
     return True, "no open PRs or branches of Live or Dropped tasks"
 
 
-CHECKS = (("config", check_config), ("gh", check_gh), ("tz", check_tz), ("tz-match", check_tz_match), ("hooks", check_hooks), ("ledger", check_ledger),
+CHECKS = (("config", check_config), ("smoke", check_smoke), ("gh", check_gh), ("tz", check_tz), ("tz-match", check_tz_match), ("hooks", check_hooks), ("ledger", check_ledger),
           ("ci", check_ci), ("rust", check_rust),
           ("scripts", check_scripts), ("same-tree", check_same_tree), ("workflow-guards", check_workflow_guards), ("fail-fast", check_fail_fast), ("ci-filters", check_ci_filters), ("shard-names", check_shard_names), ("run-times-shape", check_run_times_shape), ("unmapped", check_unmapped), ("affected-targets", check_affected_targets), ("plugins", check_plugins),
           ("gate-steps", check_gate_steps), ("stack", check_stack), ("agent-setup-pins", check_agent_setup_pins),
