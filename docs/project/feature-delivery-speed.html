@@ -974,44 +974,42 @@ details.status-fold.release-group > summary { color: var(--ink); }
 <div class="layout"><nav aria-label="Contents" class="contents"><button class="contents-toggle" id="contents-toggle" type="button" aria-expanded="true" aria-controls="contents-links"><span class="contents-toggle-icon" aria-hidden="true">&lsaquo;</span><span class="contents-toggle-label">Hide contents</span></button><div class="contents-title">Contents</div><div class="contents-links" id="contents-links"><a href="#s0"><b>0</b>Status and checklist</a><a href="#s1"><b>1</b>What and why</a><a href="#s2"><b>2</b>The plan (rewritten prompt)</a><a href="#s3"><b>3</b>Decisions</a><a href="#s4"><b>4</b>History</a></div><button class="theme-toggle" id="theme-toggle" type="button">Light / dark</button></nav><main>
 <header class="artifact-header"><span class="gen-badge" data-gen-state="latest">luismc-docs 2.52.0 <span class="gen-flag gen-latest">latest</span></span><div class="artifact-kind">Feature artifact &middot; dev-standards</div><h1>Feature: Delivery speed</h1><p>Each delivery layer does only its share, so a finished change goes live sooner</p><div class="artifact-meta">dev-standards &middot; feature artifact</div></header>
 <section id="s0"><h2><span class="section-number">&sect; 0</span>Status and checklist</h2>
-<p class="last-update">Last update: <time datetime="2027-01-02T14:08+00:00">02 Jan 14:08</time> (Lisbon)</p>
+<p class="last-update">Last update: <time datetime="2027-01-02T15:01+00:00">02 Jan 15:01</time> (Lisbon)</p>
 <p class="lede">Live: RELEASE-156 (luismc-delivery 1.51.0, 20 Nov): red release runs finish, rerun narrowing for every test job, test guardrails G1-G7. Waiting: DL346-DL348 on the new pool (about 23 Nov); then DL349.</p>
 <div class="at-a-glance">
 <details class="glance-group glance-you" data-glance="you" open><summary><span class="glance-label">Needs you</span><span class="fold-count">0 tasks</span></summary>
 <p class="glance-none">Nothing needs you.</p>
 </details>
-<details class="glance-group glance-running" data-glance="running" open><summary><span class="glance-label">Running now</span><span class="fold-count">3 tasks</span></summary>
+<details class="glance-group glance-running" data-glance="running" open><summary><span class="glance-label">Running now</span><span class="fold-count">1 task</span></summary>
 <ul>
-<li data-glance-task="DL597"><span class="task-id">DL597</span>Code audit: unreached from shipped entry points, hidden lints, untested wiring <span class="glance-expected">02 Jan ~15:20</span><span class="glance-basis">cloud agent, ~65 min</span></li>
-<li data-glance-task="DL596"><span class="task-id">DL596</span><span class="release-name">RELEASE-270</span>Release: dead and unconnected code audit <span class="glance-expected">02 Jan ~15:45</span><span class="glance-basis">one agent</span></li>
 <li data-glance-task="DL562"><span class="task-id">DL562</span>Watch delivery events for this session (wake watcher) <span class="glance-expected">09 Jan ~23:59</span><span class="glance-basis">runs until the session ends; owner chose a week-ahead Expected</span></li>
 </ul>
 </details>
-<details class="glance-group glance-live" data-glance="live"><summary><span class="glance-label">Live in the last 24 hours</span><span class="fold-count">21 tasks</span></summary>
+<details class="glance-group glance-live" data-glance="live"><summary><span class="glance-label">Live in the last 24 hours</span><span class="fold-count">23 tasks</span></summary>
 <ul>
+<li data-glance-task="DL596"><span class="task-id">DL596</span><span class="release-name">RELEASE-270</span>Release: dead and unconnected code audit</li>
+<li data-glance-task="DL597"><span class="task-id">DL597</span>Code audit: unreached from shipped entry points, hidden lints, untested wiring</li>
 <li data-glance-task="DL593"><span class="task-id">DL593</span>Security audit: script collects, model judges, finds become rules</li>
 <li data-glance-task="DL594"><span class="task-id">DL594</span><span class="release-name">RELEASE-269</span>Release: range secret scan and mixed security audit</li>
 <li data-glance-task="DL595"><span class="task-id">DL595</span>CI audit script: unused builds, compile jobs with no cache, long steps per job</li>
 <li data-glance-task="DL598"><span class="task-id">DL598</span>CI audit: report unit tests that launch a browser; add the test rule</li>
 <li data-glance-task="DL592"><span class="task-id">DL592</span>Secret scan: new commits per push, full history nightly and on config change</li>
 <li data-glance-task="DL580"><span class="task-id">DL580</span><span class="release-name">RELEASE-267</span>CI speed rules and a CI optimization audit skill</li>
-<li data-glance-task="DL581"><span class="task-id">DL581</span>CI speed guidance in delivery and new ci-optimization-audit skill</li>
-<li data-glance-task="DL583"><span class="task-id">DL583</span>Refocus the CI audit on run speed, duplicate tests and e2e browser reuse</li>
-<li class="glance-more">and 13 more</li>
+<li class="glance-more">and 15 more</li>
 </ul>
 </details>
 </div>
-<div class="status-count-tiles"><div class="status-count-tile status-live"><div class="count">579</div><div class="label">tasks live</div></div><div class="status-count-tile status-running"><div class="count">3</div><div class="label">tasks running</div></div><div class="status-count-tile status-dropped"><div class="count">16</div><div class="label">tasks dropped</div></div></div>
+<div class="status-count-tiles"><div class="status-count-tile status-live"><div class="count">581</div><div class="label">tasks live</div></div><div class="status-count-tile status-running"><div class="count">1</div><div class="label">task running</div></div><div class="status-count-tile status-dropped"><div class="count">16</div><div class="label">tasks dropped</div></div></div>
 <p class="note">Key: <span class="status-chip status-live">Live</span> · <span class="status-chip status-built">Built</span> · <span class="status-chip status-running">Running</span> · <span class="status-chip status-needs-you">Needs you</span> · <span class="status-chip status-waiting">Waiting</span> · <span class="status-chip status-to-do">To do</span> · <span class="status-chip status-on-hold">On hold</span> · <span class="status-chip status-failed">Failed</span> · <span class="status-chip status-dropped">Dropped</span>. Times are Lisbon time; each estimate names what sets it.</p>
-<details class="status-fold" data-group="now" open><summary><strong>Running now and next</strong><span class="fold-count">3 tasks</span></summary>
+<details class="status-fold" data-group="now" open><summary><strong>Running now and next</strong><span class="fold-count">1 task</span></summary>
 <div class="table-scroll"><table class="status-checklist"><colgroup><col class="col-status"><col class="col-item"><col class="col-detail"><col class="col-expected"></colgroup><thead><tr><th>Status</th><th>Item</th><th>Detail</th><th>Expected (Lisbon)</th></tr></thead><tbody>
-<tr data-task="DL597"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL597</span>Code audit: unreached from shipped entry points, hidden lints, untested wiring<span class="release-line"><span class="release-name">RELEASE-270</span></span></td><td>Relayed peer findings 9-11; owner chose own release, 02 Jan 2027.</td><td>02 Jan ~15:20<span class="expected-basis">cloud agent, ~65 min</span></td></tr>
-<tr data-task="DL596"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL596</span><span class="release-name">RELEASE-270</span>Release: dead and unconnected code audit</td><td>Relayed peer findings 9-11; owner chose own release, 02 Jan 2027.</td><td>02 Jan ~15:45<span class="expected-basis">one agent</span></td></tr>
 <tr data-task="DL562"><td><span class="status-chip status-running">Running</span></td><td><span class="task-id">DL562</span>Watch delivery events for this session (wake watcher)<span class="no-release-line">ships nothing: background event watcher for this session</span></td><td>Background delivery_wake.py --wake; restarted after each event batch; no work queued</td><td>09 Jan ~23:59<span class="expected-basis">runs until the session ends; owner chose a week-ahead Expected</span></td></tr>
 </tbody></table></div>
 </details>
-<details class="status-fold" data-group="built"><summary><strong>Live or built</strong><span class="fold-count">595 tasks</span></summary>
+<details class="status-fold" data-group="built"><summary><strong>Live or built</strong><span class="fold-count">597 tasks</span></summary>
 <div class="table-scroll"><table class="status-checklist"><colgroup><col class="col-status"><col class="col-item"><col class="col-detail"><col class="col-expected"></colgroup><thead><tr><th>Status</th><th>Item</th><th>Detail</th><th>Expected (Lisbon)</th></tr></thead><tbody>
+<tr data-task="DL596"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL596</span><span class="release-name">RELEASE-270</span>Release: dead and unconnected code audit</td><td>Relayed peer findings 9-11; owner chose own release, 02 Jan 2027.</td><td>02 Jan</td></tr>
+<tr data-task="DL597"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL597</span>Code audit: unreached from shipped entry points, hidden lints, untested wiring<span class="release-line"><span class="release-name">RELEASE-270</span></span></td><td>Relayed peer findings 9-11; owner chose own release, 02 Jan 2027.</td><td>02 Jan</td></tr>
 <tr data-task="DL593"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL593</span>Security audit: script collects, model judges, finds become rules<span class="release-line"><span class="release-name">RELEASE-269</span></span></td><td>Owner decision 02 Jan 2027.</td><td>02 Jan</td></tr>
 <tr data-task="DL594"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL594</span><span class="release-name">RELEASE-269</span>Release: range secret scan and mixed security audit</td><td>Owner decision 02 Jan 2027.</td><td>02 Jan</td></tr>
 <tr data-task="DL595"><td><span class="status-chip status-live">Live</span></td><td><span class="task-id">DL595</span>CI audit script: unused builds, compile jobs with no cache, long steps per job<span class="release-line"><span class="release-name">RELEASE-269</span></span></td><td>Relayed peer findings 1-6 and 8, 02 Jan 2027. Starts after RELEASE-267 merges. Item 7 is DL592.</td><td>02 Jan</td></tr>

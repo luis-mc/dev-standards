@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2027-01-02T14:08+00:00",
+  "updated": "2027-01-02T15:01+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -14083,44 +14083,153 @@
       "id": "DL596",
       "owner": "delivery-speed",
       "app": "audits",
-      "status": "Running",
+      "status": "Live",
       "item": "Release: dead and unconnected code audit",
       "detail": "Relayed peer findings 9-11; owner chose own release, 02 Jan 2027.",
-      "expected": "02 Jan ~15:45",
-      "changed": "2027-01-02T14:08+00:00",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T15:01+00:00",
       "release": 270,
-      "expected_basis": "one agent",
       "phases": [
         {
           "name": "agents",
           "start": "2027-01-02T14:15+00:00",
-          "end": "2027-01-02T15:20+00:00"
+          "end": "2027-01-02T14:49+00:00"
         },
         {
           "name": "ci",
-          "start": "2027-01-02T15:20+00:00",
-          "end": "2027-01-02T15:40+00:00"
+          "start": "2027-01-02T14:52+00:00",
+          "end": "2027-01-02T15:12+00:00"
         },
         {
           "name": "merge",
-          "start": "2027-01-02T15:40+00:00",
-          "end": "2027-01-02T15:45+00:00"
+          "start": "2027-01-02T15:12+00:00",
+          "end": "2027-01-02T15:20+00:00"
         }
       ],
-      "started": "2027-01-02T14:08+00:00"
+      "started": "2027-01-02T14:08+00:00",
+      "pr": 405,
+      "ci_runs": {
+        "fetched_at": "2027-01-02T14:59+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53311446014",
+            "created": "2027-01-02T14:35:25Z",
+            "updated": "2027-01-02T14:41:29Z",
+            "branch": "DL597-dead-code-audit",
+            "event": "workflow_dispatch",
+            "kind": "pr"
+          },
+          {
+            "name": "template-build",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53313051403",
+            "created": "2027-01-02T14:49:33Z",
+            "updated": "2027-01-02T14:50:51Z",
+            "branch": "DL596-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53313051387",
+            "created": "2027-01-02T14:49:33Z",
+            "updated": "2027-01-02T14:49:50Z",
+            "branch": "DL596-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53313051477",
+            "created": "2027-01-02T14:49:33Z",
+            "updated": "2027-01-02T14:56:52Z",
+            "branch": "DL596-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "Train cleanup",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53314013489",
+            "created": "2027-01-02T14:58:05Z",
+            "updated": "2027-01-02T14:58:21Z",
+            "branch": "DL596-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "spec-lint",
+            "state": "failed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53314013711",
+            "created": "2027-01-02T14:58:05Z",
+            "updated": "2027-01-02T14:58:19Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53314013757",
+            "created": "2027-01-02T14:58:05Z",
+            "updated": "2027-01-02T14:58:17Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
+          },
+          {
+            "name": "template-build",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53314013781",
+            "created": "2027-01-02T14:58:05Z",
+            "updated": "2027-01-02T14:58:38Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
+          },
+          {
+            "name": "Plugin smoke",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53314013848",
+            "created": "2027-01-02T14:58:05Z",
+            "updated": "2027-01-02T14:58:31Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
+          }
+        ]
+      }
     },
     {
       "id": "DL597",
       "owner": "delivery-speed",
       "app": "audits",
-      "status": "Running",
+      "status": "Live",
       "item": "Code audit: unreached from shipped entry points, hidden lints, untested wiring",
       "detail": "Relayed peer findings 9-11; owner chose own release, 02 Jan 2027.",
-      "expected": "02 Jan ~15:20",
-      "changed": "2027-01-02T14:08+00:00",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T15:00+00:00",
       "rides": "DL596",
-      "expected_basis": "cloud agent, ~65 min",
-      "started": "2027-01-02T14:08+00:00"
+      "started": "2027-01-02T14:08+00:00",
+      "ci_runs": {
+        "fetched_at": "2027-01-02T14:59+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53311446014",
+            "created": "2027-01-02T14:35:25Z",
+            "updated": "2027-01-02T14:41:29Z",
+            "branch": "DL597-dead-code-audit",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DL598",
