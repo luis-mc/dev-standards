@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 17:53 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**dev-standards** · last update 02 Jan 2027, 17:54 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -89,8 +89,8 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`DL632`</sub> | <sub>Rerun the plugin review after wave 3</sub> | <sub>03 Jan ~02:00</sub> | <sub>after the review release is live</sub> |
-| <sub>`DL638`</sub> | <sub>Research workflow layout; advisory check for too many runs and slow jobs</sub> | <sub>02 Jan ~18:25</sub> | <sub>default ETA, other: 30 min</sub> |
-| <sub>`DL639`</sub> | <sub>Tree-match guard in CI templates: main skips runs the PR already passed</sub> | <sub>02 Jan ~18:25</sub> | <sub>default ETA, other: 30 min</sub> |
+| <sub>`DL638`</sub> | <sub>Research workflow layout; advisory check for too many runs and slow jobs</sub> | <sub>02 Jan ~22:30</sub> | <sub>agent after DL613 is live, about 2 h</sub> |
+| <sub>`DL639`</sub> | <sub>Tree-match guard in CI templates: main skips runs the PR already passed</sub> | <sub>02 Jan ~22:30</sub> | <sub>agent after DL613 is live, about 2 h</sub> |
 
 </details>
 
