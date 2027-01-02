@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2027-01-02T09:56+00:00",
+  "updated": "2027-01-02T11:39+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -13542,6 +13542,248 @@
       "changed": "2027-01-02T09:56+00:00",
       "rides": "DL578",
       "started": "2027-01-02T08:57+00:00"
+    },
+    {
+      "id": "DL580",
+      "owner": "delivery-speed",
+      "app": "audits",
+      "status": "Running",
+      "item": "RELEASE-267: CI speed rules and a CI optimization audit skill",
+      "detail": "Request relayed by another session on 02 Jan 2027.",
+      "expected": "02 Jan ~13:45",
+      "changed": "2027-01-02T11:38+00:00",
+      "expected_basis": "follow-up agent, then CI",
+      "release": 267,
+      "phases": [
+        {
+          "name": "agents",
+          "start": "2027-01-02T10:22+00:00",
+          "end": "2027-01-02T12:50+00:00"
+        },
+        {
+          "name": "ci",
+          "start": "2027-01-02T12:55+00:00",
+          "end": "2027-01-02T13:35+00:00"
+        },
+        {
+          "name": "merge",
+          "start": "2027-01-02T13:35+00:00",
+          "end": "2027-01-02T13:45+00:00"
+        }
+      ],
+      "started": "2027-01-02T10:19+00:00"
+    },
+    {
+      "id": "DL581",
+      "owner": "delivery-speed",
+      "app": "audits",
+      "status": "Running",
+      "item": "CI speed guidance in delivery and new ci-optimization-audit skill",
+      "detail": "Test cuts, compile vs test timing, hosted-runner caches, job placement and timeouts; read-only ranked audit.",
+      "expected": "02 Jan ~11:55",
+      "changed": "2027-01-02T11:06+00:00",
+      "expected_basis": "one test to verify; finished with DL583",
+      "rides": "DL580",
+      "started": "2027-01-02T10:19+00:00"
+    },
+    {
+      "id": "DL582",
+      "owner": "delivery-speed",
+      "app": "audits",
+      "status": "Live",
+      "item": "Study a public Actions-savings skill for ideas for the CI audit",
+      "detail": "Owner request, 02 Jan 2027. Compare with the DL581 brief.",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T10:21+00:00",
+      "no_release": "a study of a public skill page",
+      "started": "2027-01-02T10:20+00:00"
+    },
+    {
+      "id": "DL583",
+      "owner": "delivery-speed",
+      "app": "audits",
+      "status": "Built",
+      "item": "Refocus the CI audit on run speed, duplicate tests and e2e browser reuse",
+      "detail": "Owner 02 Jan 2027: no runner-cost checks. Duplicated tests and test runs, e2e speed, browser launch and reuse.",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T11:31+00:00",
+      "rides": "DL580",
+      "started": "2027-01-02T11:06+00:00"
+    },
+    {
+      "id": "DL584",
+      "owner": "delivery-speed",
+      "app": "audits",
+      "status": "Built",
+      "item": "Research CI speed and test quality checks for the audit skill",
+      "detail": "Owner 02 Jan 2027: Opus agent, every finding double-checked, few strong checks.",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T11:06+00:00",
+      "rides": "DL580",
+      "started": "2027-01-02T10:32+00:00"
+    },
+    {
+      "id": "DL585",
+      "owner": "delivery-speed",
+      "app": "docs",
+      "status": "Live",
+      "item": "Find why Full Progress goes stale, shows wrong releases and false Needs you",
+      "detail": "Owner 02 Jan 2027, with a screenshot from another project. Ask Crsp; check the code.",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T10:36+00:00",
+      "no_release": "investigation only, nothing changes",
+      "started": "2027-01-02T10:36+00:00"
+    },
+    {
+      "id": "DL586",
+      "owner": "delivery-speed",
+      "app": "docs",
+      "status": "Running",
+      "item": "RELEASE-268: Full Progress stays true (status from merges, no false Needs you)",
+      "detail": "Owner 02 Jan 2027, D470 and D471.",
+      "expected": "02 Jan ~12:40",
+      "changed": "2027-01-02T11:36+00:00",
+      "expected_basis": "PR 402 in CI",
+      "release": 268,
+      "phases": [
+        {
+          "name": "agents",
+          "start": "2027-01-02T11:20+00:00",
+          "end": "2027-01-02T11:50+00:00"
+        },
+        {
+          "name": "ci",
+          "start": "2027-01-02T11:50+00:00",
+          "end": "2027-01-02T12:30+00:00"
+        },
+        {
+          "name": "merge",
+          "start": "2027-01-02T12:30+00:00",
+          "end": "2027-01-02T12:40+00:00"
+        }
+      ],
+      "started": "2027-01-02T11:04+00:00",
+      "pr": 402,
+      "ci_runs": {
+        "fetched_at": "2027-01-02T11:39+00:00",
+        "runs": [
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53291793335",
+            "created": "2027-01-02T11:36:06Z",
+            "updated": "2027-01-02T11:36:25Z",
+            "branch": "DL586-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "spec-lint",
+            "state": "running",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53291793324",
+            "created": "2027-01-02T11:36:06Z",
+            "updated": "2027-01-02T11:36:33Z",
+            "branch": "DL586-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          }
+        ]
+      }
+    },
+    {
+      "id": "DL587",
+      "owner": "delivery-speed",
+      "app": "docs",
+      "status": "Built",
+      "item": "Auto Built/Live, no auto Needs you, lock guard, drift check, pointer page",
+      "detail": "D470: all four fixes. D471: old claude.ai page becomes a pointer.",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T11:36+00:00",
+      "rides": "DL586",
+      "started": "2027-01-02T11:04+00:00"
+    },
+    {
+      "id": "DL588",
+      "owner": "delivery-speed",
+      "app": "audits",
+      "status": "Built",
+      "item": "Script that collects CI timings and check evidence for the audit, no model",
+      "detail": "Owner 02 Jan 2027: low or no agent tokens, deterministic and fast.",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T11:36+00:00",
+      "rides": "DL580",
+      "started": "2027-01-02T11:07+00:00"
+    },
+    {
+      "id": "DL589",
+      "owner": "delivery-speed",
+      "app": "audits",
+      "status": "Running",
+      "item": "Add second-pass findings to the audit skill and script",
+      "detail": "Per-test timing, slow-test patterns, same screens loaded twice, fake clocks, measured times only. Starts when DL583 and DL588 push.",
+      "expected": "02 Jan ~12:50",
+      "changed": "2027-01-02T11:38+00:00",
+      "expected_basis": "one cloud agent, ~50 min",
+      "rides": "DL580",
+      "started": "2027-01-02T11:38+00:00"
+    },
+    {
+      "id": "DL590",
+      "owner": "delivery-speed",
+      "app": "audits",
+      "status": "Live",
+      "item": "Study: how each audit runs (model, script, mix) and the best design",
+      "detail": "Also review the new CI audit skill and script against the findings.",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T11:31+00:00",
+      "no_release": "study only; changes become their own tasks",
+      "started": "2027-01-02T11:23+00:00"
+    },
+    {
+      "id": "DL591",
+      "owner": "delivery-speed",
+      "app": "delivery",
+      "status": "Running",
+      "item": "CI templates: drop cargo check, prebuilt sqlx-cli, restore-only pnpm cache",
+      "detail": "Owner decision 02 Jan 2027.",
+      "expected": "02 Jan ~12:50",
+      "changed": "2027-01-02T11:39+00:00",
+      "expected_basis": "one cloud agent with DL589",
+      "rides": "DL580",
+      "started": "2027-01-02T11:39+00:00"
+    },
+    {
+      "id": "DL592",
+      "owner": "delivery-speed",
+      "app": "delivery",
+      "status": "To do",
+      "item": "Secret scan: new commits per push, full history nightly and on config change",
+      "detail": "Owner decision 02 Jan 2027.",
+      "expected": "",
+      "changed": "2027-01-02T11:39+00:00",
+      "rides": "DL594"
+    },
+    {
+      "id": "DL593",
+      "owner": "delivery-speed",
+      "app": "audits",
+      "status": "To do",
+      "item": "Security audit: script collects, model judges, finds become rules",
+      "detail": "Owner decision 02 Jan 2027.",
+      "expected": "",
+      "changed": "2027-01-02T11:39+00:00",
+      "rides": "DL594"
+    },
+    {
+      "id": "DL594",
+      "owner": "delivery-speed",
+      "app": "delivery",
+      "status": "To do",
+      "item": "Release: range secret scan and mixed security audit",
+      "detail": "Owner decision 02 Jan 2027.",
+      "expected": "",
+      "changed": "2027-01-02T11:39+00:00",
+      "release": 269
     },
     {
       "id": "DP1",
