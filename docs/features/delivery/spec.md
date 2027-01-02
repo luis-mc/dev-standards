@@ -4,7 +4,7 @@ title: Delivery guard rails
 apps: [luismc-delivery, luismc-project-setup]
 topics: [delivery, hooks, ci]
 status: live
-version: 0.81.0
+version: 0.82.0
 owner: agents
 type: reference
 code:
@@ -624,6 +624,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.82.0 | 2027-01-02 | RELEASE-272 | Launch checks: read-only agents skip DL-36 and DL-89, DL-11 ignores a prohibition, DL-139 needs session_context.sources, and a cloud launch is filed under its trig_ id. | DL605 |
 | 0.81.0 | 2027-01-02 | RELEASE-269 | R5.371: the CI secret scan reads the commits a push or pull request added and fails closed to full history; full history runs nightly and on a .gitleaks.toml change. | DL592 |
 | 0.80.1 | 2027-01-02 | RELEASE-267 | R5.366: a pull request restores the pnpm store without saving it. | DL591 |
 | 0.80.0 | 2027-01-02 | RELEASE-268 | R5.369, R5.370: the watcher writes Built and Live from ledger and git facts, no longer sets Needs you; the Stop hook reports record drift. | DL587 |
@@ -643,7 +644,6 @@ Written by the release fold. Do not edit by hand.
 | 0.71.0 | 2026-12-10 | RELEASE-250 | R5.331: the status line's waiting on you reads a task's waits_on first; work and project do not count. | DL536 |
 | 0.70.2 | 2026-12-10 | RELEASE-248 | The watcher retries a pending release fold after 2, 10 and 30 minutes, then hourly, up to 24 hours, on the new head; it records fold.retry with the error, and adds a git fsck hint to a corrupt-object error (R5.330). | DL531 |
 | 0.70.1 | 2026-12-10 | RELEASE-249 | Shard check: sharded_jobs config, skipped runs, 1.35 default, doctor checks shard-names and run-times-shape (R5.36, R5.38 to R5.41 of delivery-speed). | DL532 |
-| 0.70.0 | 2026-12-09 | RELEASE-245 | The watcher and the CI scripts (ci_watch, cancel_old_run, train_freeze, fallback_launch) reach the host only through neutral forge functions; forge.py gains twenty small functions; behaviour does not change (R5.300, R5.310).<br>The three hooks match host commands from adapters/<service>/commands.json (ci.service), with a docs plugin copy kept equal by a test (R5.301).<br>Step outputs and job summaries go through ci_output.py, which reads the adapter's output and summary env names (R5.302).<br>Spec and contract wording names no CI product in its checks and gates; GitHub specifics sit in GitHub Actions adapter brackets (D391 stage 3 piece G).<br>delivery_ci_install.py gets --service other: neutral scripts only, no .github/ file, by-hand list printed (R5.295).<br>A reference host with no vendor: adapters/shell-runner answers the host contract from local files and git, plugged in only through DELIVERY_FORGE_BIN (R5.312, R5.313).<br>The release name of a train with no release number or cargo comes from the task its branch is named for, and the watcher's fold commit title reads RELEASE-n (R5.85). Also: `delivery_ledger.py plan` fills the release number and cargo of an open train row that has none (a row the PR hook made first); it never overwrites them.<br>A background Agent launch is recorded as running, not done, so the watcher raises no 'ended with no push' alarm while it works (R5.320). | DL510, DL521, DL522, DL523, DL524, DL525, DL528, DL529 |
 
 Older rows are in [history.md](history.md).
 

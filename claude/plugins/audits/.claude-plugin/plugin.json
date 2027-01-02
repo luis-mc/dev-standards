@@ -1,7 +1,7 @@
 {
   "name": "luismc-audits",
   "description": "Audit a repository for security, performance, compliance, CI speed or dead code problems. Each of five skills gives a severity-ranked list of findings and changes no code.",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "author": {
     "name": "Luis Carvalho",
     "url": "https://github.com/luis-mc"
