@@ -107,7 +107,7 @@ class WriterTest(unittest.TestCase):
         b1 = [e["seq"] for e in DW.do_read_events(self.root, "B")]
         self.assertEqual((a1, b1), ([1, 3], [1, 3]))
         self.assertEqual(DW.do_read_events(self.root, "A"), [])
-        DW.append_events(self.root, ["NO PUSH T4 (x): y"])
+        DW.append_events(self.root, ["EVENT agent.lost T4"])   # DL617: NO PUSH alone is batch news now
         self.assertEqual([e["seq"] for e in DW.do_read_events(self.root, "A")], [4])
         self.assertEqual([e["seq"] for e in DW.do_read_events(self.root, "B")], [4])
 

@@ -10,7 +10,8 @@ on:
     # CI runs when the PR is marked ready: drafts are skipped (see the job-level
     # `if`) and `ready_for_review` is what triggers the run on that transition.
     types: [opened, synchronize, reopened, ready_for_review]
-    paths-ignore: ['apps/ios/**', 'apps/android/**', '**/*.md', 'docs/**']
+    # DL-116: no `paths` or `paths-ignore` here. GitHub would start no run for a docs-only change and the
+    # watcher would wait for a run that never comes. Jobs skip work with their own `if`.
   push:
     branches: [main]
     paths-ignore: ['apps/ios/**', 'apps/android/**', '**/*.md', 'docs/**']
