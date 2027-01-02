@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 12:49 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**dev-standards** · last update 02 Jan 2027, 12:50 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -20,8 +20,9 @@ gantt
   section RELEASE-267
   R267 agents :done, r267p0, 2027-01-02T10:22, 2027-01-02T12:45
   R267 ci :active, r267p1, 2027-01-02T12:45, 2027-01-02T13:10
-  R267 merge :r267p2, 2027-01-02T13:10, 2027-01-02T13:20
-  R267 Live :milestone, r267m, 2027-01-02T13:20, 0m
+  R267 fix :r267p2, 2027-01-03T12:50, 2027-01-03T12:55
+  R267 merge :r267p3, 2027-01-03T13:10, 2027-01-03T13:20
+  R267 Live :milestone, r267m, 2027-01-03T13:20, 0m
   section RELEASE-269
   R269 agents :active, r269p0, 2027-01-02T12:33, 2027-01-02T13:45
   R269 ci :r269p1, 2027-01-02T13:55, 2027-01-02T14:35
@@ -36,7 +37,7 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~13:20**</sub> | <sub>[PR #403](https://github.com/luis-mc/dev-standards/pull/403)</sub> | <sub>PR 403 in CI</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**03 Jan ~13:20**</sub> | <sub>[PR #403](https://github.com/luis-mc/dev-standards/pull/403)</sub> | <sub>PR 403 re-running after one test fix</sub> |
 
 **RELEASE-267 CI as of 12:48 UTC** · CI 3 workflows: 1 failed, 1 running, 1 passed
 
@@ -50,6 +51,7 @@ gantt
 |:--|:-:|:-:|:--|
 | <sub>Agents</sub> | <sub>10:22</sub> | <sub>12:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>12:45</sub> | <sub>13:10</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Fix</sub> | <sub>12:50</sub> | <sub>12:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>13:10</sub> | <sub>13:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
