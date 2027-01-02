@@ -981,7 +981,7 @@ BLANKET = [
      "unused-member warning turned off with a pragma"),
     (r"\.(?:csproj|props|targets)$", r"<NoWarn>[^<]*\b" + _CS_CODES + r"\b", "project",
      "unused-member warning listed in NoWarn"),
-    (r"(?:^|/)\.editorconfig$", r"^dotnet_diagnostic\." + _CS_CODES + r"\.severity\s*=\s*(?:none|suppress|silent)",
+    (r"(?:^|/)\.editorconfig$", r"^(?:dotnet_diagnostic\." + _CS_CODES + r"|dotnet_analyzer_diagnostic\.category-CodeQuality)\.severity\s*=\s*(?:none|suppress|silent)",
      "project", "unused-member analyzer turned off in .editorconfig"),
     (r"\.cs$", r"^\s*\[assembly:\s*(?:System\.Diagnostics\.CodeAnalysis\.)?SuppressMessage\([^\n]*\b" + _CS_CODES + r"\b",
      "project", "assembly-wide SuppressMessage for an unused-member check"),

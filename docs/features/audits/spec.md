@@ -16,7 +16,7 @@ last_verified: 2027-01-02
 
 ## 1. In one paragraph
 
-`luismc-audits` has four skills that review a repository and write a severity-ranked report: `security-audit`, `performance-audit`, `compliance-audit` and `ci-optimization-audit`. They find and report. They never change application code. A person triages the findings before any fix.
+`luismc-audits` has five skills that review a repository and write a severity-ranked report: `security-audit`, `performance-audit`, `compliance-audit`, `ci-optimization-audit` and `dead-code-audit`. They find and report. They never change application code. A person triages the findings before any fix.
 
 ## 2. Why
 
@@ -42,7 +42,7 @@ flowchart LR
   t --> x[Separate fix task]
 ```
 
-1. The user runs `/luismc-audits:security-audit`, `/luismc-audits:performance-audit`, `/luismc-audits:compliance-audit` or `/luismc-audits:ci-optimization-audit`.
+1. The user runs `/luismc-audits:security-audit`, `/luismc-audits:performance-audit`, `/luismc-audits:compliance-audit` `/luismc-audits:ci-optimization-audit` or `/luismc-audits:dead-code-audit`.
 2. The skill follows its Process section. It reads the code, verifies each candidate and drops what it cannot show.
 3. It walks its checklist.
 4. It writes the report in its Output Formatting shape. It ranks the findings by its severity rubric.
@@ -53,11 +53,12 @@ flowchart LR
 | security-audit | scanner results and fixed rules (script), then authorization, tenant isolation, business logic, sessions, logging (model pass), stack items only when the stack is detected | NIST SP 800-53, FedRAMP High, DoD IL6, SOC 2, ISO 27001/27040, NIS2 |
 | performance-audit | data layer, round trips, caching, API budgets, network, compute, memory, frontend | Core Web Vitals, execution plans |
 | compliance-audit | data-subject rights, consent, audit trails, sessions, retention, accessibility | GDPR, CCPA/CPRA, HIPAA, SOC 2, NIST, FedRAMP, NIS2, WCAG 2.2, Section 508 |
+| dead-code-audit | names no shipped entry point reaches, names only tests reach, files nothing connects, suppressions that hide them (script), then the model's check of each finding | tool documentation (vulture, knip, deadcode, rustc lints, Roslyn IDE0051 and IDE0052) |
 | ci-optimization-audit | time per job, duplicate runs and tests, caches, idle tests, e2e page loads and browser use | GitHub Actions run data, tool documentation |
 
 ## 5. Functional requirements
 
-**R5.1** — The plugin ships exactly four skills: `security-audit`, `performance-audit`, `compliance-audit`, `ci-optimization-audit`.
+**R5.1** — The plugin ships exactly five skills: `security-audit`, `performance-audit`, `compliance-audit`, `ci-optimization-audit`, `dead-code-audit`.
 
 **R5.2** — Each skill states in its text that it reports and does not remediate.
 
@@ -111,9 +112,25 @@ flowchart LR
 
 **R5.27** — A unit test must not need a browser. The script reports a test file in a unit test project that imports `@playwright/test`, `playwright` or `puppeteer`, or calls `chromium`, `firefox` or `webkit` `.launch` (P1, rule `browser-in-unit-test`). Unit or e2e comes from the runner configs (test directories, include and exclude globs, projects), not from the file name. A file that a unit and a browser runner both pick is a judgment finding, and a file no config covers is listed apart. The fix is to assert on the rules or the markup without a browser, or to move the test to e2e. The fix is never to install a browser in the unit job: the test can pass on a persistent runner by a leftover browser cache and fail on a fresh one. The skill adds this as check 14.
 
+**R5.28** — `dead-code-audit` follows the same design as the security audit. `scripts/dead_code_audit.py` collects and ranks with no model. The skill runs it first and judges only its short output. Each finding has a severity P0 to P3, a file, a line and a stable ID. It reuses `scripts/audit_common.py` (file walk, finding format, scanner runner, baseline, bounded output). It changes and deletes no code.
+
+**R5.29** — Reachability starts from shipped entry points: binaries (Go `main`, Rust `main.rs` and `src/bin`, .NET `Exe` and web projects), exported APIs of published packages (a Rust lib crate without `publish = false`, an npm package that is not private, a .NET package, a Go module with no `package main`, a Python `__all__`), app routes and framework files, CLI and hook manifests (`pyproject` scripts, `package.json` scripts and `main`, `hooks.json`, `SKILL.md`), and script paths named in CI workflows, Makefiles and shell scripts. Tests are never an entry point. Files in `templates/` and `assets/` folders count as shipped: what they call is live and they are not judged.
+
+**R5.30** — Three finding classes: `dead-symbol` (no entry point and no test reaches the name), `tested-only` (only tests reach it: tested, no production caller, its own class), and `unconnected-file` (no symbol of the file is reached and nothing names the file). A symbol inside a dead class is not listed apart.
+
+**R5.31** — Two more rules flag what hides dead code. `blanket-allow`: a Rust crate-wide `#![allow(dead_code)]` or `unused` and the same in Cargo settings; a Go `lint:file-ignore U1000` or `nolint:unused`; a .NET `#pragma warning disable` of IDE0051, IDE0052, CS0169 and like codes, or the same in `NoWarn`, `.editorconfig` or an assembly `SuppressMessage`; a TypeScript file-wide `eslint-disable no-unused-vars` or `@ts-nocheck`, `noUnusedLocals: false` and a wide knip `ignore`; a Python `# ruff: noqa` or `flake8: noqa`, and F401 or F841 in an `ignore` list. Project-wide is P2 and file-wide is P3. `hidden-by-pub` (P2): an unpublished Rust lib crate with `pub mod`, where rustc cannot warn about an unused `pub` item. With a crate-wide allow in the same crate, `blanket-allow` is P1.
+
+**R5.32** — Stacks: Go, Rust, .NET, TypeScript, Python. The script uses an installed tool only at a pinned version: vulture 2.x, `deadcode` (Go), knip 5.x or 6.x, cargo 1.80 or later (`cargo check` with `--force-warn dead_code`, which shows what a crate-wide allow hides). It never installs a tool and opens no connection (`--offline`, `GOPROXY=off`). Tools that run project code (cargo, knip, deadcode) are skipped by `--no-build`. A tool that is missing, unpinned or failing is listed as not run, never as clean. Without a tool the rules run alone, and the output says what was not checked. .NET has no tool adapter.
+
+**R5.33** — No finding is certain. Rules work on names, so a name used anywhere counts as used: the list misses dead code and does not invent it. A finding is `suspected` (P3) when dynamic use may explain it: a name in a string, an attribute or decorator, reflection or a dynamic call in the file, plugin discovery in the folder, a public name of an installable package or a Go package outside `internal/`, or a tool that does not list it. Otherwise it is `likely` (P2). The output says so and gives the reason. Names a framework calls by convention (`String`, `Dispose`, `main`) are entry points. Methods of a class with a base class count as used when the class is.
+
+**R5.34** — `.audit/dead-code-baseline.json` holds reviewed findings by ID (status `confirmed` or `dismissed`, a reason). IDs hold no line number, so moved code keeps its ID. A renamed symbol shows as `changed`. The `baseline` command writes only with `--yes`, and only into `.audit/`.
+
+**R5.35** — The text output is bounded and the same on each run. Findings print by severity. Four or more `suspected` findings of one rule in one file print as one line. The JSON keeps each one.
+
 ## 7. Design
 
-Each skill is one `SKILL.md`. The CI audit has `scripts/ci_audit.py` and the security audit has `scripts/security_audit.py` with `scripts/audit_common.py` and `rules/security.json`. The skill runs its script first. The plugin has no hooks. The front matter holds `description`, `model` and `effort`. The model-profile table in `claude/plugins/project-setup/skills/claude-setup/assets/model-profiles.json` is the single source for `model` and `effort` (see [models](../models/spec.md)).
+Each skill is one `SKILL.md`. The dead code audit has `scripts/dead_code_audit.py` and reuses `audit_common.py`; the `baseline` command now lives there for both scripts. Practice it follows: knip replaces the deprecated ts-prune; Go `deadcode` works from `main`; vulture scores each result by confidence, and its 60% tier holds most dynamic-code false positives; rustc does not warn about an unused `pub` item of a library crate, and `--force-warn` overrides an `allow`; Roslyn IDE0051 and IDE0052 only flag private members and need a build. The CI audit has `scripts/ci_audit.py` and the security audit has `scripts/security_audit.py` with `scripts/audit_common.py` and `rules/security.json`. The skill runs its script first. The plugin has no hooks. The front matter holds `description`, `model` and `effort`. The model-profile table in `claude/plugins/project-setup/skills/claude-setup/assets/model-profiles.json` is the single source for `model` and `effort` (see [models](../models/spec.md)).
 
 ## 8. Failure modes
 
@@ -127,10 +144,14 @@ Each skill is one `SKILL.md`. The CI audit has `scripts/ci_audit.py` and the sec
 | R5.4 | `claude/plugins/project-setup/tests/test_model_profiles.py` (checks P1 and P2) |
 | R5.8, R5.9, R5.10, R5.11, R5.12, R5.23, R5.24, R5.25, R5.27 | `claude/plugins/audits/tests/test_ci_audit.py` |
 | R5.15 to R5.20, R5.22 | `claude/plugins/audits/tests/test_security_audit.py`, on a fixture project with every scanner faked and no network |
+| R5.28 to R5.35 | `claude/plugins/audits/tests/test_dead_code_audit.py`, on a fixture project with planted dead code, live code and false-positive traps in five stacks, with every tool faked and no network |
 | R5.14, R5.21 | the same tests for the script side (nothing written without `--yes`, only files in the audit folder); the skill text is not covered, see section 11 |
 | R5.1, R5.2, R5.3, R5.5, R5.6, R5.7, R5.13, R5.26 | not covered by a test yet; see section 11 |
 
 ## 11. Not built yet
+
+NOT YET IMPLEMENTED for `dead-code-audit`: a .NET tool adapter (Roslyn analyzers need a build), a check of fields, properties, enum members, TypeScript class members and dead branches, and a ratchet of project rules. The tool parsers are tested on faked output in the tools' documented formats. Vulture, deadcode, knip and cargo output was also checked by hand against the installed tools once.
+
 
 NOT YET IMPLEMENTED: a test that reads each `SKILL.md` for R5.2, R5.3, R5.5 and R5.6. The security scanner adapters are tested on faked output in the documented formats, not on real scanner output, because no scanner runs in CI. The seam is `claude/plugins/project-setup/tests/test_model_profiles.py`, which already walks every skill file.
 
@@ -143,6 +164,9 @@ Source: claude/plugins/audits/skills/ci-optimization-audit/SKILL.md
 Source: claude/plugins/audits/scripts/ci_audit.py
 Source: claude/plugins/audits/scripts/security_audit.py
 Source: claude/plugins/audits/scripts/audit_common.py
+Source: claude/plugins/audits/scripts/dead_code_audit.py
+Source: claude/plugins/audits/skills/dead-code-audit/SKILL.md
+Source: claude/plugins/audits/tests/test_dead_code_audit.py
 Source: claude/plugins/audits/rules/security.json
 Source: claude/plugins/audits/tests/test_security_audit.py
 Source: claude/plugins/audits/tests/test_ci_audit.py
