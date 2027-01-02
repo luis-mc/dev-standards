@@ -80,6 +80,53 @@ def run_pending_in_process(root):
         return None
 
 
+def run_batch_in_process(root, path):
+    """(rc, stdout) of `project_artifacts.main(['set-task-statuses', '--file', path, '--json'])` run in this process from
+    root; None when it cannot be done (the caller starts a child process)."""
+    old_cwd = os.getcwd()
+    try:
+        import project_artifacts as PA
+        out, err = io.StringIO(), io.StringIO()
+        os.chdir(root)
+        try:
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                rc = PA.main(['set-task-statuses', '--file', path, '--json'])
+        finally:
+            os.chdir(old_cwd)
+        return (rc if isinstance(rc, int) else 0), out.getvalue()
+    except (Exception, SystemExit):
+        return None
+
+
+def auto_apply_events(root, manifest, script):
+    """DL620: apply the queued events that have one meaning (a merged pull request, a failed CI watch) with one
+    `set-task-statuses` call and drop them from the queue; '' when nothing was applied, else the one-line message.
+    A failure of any kind leaves the events queued for the session. CLAUDE_ARTIFACTS_AUTO_EVENTS=off turns it off."""
+    if os.environ.get('CLAUDE_ARTIFACTS_AUTO_EVENTS', 'on').strip().lower() in ('off', '0', 'false', 'no'):
+        return ''
+    import artifact_events as EV
+    queue = merge_queue(root, [], manifest)
+    if not queue:
+        return ''
+    tasks = registry_tasks(root, manifest)
+    if tasks is None:
+        return ''
+    items, _left = EV.plan(queue, tasks)
+    if not items:
+        return ''
+    own = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'project_artifacts.py')
+
+    def run_batch(path):
+        r = run_batch_in_process(root, path) if os.path.abspath(script) == own else None
+        if r is None:
+            child = run(command_for(script) + ['set-task-statuses', '--file', path, '--json'], root, PENDING_TIMEOUT)
+            r = (child[0], child[1]) if child else (2, '')
+        return r
+
+    results = EV.apply_items(root, items, run_batch)
+    return EV.settle(root, items, results)
+
+
 def pending_items(root, script, extra=None):
     """(artifacts, queue, retired, deferred) from `pending --json`; None when it cannot be read. Retired pages never
     change pending's exit code, so they are read from its output at exit 0 as well (R8.13). DL619: when `extra` is a
@@ -369,6 +416,10 @@ def build_reason(root, script, artifacts, queue):
                    'If not, drop it: %s queue clear --id %s'
                    % (i, e.get('suggested_status'), e.get('event', ''), py, i,
                       e.get('suggested_status'), py, i))
+    if len(queue) > 1:      # DL620: one call for all of them, of any status, instead of one call each
+        out.append('- To apply several of these at once, run: %s set-task-statuses --file - with a JSON list on standard input, '
+                   'for example [{"id": "%s", "status": "%s"}, ...]. It sets each task and drops its queued events. '
+                   'Drop the rest with queue clear.' % (py, queue[0].get('id'), queue[0].get('suggested_status')))
     for a in artifacts:
         key = a.get('key')
         target = ('update the existing artifact at %s' % a['url']) if a.get('url') else \
@@ -481,6 +532,11 @@ def main():
     if manifest is None:
         return 0
     script = script_path()
+    try:
+        applied = auto_apply_events(root, manifest, script)      # DL620: before pending, so pending sees the new record
+    except Exception as exc:
+        warn('events not applied by code (%s: %s)' % (type(exc).__name__, exc))
+        applied = ''
     once = {}       # DL619: the settling entries of the one `pending` read
     found = pending_items(root, script, once)
     # pending unreadable: fail open on artifacts, but the queue file is still a fact
@@ -546,7 +602,7 @@ def main():
     except Exception as exc:
         warn('deferred publish not listed (%s: %s)' % (type(exc).__name__, exc))
         told_deferred = ''
-    told = '\n'.join(part for part in (told, told_deferred, overdue_told) if part)
+    told = '\n'.join(part for part in (applied, told, told_deferred, overdue_told) if part)
     if not artifacts and not queue and not background and not migration and not stale and not overdue and not plan:
         state = read_state(state_path)
         if sid in state:
