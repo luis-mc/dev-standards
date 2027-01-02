@@ -43,4 +43,11 @@ Report: what changed, what you ran, the branch head, last line `READY`, `NOT REA
 
 Cloud create body (DL-93): set `"mcp_connections": []` and `"clear_mcp_connections": true`. Without them the routine attaches all of the account's connectors. List a connector in `mcp_connections` only when the brief needs it. The launch check refuses a create body with neither.
 
+Cloud create sources (DL-139): a brief that works in a repository needs `session_context.sources` in the create body, for example `"session_context": {"sources": [{"type": "git_repository", "url": "<repository url>"}]}`. Without it the run has no checkout and cannot push, and the server does not warn. The launch check refuses such a create.
+
+Routine notes for the orchestrator (DL-139):
+- A routine update replaces the whole `job_config`. Resend `events` with `session_context` in every update, or the routine loses its brief and its repository.
+- The session id of a run-once routine is in `trigger.last_run.session_id`.
+- Routine runs are listed in claude.ai/code under Scheduled, not under Recents.
+
 Notes for the orchestrator on path B: Size the ETA from coding time plus the branch CI run, and state both parts in `eta:`. Join urgent work at code push with `join.py --ci-gate`. The ready PR's CI is the full suite by inputs.
