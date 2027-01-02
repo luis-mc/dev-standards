@@ -151,10 +151,13 @@ class CollectTests(Base):
 
     def test_blocking_io_is_p2_in_request_paths_and_not_listed_in_tooling(self):
         (self.root / "scripts" / "build.js").write_text("const a = fs.readFileSync('x');\n", encoding="utf-8")
-        (self.root / "src" / "boot.js").write_text("const a = fs.readFileSync('x');\n", encoding="utf-8")
+        (self.root / "src" / "boot.js").write_text("const express = require('express');\nconst a = fs.readFileSync('x');\n", encoding="utf-8")
+        (self.root / "src" / "kit.mjs").write_text("const a = fs.readFileSync('x');\n", encoding="utf-8")
         res = run_collect(self.root)
         b = {f["file"]: f["sev"] for f in res["findings"] if f["rule"] == "blocking-io"}
         self.assertEqual(b, {"src/routes/report.js": "P2", "src/boot.js": "P3"})
+        self.assertEqual(res["blocking_io_skipped"], 2)
+        self.assertIn("2 blocking-IO call(s) not listed", pa.render(res))
 
     def test_ids_hold_no_line_number_and_survive_moved_code(self):
         before = {f["id"]: f for f in run_collect(self.root)["findings"]}

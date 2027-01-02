@@ -4,7 +4,7 @@
   {
    "id": "log-secret",
    "sev": "P1",
-   "re": "(?i)\\b(?:logger|logging|log|console|print|println|printf|puts|Log\\w*)\\b[^\\n]*(?:\\.(?:password|passwd|token|authorization|cvv|ssn|card_?number|api_?key|secret)\\b|\\{[^}]*\\b(?:password|passwd|token|cvv|ssn|card_?number)\\b[^}]*\\}|\\b(?:password|passwd|token|ssn|cvv|authorization)\\s*[,)+])",
+   "re": "(?i)(?-i:\\b(?:logger|logging|log|console|print|println|printf|puts|Logger|Log[A-Z]\\w*)\\b)[.\\w]*\\s*\\([^()\\n]*(?:\\.(?:password|passwd|token|authorization|cvv|ssn|card_?number|api_?key|secret)\\b|\\{[^}]*\\b(?:password|passwd|token|cvv|ssn|card_?number)\\b[^}]*\\}|\\b(?:password|passwd|token|ssn|cvv|authorization)\\s*[,)+])",
    "msg": "A log call that writes a password, token, card number or SSN. Logs are kept, copied and read by many.",
    "map": "GDPR Art. 32; PCI DSS 3.4; NIST SP 800-53 AU-3, SI-11; SOC 2 CC6.1",
    "ext": [
@@ -28,7 +28,7 @@
   {
    "id": "log-pii",
    "sev": "P2",
-   "re": "(?i)\\b(?:logger|logging|log|console|print|println|printf|puts|Log\\w*)\\b[^\\n]*(?:\\.(?:email|phone|mobile|dob|date_?of_?birth|birthdate|full_?name|ssn)\\b|\\b(?:user|customer|patient)\\.address\\b|\\{[^}]*\\b(?:email|phone|dob)\\b[^}]*\\}|\\b(?:email|phone|dob)\\s*[,)+])",
+   "re": "(?i)(?-i:\\b(?:logger|logging|log|console|print|println|printf|puts|Logger|Log[A-Z]\\w*)\\b)[.\\w]*\\s*\\([^()\\n]*(?:\\.(?:email|phone|mobile|dob|date_?of_?birth|birthdate|full_?name|ssn)\\b|\\b(?:user|customer|patient)\\.address\\b|\\{[^}]*\\b(?:email|phone|dob)\\b[^}]*\\}|\\b(?:email|phone|dob)\\s*[,)+])",
    "msg": "A log call that writes an email, phone, birth date or name. Personal data in logs outlives a deletion request.",
    "map": "GDPR Art. 5(1)(c), 17, 32; CCPA 1798.105; SOC 2 C1.2; NIST SP 800-53 AU-3",
    "ext": [
@@ -52,7 +52,7 @@
   {
    "id": "log-phi",
    "sev": "P1",
-   "re": "(?i)\\b(?:logger|logging|log|console|print|println|printf|puts|Log\\w*)\\b[^\\n]*\\.(?:diagnosis|medical_?record|mrn|prescription|icd_?10|health_?condition|lab_?result)\\b",
+   "re": "(?i)(?-i:\\b(?:logger|logging|log|console|print|println|printf|puts|Logger|Log[A-Z]\\w*)\\b)[.\\w]*\\s*\\([^()\\n]*\\.(?:diagnosis|medical_?record|mrn|prescription|icd_?10|health_?condition|lab_?result)\\b",
    "msg": "A log call that writes health data. Protected health information in logs is a HIPAA risk.",
    "map": "HIPAA 164.312(b), 164.502(b); GDPR Art. 9; NIST SP 800-53 AU-3",
    "ext": [
@@ -300,7 +300,9 @@
     "cshtml"
    ],
    "code": true,
-   "skip": "(?i):focus-visible|box-shadow"
+   "skip": "(?i):focus-visible|box-shadow",
+   "skip_before": "(?i):focus-visible|:focus:not|box-shadow",
+   "before": 3
   },
   {
    "id": "a11y-zoom-disabled",
@@ -363,7 +365,9 @@
    "absent": "(?i)\\b(?:aria-label|aria-labelledby|id)\\b|type\\s*=\\s*[\\\"']?(?:hidden|submit|button|image|reset)",
    "span": 3,
    "end": ">",
-   "skip": "(?i)<label\\b"
+   "skip": "(?i)<label\\b",
+   "skip_before": "(?i)<label\\b(?:(?!</label>).)*$",
+   "before": 2
   }
  ],
  "controls": [

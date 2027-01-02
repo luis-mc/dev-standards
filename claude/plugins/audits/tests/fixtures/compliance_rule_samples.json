@@ -2,7 +2,7 @@
  "rules": {
   "log-secret": {
    "bad": "console.log(\"login\", req.body.password)",
-   "ok": "logger.info(\"password policy loaded\")"
+   "ok": "logger.info(\"password policy loaded\")\nprint(json.dumps(reap(root, token)))"
   },
   "log-pii": {
    "bad": "logger.info(f\"created user {user.email}\")",
@@ -50,7 +50,7 @@
   },
   "a11y-outline-none": {
    "bad": "button:focus { outline: none; }",
-   "ok": "button:focus-visible { outline: 2px solid; }"
+   "ok": "button:focus-visible { outline: 2px solid; }\nbutton:focus:not(:focus-visible) {\n  outline: none;\n}"
   },
   "a11y-zoom-disabled": {
    "bad": "<meta name=\"viewport\" content=\"width=device-width, user-scalable=no\">",
@@ -62,7 +62,7 @@
   },
   "a11y-input-no-label": {
    "bad": "<input type=\"text\" name=\"q\">",
-   "ok": "<input id=\"q\" type=\"text\">"
+   "ok": "<input id=\"q\" type=\"text\">\n<label class=\"c\">\n  <input type=\"checkbox\" name=\"x\">\n</label>"
   }
  },
  "signals": {

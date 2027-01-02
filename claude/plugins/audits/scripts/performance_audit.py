@@ -95,6 +95,7 @@ STACK_HINTS = {
     "Cargo.toml": ["axum", "actix-web", "sqlx", "diesel"],
 }
 _P = re.compile
+SCOPE_EXT = {"js", "jsx", "ts", "tsx", "mjs", "cjs", "py", "go", "java", "kt", "cs", "rb", "php", "rs", "sql", "prisma", "html", "vue", "svelte"}
 DISCOVER_PROFILE = [
     ("route", _P(r"(?i)(?:^|/)(?:routes?|controllers?|handlers?|api|endpoints?|views|pages/api|app/api)(?:/|\.)"),
      _P(r"(?:\b(?:app|router|server)\.(?:get|post|put|patch|delete|use|all)\(|@(?:app|router|bp)\.route|@(?:Get|Post|Put|Delete|Patch|Request)Mapping|\[Http(?:Get|Post|Put|Delete|Patch)|\bhttp\.HandleFunc)"), 3),
@@ -528,15 +529,19 @@ def asset_findings(root, all_files):
     return found
 
 
-def adjust_blocking_io(f):
-    """blocking-io: request-path files P2, tooling and config files not listed."""
+SERVER_IMPORT = re.compile(r"\b(?:express|fastify|koa|hapi|restify|http\.createServer|next/server|@nestjs/common)\b")
+
+
+def adjust_blocking_io(root, f):
+    """blocking-io matters in request code only. Handler paths: P2. A file that imports a server
+    framework: P3. Tooling, config, test kits and the rest: not listed (counted)."""
     if f["rule"] != "blocking-io":
         return f
     if NOT_HANDLER.search(f["file"]):
         return None
     if HANDLER_PATH.search(f["file"]):
         return dict(f, sev="P2")
-    return f
+    return f if SERVER_IMPORT.search(ac.read_text(root, f["file"]) or "") else None
 
 
 # ---------- scan ----------
@@ -549,7 +554,9 @@ def collect(root, *, offline=False, no_scanners=False, timeout=120, runner=ac.ru
     files = [f for f in all_files if not f.lower().endswith(ac.ASSET_SUFFIXES)]
     _, rules, rule_errs, n_builtin, n_project = ac.load_all_rules(root, AUDIT, RULES_FILE)
     rule_f, in_tests = ac.scan_rules(root, files, rules)
-    rule_f = [x for x in (adjust_blocking_io(f) for f in rule_f) if x]
+    n_io = sum(1 for f in rule_f if f["rule"] == "blocking-io")
+    rule_f = [x for x in (adjust_blocking_io(root, f) for f in rule_f) if x]
+    io_skipped = n_io - sum(1 for f in rule_f if f["rule"] == "blocking-io")
     block_f, one_off = [], 0
     for rel in files:
         ext = rel.rsplit(".", 1)[-1].lower() if "." in rel.rsplit("/", 1)[-1] else ""
@@ -571,10 +578,10 @@ def collect(root, *, offline=False, no_scanners=False, timeout=120, runner=ac.ru
            "stack": ac.detect_stack(root, files, STACK_HINTS), "scanners": statuses,
            "rules": {"built_in": n_builtin, "project": n_project}, "rule_errors": rule_errs,
            "baseline": {"known": known, "stale": stale, "problems": base_problems},
-           "in_tests_skipped": in_tests, "one_off_skipped": one_off, "not_checked": NOT_CHECKED,
+           "in_tests_skipped": in_tests, "one_off_skipped": one_off, "blocking_io_skipped": io_skipped, "not_checked": NOT_CHECKED,
            "findings_total": len(findings), "findings": shown}
     if discover:
-        picked, info = ac.pick_scope(root, files, DISCOVER_PROFILE)
+        picked, info = ac.pick_scope(root, [f for f in files if f.rsplit(".", 1)[-1].lower() in SCOPE_EXT], DISCOVER_PROFILE)
         res["discover"] = {"files": picked, **info}
     res["seconds"] = round(time.time() - t0, 1)
     return res
@@ -584,6 +591,8 @@ def render(res, limit=LIMIT):
     middle = ["## nothing here is a measurement: a finding says where to measure, never what the change would gain"]
     if res.get("one_off_skipped"):
         middle.append(f"## loops not judged in {res['one_off_skipped']} one-off file(s) (migrations, seeds, scripts, tools, examples)")
+    if res.get("blocking_io_skipped"):
+        middle.append(f"## {res['blocking_io_skipped']} blocking-IO call(s) not listed: the file is not a handler path and imports no server framework (tooling, test kits, CLI)")
     footer = ["## not checked by this script"] + [f"- {x}" for x in res["not_checked"]]
     return ac.render_report("performance audit collect", res, limit, middle, footer)
 

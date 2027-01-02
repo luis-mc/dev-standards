@@ -414,7 +414,10 @@ def compile_rules(rule_dicts, origin):
                         "absent": re.compile(r["absent"]) if r.get("absent") else None,
                         "absent_file": re.compile(r["absent_file"]) if r.get("absent_file") else None,
                         "span": max(1, int(r.get("span", 1))),
-                        "end": re.compile(r["end"]) if r.get("end") else None})
+                        "end": re.compile(r["end"]) if r.get("end") else None,
+                        # optional: no hit when this text is in the `before` lines above the hit
+                        "skip_before": re.compile(r["skip_before"]) if r.get("skip_before") else None,
+                        "before": max(1, int(r.get("before", 1)))})
         except (KeyError, re.error, ValueError, TypeError) as e:
             errors.append(f"{origin} rule {r.get('id', '?') if isinstance(r, dict) else '?'}: {str(e)[:60]}")
     return out, errors
@@ -463,6 +466,8 @@ def scan_rules(root: Path, files, rules, audit_src="rule"):
                 if not r["rx"].search(line):
                     continue
                 if r["skip"] and r["skip"].search(line):
+                    continue
+                if r.get("skip_before") and r["skip_before"].search(" ".join(lines[max(0, n - 1 - r["before"]):n - 1])):
                     continue
                 if r.get("absent_file") and r["absent_file"].search(text):
                     continue

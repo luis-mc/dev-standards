@@ -19,3 +19,5 @@ async function softDelete(db, id) {
   return db.update({ id }, { deletedAt: new Date() });
 }
 module.exports = { createUser, softDelete };
+// TRAP: the secret goes into a call, and the call's result is logged
+logger.debug(JSON.stringify(build(req, token)));

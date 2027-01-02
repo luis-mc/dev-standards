@@ -44,6 +44,7 @@ NOT_CHECKED = [
     "whether the project complies with any framework. FedRAMP High and the others apply only where the project declares them",
     "whether the server enforces consent, deletion, export and access rules: a signal is a name in code, not enforcement",
     "anything outside this repository: contracts with processors, privacy notices, retention in other systems, backups, hand-made infrastructure",
+    "a secret passed through a nested call inside a log line (only a direct argument is read)",
     "personal data in free-form columns, JSON blobs and names the patterns do not know",
     "residency: regions are listed, the script does not decide where data may go",
     "accessibility beyond the listed patterns and hex colour pairs in one CSS rule: keyboard flow, focus traps and screen-reader text need a browser or a person",
@@ -233,6 +234,7 @@ STACK_HINTS = {
     "Cargo.toml": ["axum", "actix-web", "sqlx", "diesel"],
 }
 _P = re.compile
+SCOPE_EXT = {"js", "jsx", "ts", "tsx", "mjs", "cjs", "py", "go", "java", "kt", "cs", "rb", "php", "rs", "sql", "prisma", "html", "vue", "svelte", "tf"}
 DISCOVER_PROFILE = [
     ("personal-data", _P(r"(?i)(?:models?|schemas?|migrations?|entit(?:y|ies)|prisma|drizzle|dtos?)(?:/|\.)|\.sql$|\.prisma$"),
      _P(r"(?i)\b(?:e-?mail|phone|first_?name|last_?name|date_?of_?birth|dob|ssn|passport|ip_?address|diagnos[ie]s|patient|card_?number|iban)\b"), 3),
@@ -267,7 +269,7 @@ def collect(root, *, offline=False, no_scanners=False, timeout=120, runner=ac.ru
            "in_tests_skipped": in_tests, "evidence": evidence, "not_checked": NOT_CHECKED,
            "findings_total": len(findings), "findings": shown}
     if discover:
-        picked, info = ac.pick_scope(root, [f for f in files if not f.endswith(".md")], DISCOVER_PROFILE)
+        picked, info = ac.pick_scope(root, [f for f in files if f.rsplit(".", 1)[-1].lower() in SCOPE_EXT], DISCOVER_PROFILE)
         res["discover"] = {"files": picked, **info}
     res["seconds"] = round(time.time() - t0, 1)
     return res
