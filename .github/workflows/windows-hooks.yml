@@ -1,0 +1,41 @@
+name: Windows hooks
+
+# Runs every hooks.json command of the shipped plugins through Git Bash on a
+# Windows runner, with a fixture event on standard input. It checks the exit
+# code and the output shape (tools/hooks_windows_check.py). It calls no model
+# and installs no Claude Code. Nightly, and on demand from any branch.
+
+on:
+  schedule:
+    - cron: '30 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-hooks:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      # On the runner `python3` is not always on PATH. The hook command falls
+      # back to `python`, as it does on a user's PC.
+      - name: Show the tools the hooks will find
+        run: |
+          command -v bash python python3 || true
+          python --version
+
+      - name: Prove the checker
+        run: python -I tools/test_hooks_windows_check.py
+
+      - name: Run every hook command through Git Bash
+        run: python tools/hooks_windows_check.py --bash "$(command -v bash)"

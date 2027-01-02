@@ -622,6 +622,7 @@ jobs:
         run: |
           python3 -I tools/test_plugin_smoke.py
           python3 -I tools/test_same_tree_gate.py
+          python3 -I tools/test_hooks_windows_check.py
 
       # Every SKILL.md names the model and effort it runs at, and the profile
       # table is the single statement of what each skill needs. A skill whose

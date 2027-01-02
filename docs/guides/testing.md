@@ -2,7 +2,7 @@
 title: Testing in dev-standards
 type: how-to
 version: 0.1.2
-last_verified: 2026-11-27
+last_verified: 2027-01-02
 ---
 # Testing in dev-standards
 
@@ -16,6 +16,8 @@ The shipped agent test rule (DELIVERYSPEC DL-12: agents test only what they touc
 - Suites, areas and the path map: `tools/ci_areas.py`. Measurements behind these choices: `docs/project/feature-test-and-validation-cost.html`.
 
 **Plugin smoke.** dev-standards deploys nothing, so the `Plugin smoke` workflow (`.github/workflows/plugin-smoke.yml`, run on every push to `main`) is its DL-18 smoke. It runs `python tools/plugin_smoke.py`, which checks each plugin under `claude/plugins/`: the manifest, the hook scripts, that scripts compile and answer `--help`, and the skill front matter. `.delivery/config.json` names it in `smoke_workflow`.
+
+**Windows hooks.** The `Windows hooks` workflow (`.github/workflows/windows-hooks.yml`) runs nightly and on demand (`gh workflow run windows-hooks.yml --ref <branch>`, once the file is on `main`). On a Windows runner, `python tools/hooks_windows_check.py` runs every `hooks.json` command of every plugin through Git Bash with a fixture event on standard input. It checks that the exit code is 0 and that standard output is empty or one JSON object. It calls no model. Run the same command on Linux or macOS for a quick local check; it takes about a second.
 
 **The docs-check job.** It waits for the `areas` job. `tools/ci_areas.py` sets its `docs_check` output when a change touches `docs/`, `AGENTS.md`, `CLAUDE.md`, `tools/`, `claude/` or `.github/workflows/`. A change only under `.claude/`, or a draft pull request, skips it. A push to main, a manual run of docs or specs, and an unreadable range run it.
 
