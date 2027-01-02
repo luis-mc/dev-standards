@@ -34,6 +34,9 @@
     "claude/plugins/delivery/adapters/shell-runner/*": [
       "docs/features/delivery/spec.md"
     ],
+    "claude/plugins/delivery/hooks/entry.sh": [
+      "docs/features/delivery/spec.md"
+    ],
     "claude/plugins/delivery/hooks/hooks.json": [
       "docs/features/delivery/spec.md"
     ],
