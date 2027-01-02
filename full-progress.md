@@ -1,9 +1,9 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 15:09 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**dev-standards** · last update 02 Jan 2027, 15:11 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
-| Needs you | Running | To do | Live in 24 h |
-|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**23**</sub> |
+| Needs you | Running | Built | To do | Live in 24 h |
+|:-:|:-:|:-:|:-:|:-:|
+| <sub>**0**</sub> | <sub>**2**</sub> | <sub>**2**</sub> | <sub>**1**</sub> | <sub>**23**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -12,6 +12,17 @@
 <details open>
 <summary><sub>Show / hide</sub></summary>
 
+```mermaid
+%%{init: {'theme': 'base', 'themeVariables': {'doneTaskBkgColor': '#DCEFE4', 'doneTaskBorderColor': '#17784A', 'activeTaskBkgColor': '#FBEBC8', 'activeTaskBorderColor': '#B26A00', 'taskBkgColor': '#DDE6FA', 'taskBorderColor': '#2D46C8', 'taskTextColor': '#141A23', 'taskTextDarkColor': '#141A23', 'taskTextOutsideColor': '#141A23', 'taskTextLightColor': '#141A23', 'todayLineColor': '#C0352B', 'gridColor': '#D5DAE1', 'sectionBkgColor': '#3D63DD', 'altSectionBkgColor': '#9A6BE8', 'sectionBkgColor2': '#3D63DD', 'fontSize': '12px'}, 'gantt': {'barHeight': 18, 'fontSize': 12, 'sectionFontSize': 12}}}%%
+gantt
+  dateFormat YYYY-MM-DDTHH:mm
+  axisFormat %H:%M
+  section RELEASE-271
+  R271 ci :active, r271p0, 2027-01-02T15:10, 2027-01-02T15:30
+  R271 merge :r271p1, 2027-01-02T15:30, 2027-01-02T15:35
+  R271 Live :milestone, r271m, 2027-01-02T15:35, 0m
+```
+
 ### RELEASE-271 — Release: CI audit points to the dead-code audit
 
 <details open>
@@ -19,12 +30,24 @@
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>**—**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~15:35**</sub> | <sub>[PR #406](https://github.com/luis-mc/dev-standards/pull/406)</sub> | <sub>PR in CI</sub> |
+
+**RELEASE-271 CI as of 15:11 UTC** · CI 2 workflows: 1 running, 1 passed
+
+| CI workflow | State | Started | Time | Run |
+|:--|:--|:-:|--:|:-:|
+| <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>15:10 UTC</sub> | <sub>in 12s</sub> | <sub>[secret-scan run 53315524123 · pull request on DL600-integration](https://github.com/luis-mc/dev-standards/actions/runs/53315524123 "secret-scan run 53315524123 · pull request on DL600-integration")</sub> |
+| <sub>spec-lint</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>15:10 UTC</sub> | <sub>elapsed 11s</sub> | <sub>[spec-lint run 53315523740 · pull request on DL600-integration](https://github.com/luis-mc/dev-standards/actions/runs/53315523740 "spec-lint run 53315523740 · pull request on DL600-integration")</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Ci</sub> | <sub>15:10</sub> | <sub>15:30</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>15:30</sub> | <sub>15:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`DL602`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>security-audit skill runs its script first (DL593 left the skill unchanged)</sub> | <sub>02 Jan ~15:40</sub> | <sub>—</sub> |
-| <sub>`DL601`</sub> | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>CI audit skill: one line pointing to dead-code-audit</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`DL601`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI audit skill: one line pointing to dead-code-audit</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
+| <sub>`DL602`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>security-audit skill runs its script first (DL593 left the skill unchanged)</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
 
 </details>
 
@@ -92,7 +115,7 @@
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>5</sub> | <sub>0</sub> | <sub>581</sub> | <sub>602</sub> | <sub>99%</sub> |
+| <sub>delivery-speed</sub> | <sub>3</sub> | <sub>2</sub> | <sub>581</sub> | <sub>602</sub> | <sub>99%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
