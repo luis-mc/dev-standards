@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 13:22 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**dev-standards** · last update 02 Jan 2027, 13:27 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -18,7 +18,7 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-269
-  R269 agents :active, r269p0, 2027-01-02T12:33, 2027-01-02T13:25
+  R269 agents :done, r269p0, 2027-01-02T12:33, 2027-01-02T13:25
   R269 join :r269p1, 2027-01-02T13:28, 2027-01-02T14:00
   R269 ci :r269p2, 2027-01-02T14:00, 2027-01-02T14:20
   R269 merge :r269p3, 2027-01-02T14:20, 2027-01-02T14:30
@@ -36,7 +36,7 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>12:33</sub> | <sub>13:25</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>12:33</sub> | <sub>13:25</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>13:28</sub> | <sub>14:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>14:00</sub> | <sub>14:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>14:20</sub> | <sub>14:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
