@@ -1,0 +1,49 @@
+name: ci
+on:
+  push:
+  pull_request:
+  merge_group:
+env:
+  RUSTFLAGS: "-D warnings"
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install nextest
+        run: cargo install cargo-nextest
+      - run: cargo check --all-targets
+      - run: |
+          cargo clippy --all-targets \
+            -- -D warnings
+      - uses: actions/cache@v4
+        with:
+          path: target
+          key: build-${{ hashFiles('Cargo.lock') }}
+      - run: npx eslint . --cache
+  test:
+    runs-on: ${{ matrix.os }}
+    needs: [lint]
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm run build
+      - run: npx playwright install
+      - run: cargo test --release --workspace
+        env:
+          RUSTFLAGS: "-C target-cpu=native"
+      - run: cargo test
+      - run: npm test -- --runInBand
+      - run: dotnet build
+      - run: dotnet test
+      - name: flaky e2e
+        run: npx playwright test
+        continue-on-error: true
+  e2e:
+    runs-on: ubuntu-latest
+    needs: [test]
+    steps:
+      - run: cargo test --workspace

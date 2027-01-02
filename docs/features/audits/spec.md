@@ -71,6 +71,8 @@ flowchart LR
 
 **R5.7** — The CI audit gives each finding a saving in seconds, marked measured (with a run id) or estimate, and a coverage risk. It never proposes a saving that drops a guard, security, data-safety, installer, release or regression test. It changes nothing.
 
+**R5.8** — `scripts/ci_audit.py` does the collecting for a CI audit: run times from `gh api` and rule checks on files. It is read-only, uses the standard library and `gh` only, caps its API calls, says what it could not collect, and works with no gh access. The skill reads its short output and judges.
+
 ## 7. Design
 
 Each skill is one `SKILL.md` and nothing else: no scripts, no hooks. The front matter holds `description`, `model` and `effort`. The model-profile table in `claude/plugins/project-setup/skills/claude-setup/assets/model-profiles.json` is the single source for `model` and `effort` (see [models](../models/spec.md)).
@@ -85,7 +87,7 @@ Each skill is one `SKILL.md` and nothing else: no scripts, no hooks. The front m
 | Requirement | Test |
 |---|---|
 | R5.4 | `claude/plugins/project-setup/tests/test_model_profiles.py` (checks P1 and P2) |
-| R5.1, R5.2, R5.3, R5.5, R5.6, R5.7 | not covered by a test yet; see section 11 |
+| R5.1, R5.2, R5.3, R5.5, R5.6, R5.7, R5.8 | not covered by a test yet; see section 11 |
 
 ## 11. Not built yet
 
@@ -97,6 +99,8 @@ Source: claude/plugins/audits/skills/security-audit/SKILL.md
 Source: claude/plugins/audits/skills/performance-audit/SKILL.md
 Source: claude/plugins/audits/skills/compliance-audit/SKILL.md
 Source: claude/plugins/audits/skills/ci-optimization-audit/SKILL.md
+Source: claude/plugins/audits/scripts/ci_audit.py
+Source: claude/plugins/audits/tests/test_ci_audit.py
 Source: claude/plugins/audits/.claude-plugin/plugin.json
 Source: claude/plugins/project-setup/tests/test_model_profiles.py
 
