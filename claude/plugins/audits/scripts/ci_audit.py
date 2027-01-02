@@ -82,7 +82,7 @@ SEV_CAP = {"check-then-clippy": "P2", "test-after-build-no-no-build": "P2", "bui
 # Declared (not measured) wait time of fixed sleeps: seconds to severity.
 SLEEP_SEV = ((60.0, "P1"), (5.0, "P2"))
 FIXTURE_DIR = re.compile(r"(^|/)(fixtures?|__fixtures__|testdata|snapshots|__snapshots__|__mocks__|mocks)/", re.I)
-TEMPLATE_DIR = re.compile(r"(^|/)(templates?|examples?|samples?|scaffolds?|boilerplates?|starters?|skeletons?)/", re.I)
+TEMPLATE_DIR = re.compile(r"(^|/)(templates?|examples?|samples?|scaffolds?|boilerplates?|starters?|skeletons?|assets)/", re.I)
 TOOLING_DIR = re.compile(r"(^|/)(scripts?|tools?|tooling|\.github|\.husky|\.claude|eslint[-_]?rules?|lint)/", re.I)
 
 
@@ -564,6 +564,8 @@ def all_cmds(repo: Repo):
                 for ln, c in step_cmds(step):
                     cmds.append({"file": wf.path, "line": ln, "cmd": c, "wf": wf, "job": job, "step": step})
     for p in repo.matching(r"(^|/)package\.json$"):
+        if FIXTURE_DIR.search(rel(repo.root, p)):
+            continue
         text = repo.text(p)
         try:
             scripts = json.loads(text).get("scripts", {})
@@ -811,6 +813,7 @@ class Findings:
     def __init__(self, measure: Measure | None):
         self.items: list[dict] = []
         self.m = measure
+        self.allowed_sleeps = 0
 
     def add(self, check, rule, where, text, seconds=None, critical=None, declared=None, wf_path=None):
         self.items.append({"check": check, "rule": rule, "where": where, "seconds": seconds, "declared_s": declared,
@@ -1119,8 +1122,11 @@ def is_test_file(r, text_fn):
     return r.endswith(".rs") and bool(RUST_TEST_ATTR.search(text_fn()))
 
 
-def _sleeps(ext, code):
-    """(line, seconds or None) for each fixed wait in scrubbed test code."""
+ALLOW_MARK = "test-cost: allow"     # a wait the repository accepted, with its reason, on the line or the one above
+
+
+def _sleeps(ext, code, raw):
+    """(line, seconds or None) for each fixed wait in scrubbed test code, and how many carry the allow mark."""
     hits = {}
     for e, rx, unit in SLEEP_RULES:
         if e != ext:
@@ -1134,7 +1140,9 @@ def _sleeps(ext, code):
             at = code.count("\n", 0, mt.start()) + 1
             if not any(abs(k[1] - mt.start()) < 40 and k[0] == at for k in hits):
                 hits[(at, mt.start())] = None
-    return [(k[0], v) for k, v in sorted(hits.items())]
+    ok = lambda ln: ALLOW_MARK in raw[ln - 1] or (ln > 1 and ALLOW_MARK in raw[ln - 2])
+    kept = [(k[0], v) for k, v in sorted(hits.items()) if not ok(k[0])]
+    return kept, len(hits) - len(kept)
 
 
 def _file_checks(F, repo):
@@ -1159,7 +1167,8 @@ def _file_checks(F, repo):
         if r.endswith("_test.go"):
             go_tests += len(re.findall(r"^func Test\w+\(", code, re.M))
             go_par += code.count("t.Parallel()")
-        waits = _sleeps(ext, code)
+        waits, allowed = _sleeps(ext, code, raw)
+        F.allowed_sleeps += allowed
         if waits:
             total = sum(v for _, v in waits if v)
             unsized = sum(1 for _, v in waits if v is None)
@@ -1226,7 +1235,7 @@ def measure_findings(F: Findings, m: Measure):
     # check 1: runs duplicated per head sha
     groups = defaultdict(list)
     for r in m.runs_all:
-        if r.get("event") in ("schedule", "workflow_dispatch", "repository_dispatch"):
+        if r.get("event") in ("schedule", "workflow_dispatch", "repository_dispatch") or r.get("conclusion") in ("cancelled", "skipped"):
             continue
         groups[(r.get("name") or r.get("path"), r.get("head_sha"))].append(r)
     per_wf = defaultdict(list)
@@ -1410,7 +1419,8 @@ def build_report(repo: Repo, m: Measure | None, F: Findings, notes: list[str], s
            "workflows_unparsed": sorted(w.path for w in repo.workflows if not w.ok),
            "not_collected": sorted(set(notes + (m.missing if m else []))),
            "fixtures_skipped": repo.skipped_fixtures,
-           "fixed_sleeps": {"files": len(sleeps), "declared_s": round(sum(f["declared_s"] or 0 for f in sleeps), 1)},
+           "fixed_sleeps": {"files": len(sleeps), "declared_s": round(sum(f["declared_s"] or 0 for f in sleeps), 1),
+                           "allowed": F.allowed_sleeps},
            "findings": items[:JSON_MAX_FINDINGS], "findings_dropped": dropped,
            "templates_apart": {"count": len(apart), "by_rule": dict(sorted(by_rule.items())),
                                "sample": [{"rule": f["rule"], "where": f["where"]} for f in apart[:10]]}}
@@ -1471,7 +1481,7 @@ def markdown(rep, top):
         L_ += [f"- skipped: {x}" for x in rp["files_skipped"][:3]]
     fs = rep["fixed_sleeps"]
     if fs["files"]:
-        L_ += ["", f"## Fixed sleeps in tests: {fs['files']} file(s), {fs['declared_s']:g} s declared in total (waits with a computed time not summed)"]
+        L_ += ["", f"## Fixed sleeps in tests: {fs['files']} file(s), {fs['declared_s']:g} s declared in total (computed waits not summed; {fs['allowed']} marked `test-cost: allow` left out)"]
     L_ += ["", "## Findings, ranked (severity | check | where | seconds | text)"]
     for f in rep["findings"][:top]:
         sec = f"{f['seconds']:.0f}s" if f["seconds"] is not None else (f"decl {f['declared_s']:g}s" if f["declared_s"] is not None else "-")

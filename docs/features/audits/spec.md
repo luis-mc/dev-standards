@@ -73,9 +73,19 @@ flowchart LR
 
 **R5.8** — `scripts/ci_audit.py` does the collecting for a CI audit: run times from `gh api` and rule checks on files. It is read-only, uses the standard library and `gh` only, caps its API calls, says what it could not collect, and works with no gh access. The skill reads its short output and judges.
 
+**R5.9** — The script gives each finding a severity P0 to P3. A measured finding gets it from its share of the workflow's critical path: over 25% is P0, 10% to 25% P1, 3% to 10% P2, under 3% P3, and off the critical path P3. An unmeasured finding gets a fixed severity for its rule. A double compile is never above P2. Findings are ranked by severity, then seconds, so a measured 1 s item never tops a serious unmeasured one.
+
+**R5.10** — The script reads test code with comments and string literals blanked. It skips fixture folders and lists findings under template or example folders apart, not ranked. An OS-matrix finding is silenced only by a platform branch in product source, not in tests, tooling, strings or comments.
+
+**R5.11** — The script reports fixed sleeps in tests (`waitForTimeout`, `setTimeout` waits, `time.sleep`, `thread::sleep`, `Task.Delay`) as a rule of its own, with the declared seconds summed per file and in total. A sleep marked `test-cost: allow` is left out.
+
+**R5.12** — `--reports DIR` reads JUnit XML and Playwright or Vitest JSON and lists the slowest tests with seconds. The `gh` calls run in parallel with a bound, and the output order does not depend on which call ends first. The default JSON path holds the repository name.
+
+**R5.13** — The CI audit skill runs the script first and judges only its output. It reads files only for the findings the script lists and for check 8. It reports measured times only. It has a short list of changes it does not propose.
+
 ## 7. Design
 
-Each skill is one `SKILL.md` and nothing else: no scripts, no hooks. The front matter holds `description`, `model` and `effort`. The model-profile table in `claude/plugins/project-setup/skills/claude-setup/assets/model-profiles.json` is the single source for `model` and `effort` (see [models](../models/spec.md)).
+Each skill is one `SKILL.md`. Only the CI audit has a script, `scripts/ci_audit.py`, which the skill runs first. The plugin has no hooks. The front matter holds `description`, `model` and `effort`. The model-profile table in `claude/plugins/project-setup/skills/claude-setup/assets/model-profiles.json` is the single source for `model` and `effort` (see [models](../models/spec.md)).
 
 ## 8. Failure modes
 
@@ -87,7 +97,8 @@ Each skill is one `SKILL.md` and nothing else: no scripts, no hooks. The front m
 | Requirement | Test |
 |---|---|
 | R5.4 | `claude/plugins/project-setup/tests/test_model_profiles.py` (checks P1 and P2) |
-| R5.1, R5.2, R5.3, R5.5, R5.6, R5.7, R5.8 | not covered by a test yet; see section 11 |
+| R5.8, R5.9, R5.10, R5.11, R5.12 | `claude/plugins/audits/tests/test_ci_audit.py` |
+| R5.1, R5.2, R5.3, R5.5, R5.6, R5.7, R5.13 | not covered by a test yet; see section 11 |
 
 ## 11. Not built yet
 

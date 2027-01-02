@@ -196,7 +196,7 @@ class Sleeps(unittest.TestCase):
         self.assertIn("+1 with a computed time", self.f["tests/sleep.spec.ts"]["text"])
 
     def test_total_reported(self):
-        self.assertEqual(self.rep["fixed_sleeps"], {"files": 5, "declared_s": 8.7})
+        self.assertEqual(self.rep["fixed_sleeps"], {"files": 5, "declared_s": 8.7, "allowed": 2})
 
 
 class Platform(unittest.TestCase):
