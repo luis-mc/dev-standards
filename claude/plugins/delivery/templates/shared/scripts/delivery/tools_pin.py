@@ -16,7 +16,7 @@ archive yourself (`sha256sum` of the download) before committing.
 More pins (DS199), same file, other tools left as they are:
 
     tools_pin.py rustup-init 1.29.3
-    tools_pin.py crate cargo-deny 0.20.2 [--index-file FILE]
+    tools_pin.py crate cargo-deny 0.20.2 [--index-file FILE] [--bin NAME] [--cargo-args "ARGS"]
     tools_pin.py entry llvm 20.1.8 --platform linux_x64 --kind archive \
         --url URL --sha256 HEX [--bin-dir DIR] [--bin NAME]
 
@@ -113,6 +113,7 @@ def main_more(argv: list[str]) -> int:
     ap.add_argument("--sha256")
     ap.add_argument("--bin-dir")
     ap.add_argument("--bin")
+    ap.add_argument("--cargo-args", metavar="ARGS", help="extra `cargo install` arguments of a crate, one string")
     a = ap.parse_args(argv)
     path = Path(a.tools_json)
     try:
@@ -156,7 +157,9 @@ def main_more(argv: list[str]) -> int:
                 print(f"tools_pin: {name} {version} is not in the crates index", file=sys.stderr)
                 return 1
             url = f"https://static.crates.io/crates/{name}/{name}-{version}.crate"
-            entry = {"kind": "crate", "url": url, "sha256": cksum, "bin": name}
+            entry = {"kind": "crate", "url": url, "sha256": cksum, "bin": a.bin or name}
+            if a.cargo_args:
+                entry["cargo_args"] = a.cargo_args.split()
             _merge(data, name, version, {p: dict(entry) for p in PLATFORMS})
         else:
             if len(a.args) != 2 or not (a.platform and a.url and a.sha256):

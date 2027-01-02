@@ -161,6 +161,38 @@ class ToolFetch(unittest.TestCase):
         self.assertEqual(len(calls), 1)
         self.assertIn("install --locked --path", calls[0])
 
+    def test_crate_cargo_args_reach_cargo_install(self):
+        """DL591: a crate pin may add `cargo install` arguments (sqlx-cli: postgres only)."""
+        crate_dir = self.src / "demo-1.0.0"
+        crate_dir.mkdir()
+        (crate_dir / "Cargo.toml").write_text("[package]\nname='demo'\n")
+        arc = self.src / "demo-1.0.0.crate"
+        with tarfile.open(arc, "w:gz") as t:
+            t.add(crate_dir, arcname="demo-1.0.0")
+        fake = self.tmp / "fakecargo2.py"
+        log = self.tmp / "calls2.txt"
+        fake.write_text(
+            "import sys, pathlib\n"
+            "a = sys.argv[1:]\n"
+            f"open({str(log)!r}, 'a').write(' '.join(a) + '\\n')\n"
+            "root = pathlib.Path(a[a.index('--root') + 1]) / 'bin'\n"
+            "root.mkdir(parents=True)\n"
+            "(root / 'demo').write_text('x')\n")
+        if os.name == "nt":
+            wrapper = self.tmp / "cargo2.cmd"
+            wrapper.write_text(f'@"{sys.executable}" "{fake}" %*\n')
+        else:
+            wrapper = self.tmp / "cargo2"
+            wrapper.write_text(f"#!/bin/sh\nexec {sys.executable} {fake} \"$@\"\n")
+            wrapper.chmod(0o755)
+        os.environ["CI_TOOL_CARGO"] = str(wrapper)
+        self.pins({"demo": {"version": "1.0.0", "platforms": {"linux_x64": {
+            "kind": "crate", "url": arc.as_uri(), "sha256": sha(arc), "bin": "demo",
+            "cargo_args": ["--no-default-features", "--features", "postgres"]}}}})
+        code, out, err = self.run_cli("tool", "demo", "--platform", "linux_x64")
+        self.assertEqual(code, 0, err)
+        self.assertTrue(log.read_text().strip().endswith("--no-default-features --features postgres"))
+
     def test_failed_cargo_leaves_nothing(self):
         crate_dir = self.src / "demo-1.0.0"
         crate_dir.mkdir()
@@ -207,7 +239,7 @@ class ShippedPins(unittest.TestCase):
 
     def test_required_tools_are_pinned_when_present(self):
         data = json.loads((DELIVERY / "tools.json").read_text())
-        for name in ("rustup-init", "llvm", "cargo-deny", "cargo-xwin"):
+        for name in ("rustup-init", "llvm", "cargo-deny", "cargo-xwin", "sqlx-cli"):
             self.assertIn(name, data)
 
 
@@ -231,6 +263,12 @@ class PinHelper(unittest.TestCase):
         self.assertEqual(e["kind"], "crate")
         self.assertIn("static.crates.io/crates/demo/demo-0.9.0.crate", e["url"])
         self.assertEqual(data["llvm"]["platforms"]["linux_x64"]["bin_dir"], "llvm/bin")
+        self.assertNotIn("cargo_args", e)
+        self.assertEqual(tools_pin.main(
+            ["crate", "demo", "0.9.0", "--index-file", str(index), "--tools-json", str(pins), "--bin", "dm",
+             "--cargo-args", "--no-default-features --features postgres"]), 0)
+        e2 = json.loads(pins.read_text())["demo"]["platforms"]["linux_x64"]
+        self.assertEqual((e2["bin"], e2["cargo_args"]), ("dm", ["--no-default-features", "--features", "postgres"]))
         # a platform is merged, not replaced
         tools_pin.main(["entry", "llvm", "20.1.8", "--platform", "windows_x64", "--kind", "archive",
                         "--url", "https://example.invalid/w.tar.xz", "--sha256", "c" * 64,

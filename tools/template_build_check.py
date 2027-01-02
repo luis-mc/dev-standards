@@ -8,7 +8,7 @@ command in gate.json would ship to every product generated afterwards. This
 script builds a minimal product around one track's template and checks that:
 
   1. the setup commands from the template's own gate.json pass;
-  2. the gate's typecheck step (and, for Rust, the lint step) passes;
+  2. the gate's typecheck step passes (Rust: the lint step, which compiles every target);
   3. the gate's guards step compiles, runs the guard and passes on a clean tree;
   4. the guard FAILS when a conflict marker is planted in a scanned file (a
      guard nobody has watched fail is indistinguishable from one that always
@@ -329,7 +329,7 @@ def check_rust(c: Checker) -> None:
     ok, _ = c.expect_sequence("gate.json setup commands pass with a current Cargo.lock", setup, True)
     if not ok:
         return
-    c.expect_exit("gate typecheck step passes", gate_step(gate, "typecheck"), True)
+    # DL591: Rust has no typecheck step; clippy over all targets covers `cargo check`.
     c.expect_exit("gate lint step passes (clippy -D warnings)", gate_step(gate, "lint"), True)
 
     guard_checks(

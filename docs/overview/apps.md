@@ -17,7 +17,7 @@ Features: [agents](../features/agents/spec.md).
 
 ## luismc-audits
 
-Three review skills: security, performance and compliance. Each skill reads the code, verifies each finding and hands back a report ranked by severity. It never changes code.
+Four review skills: security, performance, compliance and CI speed. Each skill reads the code, verifies each finding and hands back a report ranked by severity. It never changes code.
 
 Features: [audits](../features/audits/spec.md).
 

@@ -1,4 +1,5 @@
 """DS201: static checks of the rust workflows and scope_map step selection."""
+import json
 import re
 import sys
 import unittest
@@ -31,6 +32,19 @@ class Workflows(unittest.TestCase):
             self.assertNotIn("|| true", code(text))
             self.assertNotIn("cargo install --locked cargo-deny", code(text))
         self.assertIn("rust_ci.py deny", CI)
+
+    def test_no_cargo_check_where_clippy_covers_it(self):
+        """DL591: clippy --all-targets compiles what cargo check would, so the check step is gone."""
+        for text in (CI, PKG):
+            self.assertNotIn("rust_ci.py check", code(text))
+            self.assertNotIn("cargo check", code(text))
+        self.assertIn("rust_ci.py clippy", CI)
+        gate = json.loads((BASE / "rust" / "scripts" / "delivery" / "gate.json").read_text())
+        runs = [s["run"] for s in gate["steps"]]
+        self.assertFalse([r for r in runs if "cargo check" in r])
+        self.assertTrue([r for r in runs if "cargo clippy" in r and "--all-targets" in r])
+        self.assertNotIn("typecheck", gate["fail_fast_order"])
+        self.assertEqual(sorted(gate["fail_fast_order"]), sorted(s["name"] for s in gate["steps"]))
 
     def test_cache_only_on_hosted(self):
         for text in (CI, PKG):

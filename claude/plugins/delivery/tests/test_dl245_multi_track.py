@@ -113,7 +113,7 @@ class Install(Base):
         from pathlib import Path
         cfg = dc.load_gate(Path(self.tmp))
         self.assertEqual(len(cfg["steps"]), len(json.loads(self.read(GATE))["steps"]))
-        self.assertEqual(cfg["required_steps"], ["lint-rust", "typecheck-rust", "lint-ts", "typecheck-ts"])
+        self.assertEqual(cfg["required_steps"], ["lint-rust", "lint-ts", "typecheck"])
 
     def test_scope_has_both_tracks(self):
         scope = json.loads(self.read(SCOPE))

@@ -1,0 +1,1 @@
+<testsuites><testsuite name="s"><testcase classname="a.B" name="slow" time="4.5" file="tests/a.spec.ts"/><testcase classname="a.B" name="fast" time="0.25"/></testsuite></testsuites>

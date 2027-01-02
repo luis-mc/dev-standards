@@ -631,6 +631,10 @@ jobs:
       - name: Prove every skill's model and effort match the profile table
         run: python3 claude/plugins/project-setup/tests/test_model_profiles.py
 
+      # DL588: the CI audit collector reads fixtures only (no network, no gh).
+      - name: Prove the CI audit collector
+        run: python3 -I claude/plugins/audits/tests/test_ci_audit.py
+
       # DS122: claude-setup turns on every marketplace plugin; a plugin added
       # to the marketplace but missing from its settings template or table fails.
       # check_stack.py (run by the DS185 fix tests) needs PyYAML.

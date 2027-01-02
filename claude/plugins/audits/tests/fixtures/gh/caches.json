@@ -1,0 +1,15 @@
+{
+"total_count": 2,
+"actions_caches": [
+{
+"key": "build-x",
+"ref": "refs/pull/5/merge",
+"size_in_bytes": 3221225472
+},
+{
+"key": "b2",
+"ref": "refs/pull/6/merge",
+"size_in_bytes": 1000
+}
+]
+}

@@ -19,12 +19,13 @@
     {
       "name": "luismc-audits",
       "source": "./claude/plugins/audits",
-      "description": "Audit a repository for security, performance or compliance problems. Each of three skills gives a severity-ranked list of findings and changes no code.",
+      "description": "Audit a repository for security, performance, compliance or CI speed problems. Each of four skills gives a severity-ranked list of findings and changes no code.",
       "category": "security",
       "tags": [
         "security",
         "performance",
-        "compliance"
+        "compliance",
+        "ci"
       ]
     },
     {

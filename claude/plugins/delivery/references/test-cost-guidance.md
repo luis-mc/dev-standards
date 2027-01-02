@@ -12,9 +12,9 @@ Read this when you add or change tests, or when CI test time grows. The goal: te
 
 - A PR proves only what it touches. Map paths to test targets (the path map). A PR runs the targets its diff reaches. An unmapped path runs everything, so keep the map complete.
 - The full suite runs once per release, on the release PR's first run. Later pushes run the failed jobs and the jobs the fix touches. The rest is carried.
-- No CI on main after a green merge of the same tree. A squash merge of a green head gives the same tree, so cancel that run.
+- No CI on main after a green merge of the same tree. A squash merge of a green head gives the same tree only if the base did not move. Compare tree hashes (`git rev-parse <sha>^{tree}`) before you cancel that run. Keep one job that saves the caches pull requests read.
 - Balance shards by measured time, not by file count. Upload per-test timings every run. Update the weights when tests are regrouped.
-- Workers match cores. Run 4 workers on a 4-core runner.
+- Workers match cores. Check the runner's CPU count, set workers to it, then measure: the app server and database use the same cores.
 - Run format and other cheap checks before push, not in CI.
 - Do not run a suite less often to save time. Which runs a suite gets is an owner decision. Every saving here keeps every check on every run.
 - A gate that applies to some runs only (lint before e2e on task branches, none on a release run) is two callers, not one `needs:` chain. `needs:` waits whatever `if:` says. Gate time is the longest chain of `needs`, not the longest job.
@@ -32,6 +32,29 @@ Read this when you add or change tests, or when CI test time grows. The goal: te
 - Set time limits per tier: a per-test and a per-job limit, so a hang fails in minutes.
 - Keep tables small. A table over about 20 rows is split or justified. It is often a cross product in disguise.
 - Unit first. A check that needs no browser is a unit test. End-to-end tests are for flows and what only a real page shows.
+
+## C. Fewer tests to keep (DL581)
+
+Delete with proof, not by count.
+
+- Delete migration-parity tests (new code against recorded output of old code) once the move is done.
+- Delete packages, scripts, recorders and fixtures that nothing runs. Trace reachability from shipped apps, build scripts, CI lists, hooks and native file reads. Imports between dead modules do not count.
+- Delete duplicates across levels and viewport x page x state cross products. One viewport per behaviour.
+- Before you delete a test, name the behaviour and the test that stays. Break the behaviour on purpose and see the test that stays fail. Then delete in a small separate change.
+- Keep guard, security, data-safety, installer, release and regression tests. Never delete one on speed alone.
+- Rank tests by duration and read the top 50 first. Report time saved in seconds, not tests deleted.
+
+## D. Faster runs that stay correct (DL581)
+
+- Measure compile time and test time apart, per job. A saving off the longest `needs` chain does not make the run faster.
+- A cache that restores is not a cache that helps: the step after the restore must get faster. A key of only a lockfile hash never refreshes. A runner name in a key never hits on hosted runners.
+- Never use an ESLint cache with type-aware rules: a cached run can pass a file that an uncached run fails.
+- Never set all file times to one value to get Go test-cache hits: a changed file of the same size then reports `ok (cached)`.
+- Do not compile the same code twice. One `cargo clippy` covers `cargo check`. Use `--no-build` only in the job that built.
+- Sign in once with `storageState`, not in every `beforeEach`. Do not share one page between tests.
+- Turn parallel workers on only after a run with `--repeat-each`, `-count` or `-shuffle=on` shows no shared state.
+- Do not hide flakes with retries. Report flaky tests, then fix them. Record a trace `on-first-retry`, not for every test.
+- To audit all of this, use the skill `luismc-audits:ci-optimization-audit`.
 
 ## Allow comment and defaults
 

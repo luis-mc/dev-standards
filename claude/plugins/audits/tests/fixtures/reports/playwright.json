@@ -1,0 +1,1 @@
+{"suites":[{"title":"tests/a.spec.ts","file":"tests/a.spec.ts","specs":[{"title":"opens","file":"tests/a.spec.ts","tests":[{"results":[{"duration":8000},{"duration":2000}]}]}],"suites":[{"title":"inner","specs":[{"title":"deep","file":"tests/a.spec.ts","tests":[{"results":[{"duration":1500}]}]}]}]}]}
