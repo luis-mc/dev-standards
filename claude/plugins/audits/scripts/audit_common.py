@@ -39,6 +39,7 @@ MAX_LINE = 400
 SNIPPET_MAX = 160
 TEST_DIRS = {"test", "tests", "__tests__", "spec", "specs", "e2e"}
 STATUSES = ("confirmed", "dismissed")
+ASSET_SUFFIXES = (".png", ".jpg", ".jpeg", ".gif", ".ico", ".woff", ".woff2")
 
 # Secret values are cut out of every snippet before it is hashed or printed.
 _KEYWORDS = r"(?:password|passwd|pwd|secret|api[_-]?key|access[_-]?key|auth[_-]?token|access[_-]?token|token|private[_-]?key|credential)"
@@ -113,17 +114,18 @@ def is_test_path(rel: str) -> bool:
             or name.startswith("test_") or name.endswith(("_test.go", "_test.py", "Tests.cs")))
 
 
-def walk_files(root: Path, max_files: int | None = None):
+def walk_files(root: Path, max_files: int | None = None, assets: bool = False):
     """Sorted relative paths of scannable text files, plus counts of what was skipped.
     `skipped["limit"]` counts files left out by the cap (`max_files`, default MAX_FILES).
     A caller must say so when it is not zero: what it reports then rests on part of the repository."""
     cap = MAX_FILES if max_files is None else max_files
+    # assets=True also lists images and fonts (for a size check); read_text skips them as binary.
     files, skipped = [], {"big": 0, "binary": 0, "limit": 0}
     for dp, dns, fns in os.walk(root):
         dns[:] = sorted(d for d in dns if d not in SKIP_DIRS)
         for fn in sorted(fns):
-            if fn in SKIP_FILES or fn.endswith((".min.js", ".map", ".png", ".jpg", ".gif", ".ico",
-                                                ".pdf", ".zip", ".gz", ".woff", ".woff2", ".lock")):
+            if fn in SKIP_FILES or fn.endswith((".min.js", ".map", ".pdf", ".zip", ".gz", ".lock")) or \
+                    (not assets and fn.endswith(ASSET_SUFFIXES)):
                 continue
             p = Path(dp) / fn
             try:
@@ -407,7 +409,11 @@ def compile_rules(rule_dicts, origin):
             out.append({"id": rid, "sev": sev, "rx": re.compile(r["re"]), "msg": r.get("msg", ""),
                         "map": r.get("map", ""), "ext": ext if ext == "*" else set(ext),
                         "skip": re.compile(r["skip"]) if r.get("skip") else None,
-                        "code": bool(r.get("code", True)), "origin": origin})
+                        "code": bool(r.get("code", True)), "origin": origin,
+                        # optional: no hit when this text is in the next `span` lines / anywhere in the file
+                        "absent": re.compile(r["absent"]) if r.get("absent") else None,
+                        "absent_file": re.compile(r["absent_file"]) if r.get("absent_file") else None,
+                        "span": max(1, int(r.get("span", 1)))})
         except (KeyError, re.error, ValueError, TypeError) as e:
             errors.append(f"{origin} rule {r.get('id', '?') if isinstance(r, dict) else '?'}: {str(e)[:60]}")
     return out, errors
@@ -425,7 +431,8 @@ def scan_rules(root: Path, files, rules, audit_src="rule"):
         if text is None:
             continue
         testy = is_test_path(rel)
-        for n, raw in enumerate(text.splitlines(), 1):
+        lines = text.splitlines()
+        for n, raw in enumerate(lines, 1):
             line = raw[:MAX_LINE]
             if not line.strip():
                 continue
@@ -436,6 +443,10 @@ def scan_rules(root: Path, files, rules, audit_src="rule"):
                 if not r["rx"].search(line):
                     continue
                 if r["skip"] and r["skip"].search(line):
+                    continue
+                if r.get("absent_file") and r["absent_file"].search(text):
+                    continue
+                if r.get("absent") and r["absent"].search(" ".join(lines[n - 1:n - 1 + r["span"]])):
                     continue
                 if r["code"] and testy:
                     in_tests += 1
@@ -498,3 +509,179 @@ def render_findings(findings, limit, max_chars=16000):
         used += len(block) + 1
         shown += 1
     return lines, shown
+
+
+# ---------- shared by the performance and compliance collectors (DL608) ----------
+
+def detect_stack(root: Path, files, hints, langs):
+    """Language and framework tags from manifests near the root. `hints`: manifest -> names."""
+    tags = set()
+    for f in files:
+        base = f.rsplit("/", 1)[-1]
+        if f.count("/") > 2:
+            continue
+        if base in langs:
+            tags.add(langs[base])
+            txt = (read_text(root, f) or "").lower()
+            for h in hints.get(base, []):
+                if re.search(r"[\"'\s/]" + re.escape(h) + r"[\"'\s=<>~^@:\[]", txt):
+                    tags.add(h)
+        elif base.endswith((".csproj", ".sln")):
+            tags.add("dotnet")
+    return sorted(tags)
+
+
+def load_all_rules(root: Path, audit: str, rules_file: Path):
+    """Built-in rules plus the project's .audit/<audit>-rules.json.
+    Returns (data of the built-in file, compiled rules, errors, n built in, n project)."""
+    data = json.loads(rules_file.read_text(encoding="utf-8"))
+    rules, errs = compile_rules(data["rules"], "built-in")
+    pdata, prob = load_audit_file(audit_path(root, audit, "rules"))
+    prules, perrs = compile_rules((pdata or {}).get("rules", []), "project")
+    return data, rules + prules, errs + perrs + ([prob] if prob else []), len(rules), len(prules)
+
+
+def add_rule_cmd(audit, root: Path, *, rid, rx, sev, msg, file, sample, ext="*", yes=False, max_hits=25):
+    """The `add-rule` command: one project rule, only with yes=True. Returns an exit code."""
+    if not re.fullmatch(r"proj-[a-z0-9-]{2,40}", rid):
+        print("rule id must look like proj-name", file=sys.stderr)
+        return 2
+    exts = [e.strip().lstrip(".") for e in ext.split(",")] if ext != "*" else "*"
+    rule = {"id": rid, "sev": sev, "re": rx, "msg": msg, "ext": exts, "code": True,
+            "sample": sample, "added": datetime.date.today().isoformat()}
+    comp, errs = compile_rules([rule], "project")
+    if errs:
+        print("rule refused: " + errs[0], file=sys.stderr)
+        return 2
+    if not comp[0]["rx"].search(sample):
+        print("rule refused: it does not match the sample line of the confirmed finding", file=sys.stderr)
+        return 2
+    files, _ = walk_files(root)
+    hits, _ = scan_rules(root, files, [comp[0]])
+    if not any(h["file"] == file for h in hits):
+        print(f"rule refused: it finds nothing in {file}", file=sys.stderr)
+        return 2
+    if len(hits) > max_hits:
+        print(f"rule refused: {len(hits)} hits is too broad (limit {max_hits}). Narrow the pattern.", file=sys.stderr)
+        return 2
+    if not yes:
+        print(f"dry run: the rule finds {len(hits)} place(s). Would write .audit/{audit}-rules.json. Add --yes after the user agrees.")
+        return 0
+    data, prob = load_audit_file(audit_path(root, audit, "rules"))
+    if prob:
+        print(prob, file=sys.stderr)
+        return 2
+    data = data or {"schema": SCHEMA, "rules": []}
+    data["rules"] = sorted([r for r in data["rules"] if r.get("id") != rid] + [rule], key=lambda r: r["id"])
+    print("wrote", write_audit_file(root, audit, "rules", data))
+    return 0
+
+
+def render_report(title, res, limit, middle=(), footer=(), tests_word="hit(s)"):
+    """The text report every collector prints, in a fixed order: header, partial-scan line,
+    scanners, rules, baseline, `middle` lines, findings, rule legend, discover scope, `footer`."""
+    out = [f"# {title}: {res['root']}"]
+    if res["skipped"]["limit"]:
+        out.append(f"!! PARTIAL SCAN: the file cap was hit. {res['skipped']['limit']} file(s) were NOT read by the rules "
+                   f"(only {res['files']} were). A pattern in a skipped file is not listed, so the findings "
+                   "below are not the whole repository. Raise the cap with --max-files N, or scan a sub-folder with --root.")
+    out += [f"files {res['files']} scanned (skipped: {res['skipped']['big']} big, {res['skipped']['binary']} binary, "
+            f"{res['skipped']['limit']} over the file cap); stack: {', '.join(res['stack']) or 'unknown'}",
+            "## scanners (a scanner that did not run is NOT a clean result)"]
+    for s in res["scanners"]:
+        net = f" | network: {s['net']}" if s["net"] and s["state"] == "ran" else ""
+        out.append(f"- {s['name']}: {s['state']}" + (f" ({s['detail']})" if s["detail"] else "") + net)
+    r = res["rules"]
+    out.append(f"## rules: {r['built_in']} built in, {r['project']} project" +
+               (f"; errors: {'; '.join(res['rule_errors'])}" if res["rule_errors"] else "") +
+               (f"; {res['in_tests_skipped']} {tests_word} in test files not listed" if res["in_tests_skipped"] else ""))
+    b = res["baseline"]
+    if b["known"]["confirmed"] or b["known"]["dismissed"] or b["stale"] or b["problems"]:
+        out.append(f"## baseline: {b['known']['confirmed']} confirmed and {b['known']['dismissed']} dismissed hidden; "
+                   f"{len(b['stale'])} no longer found" + (f"; problems: {'; '.join(b['problems'][:5])}" if b["problems"] else ""))
+    out.extend(middle)
+    fs = res["findings"]
+    counts = {s: sum(1 for f in fs if f["sev"] == s) for s in SEVS}
+    out.append(f"## findings: {len(fs)} new or changed ("
+               + ", ".join(f"{s} {n}" for s, n in counts.items() if n) + ")" if fs else
+               "## findings: none new or changed by the rules and the scanners that ran")
+    lines, shown = render_findings(fs, limit)
+    out.extend(lines)
+    if shown < len(fs):
+        by = {}
+        for f in fs[shown:]:
+            by[f["rule"]] = by.get(f["rule"], 0) + 1
+        out.append(f"... {len(fs) - shown} more not shown (lowest severity first cut): "
+                   + ", ".join(f"{k} {v}" for k, v in sorted(by.items())[:12]) + ". Full list: --json FILE")
+    legend = {}
+    for f in fs[:shown]:
+        if f["msg"] and f["rule"] not in legend:
+            legend[f["rule"]] = f"{f['msg']} {f['ref']}".strip()
+    if legend:
+        out.append("## rule legend")
+        out.extend(f"- {k}: {v}" for k, v in sorted(legend.items()))
+    d = res.get("discover")
+    if d is not None:
+        out.append(f"## discover scope: {d['picked']} of {d['candidates']} candidate files, {d['bytes']} bytes (same each run)")
+        out.extend(f"- {x['file']} [{','.join(x['tags'])}] {x['bytes']}" for x in d["files"])
+    out.extend(footer)
+    return "\n".join(out) + "\n"
+
+
+def run_cli(audit, desc, argv, collect, render, limit, runner=run_cmd, which=None):
+    """`scan`, `baseline` and `add-rule` for a collector. `collect(root, **kw)` returns the result
+    dict, `render(res, limit)` the text. scan writes only the --json file (default: the temp folder)."""
+    import argparse
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if not argv or argv[0] not in ("scan", "baseline", "add-rule", "-h", "--help"):
+        argv.insert(0, "scan")
+    p = argparse.ArgumentParser(description=desc)
+    sub = p.add_subparsers(dest="cmd")
+    s = sub.add_parser("scan")
+    s.add_argument("--root", default=".")
+    s.add_argument("--offline", action="store_true", help="run no scanner that contacts a network")
+    s.add_argument("--no-scanners", action="store_true", help="rules only")
+    s.add_argument("--discover", action="store_true", help="list the files for the model pass")
+    s.add_argument("--limit", type=int, default=limit)
+    s.add_argument("--max-files", type=int, default=None, help=f"most files to read (default {MAX_FILES}); files over it are counted and the report says so")
+    s.add_argument("--json", help="write the full result here; '-' prints it instead of the text")
+    s.add_argument("--timeout", type=int, default=120)
+    b = sub.add_parser("baseline")
+    b.add_argument("--root", default=".")
+    b.add_argument("--id", required=True)
+    b.add_argument("--status", required=True, choices=STATUSES)
+    b.add_argument("--reason", required=True)
+    b.add_argument("--json")
+    b.add_argument("--yes", action="store_true")
+    r = sub.add_parser("add-rule")
+    r.add_argument("--root", default=".")
+    r.add_argument("--id", required=True)
+    r.add_argument("--re", required=True)
+    r.add_argument("--sev", required=True, choices=SEVS)
+    r.add_argument("--msg", required=True)
+    r.add_argument("--file", required=True)
+    r.add_argument("--sample", required=True)
+    r.add_argument("--ext", default="*")
+    r.add_argument("--yes", action="store_true")
+    a = p.parse_args(argv)
+    if a.cmd is None:
+        p.print_help()
+        return 0
+    root = Path(a.root).resolve()
+    if a.cmd == "baseline":
+        return baseline_cmd(audit, root, ids=a.id, status=a.status, reason=a.reason, yes=a.yes, json_path=a.json)
+    if a.cmd == "add-rule":
+        return add_rule_cmd(audit, root, rid=a.id, rx=a.re, sev=a.sev, msg=a.msg, file=a.file,
+                            sample=a.sample, ext=a.ext, yes=a.yes)
+    res = collect(root, offline=a.offline, no_scanners=a.no_scanners, timeout=a.timeout, runner=runner,
+                  which=which, discover=a.discover, limit=a.limit, max_files=a.max_files)
+    if a.json == "-":
+        sys.stdout.write(json.dumps(res, indent=1, sort_keys=True) + "\n")
+        return 0
+    jp = Path(a.json) if a.json else last_scan_path(audit, root)
+    try:
+        jp.write_text(json.dumps(res, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    except OSError as e:
+        print(f"could not write {jp}: {e}", file=sys.stderr)
+    sys.stdout.write(render(res, a.limit))
+    return 0
