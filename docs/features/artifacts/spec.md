@@ -4,7 +4,7 @@ title: Project artifacts
 apps: [luismc-docs]
 topics: [artifacts]
 status: live
-version: 0.38.0
+version: 0.39.0
 owner: agents
 type: reference
 code:
@@ -416,6 +416,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.39.0 | 2027-01-02 | RELEASE-268 | R5.56: record writes from a linked worktree go to the main record; the lock no longer covers host calls; set-task-statuses; one pointer page for the old claude.ai page. | DL587 |
 | 0.38.0 | 2027-01-02 | RELEASE-266 | R5.25, ARTIFACTSPEC R8.19: a late row keeps its status and Full Progress marks it late; overdue-sweep only lists late rows; Needs you needs --reason and Full Progress shows it. | DL579 |
 | 0.37.3 | 2026-12-28 | RELEASE-264 | R5.55: the progress branch writer reads the watcher heartbeat from its own file as well as from the ledger. | DL575 |
 | 0.37.2 | 2026-12-17 | RELEASE-261 | R5.25: the Stop hook blocks an overdue row at 5 minutes past Expected; overdue-sweep moves it at 10 minutes.<br>The session-start catch-up remembers cleared merge events and does not queue them again. A merge suggests Built for a release task or a task riding a release that is not Live (ARTIFACTSPEC R8.5a, R8.5b). | DL565, DL568 |
@@ -435,6 +436,5 @@ Written by the release fold. Do not edit by hand.
 | 0.30.2 | 2026-12-08 | RELEASE-231 | R5.21: the publisher ignores its own mark-published write when it watches the registry, so it no longer republishes in a loop. | DL470 |
 | 0.30.1 | 2026-12-08 | RELEASE-230 | Skill descriptions and the SessionStart rule are shorter; no behaviour change. | DL467 |
 | 0.30.0 | 2026-12-08 | RELEASE-228 | R5.21: Full Progress publisher module; daily fail-safe; the Stop hook stays quiet while the publisher is alive. | DL463 |
-| 0.29.0 | 2026-12-08 | RELEASE-229 | R5.20: set-task-status --release none removes a release number; --merge-into merges a release into another and moves its riders. | DL465 |
 
 Older rows are in [history.md](history.md).

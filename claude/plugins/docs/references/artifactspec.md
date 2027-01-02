@@ -1,7 +1,7 @@
 # ARTIFACTSPEC — Project Artifacts Specification
 
 **Status:** Normative
-**Version:** 1.41.0
+**Version:** 1.42.0
 **Applies to:** every project that keeps feature artifacts and a full-progress artifact with the `luismc-docs` plugin
 **Audience:** Claude Code sessions in those projects, and the implementers of `luismc-docs`
 **Owner:** Luis Carvalho
@@ -105,6 +105,10 @@ sections are never renumbered to close a gap. Invariants are numbered
 
 ### 0.4 What changed in 1.1.0
 
+**1.42.0 — 2027-01-02.**
+
+- R4.41 to R4.43, R9.15: a command in a linked worktree uses the main checkout's record; the record lock no longer covers host calls, the publish copy or the index build, and a lock failure is loud and leaves a marker; `set-task-statuses` sets many tasks Built or Live in one locked, forward-only write; with the progress branch on, the old claude.ai page gets one pointer page.
+
 **1.41.0 — 2027-01-02.**
 
 - R8.19: a late row keeps its status. Full Progress marks it late from its Expected, and `overdue-sweep` only lists late rows. Needs you is set only with `--reason`, and Full Progress shows the reason. The Stop hook asks for a real status or a new Expected.
@@ -182,10 +186,6 @@ sections are never renumbered to close a gap. Invariants are numbered
 **1.29.0 — 2026-11-26.**
 
 - R5.60: the release tree and table show whenever any release is open.
-
-**1.28.0 — 2026-11-26.**
-
-- R5.59: an open release with no `pr` or `release_waits_on` takes them from the delivery ledger and git, read-only.
 
 Older entries are in [artifactspec.history.md](artifactspec.history.md).
 

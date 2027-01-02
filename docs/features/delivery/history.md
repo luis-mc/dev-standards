@@ -4,6 +4,7 @@ The oldest rows of the Versions table of [spec.md](spec.md), newest first. The r
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.68.0 | 2026-12-09 | RELEASE-242 | Test cost lint strict by default, allow comment, write-time hook and gate wiring (R5.200 to R5.204).<br>Test-only: the 36 TC-2 findings of the test-cost lint are cleared. Fixed waits became condition polls; waits that are the thing under test carry a test-cost allow comment with a reason.<br>Every config key declares its default in config-schema.json (tz Europe/Lisbon); eta_table, outbound_deny and registry_open removed; test keeps schema and code equal (R5.230, R5.231). | DL498, DL499, DL500 |
 | 0.67.0 | 2026-12-09 | RELEASE-241 | Add the test cost lint (R5.180 to R5.182): test_cost_lint.py flags cross-product test loops, time waits and missing test time limits; warn by default.<br>Test budget check test_budget.py (R5.190 to R5.194): per-file test-minute deltas, WARN on growth, PR line, optional hard cap with Test-cost line, unmapped-paths guard. | DL494, DL495 |
 | 0.66.0 | 2026-12-09 | RELEASE-240 | Host contract reference, neutral wrappers in forge.py with a docs plugin copy, adapter.json descriptor and the ci.service key (R5.170 to R5.172). | DL490 |
 | 0.65.0 | 2026-12-09 | RELEASE-239 | Plugin-smoke, secret-scan and template-build skip their work when an earlier green run of the same workflow proved the same tree (R5.160, R5.161); the job stays green. | DL488 |

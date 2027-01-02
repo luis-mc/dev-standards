@@ -2,6 +2,10 @@
 
 The oldest change-log entries of [artifactspec.md](artifactspec.md), newest first. The release fold moves them here when the doc holds more than 20 (DOCSPEC R7.7). Do not edit by hand.
 
+**1.28.0 — 2026-11-26.**
+
+- R5.59: an open release with no `pr` or `release_waits_on` takes them from the delivery ledger and git, read-only.
+
 **1.27.0 — 2026-11-26.**
 
 - DS256: the Full Progress release timeline is a tree. A PR carries its releases, dashed arrows show a release waiting on a release, and a table lists them. Releases take `--pr`, `--release-start` and `--release-waits-on`; a dependent release is never live before what it waits on (R5.55 to R5.58).
