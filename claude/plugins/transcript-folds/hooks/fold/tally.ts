@@ -74,19 +74,6 @@ export function bandParts(diffsFolded: boolean, commandsFolded: boolean, tally: 
   }
 }
 
-/** The band as pieces, for tests and plain text: labels, separators, tally. */
-export function bandPieces(parts: BandParts): Piece[] {
-  const out: Piece[] = [
-    { text: parts.diffsLabel, tone: 'dim' },
-    { text: ' · ', tone: 'dim' },
-    { text: parts.commandsLabel, tone: 'dim' },
-  ]
-  if (parts.tally !== '') {
-    out.push({ text: ' · ', tone: 'dim' }, { text: parts.tally, tone: 'dim' })
-  }
-  return out
-}
-
 /** The one line a toggle answers (toast and slash command). */
 export function switchSentence(which: 'diffs' | 'commands', isFolded: boolean): string {
   const name = which === 'diffs' ? 'Diffs' : 'Commands'

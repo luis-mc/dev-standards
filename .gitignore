@@ -16,3 +16,4 @@ __pycache__/
 .claude/artifacts-record.lock
 docs/_site/
 .claude/plugin-versions.json
+evals/results/

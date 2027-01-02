@@ -19,6 +19,8 @@ The shipped agent test rule (DELIVERYSPEC DL-12: agents test only what they touc
 
 **Windows hooks.** The `Windows hooks` workflow (`.github/workflows/windows-hooks.yml`) runs nightly and on demand (`gh workflow run windows-hooks.yml --ref <branch>`, once the file is on `main`). On a Windows runner, `python tools/hooks_windows_check.py` runs every `hooks.json` command of every plugin through Git Bash with a fixture event on standard input. It checks that the exit code is 0 and that standard output is empty or one JSON object. It calls no model. Run the same command on Linux or macOS for a quick local check; it takes about a second.
 
+**Offline checks for the plugins.** The `profiles` job also runs `tools/eval_check.py` (the eval suite in `evals/`, see [Evals for the skills](evals.md)) and `tools/hook_network_check.py`. The second fails when a shipped hook script, or a module it imports, can open a network connection other than through `gh`. Known findings sit in `tools/hook-network-baseline.json`. The list only shrinks. `tools/release_tag.py` writes the release tags (`release-<n>` and `<plugin>-v<version>`) for a release fold commit. The `Release tags` workflow runs it after each push to `main`.
+
 **The docs-check job.** It waits for the `areas` job. `tools/ci_areas.py` sets its `docs_check` output when a change touches `docs/`, `AGENTS.md`, `CLAUDE.md`, `tools/`, `claude/` or `.github/workflows/`. A change only under `.claude/`, or a draft pull request, skips it. A push to main, a manual run of docs or specs, and an unreadable range run it.
 
 ## Versions

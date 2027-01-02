@@ -26,6 +26,7 @@ on:
       - 'claude/plugins/docs/skills/spec-check/assets/spec_check.py'
       - 'claude/plugins/project-setup/skills/tech-stack-setup/assets/stack-profile.md'
       - 'tools/**'
+      - 'evals/**'     # DL631: the eval suite is proved offline in the profiles job
       - 'claude/plugins/project-setup/scripts/**'
       - 'claude/plugins/project-setup/skills/tech-stack-setup/assets/tooling/**'
       - 'claude/plugins/delivery/templates/**'
@@ -623,6 +624,17 @@ jobs:
           python3 -I tools/test_plugin_smoke.py
           python3 -I tools/test_same_tree_gate.py
           python3 -I tools/test_hooks_windows_check.py
+          python3 -I tools/test_release_tag.py
+          python3 -I tools/test_hook_network_check.py
+          python3 -I tools/test_eval_check.py
+
+      # DL631: no model is called here. The eval suite in evals/ is checked offline (shape, script-graded
+      # graders only, and each regex grader proved on the skill's real script output), and no workflow
+      # may run `plugin eval`. Shipped hook scripts open no network connection except through gh.
+      - name: Check the eval suite and the hook scripts offline
+        run: |
+          python3 -I tools/eval_check.py
+          python3 -I tools/hook_network_check.py
 
       # Every SKILL.md names the model and effort it runs at, and the profile
       # table is the single statement of what each skill needs. A skill whose

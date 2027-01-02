@@ -1,0 +1,18 @@
+{
+  "comment": "Offline proof for tools/eval_check.py. For each case: the command the skill runs, and the regex graders that its output must satisfy. {plugin} is the plugin folder. No model is called.",
+  "cases": {
+    "security-audit-seeded-secret": {
+      "run": ["python3", "{plugin}/scripts/security_audit.py", "--root", ".", "--discover"],
+      "graders": ["names-token-rule", "names-shell-rule", "ranks-token-first", "token-not-printed"]
+    },
+    "dead-code-audit-unused-helper": {
+      "run": ["python3", "{plugin}/scripts/dead_code_audit.py", "--root", ".", "--no-build"],
+      "graders": ["names-function", "keeps-script-id"]
+    },
+    "spec-check-dangling-reference": {
+      "run": ["python3", "{plugin}/skills/spec-check/assets/spec_check.py", "specs/mine.md"],
+      "graders": ["names-section"],
+      "exit": 1
+    }
+  }
+}

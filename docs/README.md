@@ -28,6 +28,7 @@ Start with the [overview](overview/README.md).
 - [Rust beside a JS stack](guides/rust-beside-js.md)
 - [VM checks on a kvm runner](guides/vm-checks.md)
 - [Fix a citation of a removed delivery rule](guides/removed-delivery-ids.md)
+- [Evals for the skills](guides/evals.md)
 
 ## Settings
 

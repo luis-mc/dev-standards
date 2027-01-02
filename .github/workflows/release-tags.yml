@@ -1,0 +1,35 @@
+name: Release tags
+
+# After the watcher pushes a release fold commit (`Release RELEASE-n: ...`) to main,
+# tag it: `release-<n>` for the marketplace and `<plugin>-v<version>` for each plugin
+# whose version that commit changed (tools/release_tag.py). A push that is not a fold
+# commit gets no tag. Tags are never moved. This workflow pushes tags only, never a branch.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-tags
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Tag the release fold commit
+        run: python tools/release_tag.py --push
