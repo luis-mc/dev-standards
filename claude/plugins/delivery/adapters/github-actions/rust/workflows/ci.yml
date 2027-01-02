@@ -144,8 +144,8 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          # gitleaks scans history. At the default clone depth it examines one
-          # commit and reports clean — an absent check that looks like a pass.
+          # The secret scan reads the commits this run added, so the base commit must be here.
+          # A shallow clone makes secret_scan_range.py scan full history instead (DL592).
           fetch-depth: 0
 
       # DL295: how much of the workspace this run must build. rust_scope.py reads the diff and the
@@ -170,11 +170,19 @@ jobs:
       # leaked secret fails fast, before the slow gates below.
       # Installed from the release archive at the version pinned in
       # scripts/delivery/tools.json, checksum verified, so CI runs the scanner
-      # the agent setup script installed locally (§13.5). `gitleaks git` with
-      # `--log-opts="HEAD"` scans the history of the commit under test only, not every remote branch
-      # that `fetch-depth: 0` also fetches (DL211).
-      - name: Secret scan (gitleaks, full history)
+      # the agent setup script installed locally (§13.5).
+      # `gitleaks git` reads the commits this push or pull request added (DL592): the range comes from
+      # scripts/delivery/secret_scan_range.py. A new branch, a force push, a missing or zero base
+      # commit or a shallow clone makes it read full history instead, never nothing. Full history
+      # also runs every night and when .gitleaks.toml changes (secret-scan-full.yml). `--log-opts`
+      # limits the scan to the commit under test, not every remote branch that `fetch-depth: 0`
+      # also fetches (DL211).
+      - name: Secret scan (gitleaks, new commits)
         if: ${{ steps.scope.outputs.run != 'false' }}
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           if ! python3 -c "import json,sys; g = json.load(open('scripts/delivery/tools.json'))['gitleaks']; sys.exit(0 if not isinstance(g, str) and g.get('sha256', {}).get('linux_x64') else 1)"; then
             echo "::error::scripts/delivery/tools.json has no pinned SHA-256 for gitleaks. Run: python3 scripts/delivery/tools_pin.py gitleaks <version>"
@@ -182,7 +190,8 @@ jobs:
           fi
           # ci_tool.py keeps the archive in a cache that outlives the job and retries the download.
           gitleaks="$(python3 scripts/delivery/ci_tool.py gitleaks --platform linux_x64)"
-          "$gitleaks" git --config .gitleaks.toml --redact --no-banner --log-opts="HEAD"
+          log_opts="$(python3 scripts/delivery/secret_scan_range.py --event "$EVENT" --before "$BEFORE" --base "$BASE")"
+          "$gitleaks" git --config .gitleaks.toml --redact --no-banner --log-opts="$log_opts"
 
       # D141: the exact channel from rust-toolchain.toml, installed with the
       # sha256-pinned rustup-init (scripts/delivery/tools.json). Never `stable`.
