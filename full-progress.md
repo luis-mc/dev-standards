@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 14:00 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**dev-standards** · last update 02 Jan 2027, 14:05 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -34,12 +34,14 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~14:20**</sub> | <sub>[PR #404](https://github.com/luis-mc/dev-standards/pull/404)</sub> | <sub>PR in CI</sub> |
 
-**RELEASE-269 CI as of 14:00 UTC** · CI 2 workflows: 1 running, 1 passed
+**RELEASE-269 CI as of 14:05 UTC** · CI 4 workflows: 1 failed, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>13:55 UTC</sub> | <sub>in 16s</sub> | <sub>[secret-scan run 53306853663 · pull request on DL594-integration](https://github.com/luis-mc/dev-standards/actions/runs/53306853663 "secret-scan run 53306853663 · pull request on DL594-integration")</sub> |
-| <sub>spec-lint</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>13:55 UTC</sub> | <sub>elapsed 4m 32s</sub> | <sub>[spec-lint run 53306854299 · pull request on DL594-integration](https://github.com/luis-mc/dev-standards/actions/runs/53306854299 "spec-lint run 53306854299 · pull request on DL594-integration")</sub> |
+| <sub>Plugin smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:00 UTC</sub> | <sub>in 25s</sub> | <sub>[Plugin smoke run 53307456530 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/53307456530 "Plugin smoke run 53307456530 · push on main")</sub> |
+| <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:00 UTC</sub> | <sub>in 13s</sub> | <sub>[secret-scan run 53307456443 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/53307456443 "secret-scan run 53307456443 · push on main")</sub> |
+| <sub>spec-lint</sub> | <sub>![Needs you](https://img.shields.io/badge/failed-cf222e?style=flat-square)</sub> | <sub>14:00 UTC</sub> | <sub>in 16s</sub> | <sub>[spec-lint run 53307456444 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/53307456444 "spec-lint run 53307456444 · push on main")</sub> |
+| <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:00 UTC</sub> | <sub>in 23s</sub> | <sub>[Train cleanup run 53307455868 · pull request on DL594-integration](https://github.com/luis-mc/dev-standards/actions/runs/53307455868 "Train cleanup run 53307455868 · pull request on DL594-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
