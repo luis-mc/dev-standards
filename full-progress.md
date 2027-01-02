@@ -19,10 +19,10 @@ gantt
   axisFormat %H:%M
   section RELEASE-269
   R269 agents :done, r269p0, 2027-01-02T12:33, 2027-01-02T13:25
-  R269 join :active, r269p1, 2027-01-02T13:28, 2027-01-02T14:00
-  R269 ci :r269p2, 2027-01-02T14:00, 2027-01-02T14:20
-  R269 merge :r269p3, 2027-01-02T14:20, 2027-01-02T14:30
-  R269 Live :milestone, r269m, 2027-01-02T14:30, 0m
+  R269 join :done, r269p1, 2027-01-02T13:28, 2027-01-02T13:55
+  R269 ci :active, r269p2, 2027-01-02T13:55, 2027-01-02T14:15
+  R269 merge :r269p3, 2027-01-02T14:15, 2027-01-02T14:20
+  R269 Live :milestone, r269m, 2027-01-02T14:20, 0m
 ```
 
 ### RELEASE-269 — Release: range secret scan and mixed security audit
@@ -32,7 +32,7 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~14:30**</sub> | <sub>[PR #404](https://github.com/luis-mc/dev-standards/pull/404)</sub> | <sub>join agent running</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~14:20**</sub> | <sub>[PR #404](https://github.com/luis-mc/dev-standards/pull/404)</sub> | <sub>PR in CI</sub> |
 
 **RELEASE-269 CI as of 13:54 UTC** · CI 1 workflows: 1 passed
 
@@ -43,9 +43,9 @@ gantt
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
 | <sub>Agents</sub> | <sub>12:33</sub> | <sub>13:25</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>13:28</sub> | <sub>14:00</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>14:00</sub> | <sub>14:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>14:20</sub> | <sub>14:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>13:28</sub> | <sub>13:55</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>13:55</sub> | <sub>14:15</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>14:15</sub> | <sub>14:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
