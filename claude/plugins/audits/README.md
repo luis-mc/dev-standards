@@ -24,7 +24,7 @@ On Claude Code 2.1.275 or later, one step also works: `/plugin install luismc-au
 
 - Skill `security-audit`: authentication, authorization, cryptography and data handling, mapped to NIST SP 800-53, FedRAMP, SOC 2, ISO 27001 and NIS2.
 - Skill `performance-audit`: slow queries, N+1 patterns, memory leaks, blocking I/O and Core Web Vitals.
-- Skill `ci-optimization-audit`: the same work run twice, caches that do not help, slow and idle tests, fixed sleeps, e2e page loads and browser use. It runs `scripts/ci_audit.py` first and judges only its output. The script gives each finding a severity P0 to P3 and ranks by severity, then seconds. The skill names the coverage risk of each finding.
+- Skill `ci-optimization-audit`: the same work run twice, caches that do not help, slow and idle tests, fixed sleeps, e2e page loads and browser use. It runs `scripts/ci_audit.py` first and judges only its output. The script checks each job: a build nothing later uses, a workspace-wide build in a test job, a Rust or Go compile with no build cache, cache copies with no shared key. It lists the steps over 60 s per job, and marks a run with every job skipped so it is not counted as a duplicate. A finding it cannot decide by rule is tagged `[judgment]`. The script gives each finding a severity P0 to P3 and ranks by severity, then seconds. The skill names the coverage risk of each finding.
 - Skill `compliance-audit`: how personal, health and financial data moves, mapped to GDPR, CCPA/CPRA, HIPAA and SOC 2.
 
 ## What it runs and sends
