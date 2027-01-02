@@ -1,7 +1,7 @@
 # Product Invariants Specification
 
 **Spec ID:** `STACKSPEC`
-**Version:** 8.12.0
+**Version:** 8.13.0
 **Status:** Binding
 **Applies to:** every new product built by this organization
 
@@ -60,6 +60,10 @@ records the choice in its Stack Profile (§18). This document does not name or
 rank vendors.
 
 ### 0.1 What changed
+
+**8.13.0 — 2027-01-02.**
+
+- §12 and §13.1 item 11: the CI secret scan of one push or pull request MUST examine the commits it added, and full history MUST be scanned in CI every night and when the scanner's configuration changes. A range scan MUST fail closed to full history, and a red nightly scan MUST be as visible as other nightly failures.
 
 **8.12.0 — 2026-11-30.**
 
@@ -203,42 +207,7 @@ This is a minor version because §20 reserves a major version for a new MUST. A
 product conforming to 5.1.0 still conforms; one that does not follow the new
 SHOULD needs a recorded reason, as with any SHOULD.
 
-**5.1.0 — the last four technology mandates became properties.** 5.0.0 removed
-every vendor name but left four clauses that still constrained technology
-directly: the contract format had to be OpenAPI, mail had to avoid raw SMTP,
-push had to go straight to the platform transports, and no client could carry a
-third-party analytics SDK. Each is now stated as the property it was protecting —
-generator coverage for every client language, an authenticated bounce-and-
-complaint feedback loop, device tokens never held outside the sub-processor
-register, and non-essential events gated on server-side consent at an ingestion
-point the product controls.
-
-Nothing is weaker. The excluded cases are still excluded, but by consequence
-rather than by name, so a technology that satisfies the property qualifies
-instead of being ruled out for not being on a list. A product conforming to
-5.0.0 conforms to 5.1.0 unchanged, which is why this is a minor version.
-
-Versions 1.x–4.x were an organization-level Stack Profile: they named
-PostgreSQL, TypeScript, Next.js, pnpm, Drizzle, Neon, Upstash and Vercel Blob
-as requirements. That served a single-stack organization and stopped serving a
-multi-stack one.
-
-Three problems forced the split:
-
-1. **Ungraded declaratives.** Clauses like "Drizzle ORM" and "the job queue is a
-   table in the product's own database" carried no requirement level at all, so
-   a product diverging from them could not be graded as conforming *or*
-   violating. §0.2 now closes that hole.
-2. **Vendor `SHOULD`s produced meaningless deviation records.** A product on a
-   different cloud accumulated deviation entries that recorded a preference, not
-   a risk, which devalued the deviation register for the cases that mattered.
-3. **The checklist was unusable off the blessed stack.** Most of the 4.x
-   conformance checklist tested for Postgres and TypeScript artifacts, so
-   auditing a Go product returned noise.
-
-What survives is what was always the point: the properties that make a product
-correct, private, operable and changeable. Those are stack-independent, and
-this document is now only those.
+Older entries are in [stackspec.history.md](stackspec.history.md).
 
 ### 0.2 Requirement levels
 

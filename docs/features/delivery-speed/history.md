@@ -4,6 +4,7 @@ The oldest rows of the Versions table of [spec.md](spec.md), newest first. The r
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.20.2 | 2026-11-29 | RELEASE-213 | The plan table points to the R5 rules instead of restating them; DL1 names record_dir; R5.7 cites R5.32 for the log switch. | DS324 |
 | 0.20.1 | 2026-11-27 | RELEASE-211 | Test paths only: the tests that lived in tools/ now sit in their plugin's tests/ folder (DS307). No requirement changes. | DS307 |
 | 0.20.0 | 2026-11-27 | RELEASE-210 | Speed point DL3 is superseded by DELIVERYSPEC DL-12. The plan table names its rows speed points, so DL1 to DL7 are not read as DELIVERYSPEC rows or tasks. R5.7 says the delivery log is off by default. R6.1 adds exit 5 for ci_watch.py and join.py. | DS306 |
 | 0.19.1 | 2026-11-26 | RELEASE-202 | change_notes.py fold takes --release and --all (R5.84); no change to the speed rules. | DS274 |

@@ -4,7 +4,7 @@ title: Project setup (luismc-project-setup)
 apps: [luismc-project-setup]
 topics: [stack, auth, delivery, models, testing, ci]
 status: live
-version: 0.24.2
+version: 0.24.3
 owner: agents
 type: reference
 code:
@@ -221,6 +221,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.24.3 | 2027-01-02 | RELEASE-269 | The tech-stack-setup references and catalog say the CI secret scan reads the added commits, with full history nightly (STACKSPEC §12). | DL592 |
 | 0.24.2 | 2027-01-02 | RELEASE-267 | The model profile lists the new audit skill ci-optimization-audit. | DL581 |
 | 0.24.1 | 2026-12-25 | RELEASE-263 | ci-checks.md lists the test cost lint for any other CI service (D466). | DL573 |
 | 0.24.0 | 2026-12-09 | RELEASE-245 | claude-setup gets an other-CI-service branch: references/ci-checks.md and the --service other install (R5.30). | DL524 |
@@ -240,6 +241,5 @@ Written by the release fold. Do not edit by hand.
 | 0.17.0 | 2026-11-26 | RELEASE-186 | tech-stack-setup and claude-setup write .delivery/* and !.delivery/config.json to .gitignore. Touches claude/plugins/project-setup/.claude-plugin/plugin.json. | DL419 |
 | 0.16.0 | 2026-11-26 | RELEASE-185 | claude-setup template: auto-compact window 350000 (was 150000). Touches claude/plugins/project-setup/.claude-plugin/plugin.json. | MP12 |
 | 0.15.0 | 2026-11-25 | RELEASE-182 | A SessionStart hook offers to apply the new project config when the luismc plugins changed since the project was last set up (R5.26). | SO9 |
-| 0.14.3 | 2026-11-25 | RELEASE-175 | The tooling README no longer describes the runner_plan script. Plugin file claude/plugins/project-setup/.claude-plugin/plugin.json. | DS246 |
 
 Older rows are in [history.md](history.md).
