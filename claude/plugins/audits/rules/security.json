@@ -63,12 +63,12 @@
     "tf"
    ],
    "code": false,
-   "skip": "(?i)[\\\"'](?:changeme|change-me|example|your[-_ ]|xxx|\\*{3}|test|dummy|placeholder|<|/)"
+   "skip": "(?i)[\\\"'](?:changeme|change-me|example|your[-_ ]|xxx|\\*{3}|test|dummy|placeholder|redacted|<|/)"
   },
   {
    "id": "secret-url-password",
    "sev": "P1",
-   "re": "://[^/\\s:@]+:[^/\\s:@$]{4,}@",
+   "re": "://[^/\\s:@]+:[^/\\s:@${]{4,}@",
    "msg": "Password inside a URL.",
    "map": "NIST SP 800-53 IA-5(7)",
    "ext": "*",
