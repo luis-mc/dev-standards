@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2027-01-02T17:22+00:00",
+  "updated": "2027-01-02T17:26+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -14733,7 +14733,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:20+00:00",
+        "fetched_at": "2027-01-02T17:23+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -14771,7 +14771,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:20+00:00",
+        "fetched_at": "2027-01-02T17:23+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -14809,7 +14809,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:20+00:00",
+        "fetched_at": "2027-01-02T17:23+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -14853,10 +14853,10 @@
           },
           {
             "name": "spec-lint",
-            "state": "running",
+            "state": "passed",
             "url": "https://github.com/luis-mc/dev-standards/actions/runs/53327674798",
             "created": "2027-01-02T16:52:30Z",
-            "updated": "2027-01-02T17:20:14Z",
+            "updated": "2027-01-02T17:22:38Z",
             "branch": "DL617-watch",
             "event": "workflow_dispatch",
             "kind": "branch"
@@ -14887,14 +14887,14 @@
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:20+00:00",
+        "fetched_at": "2027-01-02T17:23+00:00",
         "runs": [
           {
             "name": "spec-lint",
-            "state": "running",
+            "state": "passed",
             "url": "https://github.com/luis-mc/dev-standards/actions/runs/53330553851",
             "created": "2027-01-02T17:16:10Z",
-            "updated": "2027-01-02T17:20:20Z",
+            "updated": "2027-01-02T17:21:56Z",
             "branch": "DL618-cost",
             "event": "workflow_dispatch",
             "kind": "branch"
@@ -14914,7 +14914,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:20+00:00",
+        "fetched_at": "2027-01-02T17:23+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -14941,7 +14941,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:20+00:00",
+        "fetched_at": "2027-01-02T17:23+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -14955,10 +14955,10 @@
           },
           {
             "name": "spec-lint",
-            "state": "running",
+            "state": "failed",
             "url": "https://github.com/luis-mc/dev-standards/actions/runs/53328868420",
             "created": "2027-01-02T17:02:27Z",
-            "updated": "2027-01-02T17:18:28Z",
+            "updated": "2027-01-02T17:21:13Z",
             "branch": "DL620-events",
             "event": "workflow_dispatch",
             "kind": "branch"
@@ -14988,7 +14988,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:20+00:00",
+        "fetched_at": "2027-01-02T17:23+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15015,7 +15015,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:20+00:00",
+        "fetched_at": "2027-01-02T17:23+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15042,7 +15042,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:20+00:00",
+        "fetched_at": "2027-01-02T17:23+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15069,7 +15069,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:20+00:00",
+        "fetched_at": "2027-01-02T17:23+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15096,7 +15096,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:20+00:00",
+        "fetched_at": "2027-01-02T17:23+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15133,7 +15133,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:20+00:00",
+        "fetched_at": "2027-01-02T17:23+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15160,7 +15160,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:20+00:00",
+        "fetched_at": "2027-01-02T17:23+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15217,7 +15217,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:20+00:00",
+        "fetched_at": "2027-01-02T17:23+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15274,7 +15274,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:20+00:00",
+        "fetched_at": "2027-01-02T17:23+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15311,7 +15311,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:20+00:00",
+        "fetched_at": "2027-01-02T17:23+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15348,7 +15348,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:20+00:00",
+        "fetched_at": "2027-01-02T17:23+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15407,6 +15407,17 @@
       "expected": "02 Jan ~19:30",
       "changed": "2027-01-02T17:15+00:00",
       "expected_basis": "after the nine agents report, about 18:30, plus 1 h"
+    },
+    {
+      "id": "DL636",
+      "owner": "delivery-speed",
+      "app": "audits",
+      "status": "Waiting",
+      "item": "CI audit: three false positives and a 6000-file cap",
+      "detail": "Peer findings 13-15, 02 Jan 2027: .only in Rust sources, cache/save without restore-keys, e2e specs read as unit tests; 886 files unread. Done by the DL633 agent.",
+      "expected": "02 Jan ~19:30",
+      "changed": "2027-01-02T17:26+00:00",
+      "expected_basis": "tenth agent"
     },
     {
       "id": "DP1",
