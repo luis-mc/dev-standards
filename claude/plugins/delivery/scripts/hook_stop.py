@@ -281,7 +281,7 @@ def check_trains(ledger, cfg, at, grouped=False):
             continue
         if not t.get('cleaned_at'):
             clean.append(t)
-        if not (t.get('smoke') or {}).get('state'):
+        if H.C.smoke_required(cfg) and not (t.get('smoke') or {}).get('state'):   # DL-18: not applicable when the repo opts out
             smoke.append(t)
     led_py = _ledger_py()
     if nopr:        # a train with no PR is never told to merge; it is told once how to close it

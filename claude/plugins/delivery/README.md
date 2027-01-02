@@ -119,6 +119,7 @@ An example:
 | `stop_repeat_limit` | `block_ceiling` | the Stop hook stops blocking a finding after it blocked this many turn ends in a row with no change to the ledger fields it depends on; 0 = never limit |
 | `cleanup_command`, `smoke_command` | unset | the project's commands (`{pr}` = PR number) that the DL-14 and DL-18 messages name before the recording command |
 | `smoke_workflow` | `Production smoke` | the workflow `delivery_ledger.py smoke` looks for |
+| `smoke.required`, `smoke.reason` | `true`, unset | `{"required": false, "reason": "ships an installer, no production deploy"}` makes DL-18 not applicable: no warning, no watcher smoke step, `delivery_ledger.py smoke` says so. The reason is required and shown by the doctor |
 | `enforcement.log_every_block` | false | append every block to `.delivery/blocks.log`: time, hook (`stop`/`pre-tool`), rule id, message (tab separated) |
 | `watcher.push_trains` | true | push the next joined train |
 | `watcher.open_prs` | true | open its ready PR; the body carries `.delivery/docs-summaries.md` (written by `join.py`) when present |

@@ -36,6 +36,7 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import forge  # noqa: E402  the one place that starts the forge program (DS349)
+import delivery_config  # noqa: E402  DL-18: the smoke opt-out accessors
 
 SCHEMA = 1
 EVENT_CAP = 500
@@ -1419,6 +1420,9 @@ def _cmd_smoke(root, args, run=_run) -> int:
     cfg = load_config(root)
     pr = args.pr
     _rows_for_pr(load(root), pr)
+    if not delivery_config.smoke_required(cfg):
+        print("DL-18 smoke is not applicable in this repository (smoke.required is false): %s" % delivery_config.smoke_reason(cfg))
+        return 0
     state, info = smoke_result(root, pr, cfg, args.run, run)
     if state is None:
         print("delivery_ledger: smoke not recorded: %s" % info["message"], file=sys.stderr)

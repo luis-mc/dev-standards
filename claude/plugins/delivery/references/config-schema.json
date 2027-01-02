@@ -660,6 +660,14 @@
       "default": "",
       "description": "DL-18: the project's production smoke command, {pr} is the PR number; named in the Stop message like cleanup_command."
     },
+    "smoke": {
+      "type": "object",
+      "description": "DL-18: set `required` to false in a repository that has no production deploy to smoke-test (it ships an installer, a library or a tool). DL-18 is then not applicable: the Stop warning, the watcher's smoke step and every other DL-18 check skip it, and `delivery_ledger.py smoke` says so. `reason` (non-empty text) is required with `required: false`. Unset, or `required: true`, DL-18 applies as before.",
+      "properties": {
+        "required": {"type": "boolean", "default": true, "description": "false = DL-18 does not apply to this repository."},
+        "reason": {"type": "string", "default": "", "description": "Why there is no production smoke. Required and non-empty when `required` is false."}
+      }
+    },
     "smoke_workflow": {
       "type": "string",
       "default": "Production smoke",
