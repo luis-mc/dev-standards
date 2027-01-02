@@ -1,4 +1,5 @@
 """DL187: the rust and ts ci.yml integration jobs migrate and run their test targets."""
+import json
 import re
 import unittest
 from pathlib import Path
@@ -21,6 +22,20 @@ class RustSteps(unittest.TestCase):
         self.assertIn("nothing to migrate", job)
         self.assertIn('sqlx migrate run --source "$d"', job)
         self.assertNotIn("\n          sqlx migrate run\n", job)
+
+    def test_sqlx_cli_is_pinned_and_cached_not_installed_from_the_index(self):
+        """DL591: sqlx-cli has no official prebuilt binary: a pinned, checksummed source build, its result cached."""
+        job = integration(RUST)
+        self.assertNotRegex(job, r"(?m)^\s*[^#\s].*cargo install")
+        self.assertIn("ci_tool.py tool sqlx-cli --dir", job)
+        self.assertRegex(job, r"uses: actions/cache@\S+ # v4\n\s+if: [^\n]*github-hosted[^\n]*\n\s+with:\n\s+path: ~/\.cache/ci-tools/sqlx-cli")
+        pin = json.loads((BASE / "shared" / "scripts" / "delivery" / "tools.json").read_text())["sqlx-cli"]
+        self.assertRegex(pin["version"], r"^\d+\.\d+\.\d+$")
+        for plat, e in pin["platforms"].items():
+            self.assertEqual((e["kind"], e["bin"]), ("crate", "sqlx"), plat)
+            self.assertRegex(e["sha256"], r"^[0-9a-f]{64}$")
+            self.assertEqual(e["cargo_args"], ["--no-default-features", "--features", "postgres"])
+            self.assertIn(f"/sqlx-cli-{pin['version']}.crate", e["url"])
 
     def test_test_targets_conditional(self):
         job = integration(RUST)

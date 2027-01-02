@@ -26,7 +26,11 @@ Entry kinds:
            --path <src> --root <tool>/<version>/root-<plat>`. Binaries land in
            root-<plat>/bin. Env CI_TOOL_CARGO names the cargo command.
 Env CI_TOOLS_JSON names another pin file (tests).
-Entry fields: "url", "sha256", optional "file" (cache name), "bin", "bin_dir".
+           A crate entry may have "cargo_args", a list added to `cargo install`
+           (sqlx-cli: --no-default-features --features postgres). The built
+           binary is cached and is not a vendor download: sqlx-cli has no
+           official prebuilt binary.
+Entry fields: "url", "sha256", optional "file" (cache name), "bin", "bin_dir", "cargo_args".
 
 Rules:
   - Cache folder: env CI_TOOLS_DIR if set, else C:/ci-tools on Windows and
@@ -402,7 +406,8 @@ def tool_dir(name: str, plat: str) -> tuple[Path, Path, dict]:
                 raise ToolError(f"{archive} does not hold one crate folder")
             try:
                 done = subprocess.run(
-                    [cargo, "install", "--locked", "--path", str(crate_dirs[0]), "--root", str(tmp / "root")],
+                    [cargo, "install", "--locked", "--path", str(crate_dirs[0]), "--root", str(tmp / "root"),
+                     *[str(x) for x in entry.get("cargo_args") or []]],
                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
             except OSError as exc:
                 raise ToolError(f"cannot run {cargo}: {exc}")

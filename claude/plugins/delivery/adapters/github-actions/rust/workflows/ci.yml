@@ -232,14 +232,9 @@ jobs:
           RUST_CRATES: ${{ steps.scope.outputs.crates }}
         run: python3 scripts/delivery/rust_ci.py fmt
 
-      # Rust has no separate typecheck step; `cargo check` is it, and it is much
-      # faster than a full build for gate purposes.
-      - name: Check (typecheck)
-        if: ${{ steps.scope.outputs.run != 'false' }}
-        env:
-          RUST_CRATES: ${{ steps.scope.outputs.crates }}
-        run: python3 scripts/delivery/rust_ci.py check
-
+      # DL591: no separate `cargo check` step. `cargo clippy --all-targets` compiles
+      # the same targets and reports every type error, so a check first is a second
+      # compile of the same code.
       - name: Lint
         if: ${{ steps.scope.outputs.run != 'false' }}
         env:
@@ -401,6 +396,16 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         if: ${{ steps.scope.outputs.run != 'false' && (runner.environment == 'github-hosted') }}
 
+      # DL591: sqlx-cli has no official prebuilt binary, so it is built once from the
+      # pinned, checksum-verified crates.io source (tools.json), not installed with
+      # `cargo install` from the index. The built binary is cached: self-hosted
+      # runners keep it in the tool cache (CI_TOOLS_DIR); hosted runners restore it here.
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        if: ${{ steps.scope.outputs.run != 'false' && runner.environment == 'github-hosted' }}
+        with:
+          path: ~/.cache/ci-tools/sqlx-cli
+          key: ci-tool-sqlx-cli-${{ runner.os }}-${{ hashFiles('scripts/delivery/tools.json') }}
+
       # §5.4: migrations applied in order by a dedicated runner. This must run
       # before any sqlx compile step, because the macros check against the live
       # schema — an unmigrated database fails the build with a confusing error.
@@ -416,7 +421,8 @@ jobs:
             echo "No migrations folder; nothing to migrate."
             exit 0
           fi
-          cargo install --locked sqlx-cli --no-default-features --features postgres
+          # DL591: the pinned sqlx-cli from scripts/delivery/tools.json (source checksum verified).
+          export PATH="$(python3 scripts/delivery/ci_tool.py tool sqlx-cli --dir):$PATH"
           for d in $dirs; do
             echo "Migrating from $d"
             sqlx migrate run --source "$d"

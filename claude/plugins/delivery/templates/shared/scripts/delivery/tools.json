@@ -202,5 +202,65 @@
         "bin": "config.cmd"
       }
     }
+  },
+  "sqlx-cli": {
+    "version": "0.8.6",
+    "platforms": {
+      "linux_x64": {
+        "kind": "crate",
+        "url": "https://static.crates.io/crates/sqlx-cli/sqlx-cli-0.8.6.crate",
+        "sha256": "4ddab32a90a16a1c7c9265f410761341cbbc70b27fe7f9563f41ae5c2b4ef1c4",
+        "bin": "sqlx",
+        "cargo_args": [
+          "--no-default-features",
+          "--features",
+          "postgres"
+        ]
+      },
+      "linux_arm64": {
+        "kind": "crate",
+        "url": "https://static.crates.io/crates/sqlx-cli/sqlx-cli-0.8.6.crate",
+        "sha256": "4ddab32a90a16a1c7c9265f410761341cbbc70b27fe7f9563f41ae5c2b4ef1c4",
+        "bin": "sqlx",
+        "cargo_args": [
+          "--no-default-features",
+          "--features",
+          "postgres"
+        ]
+      },
+      "darwin_x64": {
+        "kind": "crate",
+        "url": "https://static.crates.io/crates/sqlx-cli/sqlx-cli-0.8.6.crate",
+        "sha256": "4ddab32a90a16a1c7c9265f410761341cbbc70b27fe7f9563f41ae5c2b4ef1c4",
+        "bin": "sqlx",
+        "cargo_args": [
+          "--no-default-features",
+          "--features",
+          "postgres"
+        ]
+      },
+      "darwin_arm64": {
+        "kind": "crate",
+        "url": "https://static.crates.io/crates/sqlx-cli/sqlx-cli-0.8.6.crate",
+        "sha256": "4ddab32a90a16a1c7c9265f410761341cbbc70b27fe7f9563f41ae5c2b4ef1c4",
+        "bin": "sqlx",
+        "cargo_args": [
+          "--no-default-features",
+          "--features",
+          "postgres"
+        ]
+      },
+      "windows_x64": {
+        "kind": "crate",
+        "url": "https://static.crates.io/crates/sqlx-cli/sqlx-cli-0.8.6.crate",
+        "sha256": "4ddab32a90a16a1c7c9265f410761341cbbc70b27fe7f9563f41ae5c2b4ef1c4",
+        "bin": "sqlx",
+        "cargo_args": [
+          "--no-default-features",
+          "--features",
+          "postgres"
+        ]
+      }
+    }
   }
 }

@@ -297,6 +297,25 @@ class WorkflowNeeds(unittest.TestCase):
             for m in re.finditer(r"^\s+cache:\s*(.+)$", path.read_text(encoding="utf-8"), re.M):
                 self.assertIn("github.event_name != 'pull_request'", m.group(1), f"{path.name}: {m.group(0).strip()}")
 
+    def test_pull_requests_restore_the_pnpm_store_without_saving(self):
+        """DL591: where setup-node skips the cache on a pull request, a restore-only step reads the push run's store."""
+        seen = 0
+        for path in template_files():
+            if path.parent.parent.name != "ts":
+                continue
+            text = path.read_text(encoding="utf-8")
+            n = len(re.findall(r"^\s+cache:\s*\$\{\{ github\.event_name != 'pull_request' && 'pnpm'", text, re.M))
+            if not n:
+                continue
+            seen += n
+            self.assertEqual(len(re.findall(r"uses: actions/cache/restore@[0-9a-f]{40} # v4", text)), n, path.name)
+            self.assertEqual(text.count("if: github.event_name == 'pull_request'"), 2 * n, path.name)
+            self.assertIn("node-cache-$(node -p process.platform)-$(node -p process.arch)-pnpm-", text)
+            self.assertNotRegex(text, r"actions/cache/save", path.name)
+            for m in re.finditer(r"uses: actions/cache@\S+.*\n(?:\s+if: .*\n)?\s+with:\n\s+path: (.+)", text):
+                self.assertNotIn("pnpm", m.group(1), path.name)
+        self.assertGreaterEqual(seen, 4)
+
     def test_templates_found(self):
         self.assertGreaterEqual(len(template_files()), 10)
 

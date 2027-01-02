@@ -116,6 +116,22 @@ jobs:
           # DL553: no cache on pull requests. Each PR ref would write its own copy that no other ref reads and fill the 10 GB repository cache limit. Push and manual runs keep it.
           cache: ${{ github.event_name != 'pull_request' && 'pnpm' || '' }}
 
+      # DL591: a pull request restores the pnpm store that a push run saved and never saves one (DL553).
+      # The key is the one setup-node writes, so the restore finds it.
+      - name: Find the pnpm store
+        id: pnpm-store
+        if: github.event_name == 'pull_request' && steps.guard.outputs.skip != 'true'
+        run: |
+          echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+          echo "prefix=node-cache-$(node -p process.platform)-$(node -p process.arch)-pnpm-" >> "$GITHUB_OUTPUT"
+      - name: Restore the pnpm store (no save)
+        if: github.event_name == 'pull_request' && steps.guard.outputs.skip != 'true'
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: ${{ steps.pnpm-store.outputs.prefix }}${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: ${{ steps.pnpm-store.outputs.prefix }}
+
       - name: Install (frozen lockfile)
         if: steps.guard.outputs.skip != 'true'
         run: pnpm install --frozen-lockfile
