@@ -1,9 +1,9 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 16:23 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**dev-standards** · last update 02 Jan 2027, 16:26 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
-| Needs you | Running | Built | Live in 24 h |
-|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**5**</sub> | <sub>**5**</sub> | <sub>**27**</sub> |
+| Needs you | Running | Built | Waiting | Live in 24 h |
+|:-:|:-:|:-:|:-:|:-:|
+| <sub>**0**</sub> | <sub>**5**</sub> | <sub>**5**</sub> | <sub>**6**</sub> | <sub>**27**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -34,11 +34,11 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~17:10**</sub> | <sub>own run (not opened yet)</sub> | <sub>join agent</sub> |
 
-**RELEASE-272 CI as of 16:23 UTC** · CI 1 workflows: 1 running
+**RELEASE-272 CI as of 16:26 UTC** · CI 1 workflows: 1 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>spec-lint</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>16:19 UTC</sub> | <sub>elapsed 3m 12s</sub> | <sub>[spec-lint run 53323713383 · workflow dispatch on DL603-integration](https://github.com/luis-mc/dev-standards/actions/runs/53323713383 "spec-lint run 53323713383 · workflow dispatch on DL603-integration")</sub> |
+| <sub>spec-lint</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>16:19 UTC</sub> | <sub>in 6m 16s</sub> | <sub>[spec-lint run 53323713383 · workflow dispatch on DL603-integration](https://github.com/luis-mc/dev-standards/actions/runs/53323713383 "spec-lint run 53323713383 · workflow dispatch on DL603-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
@@ -70,6 +70,22 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`DL562`</sub> | <sub>Watch delivery events for this session (wake watcher)</sub> | <sub>09 Jan ~23:59</sub> | <sub>runs until the session ends; owner chose a week-ahead Expected</sub> |
+
+</details>
+
+## Waiting and on hold (6)
+
+<details>
+<summary><sub>Show / hide</sub></summary>
+
+| Task | Work | Expected | Waiting on |
+|:--|:--|:--|:--|
+| <sub>`DL616`</sub> | <sub>One dispatcher, async recorders, refusal report, typed launch, pre-flight</sub> | <sub>02 Jan ~17:00</sub> | <sub>default ETA, other: 30 min</sub> |
+| <sub>`DL618`</sub> | <sub>Cost per task, test tamper check, merge mode by risk</sub> | <sub>02 Jan ~17:00</sub> | <sub>default ETA, other: 30 min</sub> |
+| <sub>`DL620`</sub> | <sub>Code applies merge and CI events without a model turn</sub> | <sub>02 Jan ~17:00</sub> | <sub>default ETA, other: 30 min</sub> |
+| <sub>`DL622`</sub> | <sub>Record that merges cleanly across branches</sub> | <sub>02 Jan ~17:00</sub> | <sub>default ETA, other: 30 min</sub> |
+| <sub>`DL624`</sub> | <sub>Print a requirement, test links, context budget, major-change approval</sub> | <sub>02 Jan ~17:00</sub> | <sub>default ETA, other: 30 min</sub> |
+| <sub>`DL626`</sub> | <sub>Agent-tool audit, CI gates with SARIF, more rules, tool installer</sub> | <sub>02 Jan ~17:00</sub> | <sub>default ETA, other: 30 min</sub> |
 
 </details>
 
@@ -110,14 +126,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1136)
+## All tasks by feature (1142)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>5</sub> | <sub>5</sub> | <sub>585</sub> | <sub>612</sub> | <sub>98%</sub> |
+| <sub>delivery-speed</sub> | <sub>11</sub> | <sub>5</sub> | <sub>585</sub> | <sub>618</sub> | <sub>97%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
