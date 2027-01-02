@@ -4,7 +4,7 @@ title: Delivery guard rails
 apps: [luismc-delivery, luismc-project-setup]
 topics: [delivery, hooks, ci]
 status: live
-version: 0.78.0
+version: 0.79.0
 owner: agents
 type: reference
 code:
@@ -624,6 +624,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.79.0 | 2027-01-02 | RELEASE-265 | DL-18 can be not applicable: smoke.required false with a reason in .delivery/config.json skips the smoke warning, the watcher smoke step and the ledger smoke command. | DL577 |
 | 0.78.0 | 2026-12-28 | RELEASE-264 | R5.368: unchanged ledger writes are skipped, old answered questions are dropped, the watcher beats in its own file, and an agent pass makes one write (D467, D468). | DL575 |
 | 0.77.0 | 2026-12-25 | RELEASE-263 | R13.92b: update adds no template Go unit step when a project step already runs the Go tests; the Go unit step has no flat -timeout (D465).<br>R5.367: every shipped ci.yml runs the test cost lint, with --base on pull requests (D466). | DL572, DL573 |
 | 0.76.3 | 2026-12-17 | RELEASE-261 | A delivery agent the watcher flagged stalled is cleared by a later agent-check that finds it alive; the Stop hook ignores the older stall flag (D460).<br>R5.104: an overdue Running or Waiting task wakes the session at Expected plus 5 minutes, once per Expected value; the sweep backstop moves it at plus 10 minutes.<br>R5.107: the wake writer polls the record every 10 seconds, finds the record script in the plugin cache, says once when it finds none, and retries a failed progress push after a minute.<br>D462: the smoke gate runs the whole e2e suite when a UI path changed and the specs cannot be named; join skips a branch whose required e2e did not pass for its head. | DL564, DL565, DL566, DL567 |
@@ -643,7 +644,6 @@ Written by the release fold. Do not edit by hand.
 | 0.68.1 | 2026-12-09 | T-2026-12-09-06 | The watcher, the wake script and the CI runs collector read the host through the neutral forge functions; forge.py gets a via() seam and six small read functions (R5.240, R5.241).<br>The stop hook and the delivery ledger call the neutral forge operations instead of raw gh arguments; new neutral operations and forge.scoped added, results unchanged (D391 stage 3 piece C2).<br>session_guard.py and agent_ci.py reach the host through forge.pr_head_name, forge.runs_on_branch and forge.run_start; no behaviour change.<br>join, cleanup, delivery_log and ci_skip_check reach the pull request host through neutral forge functions (R5.270).<br>artifact_prune.py, carry_plan.py and ci_rerun_first.py reach the host through neutral forge functions; forge.py gains ten small functions (DL508); no behaviour change.<br>forge.py gains five neutral reads for the docs hooks (R5.290). | DL504, DL505, DL506, DL507, DL508, DL509 |
 | 0.68.0 | 2026-12-09 | RELEASE-242 | Test cost lint strict by default, allow comment, write-time hook and gate wiring (R5.200 to R5.204).<br>Test-only: the 36 TC-2 findings of the test-cost lint are cleared. Fixed waits became condition polls; waits that are the thing under test carry a test-cost allow comment with a reason.<br>Every config key declares its default in config-schema.json (tz Europe/Lisbon); eta_table, outbound_deny and registry_open removed; test keeps schema and code equal (R5.230, R5.231). | DL498, DL499, DL500 |
 | 0.67.0 | 2026-12-09 | RELEASE-241 | Add the test cost lint (R5.180 to R5.182): test_cost_lint.py flags cross-product test loops, time waits and missing test time limits; warn by default.<br>Test budget check test_budget.py (R5.190 to R5.194): per-file test-minute deltas, WARN on growth, PR line, optional hard cap with Test-cost line, unmapped-paths guard. | DL494, DL495 |
-| 0.66.0 | 2026-12-09 | RELEASE-240 | Host contract reference, neutral wrappers in forge.py with a docs plugin copy, adapter.json descriptor and the ci.service key (R5.170 to R5.172). | DL490 |
 
 Older rows are in [history.md](history.md).
 
