@@ -83,3 +83,5 @@ d65ae357f65318a1cd5ba915f04b4108a1969b25:claude/plugins/delivery/scripts/hook_st
 1ce7fc8af1459dee8304e6d515da82277a399700:claude/plugins/docs/scripts/render_artifacts.py:project-named-secret:590
 # DL446: a regex constant in delivery_doctor.py (a YAML field pattern, not a credential); renamed in the next commit.
 58c7a8fb7c113e55f1dfd4c0de8fc390cec7b8c2:claude/plugins/delivery/scripts/delivery_doctor.py:project-named-secret:1009
+# test fixture for the compliance audit: a database URL with no user or password
+a6d49564040d7e1a6bd1ede190ad655defc0df52:claude/plugins/audits/tests/fixtures/compliance_project/config/db.env:project-database-url:1

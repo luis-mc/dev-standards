@@ -25,12 +25,27 @@ import sys
 import tempfile
 from pathlib import Path
 
+
+
+def use_utf8_output():
+    """DL612: on Windows a piped stdout is cp1252, and non-Latin text in a finding would crash the print.
+
+    Every audit script imports this module, so this is the one place that fixes it."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError, OSError):
+            pass
+
+
+use_utf8_output()
+
 SCHEMA = 1
 AUDIT_DIR = ".audit"
 SEVS = ("P0", "P1", "P2", "P3")
 SKIP_DIRS = {".git", "node_modules", "target", "dist", "build", "vendor", ".venv", "venv",
              "bin", "obj", ".next", ".turbo", "__pycache__", "coverage", "out",
-             "fixtures", "testdata", AUDIT_DIR}
+             "fixtures", "testdata", AUDIT_DIR, ".delivery"}
 SKIP_FILES = {"package-lock.json", "pnpm-lock.yaml", "yarn.lock", "Cargo.lock", "go.sum",
               "poetry.lock", "uv.lock", "composer.lock"}
 MAX_FILE = 300_000
@@ -39,6 +54,7 @@ MAX_LINE = 400
 SNIPPET_MAX = 160
 TEST_DIRS = {"test", "tests", "__tests__", "spec", "specs", "e2e"}
 STATUSES = ("confirmed", "dismissed")
+ASSET_SUFFIXES = (".png", ".jpg", ".jpeg", ".gif", ".ico", ".woff", ".woff2")
 
 # Secret values are cut out of every snippet before it is hashed or printed.
 _KEYWORDS = r"(?:password|passwd|pwd|secret|api[_-]?key|access[_-]?key|auth[_-]?token|access[_-]?token|token|private[_-]?key|credential)"
@@ -113,25 +129,29 @@ def is_test_path(rel: str) -> bool:
             or name.startswith("test_") or name.endswith(("_test.go", "_test.py", "Tests.cs")))
 
 
-def walk_files(root: Path):
-    """Sorted relative paths of scannable text files, plus counts of what was skipped."""
+def walk_files(root: Path, max_files: int | None = None, assets: bool = False):
+    """Sorted relative paths of scannable text files, plus counts of what was skipped.
+    `skipped["limit"]` counts files left out by the cap (`max_files`, default MAX_FILES).
+    A caller must say so when it is not zero: what it reports then rests on part of the repository."""
+    cap = MAX_FILES if max_files is None else max_files
+    # assets=True also lists images and fonts (for a size check); read_text skips them as binary.
     files, skipped = [], {"big": 0, "binary": 0, "limit": 0}
     for dp, dns, fns in os.walk(root):
         dns[:] = sorted(d for d in dns if d not in SKIP_DIRS)
         for fn in sorted(fns):
-            if fn in SKIP_FILES or fn.endswith((".min.js", ".map", ".png", ".jpg", ".gif", ".ico",
-                                                ".pdf", ".zip", ".gz", ".woff", ".woff2", ".lock")):
+            if fn in SKIP_FILES or fn.endswith((".min.js", ".map", ".pdf", ".zip", ".gz", ".lock")) or \
+                    (not assets and fn.endswith(ASSET_SUFFIXES)):
                 continue
             p = Path(dp) / fn
             try:
                 if p.is_symlink() or not p.is_file():
                     continue
-                if p.stat().st_size > MAX_FILE:
+                if p.stat().st_size > MAX_FILE and not (assets and fn.endswith(ASSET_SUFFIXES)):
                     skipped["big"] += 1
                     continue
             except OSError:
                 continue
-            if len(files) >= MAX_FILES:
+            if len(files) >= cap:
                 skipped["limit"] += 1
                 continue
             files.append(p.relative_to(root).as_posix())
@@ -162,6 +182,44 @@ def run_cmd(cmd, cwd, timeout):
         return -1, "", str(e)
 
 
+def tool_dirs(name: str, env=None, home=None):
+    """Folders where a tool is often installed but not on PATH (a shell that did not read the
+    profile, a Windows service or IDE). Cargo tools: CARGO_HOME/bin and ~/.cargo/bin. Go tools:
+    GOBIN, each GOPATH entry's bin and ~/go/bin."""
+    env = os.environ if env is None else env
+    home = Path(home) if home else Path.home()
+    out = []
+    if name == "cargo" or name.startswith("cargo-") or name in ("rustc", "rustup"):
+        if env.get("CARGO_HOME"):
+            out.append(Path(env["CARGO_HOME"]) / "bin")
+        out.append(home / ".cargo" / "bin")
+    if name in ("go", "gofmt", "deadcode", "govulncheck", "staticcheck"):
+        if env.get("GOBIN"):
+            out.append(Path(env["GOBIN"]))
+        for g in (env.get("GOPATH") or "").split(os.pathsep):
+            if g:
+                out.append(Path(g) / "bin")
+        out.append(home / "go" / "bin")
+        if name in ("go", "gofmt"):
+            out += [Path("/usr/local/go/bin"), Path("C:/Program Files/Go/bin")]
+    return out
+
+
+def find_tool(name: str):
+    """Path of a program: on PATH first, then the usual install folders. None if not found."""
+    found = shutil.which(name)
+    if found:
+        return found
+    for d in tool_dirs(name):
+        try:
+            found = shutil.which(name, path=str(d))
+        except OSError:
+            found = None
+        if found:
+            return found
+    return None
+
+
 class Scanner:
     """name: shown in the report. need: program that must be on PATH.
     applies(root) -> None, or the reason it does not apply. cmd(root) -> argv.
@@ -175,7 +233,7 @@ class Scanner:
 
 
 def run_scanners(root, scanners, *, offline=False, disabled=False, timeout=120,
-                 runner=run_cmd, which=shutil.which):
+                 runner=run_cmd, which=find_tool):
     """Returns (findings, statuses). A scanner that did not run is never counted as clean."""
     findings, statuses = [], []
     for sc in scanners:
@@ -191,7 +249,7 @@ def run_scanners(root, scanners, *, offline=False, disabled=False, timeout=120,
         elif not which(sc.need):
             st.update(state="not run", detail=f"{sc.need} is not installed")
         else:
-            rc, out, err = runner(sc.cmd(root), str(root), timeout)
+            rc, out, err = runner(_with_path(sc.cmd(root), sc.need, which(sc.need)), str(root), timeout)
             try:
                 if not out.strip():
                     if rc == 0 and sc.empty_ok:
@@ -205,6 +263,19 @@ def run_scanners(root, scanners, *, offline=False, disabled=False, timeout=120,
             except (ValueError, KeyError, TypeError, AttributeError) as e:
                 st.update(state="failed", detail=str(e)[:120] or "unreadable output")
     return findings, statuses
+
+
+def _with_path(cmd, need, found):
+    """Use the full path when the tool was found off PATH. Leading `@...` markers stay first."""
+    if not isinstance(found, str) or os.sep not in found and "/" not in found:
+        return cmd
+    cmd = list(cmd)
+    for i, a in enumerate(cmd):
+        if not a.startswith("@"):
+            if a == need:
+                cmd[i] = found
+            break
+    return cmd
 
 
 def jloads(text):
@@ -353,10 +424,37 @@ def compile_rules(rule_dicts, origin):
             out.append({"id": rid, "sev": sev, "rx": re.compile(r["re"]), "msg": r.get("msg", ""),
                         "map": r.get("map", ""), "ext": ext if ext == "*" else set(ext),
                         "skip": re.compile(r["skip"]) if r.get("skip") else None,
-                        "code": bool(r.get("code", True)), "origin": origin})
+                        "code": bool(r.get("code", True)), "origin": origin,
+                        # optional: no hit when this text is in the next `span` lines / anywhere in the file
+                        "absent": re.compile(r["absent"]) if r.get("absent") else None,
+                        "absent_file": re.compile(r["absent_file"]) if r.get("absent_file") else None,
+                        "span": max(1, int(r.get("span", 1))),
+                        "end": re.compile(r["end"]) if r.get("end") else None,
+                        # optional: no hit when this text is in the `before` lines above the hit
+                        "skip_before": re.compile(r["skip_before"]) if r.get("skip_before") else None,
+                        "before": max(1, int(r.get("before", 1)))})
         except (KeyError, re.error, ValueError, TypeError) as e:
             errors.append(f"{origin} rule {r.get('id', '?') if isinstance(r, dict) else '?'}: {str(e)[:60]}")
     return out, errors
+
+
+def _span_text(lines, n, r):
+    """Text a rule's `absent` is searched in: from the hit to `end` (a regex) if the rule has one,
+    else to the bracket that closes the first `(` of the hit, at most `span` lines."""
+    text = "\n".join(lines[n - 1:n - 1 + r["span"]])
+    m = r["rx"].search(text)
+    start = m.start() if m else 0
+    if r.get("end"):
+        e = r["end"].search(text, m.end() if m else 0)
+        return text[start:e.end()] if e else text[start:]
+    i = text.find("(", start)
+    depth = 0
+    while 0 <= i < len(text):
+        depth += (text[i] == "(") - (text[i] == ")")
+        if depth == 0:
+            return text[start:i + 1]
+        i += 1
+    return text[start:]
 
 
 def scan_rules(root: Path, files, rules, audit_src="rule"):
@@ -371,7 +469,8 @@ def scan_rules(root: Path, files, rules, audit_src="rule"):
         if text is None:
             continue
         testy = is_test_path(rel)
-        for n, raw in enumerate(text.splitlines(), 1):
+        lines = text.splitlines()
+        for n, raw in enumerate(lines, 1):
             line = raw[:MAX_LINE]
             if not line.strip():
                 continue
@@ -382,6 +481,12 @@ def scan_rules(root: Path, files, rules, audit_src="rule"):
                 if not r["rx"].search(line):
                     continue
                 if r["skip"] and r["skip"].search(line):
+                    continue
+                if r.get("skip_before") and r["skip_before"].search(" ".join(lines[max(0, n - 1 - r["before"]):n - 1])):
+                    continue
+                if r.get("absent_file") and r["absent_file"].search(text):
+                    continue
+                if r.get("absent") and r["absent"].search(_span_text(lines, n, r)):
                     continue
                 if r["code"] and testy:
                     in_tests += 1
@@ -444,3 +549,183 @@ def render_findings(findings, limit, max_chars=16000):
         used += len(block) + 1
         shown += 1
     return lines, shown
+
+
+# ---------- shared by the performance and compliance collectors (DL608) ----------
+
+LANGS = {"package.json": "node", "pyproject.toml": "python", "requirements.txt": "python", "go.mod": "go",
+         "Cargo.toml": "rust", "pom.xml": "java", "build.gradle": "java"}
+
+
+def detect_stack(root: Path, files, hints, langs=None):
+    """Language and framework tags from manifests near the root. `hints`: manifest -> names."""
+    tags, langs = set(), langs or LANGS
+    for f in files:
+        base = f.rsplit("/", 1)[-1]
+        if f.count("/") > 2:
+            continue
+        if base in langs:
+            tags.add(langs[base])
+            txt = (read_text(root, f) or "").lower()
+            for h in hints.get(base, []):
+                if re.search(r"[\"'\s/]" + re.escape(h) + r"[\"'\s=<>~^@:\[]", txt):
+                    tags.add(h)
+        elif base.endswith((".csproj", ".sln")):
+            tags.add("dotnet")
+    return sorted(tags)
+
+
+def load_all_rules(root: Path, audit: str, rules_file: Path):
+    """Built-in rules plus the project's .audit/<audit>-rules.json.
+    Returns (data of the built-in file, compiled rules, errors, n built in, n project)."""
+    data = json.loads(rules_file.read_text(encoding="utf-8"))
+    rules, errs = compile_rules(data["rules"], "built-in")
+    pdata, prob = load_audit_file(audit_path(root, audit, "rules"))
+    prules, perrs = compile_rules((pdata or {}).get("rules", []), "project")
+    return data, rules + prules, errs + perrs + ([prob] if prob else []), len(rules), len(prules)
+
+
+def add_rule_cmd(audit, root: Path, *, rid, rx, sev, msg, file, sample, ext="*", yes=False, max_hits=25):
+    """The `add-rule` command: one project rule, only with yes=True. Returns an exit code."""
+    if not re.fullmatch(r"proj-[a-z0-9-]{2,40}", rid):
+        print("rule id must look like proj-name", file=sys.stderr)
+        return 2
+    exts = [e.strip().lstrip(".") for e in ext.split(",")] if ext != "*" else "*"
+    rule = {"id": rid, "sev": sev, "re": rx, "msg": msg, "ext": exts, "code": True,
+            "sample": sample, "added": datetime.date.today().isoformat()}
+    comp, errs = compile_rules([rule], "project")
+    if errs:
+        print("rule refused: " + errs[0], file=sys.stderr)
+        return 2
+    if not comp[0]["rx"].search(sample):
+        print("rule refused: it does not match the sample line of the confirmed finding", file=sys.stderr)
+        return 2
+    files, _ = walk_files(root)
+    hits, _ = scan_rules(root, files, [comp[0]])
+    if not any(h["file"] == file for h in hits):
+        print(f"rule refused: it finds nothing in {file}", file=sys.stderr)
+        return 2
+    if len(hits) > max_hits:
+        print(f"rule refused: {len(hits)} hits is too broad (limit {max_hits}). Narrow the pattern.", file=sys.stderr)
+        return 2
+    if not yes:
+        print(f"dry run: the rule finds {len(hits)} place(s). Would write .audit/{audit}-rules.json. Add --yes after the user agrees.")
+        return 0
+    data, prob = load_audit_file(audit_path(root, audit, "rules"))
+    if prob:
+        print(prob, file=sys.stderr)
+        return 2
+    data = data or {"schema": SCHEMA, "rules": []}
+    data["rules"] = sorted([r for r in data["rules"] if r.get("id") != rid] + [rule], key=lambda r: r["id"])
+    print("wrote", write_audit_file(root, audit, "rules", data))
+    return 0
+
+
+def render_report(title, res, limit, middle=(), footer=(), tests_word="hit(s)"):
+    """The text report every collector prints, in a fixed order: header, partial-scan line,
+    scanners, rules, baseline, `middle` lines, findings, rule legend, discover scope, `footer`."""
+    out = [f"# {title}: {res['root']}"]
+    if res["skipped"]["limit"]:
+        out.append(f"!! PARTIAL SCAN: the file cap was hit. {res['skipped']['limit']} file(s) were NOT read by the rules "
+                   f"(only {res['files']} were). A pattern in a skipped file is not listed, so the findings "
+                   "below are not the whole repository. Raise the cap with --max-files N, or scan a sub-folder with --root.")
+    out += [f"files {res['files']} scanned (skipped: {res['skipped']['big']} big, {res['skipped']['binary']} binary, "
+            f"{res['skipped']['limit']} over the file cap); stack: {', '.join(res['stack']) or 'unknown'}",
+            "## scanners (a scanner that did not run is NOT a clean result)"]
+    for s in res["scanners"]:
+        net = f" | network: {s['net']}" if s["net"] and s["state"] == "ran" else ""
+        out.append(f"- {s['name']}: {s['state']}" + (f" ({s['detail']})" if s["detail"] else "") + net)
+    r = res["rules"]
+    out.append(f"## rules: {r['built_in']} built in, {r['project']} project" +
+               (f"; errors: {'; '.join(res['rule_errors'])}" if res["rule_errors"] else "") +
+               (f"; {res['in_tests_skipped']} {tests_word} in test files not listed" if res["in_tests_skipped"] else ""))
+    b = res["baseline"]
+    if b["known"]["confirmed"] or b["known"]["dismissed"] or b["stale"] or b["problems"]:
+        out.append(f"## baseline: {b['known']['confirmed']} confirmed and {b['known']['dismissed']} dismissed hidden; "
+                   f"{len(b['stale'])} no longer found" + (f"; problems: {'; '.join(b['problems'][:5])}" if b["problems"] else ""))
+    out.extend(middle)
+    fs = res["findings"]
+    counts = {s: sum(1 for f in fs if f["sev"] == s) for s in SEVS}
+    out.append(f"## findings: {len(fs)} new or changed ("
+               + ", ".join(f"{s} {n}" for s, n in counts.items() if n) + ")" if fs else
+               "## findings: none new or changed by the rules and the scanners that ran")
+    lines, shown = render_findings(fs, limit)
+    out.extend(lines)
+    if shown < len(fs):
+        by = {}
+        for f in fs[shown:]:
+            by[f["rule"]] = by.get(f["rule"], 0) + 1
+        out.append(f"... {len(fs) - shown} more not shown (lowest severity first cut): "
+                   + ", ".join(f"{k} {v}" for k, v in sorted(by.items())[:12]) + ". Full list: --json FILE")
+    legend = {}
+    for f in fs[:shown]:
+        if f["msg"] and f["rule"] not in legend:
+            legend[f["rule"]] = f"{f['msg']} {f['ref']}".strip()
+    if legend:
+        out.append("## rule legend")
+        out.extend(f"- {k}: {v}" for k, v in sorted(legend.items()))
+    d = res.get("discover")
+    if d is not None:
+        out.append(f"## discover scope: {d['picked']} of {d['candidates']} candidate files, {d['bytes']} bytes (same each run)")
+        out.extend(f"- {x['file']} [{','.join(x['tags'])}] {x['bytes']}" for x in d["files"])
+    out.extend(footer)
+    return "\n".join(out) + "\n"
+
+
+def run_cli(audit, desc, argv, collect, render, limit, runner=run_cmd, which=None):
+    """`scan`, `baseline` and `add-rule` for a collector. `collect(root, **kw)` returns the result
+    dict, `render(res, limit)` the text. scan writes only the --json file (default: the temp folder)."""
+    import argparse
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if not argv or argv[0] not in ("scan", "baseline", "add-rule", "-h", "--help"):
+        argv.insert(0, "scan")
+    p = argparse.ArgumentParser(description=desc)
+    sub = p.add_subparsers(dest="cmd")
+    s = sub.add_parser("scan")
+    s.add_argument("--root", default=".")
+    s.add_argument("--offline", action="store_true", help="run no scanner that contacts a network")
+    s.add_argument("--no-scanners", action="store_true", help="rules only")
+    s.add_argument("--discover", action="store_true", help="list the files for the model pass")
+    s.add_argument("--limit", type=int, default=limit)
+    s.add_argument("--max-files", type=int, default=None, help=f"most files to read (default {MAX_FILES}); files over it are counted and the report says so")
+    s.add_argument("--json", help="write the full result here; '-' prints it instead of the text")
+    s.add_argument("--timeout", type=int, default=120)
+    b = sub.add_parser("baseline")
+    b.add_argument("--root", default=".")
+    b.add_argument("--id", required=True)
+    b.add_argument("--status", required=True, choices=STATUSES)
+    b.add_argument("--reason", required=True)
+    b.add_argument("--json")
+    b.add_argument("--yes", action="store_true")
+    r = sub.add_parser("add-rule")
+    r.add_argument("--root", default=".")
+    r.add_argument("--id", required=True)
+    r.add_argument("--re", required=True)
+    r.add_argument("--sev", required=True, choices=SEVS)
+    r.add_argument("--msg", required=True)
+    r.add_argument("--file", required=True)
+    r.add_argument("--sample", required=True)
+    r.add_argument("--ext", default="*")
+    r.add_argument("--yes", action="store_true")
+    a = p.parse_args(argv)
+    if a.cmd is None:
+        p.print_help()
+        return 0
+    root = Path(a.root).resolve()
+    if a.cmd == "baseline":
+        return baseline_cmd(audit, root, ids=a.id, status=a.status, reason=a.reason, yes=a.yes, json_path=a.json)
+    if a.cmd == "add-rule":
+        return add_rule_cmd(audit, root, rid=a.id, rx=a.re, sev=a.sev, msg=a.msg, file=a.file,
+                            sample=a.sample, ext=a.ext, yes=a.yes)
+    res = collect(root, offline=a.offline, no_scanners=a.no_scanners, timeout=a.timeout, runner=runner,
+                  which=which, discover=a.discover, limit=a.limit, max_files=a.max_files)
+    if a.json == "-":
+        sys.stdout.write(json.dumps(res, indent=1, sort_keys=True) + "\n")
+        return 0
+    jp = Path(a.json) if a.json else last_scan_path(audit, root)
+    try:
+        jp.write_text(json.dumps(res, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    except OSError as e:
+        print(f"could not write {jp}: {e}", file=sys.stderr)
+    sys.stdout.write(render(res, a.limit))
+    return 0

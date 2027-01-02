@@ -381,6 +381,144 @@ class ToolTests(Base):
         self.assertEqual(cargo, [{"file": "rust/src/used.rs", "line": 18, "kind": "function", "name": "private_dead"}])
 
 
+class LargeRepoTests(unittest.TestCase):
+    """DL604: deep call chains, the file cap, tools off PATH, generated install copies."""
+
+    def tmp(self):
+        d = Path(tempfile.mkdtemp(prefix="deadaudit-big-"))
+        self.addCleanup(shutil.rmtree, d, True)
+        return d
+
+    def write(self, root, rel, text):
+        p = root / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text, encoding="utf-8")
+
+    def chain_repo(self, n):
+        root = self.tmp()
+        self.write(root, "pyproject.toml", '[project]\nname = "x"\n[project.scripts]\nx = "app.main:main"\n')
+        self.write(root, "app/main.py", "from app.chain import c0\n\ndef main():\n    c0()\n\ndef dead_one():\n    return 1\n")
+        body = "".join(f"def c{i}():\n    return c{i + 1}()\n\n" for i in range(n)) + f"def c{n}():\n    return 0\n"
+        self.write(root, "app/chain.py", body)
+        return root
+
+    def test_deep_call_chain_does_not_recurse(self):
+        self.assertLess(sys.getrecursionlimit(), 5000)
+        root = self.chain_repo(5000)
+        res = collect(root)
+        names = {f.get("name") for f in res["findings"]}
+        self.assertIn("dead_one", names)
+        self.assertFalse({"c0", "c2500", "c5000"} & names, "every function of the chain is reached")
+
+    def test_deep_file_chain(self):
+        root = self.tmp()
+        n = 1500
+        self.write(root, "pyproject.toml", '[project]\nname = "x"\n[project.scripts]\nx = "app.m0:run"\n')
+        for i in range(n):
+            nxt = f"from app.m{i + 1} import run as nxt\n" if i < n - 1 else "nxt = None\n"
+            self.write(root, f"app/m{i}.py", f"{nxt}\ndef run():\n    return nxt()\n" if i < n - 1 else "def run():\n    return 0\n")
+        res = collect(root)
+        self.assertEqual([f["file"] for f in res["findings"] if f["rule"] == "unconnected-file"], [])
+
+    def test_deeply_nested_exports_do_not_recurse(self):
+        root = self.tmp()
+        ex = {"import": "./src/a.ts"}
+        for _ in range(3000):
+            ex = {"node": ex}
+        self.write(root, "package.json", json.dumps({"name": "p", "exports": ex}, separators=(",", ":")))
+        self.write(root, "src/a.ts", "export function a() { return 1; }\n")
+        try:
+            collect(root)
+        except RecursionError:
+            self.fail("recursion over a nested manifest")
+        except ValueError:
+            pass
+
+    def many_files(self, n):
+        root = self.tmp()
+        self.write(root, "pyproject.toml", '[project]\nname = "x"\n[project.scripts]\nx = "a.m:main"\n')
+        self.write(root, "a/m.py", "from z.user import only_in_last\n\ndef main():\n    only_in_last()\n")
+        for i in range(n):
+            self.write(root, f"b/f{i}.py", f"def unused_{i}():\n    return 1\n")
+        self.write(root, "z/user.py", "def only_in_last():\n    return helper_in_skipped()\n")
+        self.write(root, "zz/skipped.py", "def helper_in_skipped():\n    return 1\n")
+        return root
+
+    def test_cap_hit_makes_every_finding_suspected_and_says_so(self):
+        root = self.many_files(30)
+        res = collect(root, max_files=10)
+        self.assertGreater(res["skipped"]["limit"], 0)
+        self.assertTrue(res["findings"])
+        self.assertEqual({f["conf"] for f in res["findings"]}, {"suspected"})
+        self.assertTrue(all(f["sev"] in ("P3", "P1", "P2") for f in res["findings"]))
+        text = da.render(res)
+        self.assertIn("FILE CAP HIT", text.splitlines()[1])
+        self.assertIn("--max-files", text)
+        self.assertIn("file cap hit", text)
+        self.assertIn("FILE CAP HIT", "\n".join(res["not_checked"]))
+
+    def test_no_cap_hit_keeps_likely_and_no_banner(self):
+        root = self.many_files(30)
+        res = collect(root, max_files=1000)
+        self.assertEqual(res["skipped"]["limit"], 0)
+        self.assertIn("likely", {f["conf"] for f in res["findings"]})
+        self.assertNotIn("FILE CAP HIT", da.render(res))
+
+    def test_max_files_option(self):
+        root = self.many_files(30)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            da.main(["scan", "--root", str(root), "--max-files", "10", "--json", str(root.parent / "o.json")], which=no_tools)
+        self.assertIn("FILE CAP HIT", out.getvalue())
+        self.assertEqual(json.loads((root.parent / "o.json").read_text())["files"], 10)
+
+    def test_delivery_install_copies_are_not_scanned(self):
+        root = self.many_files(2)
+        self.write(root, ".delivery/ci-install-base/scripts/copy.py", "def copy_only():\n    return 1\n")
+        self.write(root, ".delivery/other/x.py", "def other_only():\n    return 1\n")
+        files, _ = ac.walk_files(root)
+        self.assertFalse([f for f in files if f.startswith(".delivery")])
+        res = collect(root)
+        self.assertFalse([f for f in res["findings"] if ".delivery" in f["file"]])
+
+    def test_tool_found_in_cargo_home_and_home_cargo_bin(self):
+        home = self.tmp()
+        cargo_home = self.tmp() / "ch"
+        exe = "cargo.exe" if sys.platform == "win32" else "cargo"
+        for base in (cargo_home, home / ".cargo"):
+            (base / "bin").mkdir(parents=True)
+            (base / "bin" / exe).write_text("#!/bin/sh\n")
+            (base / "bin" / exe).chmod(0o755)
+        self.assertEqual(ac.tool_dirs("cargo", {"CARGO_HOME": str(cargo_home)}, home),
+                         [cargo_home / "bin", home / ".cargo" / "bin"])
+        self.assertEqual(ac.tool_dirs("cargo", {}, home), [home / ".cargo" / "bin"])
+        self.assertEqual(ac.tool_dirs("deadcode", {"GOPATH": "/g1"}, home), [Path("/g1") / "bin", home / "go" / "bin"])
+        self.assertEqual(ac.tool_dirs("vulture", {}, home), [])
+        import os
+        old = os.environ.copy()
+        self.addCleanup(lambda: (os.environ.clear(), os.environ.update(old)))
+        os.environ["PATH"] = str(self.tmp())
+        os.environ["CARGO_HOME"] = str(cargo_home)
+        self.assertEqual(Path(ac.find_tool("cargo")), cargo_home / "bin" / exe)
+        del os.environ["CARGO_HOME"]
+        self.assertIsNone(ac.find_tool("no-such-tool-xyz"))
+
+    def test_full_path_is_used_when_found_off_path(self):
+        root = self.tmp()
+        calls = []
+
+        def runner(cmd, cwd, timeout):
+            calls.append(cmd)
+            return 0, "", ""
+        sc = ac.Scanner("cargo check", "cargo", lambda r: None,
+                        lambda r: ["@cwd=", "@env=A=B", "cargo", "check"], lambda o, r: [], empty_ok=True)
+        _, st = ac.run_scanners(root, [sc], runner=runner, which=lambda n: "/home/u/.cargo/bin/cargo")
+        self.assertEqual(st[0]["state"], "ran")
+        self.assertEqual(calls[0], ["@cwd=", "@env=A=B", "/home/u/.cargo/bin/cargo", "check"])
+        _, st = ac.run_scanners(root, [sc], runner=runner, which=lambda n: None)
+        self.assertEqual(st[0]["state"], "not run")
+
+
 class BaselineTests(Base):
     def cli(self, *argv):
         out, err = io.StringIO(), io.StringIO()
@@ -528,6 +666,81 @@ class StripTextTests(unittest.TestCase):
     def test_ts_template_expression_is_code(self):
         code, _ = da.strip_text("const a = `x ${helper(1)} y`;\n", "ts")
         self.assertIn("helper", code)
+
+
+class RepoOnlyAndRustEntryTests(unittest.TestCase):
+    """DL610: tool results outside the repository are dropped; Rust tests and zbus interfaces are entry points."""
+
+    def msg(self, name, file, line=3):
+        return json.dumps({"reason": "compiler-message", "message": {
+            "code": {"code": "dead_code"}, "level": "warning", "message": f"function `{name}` is never used",
+            "spans": [{"file_name": file, "line_start": line, "is_primary": True}]}}) + "\n"
+
+    def test_cargo_results_outside_the_repository_are_dropped(self):
+        root = Path(tempfile.mkdtemp(prefix="deadaudit-")).resolve()
+        self.addCleanup(shutil.rmtree, root, True)
+        out = (self.msg("mine", "src/a.rs") + self.msg("registry_abs", "/home/u/.cargo/registry/src/x-1/serde/src/lib.rs")
+               + self.msg("registry_rel", "../../.cargo/registry/src/x-1/tokio/src/lib.rs")
+               + self.msg("win", "C:\\Users\\u\\.cargo\\registry\\src\\x\\lib.rs")
+               + self.msg("abs_inside", str(root / "rust" / "src" / "b.rs"), 7))
+        got = da.parse_cargo(out, root, "rust")
+        self.assertEqual([(h["file"], h["name"]) for h in got], [("rust/src/a.rs", "mine"), ("rust/src/b.rs", "abs_inside")])
+
+    def test_other_tool_results_outside_the_repository_are_dropped(self):
+        self.assertEqual(da.parse_vulture("/usr/lib/python3/x.py:1: unused function 'a' (60% confidence)\n"
+                                          "../other/y.py:2: unused function 'b' (60% confidence)\n"
+                                          "src/z.py:3: unused function 'c' (60% confidence)\n", None),
+                         [{"file": "src/z.py", "line": 3, "kind": "function", "name": "c"}])
+        self.assertEqual(da.parse_deadcode("/root/go/pkg/mod/x/y.go:3:6: unreachable func: A\n", None, "go"), [])
+
+    def test_the_cargo_tool_counts_only_findings_in_the_repository(self):
+        root = make_project()
+        self.addCleanup(shutil.rmtree, root.parent, True)
+        third = "".join(self.msg(f"dep{i}", f"/home/u/.cargo/registry/src/x/dep/src/l{i}.rs") for i in range(20))
+        cargo = self.msg("private_dead", "src/used.rs", 18) + third
+
+        def run(cmd, cwd, timeout):
+            line = " ".join(cmd)
+            if "cargo --version" in line:
+                return 0, "cargo 1.100.1 (abc 2026-11-05)\n", ""
+            if "cargo check" in line:
+                return 0, cargo, ""
+            return 1, "", "no"
+        res = collect(root, runner=run, which=lambda n: "/bin/" + n if n == "cargo" else None)
+        st = {t["name"]: t for t in res["tools"]}["cargo check (rust)"]
+        self.assertEqual((st["state"], st["detail"]), ("ran", "exit 0, 1 finding(s)"))
+        self.assertNotIn("registry", json.dumps(res))
+
+    def project(self, files):
+        d = Path(tempfile.mkdtemp(prefix="deadaudit-"))
+        self.addCleanup(shutil.rmtree, d, True)
+        root = d / "proj"
+        (root / "src").mkdir(parents=True)
+        (root / "Cargo.toml").write_text('[package]\nname = "demo"\nversion = "0.1.0"\nedition = "2021"\npublish = false\n',
+                                         encoding="utf-8")
+        (root / "src" / "main.rs").write_text("mod helper;\nfn main() {}\n", encoding="utf-8")
+        (root / "src" / "helper.rs").write_text(files, encoding="utf-8")
+        return by_name(collect(root))
+
+    def test_rust_test_attributes_are_entry_points(self):
+        for attr in ("#[test]", "#[tokio::test]", "#[tokio::test(flavor = \"multi_thread\")]", "#[async_std::test]"):
+            got = self.project(f"fn used_by_test() {{}}\n{attr}\nfn checks() {{ used_by_test(); }}\nfn really_dead() {{}}\n")
+            names = {k[2] for k in got}
+            self.assertNotIn("used_by_test", names, attr)
+            self.assertNotIn("checks", names, attr)
+            self.assertIn("really_dead", names, attr)
+
+    def test_zbus_interface_methods_are_entry_points(self):
+        for attr in ("#[interface(name = \"org.demo.Svc\")]", "#[zbus::interface(name = \"org.demo.Svc\")]"):
+            got = self.project("struct Svc;\n" + attr + "\nimpl Svc {\n    fn ping(&self) { via_interface(); }\n}\n"
+                               "fn via_interface() {}\nfn really_dead() {}\n")
+            names = {k[2] for k in got}
+            self.assertNotIn("via_interface", names, attr)
+            self.assertIn("really_dead", names, attr)
+
+    def test_a_plain_impl_is_still_judged(self):
+        got = self.project("struct Svc;\nimpl Svc {\n    fn ping(&self) { not_an_entry(); }\n}\nfn not_an_entry() {}\n")
+        self.assertIn("not_an_entry", {k[2] for k in got})
 
 
 if __name__ == "__main__":

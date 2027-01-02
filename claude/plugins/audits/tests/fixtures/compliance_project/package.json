@@ -1,0 +1,8 @@
+{
+  "name": "clinic",
+  "dependencies": {
+    "express": "^4.19.0",
+    "jsonwebtoken": "^9.0.0",
+    "stripe": "^14.0.0"
+  }
+}
