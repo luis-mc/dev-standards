@@ -150,8 +150,18 @@ def record_worktree(root):
     return path
 
 
+_ROOTS = {}      # DL621: start folder -> top of its checkout; one git call per folder and command
+
+
 def repo_root(start=None):
     """Top of the git checkout containing `start` (default: cwd), or None."""
+    ck = start or os.getcwd()
+    if ck not in _ROOTS:
+        _ROOTS[ck] = _repo_root(ck)
+    return _ROOTS[ck]
+
+
+def _repo_root(start=None):
     try:
         out = subprocess.run(['git', 'rev-parse', '--show-toplevel'], cwd=start or os.getcwd(),
                              capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=10)

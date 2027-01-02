@@ -22,6 +22,7 @@ import base64
 import html as _html
 import json
 import os
+import pickle
 import re
 import sys
 import unicodedata
@@ -304,11 +305,16 @@ def _parse_rules(css: str, context: str = '') -> list:
 
 
 def _selectors(css: str) -> set:
-    found = set()
-    for _, selector, _ in _parse_rules(_strip_comments(css)):
-        for part in selector.split(','):
-            found.add(_norm(part))
-    return found
+    hit = _SELECTOR_CACHE.get(css)
+    if hit is None:
+        hit = set()
+        for _, selector, _ in _parse_rules(_strip_comments(css)):
+            for part in selector.split(','):
+                hit.add(_norm(part))
+        if len(_SELECTOR_CACHE) > 64:
+            _SELECTOR_CACHE.clear()
+        _SELECTOR_CACHE[css] = hit
+    return set(hit)
 
 
 def accent_tokens() -> tuple:
@@ -355,11 +361,12 @@ STRICT_TAGS = frozenset({'div', 'section', 'article', 'aside', 'span', 'a', 'tab
 
 
 class Node:
-    __slots__ = ('tag', 'attrs', 'children', 'parent', 'text')
+    __slots__ = ('tag', 'attrs', 'children', 'parent', 'text', 'index')
 
     def __init__(self, tag, attrs=None, parent=None, text=''):
         self.tag, self.attrs, self.parent, self.text = tag, attrs or {}, parent, text
         self.children = []
+        self.index = None     # DL621: (all descendants, by tag), built once on the first query
 
 
 class _Builder(HTMLParser):
@@ -398,11 +405,29 @@ def parse_dom(markup: str) -> Node:
     return builder.root
 
 
+def _index(node):
+    """DL621: every descendant element in document order, and the same list by tag. A parsed tree is never
+    changed, so the walk is made once per node instead of once per query."""
+    idx = node.index
+    if idx is None:
+        out, stack = [], [iter(node.children)]
+        while stack:
+            for child in stack[-1]:
+                if child.tag != '#text':
+                    out.append(child)
+                    stack.append(iter(child.children))
+                    break
+            else:
+                stack.pop()
+        by_tag = {}
+        for n in out:
+            by_tag.setdefault(n.tag, []).append(n)
+        idx = node.index = (out, by_tag)
+    return idx
+
+
 def elements(node):
-    for child in node.children:
-        if child.tag != '#text':
-            yield child
-            yield from elements(child)
+    return _index(node)[0]
 
 
 def has_class(node, name) -> bool:
@@ -410,13 +435,20 @@ def has_class(node, name) -> bool:
 
 
 def find_all(node, tag=None, cls=None, pred=None) -> list:
-    return [n for n in elements(node)
-            if (tag is None or n.tag == tag) and (cls is None or has_class(n, cls)) and (pred is None or pred(n))]
+    base = _index(node)
+    base = base[0] if tag is None else base[1].get(tag, ())
+    if cls is None and pred is None:
+        return list(base)
+    return [n for n in base if (cls is None or has_class(n, cls)) and (pred is None or pred(n))]
 
 
 def find(node, tag=None, cls=None, pred=None):
-    found = find_all(node, tag, cls, pred)
-    return found[0] if found else None
+    base = _index(node)
+    base = base[0] if tag is None else base[1].get(tag, ())
+    for n in base:
+        if (cls is None or has_class(n, cls)) and (pred is None or pred(n)):
+            return n
+    return None
 
 
 def text_of(node, skip=None) -> str:
@@ -766,7 +798,45 @@ def _image_uri(folder: str, rel, where: str, problems: list) -> str:
     return 'data:%s;base64,%s' % (kind, base64.b64encode(data).decode('ascii'))
 
 
+_CONTENT_CACHE = {}       # DL621: (record_dir, key, plugin_dir) -> (folder signature, content)
+_SELECTOR_CACHE = {}
+
+
+def clear_caches() -> None:
+    """Forget what load_content read. The writers of a record call this after they write under content/."""
+    _CONTENT_CACHE.clear()
+
+
+def _folder_signature(folder: str) -> tuple:
+    out = []
+    for base, dirs, files in os.walk(folder):
+        dirs.sort()
+        for name in sorted(files):
+            path = os.path.join(base, name)
+            try:
+                st = os.stat(path)
+            except OSError:
+                return None
+            out.append((path, st.st_mtime_ns, st.st_size, st.st_ino))
+    return tuple(out)
+
+
 def load_content(record_dir: str, key: str, plugin_dir: str = PLUGIN_DIR) -> dict:
+    """load_content_uncached, read once per command: the result is kept while the folder's files stay as they were
+    (DL621). Each caller gets its own copy."""
+    folder = os.path.join(record_dir, 'content', key)
+    sig = _folder_signature(folder) if os.path.isdir(folder) else None
+    ck = (str(record_dir), key, str(plugin_dir))
+    hit = _CONTENT_CACHE.get(ck)
+    if sig is not None and hit is not None and hit[0] == sig:
+        return pickle.loads(hit[1])
+    result = load_content_uncached(record_dir, key, plugin_dir)
+    if sig is not None:
+        _CONTENT_CACHE[ck] = (sig, pickle.dumps(result, -1))
+    return result
+
+
+def load_content_uncached(record_dir: str, key: str, plugin_dir: str = PLUGIN_DIR) -> dict:
     """Read and validate content/<key>/ of the record (R4.4, R4.10, R4.11, section 5.4).
 
     Returns {"meta": {title, hero, lede, extra_css}, "sections": [{title, html}], "history": [{date, change}],
