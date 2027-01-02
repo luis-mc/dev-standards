@@ -48,6 +48,9 @@ from datetime import datetime
 from pathlib import Path
 from statistics import median
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import audit_common as ac  # noqa: E402,F401  (sets UTF-8 output, DL612)
+
 SCHEMA = 1
 MD_MAX_LINES = 150
 JSON_MAX_FINDINGS = 80

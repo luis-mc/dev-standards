@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import posixpath
 import re
 import sys
 import tempfile
@@ -90,7 +91,7 @@ BENIGN_ATTR = {
     "ts": re.compile(r"^$"), "go": re.compile(r"^$"),
 }
 ROOT_ATTR = {
-    "rust": re.compile(r"#\[(?:\w+::)?(?:main|get|post|put|delete|patch|route|tokio::main)\b"),
+    "rust": re.compile(r"#\[(?:\w+::)*(?:main|get|post|put|delete|patch|route|test|test_case|rstest|interface|dbus_interface)\b"),
     "dotnet": re.compile(r"\[(?:ApiController|Http(?:Get|Post|Put|Delete|Patch)|Route|HubMethodName|Function|FunctionName)\b"),
     "py": re.compile(r"@(?:\w+\.)+(?:route|get|post|put|delete|patch|websocket|command|task|on|listener|"
                      r"errorhandler|before_request|after_request|middleware|callback|event)\b|@(?:click|typer)\."),
@@ -273,6 +274,7 @@ GO_TYPE = re.compile(r"^type\s+(\w+)[\s\[]")
 RS_FN = re.compile(r"^\s*(pub(?:\s*\([^)]*\))?\s+)?(?:default\s+)?(?:const\s+|async\s+|unsafe\s+|extern\s+\"[^\"]*\"\s+)*fn\s+(\w+)")
 RS_ITEM = re.compile(r"^\s*(pub(?:\s*\([^)]*\))?\s+)?(struct|enum|trait|type|union)\s+(\w+)")
 RS_CONST = re.compile(r"^\s*(pub(?:\s*\([^)]*\))?\s+)?(?:const|static)\s+(?:mut\s+)?([A-Z_][A-Z0-9_]*)\s*:")
+RS_INHERENT_IMPL = re.compile(r"^\s*(?:unsafe\s+)?impl(?:\s*<[^>]*>)?\s+[\w:<>, '&]+?\s*(?:where\b.*)?\{?\s*$")
 RS_IMPL = re.compile(r"^\s*(?:unsafe\s+)?impl(?:\s*<[^>]*>)?\s+(.+?)\s+for\s+([\w:]+)")
 RS_TESTMOD = re.compile(r"#\[cfg\(test\)\]\s*(?:pub\s+)?mod\s+\w+\s*\{")
 CS_MODS = r"(?:public|internal|private|protected|static|virtual|override|abstract|sealed|async|extern|unsafe|new|partial|readonly|file)"
@@ -376,6 +378,13 @@ def find_symbols(src):
                 s.end = match_end(code, s.start, lang)
                 impl_ranges.append((s.start + 1, s.end))
                 continue
+        # DL610: the methods of `#[interface] impl Type {}` (zbus) are called over the bus, so they are entry points.
+        entry_impls = []
+        for i, ln in enumerate(lines):
+            if RS_INHERENT_IMPL.match(ln) and not RS_IMPL.match(ln):
+                hit = [a for a in attrs_above(lines, i, lang, raw_lines) if ROOT_ATTR["rust"].match(a)]
+                if hit:
+                    entry_impls.append((offs[i], match_end(code, offs[i], lang), hit[0]))
         for i, ln in enumerate(lines):
             if RS_IMPL.match(ln):
                 continue
@@ -399,6 +408,7 @@ def find_symbols(src):
                 continue
             s = add(i, name, kind, bool(vis) and "(" not in vis)
             s.end = match_end(code, s.start, lang)
+            s.attrs += [a for lo, hi, a in entry_impls if lo < st < hi]
     elif lang == "dotnet":
         for i, ln in enumerate(lines):
             m = CS_TYPE.match(ln)
@@ -1239,13 +1249,32 @@ TEST_GLOBS = "*/tests/*,*/test/*,*/__tests__/*,test_*.py,*_test.py,conftest.py,*
              "*/fixtures/*,*/testdata/*,*/__pycache__/*,*/build/*,*/dist/*,*/target/*"
 
 
+def rel_in_repo(file, root, sub=""):
+    """The repo-relative path of a tool result file, or None when it lies outside the repository.
+
+    Cargo also reports third-party crates from the registry (absolute or ../ paths): those are not ours."""
+    f = file.replace("\\", "/")
+    if f.startswith("/") or re.match(r"[A-Za-z]:/", f):
+        if root is None:
+            return None
+        try:
+            f = Path(f).resolve().relative_to(Path(root).resolve()).as_posix()
+        except (ValueError, OSError):
+            return None
+        return f
+    f = posixpath.normpath((sub + "/" if sub else "") + f)
+    return None if f == ".." or f.startswith("../") else f
+
+
 def parse_vulture(out, root):
     res = []
     for ln in out.splitlines():
         m = re.match(r"(.+?):(\d+): unused (function|class|method) '(\w+)' \((\d+)% confidence\)", ln)
         if m:
-            res.append({"file": m.group(1).replace("\\", "/").lstrip("./") if m.group(1).startswith("./") else m.group(1).replace("\\", "/"),
-                        "line": int(m.group(2)), "kind": m.group(3), "name": m.group(4)})
+            f = m.group(1).replace("\\", "/")
+            f = rel_in_repo(f[2:] if f.startswith("./") else f, root)
+            if f is not None:
+                res.append({"file": f, "line": int(m.group(2)), "kind": m.group(3), "name": m.group(4)})
     if not res and out.strip() and not re.search(r"unused|unreachable|confidence", out):
         raise ValueError("unreadable vulture output")
     return res
@@ -1256,8 +1285,9 @@ def parse_deadcode(out, root, sub=""):
     for ln in out.splitlines():
         m = re.match(r"(.+?):(\d+):\d+: unreachable func: (?:\(\*?[\w.]+\)\.)?(\w+)\s*$", ln)
         if m:
-            res.append({"file": (sub + "/" if sub else "") + m.group(1).replace("\\", "/"), "line": int(m.group(2)),
-                        "kind": "function", "name": m.group(3)})
+            f = rel_in_repo(m.group(1), root, sub)
+            if f is not None:
+                res.append({"file": f, "line": int(m.group(2)), "kind": "function", "name": m.group(3)})
         elif ln.strip() and not ln.startswith(("go: ", "#")):
             raise ValueError("unreadable deadcode output: " + ln[:60])
     return res
@@ -1292,7 +1322,10 @@ def parse_cargo(out, root, sub=""):
         sp = next((x for x in m.get("spans", []) if x.get("is_primary")), None)
         if not (km and nm and sp):
             continue
-        res.append({"file": (sub + "/" if sub else "") + sp["file_name"].replace("\\", "/"), "line": int(sp["line_start"]),
+        rel = rel_in_repo(sp["file_name"], root, sub)
+        if rel is None:
+            continue
+        res.append({"file": rel, "line": int(sp["line_start"]),
                     "kind": km.group(1).replace(" ", "-"), "name": nm.group(1)})
     return res
 
@@ -1365,7 +1398,8 @@ def build_tools(proj, root, which, run, allow_build):
            (lambda r: no_build) if no_build else (lambda r: None),
            lambda r, d=d, need=need: [f"@cwd={d}", need, "--production", "--reporter", "json", "--no-progress",
                                       "--no-exit-code"],
-           lambda out, r, d=d: [dict(h, file=(d + "/" if d else "") + h["file"]) for h in parse_knip(out, r)],
+           lambda out, r, d=d: [dict(h, file=f) for h in parse_knip(out, r)
+                                for f in [rel_in_repo(h["file"], r, d)] if f is not None],
            None if no_build else pinned(run, which, need, ["--version"], r"(\d+)\.\d+\.\d+",
                                         lambda m: m.group(1) in ("5", "6"), "knip 5.x or 6.x is pinned"))
         confirms["knip"] = ("ts", lambda s: s.exported and s.kind in ("function", "class", "type"))

@@ -49,5 +49,6 @@ Routine notes for the orchestrator (DL-139):
 - A routine update replaces the whole `job_config`. Resend `events` with `session_context` in every update, or the routine loses its brief and its repository.
 - The session id of a run-once routine is in `trigger.last_run.session_id`.
 - Routine runs are listed in claude.ai/code under Scheduled, not under Recents.
+- State in every cloud brief (D476): the agent may commit and push its own task branch only, never `main` or another branch, and never force push.
 
 Notes for the orchestrator on path B: Size the ETA from coding time plus the branch CI run, and state both parts in `eta:`. Join urgent work at code push with `join.py --ci-gate`. The ready PR's CI is the full suite by inputs.

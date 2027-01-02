@@ -668,5 +668,80 @@ class StripTextTests(unittest.TestCase):
         self.assertIn("helper", code)
 
 
+class RepoOnlyAndRustEntryTests(unittest.TestCase):
+    """DL610: tool results outside the repository are dropped; Rust tests and zbus interfaces are entry points."""
+
+    def msg(self, name, file, line=3):
+        return json.dumps({"reason": "compiler-message", "message": {
+            "code": {"code": "dead_code"}, "level": "warning", "message": f"function `{name}` is never used",
+            "spans": [{"file_name": file, "line_start": line, "is_primary": True}]}}) + "\n"
+
+    def test_cargo_results_outside_the_repository_are_dropped(self):
+        root = Path(tempfile.mkdtemp(prefix="deadaudit-")).resolve()
+        self.addCleanup(shutil.rmtree, root, True)
+        out = (self.msg("mine", "src/a.rs") + self.msg("registry_abs", "/home/u/.cargo/registry/src/x-1/serde/src/lib.rs")
+               + self.msg("registry_rel", "../../.cargo/registry/src/x-1/tokio/src/lib.rs")
+               + self.msg("win", "C:\\Users\\u\\.cargo\\registry\\src\\x\\lib.rs")
+               + self.msg("abs_inside", str(root / "rust" / "src" / "b.rs"), 7))
+        got = da.parse_cargo(out, root, "rust")
+        self.assertEqual([(h["file"], h["name"]) for h in got], [("rust/src/a.rs", "mine"), ("rust/src/b.rs", "abs_inside")])
+
+    def test_other_tool_results_outside_the_repository_are_dropped(self):
+        self.assertEqual(da.parse_vulture("/usr/lib/python3/x.py:1: unused function 'a' (60% confidence)\n"
+                                          "../other/y.py:2: unused function 'b' (60% confidence)\n"
+                                          "src/z.py:3: unused function 'c' (60% confidence)\n", None),
+                         [{"file": "src/z.py", "line": 3, "kind": "function", "name": "c"}])
+        self.assertEqual(da.parse_deadcode("/root/go/pkg/mod/x/y.go:3:6: unreachable func: A\n", None, "go"), [])
+
+    def test_the_cargo_tool_counts_only_findings_in_the_repository(self):
+        root = make_project()
+        self.addCleanup(shutil.rmtree, root.parent, True)
+        third = "".join(self.msg(f"dep{i}", f"/home/u/.cargo/registry/src/x/dep/src/l{i}.rs") for i in range(20))
+        cargo = self.msg("private_dead", "src/used.rs", 18) + third
+
+        def run(cmd, cwd, timeout):
+            line = " ".join(cmd)
+            if "cargo --version" in line:
+                return 0, "cargo 1.100.1 (abc 2026-11-05)\n", ""
+            if "cargo check" in line:
+                return 0, cargo, ""
+            return 1, "", "no"
+        res = collect(root, runner=run, which=lambda n: "/bin/" + n if n == "cargo" else None)
+        st = {t["name"]: t for t in res["tools"]}["cargo check (rust)"]
+        self.assertEqual((st["state"], st["detail"]), ("ran", "exit 0, 1 finding(s)"))
+        self.assertNotIn("registry", json.dumps(res))
+
+    def project(self, files):
+        d = Path(tempfile.mkdtemp(prefix="deadaudit-"))
+        self.addCleanup(shutil.rmtree, d, True)
+        root = d / "proj"
+        (root / "src").mkdir(parents=True)
+        (root / "Cargo.toml").write_text('[package]\nname = "demo"\nversion = "0.1.0"\nedition = "2021"\npublish = false\n',
+                                         encoding="utf-8")
+        (root / "src" / "main.rs").write_text("mod helper;\nfn main() {}\n", encoding="utf-8")
+        (root / "src" / "helper.rs").write_text(files, encoding="utf-8")
+        return by_name(collect(root))
+
+    def test_rust_test_attributes_are_entry_points(self):
+        for attr in ("#[test]", "#[tokio::test]", "#[tokio::test(flavor = \"multi_thread\")]", "#[async_std::test]"):
+            got = self.project(f"fn used_by_test() {{}}\n{attr}\nfn checks() {{ used_by_test(); }}\nfn really_dead() {{}}\n")
+            names = {k[2] for k in got}
+            self.assertNotIn("used_by_test", names, attr)
+            self.assertNotIn("checks", names, attr)
+            self.assertIn("really_dead", names, attr)
+
+    def test_zbus_interface_methods_are_entry_points(self):
+        for attr in ("#[interface(name = \"org.demo.Svc\")]", "#[zbus::interface(name = \"org.demo.Svc\")]"):
+            got = self.project("struct Svc;\n" + attr + "\nimpl Svc {\n    fn ping(&self) { via_interface(); }\n}\n"
+                               "fn via_interface() {}\nfn really_dead() {}\n")
+            names = {k[2] for k in got}
+            self.assertNotIn("via_interface", names, attr)
+            self.assertIn("really_dead", names, attr)
+
+    def test_a_plain_impl_is_still_judged(self):
+        got = self.project("struct Svc;\nimpl Svc {\n    fn ping(&self) { not_an_entry(); }\n}\nfn not_an_entry() {}\n")
+        self.assertIn("not_an_entry", {k[2] for k in got})
+
+
 if __name__ == "__main__":
     unittest.main()

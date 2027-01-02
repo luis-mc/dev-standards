@@ -25,6 +25,21 @@ import sys
 import tempfile
 from pathlib import Path
 
+
+
+def use_utf8_output():
+    """DL612: on Windows a piped stdout is cp1252, and non-Latin text in a finding would crash the print.
+
+    Every audit script imports this module, so this is the one place that fixes it."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError, OSError):
+            pass
+
+
+use_utf8_output()
+
 SCHEMA = 1
 AUDIT_DIR = ".audit"
 SEVS = ("P0", "P1", "P2", "P3")
