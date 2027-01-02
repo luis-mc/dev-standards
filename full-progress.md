@@ -1,13 +1,13 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 17:09 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**dev-standards** · last update 02 Jan 2027, 17:10 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**20**</sub> | <sub>**8**</sub> | <sub>**4**</sub> | <sub>**27**</sub> |
+| <sub>**0**</sub> | <sub>**19**</sub> | <sub>**5**</sub> | <sub>**4**</sub> | <sub>**31**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
-## Releases in flight (2)
+## Releases in flight (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -17,12 +17,6 @@
 gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
-  section RELEASE-272
-  R272 agents :done, r272p0, 2027-01-02T15:20, 2027-01-02T16:07
-  R272 join :done, r272p1, 2027-01-02T16:10, 2027-01-02T16:45
-  R272 ci :done, r272p2, 2027-01-02T16:45, 2027-01-02T17:05
-  R272 merge :active, r272p3, 2027-01-02T17:05, 2027-01-02T17:10
-  R272 Live :milestone, r272m, 2027-01-02T17:10, 0m
   section RELEASE-274
   R274 agents :active, r274p0, 2027-01-02T16:34, 2027-01-02T19:00
   R274 join :r274p1, 2027-01-02T19:00, 2027-01-02T20:30
@@ -30,44 +24,6 @@ gantt
   R274 merge :r274p3, 2027-01-02T21:00, 2027-01-02T21:15
   R274 Live :milestone, r274m, 2027-01-02T21:15, 0m
 ```
-
-### RELEASE-272 — Release: dead-code audit on large repos, delivery launch fixes
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~17:10**</sub> | <sub>[PR #407](https://github.com/luis-mc/dev-standards/pull/407)</sub> | <sub>join agent</sub> |
-
-**RELEASE-272 CI as of 17:08 UTC** · CI 4 workflows: 1 failed, 3 passed
-
-| CI workflow | State | Started | Time | Run |
-|:--|:--|:-:|--:|:-:|
-| <sub>Plugin smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>17:07 UTC</sub> | <sub>in 32s</sub> | <sub>[Plugin smoke run 53329525146 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/53329525146 "Plugin smoke run 53329525146 · push on main")</sub> |
-| <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>17:07 UTC</sub> | <sub>in 19s</sub> | <sub>[secret-scan run 53329525234 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/53329525234 "secret-scan run 53329525234 · push on main")</sub> |
-| <sub>spec-lint</sub> | <sub>![Needs you](https://img.shields.io/badge/failed-cf222e?style=flat-square)</sub> | <sub>17:07 UTC</sub> | <sub>in 33s</sub> | <sub>[spec-lint run 53329525192 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/53329525192 "spec-lint run 53329525192 · push on main")</sub> |
-| <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>17:07 UTC</sub> | <sub>in 21s</sub> | <sub>[Train cleanup run 53329524535 · pull request on DL603-integration](https://github.com/luis-mc/dev-standards/actions/runs/53329524535 "Train cleanup run 53329524535 · pull request on DL603-integration")</sub> |
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>15:20</sub> | <sub>16:07</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>16:10</sub> | <sub>16:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>16:45</sub> | <sub>17:05</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>17:05</sub> | <sub>17:10</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-
-| Task | Status | Work | Expected | PR / CI |
-|:--|:--|:--|:--|:--|
-| <sub>`DL599`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Cloud agent create: require repo source; brief covers update, session list, id</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
-| <sub>`DL604`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Dead-code audit: recursion crash, file cap, tool lookup, exclude .delivery</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
-| <sub>`DL605`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Launch checks: read-only agents exempt, check:branch mention, agent-eta, sources</sub> | <sub>02 Jan</sub> | <sub>CI 1 workflows: 1 passed</sub> |
-| <sub>`DL606`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Agent brief grants commit and push to its own branch in words</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
-| <sub>`DL608`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Performance audit: script collects, model judges</sub> | <sub>02 Jan</sub> | <sub>CI 1 workflows: 1 passed</sub> |
-| <sub>`DL609`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Compliance audit: script collects evidence, model judges</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
-| <sub>`DL610`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Dead-code audit: drop registry warnings; Rust test and interface attributes</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
-| <sub>`DL612`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Audit scripts crash on Windows on non-cp1252 text</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
-
-</details>
 
 ### RELEASE-274 — Release: review wave 1, fast and trustworthy
 
@@ -134,13 +90,32 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (27)
+## Built, not released (5)
+
+<details>
+<summary><sub>Show / hide</sub></summary>
+
+| Task | Work | Expected | Waiting on |
+|:--|:--|:--|:--|
+| <sub>`DL606`</sub> | <sub>Agent brief grants commit and push to its own branch in words</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
+| <sub>`DL608`</sub> | <sub>Performance audit: script collects, model judges</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
+| <sub>`DL609`</sub> | <sub>Compliance audit: script collects evidence, model judges</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
+| <sub>`DL610`</sub> | <sub>Dead-code audit: drop registry warnings; Rust test and interface attributes</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
+| <sub>`DL612`</sub> | <sub>Audit scripts crash on Windows on non-cp1252 text</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
+
+</details>
+
+## Shipped in the last 48 hours (31)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`DL599`</sub> | <sub>Cloud agent create: require repo source; brief covers update, session list, id</sub> | <sub>DL603</sub> | <sub>02 Jan 17:10</sub> |
+| <sub>`DL603`</sub> | <sub>Release: dead-code audit on large repos, delivery launch fixes</sub> | <sub>RELEASE-272</sub> | <sub>02 Jan 17:10</sub> |
+| <sub>`DL604`</sub> | <sub>Dead-code audit: recursion crash, file cap, tool lookup, exclude .delivery</sub> | <sub>DL603</sub> | <sub>02 Jan 17:10</sub> |
+| <sub>`DL605`</sub> | <sub>Launch checks: read-only agents exempt, check:branch mention, agent-eta, sources</sub> | <sub>DL603</sub> | <sub>02 Jan 17:10</sub> |
 | <sub>`DL611`</sub> | <sub>Deep expert review of all plugins; report page</sub> | <sub>—</sub> | <sub>02 Jan 16:19</sub> |
 | <sub>`DL600`</sub> | <sub>Release: CI audit points to the dead-code audit</sub> | <sub>RELEASE-271</sub> | <sub>02 Jan 15:16</sub> |
 | <sub>`DL601`</sub> | <sub>CI audit skill: one line pointing to dead-code-audit</sub> | <sub>DL600</sub> | <sub>02 Jan 15:16</sub> |
@@ -178,7 +153,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>24</sub> | <sub>8</sub> | <sub>585</sub> | <sub>635</sub> | <sub>94%</sub> |
+| <sub>delivery-speed</sub> | <sub>23</sub> | <sub>5</sub> | <sub>589</sub> | <sub>635</sub> | <sub>95%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
