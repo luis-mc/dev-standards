@@ -405,7 +405,9 @@ def find_symbols(src):
                 s = add(i, m.group(2), "type", "public" in ln.split(m.group(1))[0])
                 s.end = match_end(code, s.start, lang)
                 s.recv = ln
-                s.inherits = bool(re.search(r"\b\w+\s*(?:<[^>]*>)?\s*:\s*\w", ln[ln.find(m.group(2)):]))
+                bases = re.search(r"\b\w+\s*(?:<[^>]*>)?\s*:\s*([^{]+)", ln[ln.find(m.group(2)):])
+                s.inherits = bool(bases) and any(not re.fullmatch(r"I[A-Z]\w*(?:<.*>)?", b.strip())
+                                                 for b in bases.group(1).split(",") if b.strip())
                 continue
             if CS_SKIP.match(ln):
                 continue
@@ -519,7 +521,6 @@ class Project:
         self.root = root
         self.files = files
         self.srcs, self.manifests, self.generated = {}, {}, 0
-        self.other = {}
         for rel in files:
             ext = rel.rsplit(".", 1)[-1].lower() if "." in rel.rsplit("/", 1)[-1] else ""
             lang = LANG_BY_EXT.get(ext)
@@ -533,9 +534,6 @@ class Project:
                 self.srcs[rel] = Src(rel, lang, text)
             if MANIFEST_NAMES.search(rel) or MANIFEST_DIRS.search(rel) or rel.endswith((".csproj", ".props", ".json")):
                 self.manifests[rel] = text
-        self.by_path = {}
-        for rel in self.srcs:
-            self.by_path[rel] = rel
         self.langs = sorted({s.lang for s in self.srcs.values()})
         self.sym_list = []
         for rel in sorted(self.srcs):
@@ -1196,6 +1194,7 @@ def to_findings(cands):
         label = {"dead-symbol": "unused", "tested-only": "tested-only", "unconnected": "unconnected"}[c["cls"]]
         f["snippet"] = ac.snippet_of(f"{label} {snip}{extra} [{conf}{': ' + why if why else ''}] via {f['src']}")
         f["conf"] = conf
+        f["name"] = name
         out.append(f)
     return out
 
@@ -1272,7 +1271,7 @@ def pinned(run, which, need, vargs, rx, ok, label, extra=None):
             why = extra(root)
             if why:
                 return why
-        rc, out, err = run([need] + vargs, str(root), 30)
+        _, out, err = run([need] + vargs, str(root), 30)
         m = re.search(rx, out + "\n" + err)
         if not m or not ok(m):
             return f"{label}: version not pinned (saw: {(out or err).strip().splitlines()[0][:50] if (out or err).strip() else 'nothing'})"
@@ -1380,7 +1379,7 @@ def collect(root, *, no_tools=False, no_build=False, timeout=120, runner=ac.run_
     prod, both, test_tokens = reach_all(proj)
     cands = build_candidates(proj, prod, both, test_tokens)
     run = make_runner(runner)
-    tools, confirms = build_tools(proj, root, which, run, not no_build)
+    tools, confirms = build_tools(proj, root, (lambda n: None) if no_tools else which, run, not no_build)
     tool_f, statuses = ac.run_scanners(root, tools, disabled=no_tools, timeout=timeout, runner=run, which=which)
     ran_names = {st["name"] for st in statuses if st["state"] == "ran"}
     hits = {}
