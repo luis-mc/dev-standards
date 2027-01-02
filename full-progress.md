@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 14:49 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**dev-standards** · last update 02 Jan 2027, 14:50 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | Live in 24 h |
 |:-:|:-:|:-:|:-:|
@@ -32,6 +32,14 @@ gantt
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~15:20**</sub> | <sub>[PR #405](https://github.com/luis-mc/dev-standards/pull/405)</sub> | <sub>PR in CI</sub> |
+
+**RELEASE-270 CI as of 14:50 UTC** · CI 3 workflows: 2 running, 1 passed
+
+| CI workflow | State | Started | Time | Run |
+|:--|:--|:-:|--:|:-:|
+| <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:49 UTC</sub> | <sub>in 17s</sub> | <sub>[secret-scan run 53313051387 · pull request on DL596-integration](https://github.com/luis-mc/dev-standards/actions/runs/53313051387 "secret-scan run 53313051387 · pull request on DL596-integration")</sub> |
+| <sub>spec-lint</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>14:49 UTC</sub> | <sub>elapsed 27s</sub> | <sub>[spec-lint run 53313051477 · pull request on DL596-integration](https://github.com/luis-mc/dev-standards/actions/runs/53313051477 "spec-lint run 53313051477 · pull request on DL596-integration")</sub> |
+| <sub>template-build</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>14:49 UTC</sub> | <sub>elapsed 27s</sub> | <sub>[template-build run 53313051403 · pull request on DL596-integration](https://github.com/luis-mc/dev-standards/actions/runs/53313051403 "template-build run 53313051403 · pull request on DL596-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
