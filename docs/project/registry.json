@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2027-01-02T15:11+00:00",
+  "updated": "2027-01-02T15:16+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -14257,14 +14257,13 @@
       "id": "DL600",
       "owner": "delivery-speed",
       "app": "delivery",
-      "status": "Running",
+      "status": "Live",
       "item": "Release: CI audit points to the dead-code audit",
       "detail": "Owner asked 02 Jan 2027.",
-      "expected": "02 Jan ~15:35",
-      "changed": "2027-01-02T15:11+00:00",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T15:16+00:00",
       "release": 271,
       "pr": 406,
-      "expected_basis": "PR in CI",
       "phases": [
         {
           "name": "ci",
@@ -14277,30 +14276,168 @@
           "end": "2027-01-02T15:35+00:00"
         }
       ],
-      "started": "2027-01-02T15:11+00:00"
+      "started": "2027-01-02T15:11+00:00",
+      "ci_runs": {
+        "fetched_at": "2027-01-02T15:16+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53315523740",
+            "created": "2027-01-02T15:10:49Z",
+            "updated": "2027-01-02T15:11:16Z",
+            "branch": "DL600-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53315524123",
+            "created": "2027-01-02T15:10:50Z",
+            "updated": "2027-01-02T15:11:02Z",
+            "branch": "DL600-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "Train cleanup",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53315722754",
+            "created": "2027-01-02T15:12:31Z",
+            "updated": "2027-01-02T15:12:46Z",
+            "branch": "DL600-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "spec-lint",
+            "state": "failed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53315722932",
+            "created": "2027-01-02T15:12:31Z",
+            "updated": "2027-01-02T15:12:47Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53315722925",
+            "created": "2027-01-02T15:12:31Z",
+            "updated": "2027-01-02T15:12:44Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
+          },
+          {
+            "name": "Plugin smoke",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53315722921",
+            "created": "2027-01-02T15:12:31Z",
+            "updated": "2027-01-02T15:13:00Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
+          }
+        ]
+      }
     },
     {
       "id": "DL601",
       "owner": "delivery-speed",
       "app": "audits",
-      "status": "Built",
+      "status": "Live",
       "item": "CI audit skill: one line pointing to dead-code-audit",
       "detail": "Owner asked 02 Jan 2027.",
       "expected": "02 Jan",
-      "changed": "2027-01-02T15:11+00:00",
+      "changed": "2027-01-02T15:16+00:00",
       "rides": "DL600"
     },
     {
       "id": "DL602",
       "owner": "delivery-speed",
       "app": "audits",
-      "status": "Built",
+      "status": "Live",
       "item": "security-audit skill runs its script first (DL593 left the skill unchanged)",
       "detail": "Found 02 Jan 2027 answering the owner. Add a test: every audit script is called by its skill.",
       "expected": "02 Jan",
-      "changed": "2027-01-02T15:11+00:00",
+      "changed": "2027-01-02T15:16+00:00",
       "rides": "DL600",
       "started": "2027-01-02T15:09+00:00"
+    },
+    {
+      "id": "DL603",
+      "owner": "delivery-speed",
+      "app": "delivery",
+      "status": "Running",
+      "item": "Release: dead-code audit on large repos, delivery launch fixes",
+      "detail": "Peer findings 02 Jan 2027.",
+      "expected": "02 Jan ~17:05",
+      "changed": "2027-01-02T15:16+00:00",
+      "release": 272,
+      "expected_basis": "two agents",
+      "phases": [
+        {
+          "name": "agents",
+          "start": "2027-01-02T15:20+00:00",
+          "end": "2027-01-02T16:20+00:00"
+        },
+        {
+          "name": "join",
+          "start": "2027-01-02T16:20+00:00",
+          "end": "2027-01-02T16:35+00:00"
+        },
+        {
+          "name": "ci",
+          "start": "2027-01-02T16:35+00:00",
+          "end": "2027-01-02T16:55+00:00"
+        },
+        {
+          "name": "merge",
+          "start": "2027-01-02T16:55+00:00",
+          "end": "2027-01-02T17:05+00:00"
+        }
+      ],
+      "started": "2027-01-02T15:16+00:00"
+    },
+    {
+      "id": "DL604",
+      "owner": "delivery-speed",
+      "app": "audits",
+      "status": "Running",
+      "item": "Dead-code audit: recursion crash, file cap, tool lookup, exclude .delivery",
+      "detail": "Peer findings 1-4, 02 Jan 2027.",
+      "expected": "02 Jan ~15:50",
+      "changed": "2027-01-02T15:16+00:00",
+      "expected_basis": "default ETA, other: 30 min",
+      "rides": "DL603",
+      "started": "2027-01-02T15:16+00:00"
+    },
+    {
+      "id": "DL605",
+      "owner": "delivery-speed",
+      "app": "delivery",
+      "status": "Running",
+      "item": "Launch checks: read-only agents exempt, check:branch mention, agent-eta, sources",
+      "detail": "Peer findings 6-8 and DL599, 02 Jan 2027.",
+      "expected": "02 Jan ~15:50",
+      "changed": "2027-01-02T15:16+00:00",
+      "expected_basis": "default ETA, other: 30 min",
+      "rides": "DL603",
+      "started": "2027-01-02T15:16+00:00"
+    },
+    {
+      "id": "DL606",
+      "owner": "delivery-speed",
+      "app": "delivery",
+      "status": "Needs you",
+      "item": "Agent brief grants commit and push to its own branch in words",
+      "detail": "Peer finding 5, 02 Jan 2027. Held: it changes what a permission check allows.",
+      "expected": "02 Jan ~15:50",
+      "changed": "2027-01-02T15:16+00:00",
+      "expected_basis": "default ETA, other: 30 min",
+      "needs_reason": "Owner decides: brief wording that grants commit and push so cloud auto mode allows it"
     },
     {
       "id": "DP1",
