@@ -18,7 +18,7 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-269
-  R269 agents :active, r269p0, 2027-01-02T12:33, 2027-01-02T13:45
+  R269 agents :active, r269p0, 2027-01-02T12:33, 2027-01-02T13:50
   R269 ci :r269p1, 2027-01-02T13:55, 2027-01-02T14:35
   R269 merge :r269p2, 2027-01-02T14:35, 2027-01-02T14:45
   R269 Live :milestone, r269m, 2027-01-02T14:45, 0m
@@ -31,11 +31,11 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~14:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>two agents; merges after RELEASE-267</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~14:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>three agents</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>12:33</sub> | <sub>13:45</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>12:33</sub> | <sub>13:50</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>13:55</sub> | <sub>14:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>14:35</sub> | <sub>14:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
