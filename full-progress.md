@@ -3,7 +3,7 @@
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**10**</sub> | <sub>**5**</sub> | <sub>**11**</sub> | <sub>**27**</sub> |
+| <sub>**0**</sub> | <sub>**14**</sub> | <sub>**5**</sub> | <sub>**11**</sub> | <sub>**27**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -94,6 +94,10 @@ gantt
 | <sub>`DL617`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Quiet wakes, default estimates extended by code, CI templates fixed</sub> | <sub>02 Jan ~17:45</sub> | <sub>—</sub> |
 | <sub>`DL619`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Docs hooks: early exit, cheap launcher, one stop check</sub> | <sub>02 Jan ~17:45</sub> | <sub>—</sub> |
 | <sub>`DL621`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Record status change under 1 s</sub> | <sub>02 Jan ~17:45</sub> | <sub>—</sub> |
+| <sub>`DL623`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Docs checks: line endings, capped output, README claims</sub> | <sub>02 Jan ~17:45</sub> | <sub>—</sub> |
+| <sub>`DL625`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Audits: tracked files only, no false top findings, valid front matter</sub> | <sub>02 Jan ~17:45</sub> | <sub>—</sub> |
+| <sub>`DL627`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Status line, pre-commit and shipped CI files made fast</sub> | <sub>02 Jan ~17:45</sub> | <sub>—</sub> |
+| <sub>`DL630`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Hooks tested on Windows in CI</sub> | <sub>02 Jan ~17:45</sub> | <sub>—</sub> |
 
 </details>
 
@@ -185,14 +189,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1152)
+## All tasks by feature (1156)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>21</sub> | <sub>5</sub> | <sub>585</sub> | <sub>628</sub> | <sub>95%</sub> |
+| <sub>delivery-speed</sub> | <sub>25</sub> | <sub>5</sub> | <sub>585</sub> | <sub>632</sub> | <sub>95%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
