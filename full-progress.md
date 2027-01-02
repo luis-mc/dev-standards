@@ -1,13 +1,13 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 12:42 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**dev-standards** · last update 02 Jan 2027, 12:43 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**10**</sub> | <sub>**1**</sub> | <sub>**1**</sub> | <sub>**9**</sub> |
+| <sub>**0**</sub> | <sub>**10**</sub> | <sub>**1**</sub> | <sub>**3**</sub> | <sub>**9**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
-## Releases in flight (2)
+## Releases in flight (3)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -78,6 +78,21 @@ gantt
 
 </details>
 
+### RELEASE-270 — Release: dead and unconnected code audit
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>**—**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
+
+| Task | Status | Work | Expected | PR / CI |
+|:--|:--|:--|:--|:--|
+| <sub>`DL597`</sub> | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>Code audit: unreached from shipped entry points, hidden lints, untested wiring</sub> | <sub>—</sub> | <sub>—</sub> |
+
+</details>
+
 </details>
 
 ## Running outside a release (1)
@@ -110,14 +125,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1119)
+## All tasks by feature (1121)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>11</sub> | <sub>1</sub> | <sub>567</sub> | <sub>595</sub> | <sub>97%</sub> |
+| <sub>delivery-speed</sub> | <sub>13</sub> | <sub>1</sub> | <sub>567</sub> | <sub>597</sub> | <sub>97%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
