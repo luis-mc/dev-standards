@@ -8,12 +8,26 @@ effort: medium
 
 Run a rigorous, multi-framework compliance and threat-modeling audit across the repository. This skill **identifies, verifies, and reports. It does not remediate**. Remediation is a deliberate follow-up step. This lets you triage and prioritize findings before any code changes.
 
-## Process
+## Step 1: run the script
 
-1. **Orient & Scope:** Identify the technical stack (framework, auth patterns, data layers, transit points). Map the boundaries where multi-tenant data or different classification levels meet. Skip irrelevant checks to avoid "N/A" noise.
-2. **Trace Code-Level Logic:** Do not rely on static configuration files. Read the actual execution paths for authorization, cryptographic operations, state management, and logging.
-3. **Rigorous Verification:** Confirm candidate findings by tracing the exploit pathway from an attacker-controlled input/state to an unvalidated sink. If you cannot definitively verify a finding but it shows a valid defense-in-depth gap, state it explicitly as an unverified structural risk. Do not call it an absolute vulnerability.
-4. **Token-Optimized Evaluation:** Use Claude Code's native file-viewing tools to preserve your **Prompt Cache** and keep input costs low. Avoid large code dumps and conversational filler in the output.
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/security_audit.py" --root . --discover
+```
+
+It runs the installed scanners and its own rules, prints the new findings with their snippets, and lists the files for step 3. Add `--history` when the project wants the git history read for secrets, and `--offline` to skip every scanner that uses a network. Do not install scanners and do not search by hand for what the script covers (secrets, dependency advisories, the listed rules).
+
+## Step 2: judge the listed findings
+
+Open the cited file and line. Trace from attacker-controlled input or state to the unvalidated sink. Keep the script's ID. Report a finding you reject in one line with the reason. A defense-in-depth gap you cannot verify is reported as an unverified structural risk, not as a vulnerability. Repeat the script's scanners that did not run: not run is not clean.
+
+## Step 3: one discovery pass
+
+Read only the files under `discover scope` and what they call directly. Look for what a rule cannot express: authorization, tenant isolation, business logic, sessions, logging. One pass; do not widen the list. Apply a stack item of section 5 only when the script's `stack:` line names it.
+
+## Step 4: keep what was learned, only when the user agrees
+
+- A confirmed discovery that a regex can find becomes a project rule: `security_audit.py add-rule --id proj-NAME --re REGEX --sev P1 --msg TEXT --file PATH --sample LINE --yes`.
+- A reviewed finding goes in the baseline so later runs show only what is new or changed: `security_audit.py baseline --id ID --status confirmed|dismissed --reason TEXT --yes`.
 
 ## Severity & Regulatory Rubric
 
