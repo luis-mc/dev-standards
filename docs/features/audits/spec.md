@@ -10,7 +10,7 @@ type: reference
 code:
   - claude/plugins/audits/**
   - claude/plugins/project-setup/tests/test_model_profiles.py
-last_verified: 2026-11-29
+last_verified: 2027-01-02
 ---
 # Audit skills (luismc-audits)
 
@@ -68,6 +68,8 @@ flowchart LR
 
 **R5.6** — The compliance audit requires proof that enforcement happens on the server, not only in the interface.
 
+**R5.7** — `scripts/ci_audit.py` does the collecting for a CI audit: run times from `gh api` and rule checks on files. It is read-only, uses the standard library and `gh` only, caps its API calls, says what it could not collect, and works with no gh access. The skill reads its short output and judges.
+
 ## 7. Design
 
 Each skill is one `SKILL.md` and nothing else: no scripts, no hooks. The front matter holds `description`, `model` and `effort`. The model-profile table in `claude/plugins/project-setup/skills/claude-setup/assets/model-profiles.json` is the single source for `model` and `effort` (see [models](../models/spec.md)).
@@ -93,6 +95,8 @@ NOT YET IMPLEMENTED: a test that reads each `SKILL.md` for R5.2, R5.3, R5.5 and 
 Source: claude/plugins/audits/skills/security-audit/SKILL.md
 Source: claude/plugins/audits/skills/performance-audit/SKILL.md
 Source: claude/plugins/audits/skills/compliance-audit/SKILL.md
+Source: claude/plugins/audits/scripts/ci_audit.py
+Source: claude/plugins/audits/tests/test_ci_audit.py
 Source: claude/plugins/audits/.claude-plugin/plugin.json
 Source: claude/plugins/project-setup/tests/test_model_profiles.py
 
