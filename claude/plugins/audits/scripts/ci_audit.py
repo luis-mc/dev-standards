@@ -433,9 +433,11 @@ def _lang_ext(p: Path) -> str:
 # --------------------------------------------------------------------------- repo files
 
 class Repo:
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, max_files: int | None = None):
         self.root = root
+        self.max_files = MAX_FILES if max_files is None else max_files
         self.files: list[Path] = []
+        self.files_over_cap = 0
         self.skipped_fixtures = 0
         self._text: dict[Path, str] = {}
         self._walk()
@@ -458,8 +460,9 @@ class Repo:
             if parts & SKIP_DIRS or not p.is_file():
                 continue
             keep.append(p)
-        self.files = keep[:MAX_FILES]
-        self.truncated = len(keep) > MAX_FILES
+        self.files = keep[:self.max_files]
+        self.truncated = len(keep) > self.max_files
+        self.files_over_cap = max(0, len(keep) - self.max_files)
 
     def text(self, p: Path) -> str:
         if p not in self._text:
@@ -1858,6 +1861,7 @@ def build_report(repo: Repo, m: Measure | None, F: Findings, notes: list[str], s
            "workflows_unparsed": sorted(w.path for w in repo.workflows if not w.ok),
            "not_collected": sorted(set(notes + F.notes + (m.missing if m else []))),
            "fixtures_skipped": repo.skipped_fixtures,
+           "files_read": len(repo.files), "files_over_cap": repo.files_over_cap,
            "fixed_sleeps": {"files": len(sleeps), "declared_s": round(sum(f["declared_s"] or 0 for f in sleeps), 1),
                            "allowed": F.allowed_sleeps},
            "findings": items[:JSON_MAX_FINDINGS], "findings_dropped": dropped,
@@ -1889,6 +1893,11 @@ def fmt_s(x):
 def markdown(rep, top):
     L_ = ["# CI audit (ci_audit.py)", ""]
     L_.append(f"Repo: {rep['repo'] or 'unknown'} | workflows read: {rep['workflows_read']} | gh calls: {rep['api_calls']}")
+    if rep.get("files_over_cap"):
+        L_.insert(1, f"!! FILE CAP HIT: {rep['files_over_cap']} file(s) were NOT read ({rep['files_read']} were). "
+                     "Checks that scan files (fixed sleeps, skipped tests, build output paths, workflows past the cap) "
+                     "can miss findings, so an absent finding is not a clean result. Raise it with --max-files N.")
+        L_.insert(2, "")
     if rep["workflows_unparsed"]:
         L_.append("Unparsed: " + ", ".join(rep["workflows_unparsed"][:5]))
     nc = rep["not_collected"]
@@ -1973,15 +1982,16 @@ def main(argv=None, gh=None):
     ap.add_argument("--reports", metavar="DIR", help="folder with JUnit XML, Playwright or Vitest JSON: list the slowest tests")
     ap.add_argument("--json", help="JSON path, or - for stdout (default: <tmp>/ci-audit-<repo>.json)")
     ap.add_argument("--top", type=int, default=40)
+    ap.add_argument("--max-files", type=int, default=None, help=f"most files to read (default {MAX_FILES}); the report says when it is hit")
     ap.add_argument("--max-calls", type=int, default=30)
     ap.add_argument("--timeout", type=float, default=100.0, help="seconds for all gh calls together")
     a = ap.parse_args(argv)
     root = Path(a.root).resolve()
     t0 = time.monotonic()
-    repo = Repo(root)
+    repo = Repo(root, a.max_files)
     notes = []
     if repo.truncated:
-        notes.append(f"files: only the first {MAX_FILES} files were read")
+        notes.append(f"files: only the first {repo.max_files} files were read, {repo.files_over_cap} not read")
     if not repo.workflows:
         notes.append("files: no workflow file found")
     slug = a.repo or detect_repo(root)

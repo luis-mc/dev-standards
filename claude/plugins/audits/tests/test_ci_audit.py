@@ -112,6 +112,20 @@ class FilesOnly(unittest.TestCase):
         self.assertEqual(sevs[0], "P0")  # unfiltered push, .only and the like first when nothing is measured
 
 
+class FileCap(unittest.TestCase):
+    def test_cap_hit_is_loud_and_counted(self):
+        out, rep = run_main("--no-gh", "--max-files", "5")
+        self.assertGreater(rep["files_over_cap"], 0)
+        self.assertEqual(rep["files_read"], 5)
+        self.assertIn("FILE CAP HIT", out.splitlines()[1])
+        self.assertIn("--max-files", out)
+
+    def test_no_cap_no_banner(self):
+        out, rep = run_main("--no-gh")
+        self.assertEqual(rep["files_over_cap"], 0)
+        self.assertNotIn("FILE CAP HIT", out)
+
+
 class Severity(unittest.TestCase):
     class M:
         def __init__(self, ref):

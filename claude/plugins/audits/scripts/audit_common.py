@@ -30,7 +30,7 @@ AUDIT_DIR = ".audit"
 SEVS = ("P0", "P1", "P2", "P3")
 SKIP_DIRS = {".git", "node_modules", "target", "dist", "build", "vendor", ".venv", "venv",
              "bin", "obj", ".next", ".turbo", "__pycache__", "coverage", "out",
-             "fixtures", "testdata", AUDIT_DIR}
+             "fixtures", "testdata", AUDIT_DIR, ".delivery"}
 SKIP_FILES = {"package-lock.json", "pnpm-lock.yaml", "yarn.lock", "Cargo.lock", "go.sum",
               "poetry.lock", "uv.lock", "composer.lock"}
 MAX_FILE = 300_000
@@ -113,8 +113,11 @@ def is_test_path(rel: str) -> bool:
             or name.startswith("test_") or name.endswith(("_test.go", "_test.py", "Tests.cs")))
 
 
-def walk_files(root: Path):
-    """Sorted relative paths of scannable text files, plus counts of what was skipped."""
+def walk_files(root: Path, max_files: int | None = None):
+    """Sorted relative paths of scannable text files, plus counts of what was skipped.
+    `skipped["limit"]` counts files left out by the cap (`max_files`, default MAX_FILES).
+    A caller must say so when it is not zero: what it reports then rests on part of the repository."""
+    cap = MAX_FILES if max_files is None else max_files
     files, skipped = [], {"big": 0, "binary": 0, "limit": 0}
     for dp, dns, fns in os.walk(root):
         dns[:] = sorted(d for d in dns if d not in SKIP_DIRS)
@@ -131,7 +134,7 @@ def walk_files(root: Path):
                     continue
             except OSError:
                 continue
-            if len(files) >= MAX_FILES:
+            if len(files) >= cap:
                 skipped["limit"] += 1
                 continue
             files.append(p.relative_to(root).as_posix())
@@ -162,6 +165,44 @@ def run_cmd(cmd, cwd, timeout):
         return -1, "", str(e)
 
 
+def tool_dirs(name: str, env=None, home=None):
+    """Folders where a tool is often installed but not on PATH (a shell that did not read the
+    profile, a Windows service or IDE). Cargo tools: CARGO_HOME/bin and ~/.cargo/bin. Go tools:
+    GOBIN, each GOPATH entry's bin and ~/go/bin."""
+    env = os.environ if env is None else env
+    home = Path(home) if home else Path.home()
+    out = []
+    if name == "cargo" or name.startswith("cargo-") or name in ("rustc", "rustup"):
+        if env.get("CARGO_HOME"):
+            out.append(Path(env["CARGO_HOME"]) / "bin")
+        out.append(home / ".cargo" / "bin")
+    if name in ("go", "gofmt", "deadcode", "govulncheck", "staticcheck"):
+        if env.get("GOBIN"):
+            out.append(Path(env["GOBIN"]))
+        for g in (env.get("GOPATH") or "").split(os.pathsep):
+            if g:
+                out.append(Path(g) / "bin")
+        out.append(home / "go" / "bin")
+        if name in ("go", "gofmt"):
+            out += [Path("/usr/local/go/bin"), Path("C:/Program Files/Go/bin")]
+    return out
+
+
+def find_tool(name: str):
+    """Path of a program: on PATH first, then the usual install folders. None if not found."""
+    found = shutil.which(name)
+    if found:
+        return found
+    for d in tool_dirs(name):
+        try:
+            found = shutil.which(name, path=str(d))
+        except OSError:
+            found = None
+        if found:
+            return found
+    return None
+
+
 class Scanner:
     """name: shown in the report. need: program that must be on PATH.
     applies(root) -> None, or the reason it does not apply. cmd(root) -> argv.
@@ -175,7 +216,7 @@ class Scanner:
 
 
 def run_scanners(root, scanners, *, offline=False, disabled=False, timeout=120,
-                 runner=run_cmd, which=shutil.which):
+                 runner=run_cmd, which=find_tool):
     """Returns (findings, statuses). A scanner that did not run is never counted as clean."""
     findings, statuses = [], []
     for sc in scanners:
@@ -191,7 +232,7 @@ def run_scanners(root, scanners, *, offline=False, disabled=False, timeout=120,
         elif not which(sc.need):
             st.update(state="not run", detail=f"{sc.need} is not installed")
         else:
-            rc, out, err = runner(sc.cmd(root), str(root), timeout)
+            rc, out, err = runner(_with_path(sc.cmd(root), sc.need, which(sc.need)), str(root), timeout)
             try:
                 if not out.strip():
                     if rc == 0 and sc.empty_ok:
@@ -205,6 +246,19 @@ def run_scanners(root, scanners, *, offline=False, disabled=False, timeout=120,
             except (ValueError, KeyError, TypeError, AttributeError) as e:
                 st.update(state="failed", detail=str(e)[:120] or "unreadable output")
     return findings, statuses
+
+
+def _with_path(cmd, need, found):
+    """Use the full path when the tool was found off PATH. Leading `@...` markers stay first."""
+    if not isinstance(found, str) or os.sep not in found and "/" not in found:
+        return cmd
+    cmd = list(cmd)
+    for i, a in enumerate(cmd):
+        if not a.startswith("@"):
+            if a == need:
+                cmd[i] = found
+            break
+    return cmd
 
 
 def jloads(text):

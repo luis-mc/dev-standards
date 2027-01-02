@@ -128,6 +128,8 @@ flowchart LR
 
 **R5.35** — The text output is bounded and the same on each run. Findings print by severity. Four or more `suspected` findings of one rule in one file print as one line. The JSON keeps each one.
 
+**R5.36** — The audit scripts stay sound on a large repository. Reachability uses a work list, so a call chain thousands deep cannot hit the recursion limit. The file walk reads at most 5000 files (`--max-files N` changes it) and skips `.delivery` folders, which hold generated install copies. When the cap is hit, the dead-code report opens with a loud line, every finding is `suspected` with the reason "file cap hit" (a name used only in a skipped file looks dead), and the security and CI reports open with a partial-scan line. A tool is found on PATH first, then in `CARGO_HOME/bin` and `~/.cargo/bin` (cargo), or in `GOBIN`, each `GOPATH` `bin` and `~/go/bin` (Go tools). It is then run by its full path.
+
 ## 7. Design
 
 Each skill is one `SKILL.md`. The dead code audit has `scripts/dead_code_audit.py` and reuses `audit_common.py`; the `baseline` command now lives there for both scripts. Practice it follows: knip replaces the deprecated ts-prune; Go `deadcode` works from `main`; vulture scores each result by confidence, and its 60% tier holds most dynamic-code false positives; rustc does not warn about an unused `pub` item of a library crate, and `--force-warn` overrides an `allow`; Roslyn IDE0051 and IDE0052 only flag private members and need a build. The CI audit has `scripts/ci_audit.py` and the security audit has `scripts/security_audit.py` with `scripts/audit_common.py` and `rules/security.json`. The skill runs its script first. The plugin has no hooks. The front matter holds `description`, `model` and `effort`. The model-profile table in `claude/plugins/project-setup/skills/claude-setup/assets/model-profiles.json` is the single source for `model` and `effort` (see [models](../models/spec.md)).
@@ -144,6 +146,7 @@ Each skill is one `SKILL.md`. The dead code audit has `scripts/dead_code_audit.p
 | R5.4 | `claude/plugins/project-setup/tests/test_model_profiles.py` (checks P1 and P2) |
 | R5.8, R5.9, R5.10, R5.11, R5.12, R5.23, R5.24, R5.25, R5.27 | `claude/plugins/audits/tests/test_ci_audit.py` |
 | R5.15 to R5.20, R5.22 | `claude/plugins/audits/tests/test_security_audit.py`, on a fixture project with every scanner faked and no network |
+| R5.36 | `claude/plugins/audits/tests/test_dead_code_audit.py` (`LargeRepoTests`), `claude/plugins/audits/tests/test_security_audit.py` (`FileCapTests`) and `claude/plugins/audits/tests/test_ci_audit.py` (`FileCap`) |
 | R5.28 to R5.35 | `claude/plugins/audits/tests/test_dead_code_audit.py`, on a fixture project with planted dead code, live code and false-positive traps in five stacks, with every tool faked and no network |
 | R5.14, R5.21 | the same tests for the script side (nothing written without `--yes`, only files in the audit folder); the skill text is not covered, see section 11 |
 | R5.1, R5.2, R5.3, R5.5, R5.6, R5.7, R5.13, R5.26 | not covered by a test yet; see section 11 |

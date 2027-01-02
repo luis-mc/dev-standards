@@ -199,8 +199,7 @@ def _semgrep_rules(root):
 
 
 def build_scanners(history=False, which=None):
-    import shutil
-    which = which or shutil.which
+    which = which or ac.find_tool
     gl = ["gitleaks", "detect", "--source", ".", "--redact", "--no-banner", "--report-format", "json",
           "--report-path", "-"] + ([] if history else ["--no-git"])
     sg = "opengrep" if which("opengrep") else "semgrep"
@@ -283,11 +282,10 @@ def load_rules(root):
 
 
 def collect(root, *, offline=False, no_scanners=False, history=False, timeout=120,
-            runner=ac.run_cmd, which=None, discover=False, limit=LIMIT):
-    import shutil
-    which = which or shutil.which
+            runner=ac.run_cmd, which=None, discover=False, limit=LIMIT, max_files=None):
+    which = which or ac.find_tool
     t0 = time.time()
-    files, skipped = ac.walk_files(root)
+    files, skipped = ac.walk_files(root, max_files)
     rules, rule_errs, n_builtin, n_project = load_rules(root)
     rule_f, in_tests = ac.scan_rules(root, files, rules)
     scan_f, statuses = ac.run_scanners(root, build_scanners(history, which), offline=offline,
@@ -310,7 +308,12 @@ def collect(root, *, offline=False, no_scanners=False, history=False, timeout=12
 
 
 def render(res, limit=LIMIT):
-    out = [f"# security audit collect: {res['root']}",
+    out = [f"# security audit collect: {res['root']}"]
+    if res["skipped"]["limit"]:
+        out.append(f"!! PARTIAL SCAN: the file cap was hit. {res['skipped']['limit']} file(s) were NOT read by the rules "
+                   f"(only {res['files']} were). A secret or pattern in a skipped file is not listed, so the findings "
+                   "below are not the whole repository. Raise the cap with --max-files N, or scan a sub-folder with --root.")
+    out += [
            f"files {res['files']} scanned (skipped: {res['skipped']['big']} big, {res['skipped']['binary']} binary, "
            f"{res['skipped']['limit']} over the file cap); stack: {', '.join(res['stack']) or 'unknown'}",
            "## scanners (a scanner that did not run is NOT a clean result)"]
@@ -412,6 +415,7 @@ def main(argv=None, runner=ac.run_cmd, which=None):
     s.add_argument("--history", action="store_true", help="gitleaks also reads git history")
     s.add_argument("--discover", action="store_true", help="list the files for the model pass")
     s.add_argument("--limit", type=int, default=LIMIT)
+    s.add_argument("--max-files", type=int, default=None, help=f"most files to read (default {ac.MAX_FILES}); files over it are counted and the report says so")
     s.add_argument("--json", help="write the full result here; '-' prints it instead of the text")
     s.add_argument("--timeout", type=int, default=120)
     b = sub.add_parser("baseline")
@@ -441,7 +445,7 @@ def main(argv=None, runner=ac.run_cmd, which=None):
         return 0
     root = Path(a.root).resolve()
     res = collect(root, offline=a.offline, no_scanners=a.no_scanners, history=a.history, timeout=a.timeout,
-                  runner=runner, which=which, discover=a.discover, limit=a.limit)
+                  runner=runner, which=which, discover=a.discover, limit=a.limit, max_files=a.max_files)
     if a.json == "-":
         sys.stdout.write(json.dumps(res, indent=1, sort_keys=True) + "\n")
         return 0
