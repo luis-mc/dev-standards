@@ -217,8 +217,8 @@ anything is touched.
   SOC 2. It verifies that enforcement happens server-side, not just in the
   UI.
 - **`/luismc-audits:ci-optimization-audit`** — finds the waste in a slow CI
-  run: slow and dead tests, caches that never hit, double compiles and
-  wrong-runner spend. Each finding gives minutes saved and the coverage risk.
+  run: work done twice, caches that do not help, idle or slow tests and e2e
+  page loads. Each finding gives the time saved and the coverage risk.
 
 Run any of these at any time: on a brand-new project, an inherited codebase, or
 right before a release.

@@ -12,9 +12,9 @@ Read this when you add or change tests, or when CI test time grows. The goal: te
 
 - A PR proves only what it touches. Map paths to test targets (the path map). A PR runs the targets its diff reaches. An unmapped path runs everything, so keep the map complete.
 - The full suite runs once per release, on the release PR's first run. Later pushes run the failed jobs and the jobs the fix touches. The rest is carried.
-- No CI on main after a green merge of the same tree. A squash merge of a green head gives the same tree, so cancel that run.
+- No CI on main after a green merge of the same tree. A squash merge of a green head gives the same tree only if the base did not move. Compare tree hashes (`git rev-parse <sha>^{tree}`) before you cancel that run. Keep one job that saves the caches pull requests read.
 - Balance shards by measured time, not by file count. Upload per-test timings every run. Update the weights when tests are regrouped.
-- Workers match cores. Run 4 workers on a 4-core runner.
+- Workers match cores. Check the runner's CPU count, set workers to it, then measure: the app server and database use the same cores.
 - Run format and other cheap checks before push, not in CI.
 - Do not run a suite less often to save time. Which runs a suite gets is an owner decision. Every saving here keeps every check on every run.
 - A gate that applies to some runs only (lint before e2e on task branches, none on a release run) is two callers, not one `needs:` chain. `needs:` waits whatever `if:` says. Gate time is the longest chain of `needs`, not the longest job.
@@ -35,34 +35,25 @@ Read this when you add or change tests, or when CI test time grows. The goal: te
 
 ## C. Fewer tests to keep (DL581)
 
-These come from real runs. Delete with proof, not by count.
+Delete with proof, not by count.
 
 - Delete migration-parity tests (new code against recorded output of old code) once the move is done.
 - Delete packages, scripts, recorders and fixtures that nothing runs. Trace reachability from shipped apps, build scripts, CI lists, hooks and native file reads. Imports between dead modules do not count.
-- Delete duplicates across levels, viewport x page x state cross products, trivia, and literal-text checks of workflow and config files. One viewport per behaviour.
-- Never trim by count per file. List coverage per feature before and after.
-- Keep guard tests, security, data safety, installer and release behaviour. Before you delete a data-safety check, prove the shipped code still has one.
-- Rank tests by duration and read the top 50 first.
-- Traps: guard documents name the tests that enforce them. CI list files (shards, platform sets, timing files) keep stale paths. Guards that read `git ls-files` fail until the deletions are staged. Dead-code removal needs several passes. A test that skips when its fixture server fails is silent dead weight. Parallel agents must not share a scratch folder. A lockfile bump can break platform-only code another platform never compiles. A delete list written on Windows carries CRLF, and `xargs` then deletes nothing.
+- Delete duplicates across levels and viewport x page x state cross products. One viewport per behaviour.
+- Before you delete a test, name the behaviour and the test that stays. Break the behaviour on purpose and see the test that stays fail. Then delete in a small separate change.
+- Keep guard, security, data-safety, installer, release and regression tests. Never delete one on speed alone.
+- Rank tests by duration and read the top 50 first. Report time saved in seconds, not tests deleted.
 
-## D. Faster compiles and caches on hosted runners (DL581)
+## D. Faster runs that stay correct (DL581)
 
-- Measure compile time and test time apart, per job.
-- Rust: when tests do heavy work, optimize dependencies in test builds (`[profile.test.package."*"] opt-level = 2`). It costs cold compile time, so measure both.
-- Job and test-thread limits meant for a shared home PC must not apply on hosted runners. Detect `RUNNER_ENVIRONMENT=github-hosted`.
-- Keep a second lint pass on another OS only for code the first cannot compile.
-- Hosted runners start empty. Self-hosted ones hide a missing cache.
-- Cache the Rust target folder and crate registry, keyed on lockfile, manifests and toolchain. A target path that holds the runner name never hits on hosted: use a fixed name.
-- Cache the pnpm store keyed on the lockfile. Cache turbo, lint and typecheck per job and restore them by prefix.
-- One composite action, `.github/actions/ci-cache`, does this and runs only when `runner.environment == 'github-hosted'`. Self-hosted runs are unchanged. It uses `runner.workspace`, because a cache path must not contain `..`.
-- Set longer timeouts for hosted only. The shipped templates keep literal job timeouts (15 and 30 minutes) because a guard test caps them at 30. Raising them is an owner decision: change the guard and the template together.
-- Cache rules, as GitHub documents them (not re-checked in this task, no network to the docs): only caches of the default branch are shared across pull requests. A failed job saves no cache by default. The limit is 10 GB per repository.
-
-## E. Placement and money (DL581)
-
-- When the runner type changes, re-plan job placement. A split that is free on own machines can be slower and dearer hosted.
-- Windows costs more per minute than Linux. Run Windows only for tests that check the platform.
-- Check as much as possible locally. Set a spend stop below the included budget.
+- Measure compile time and test time apart, per job. A saving off the longest `needs` chain does not make the run faster.
+- A cache that restores is not a cache that helps: the step after the restore must get faster. A key of only a lockfile hash never refreshes. A runner name in a key never hits on hosted runners.
+- Never use an ESLint cache with type-aware rules: a cached run can pass a file that an uncached run fails.
+- Never set all file times to one value to get Go test-cache hits: a changed file of the same size then reports `ok (cached)`.
+- Do not compile the same code twice. One `cargo clippy` covers `cargo check`. Use `--no-build` only in the job that built.
+- Sign in once with `storageState`, not in every `beforeEach`. Do not share one page between tests.
+- Turn parallel workers on only after a run with `--repeat-each`, `-count` or `-shuffle=on` shows no shared state.
+- Do not hide flakes with retries. Report flaky tests, then fix them. Record a trace `on-first-retry`, not for every test.
 - To audit all of this, use the skill `luismc-audits:ci-optimization-audit`.
 
 ## Allow comment and defaults

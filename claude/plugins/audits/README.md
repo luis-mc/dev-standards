@@ -24,7 +24,7 @@ On Claude Code 2.1.275 or later, one step also works: `/plugin install luismc-au
 
 - Skill `security-audit`: authentication, authorization, cryptography and data handling, mapped to NIST SP 800-53, FedRAMP, SOC 2, ISO 27001 and NIS2.
 - Skill `performance-audit`: slow queries, N+1 patterns, memory leaks, blocking I/O and Core Web Vitals.
-- Skill `ci-optimization-audit`: time per CI job, slow and dead tests, caches, compile cost and runner placement. It ranks findings by minutes saved and names the coverage risk of each.
+- Skill `ci-optimization-audit`: the same work run twice, caches that do not help, slow and idle tests, e2e page loads and browser use. It ranks findings by time saved and names the coverage risk of each.
 - Skill `compliance-audit`: how personal, health and financial data moves, mapped to GDPR, CCPA/CPRA, HIPAA and SOC 2.
 
 ## What it runs and sends

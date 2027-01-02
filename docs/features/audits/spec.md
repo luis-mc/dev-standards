@@ -53,7 +53,7 @@ flowchart LR
 | security-audit | crypto isolation, storage, logging and leakage, supply chain, stack controls | NIST SP 800-53, FedRAMP High, DoD IL6, SOC 2, ISO 27001/27040, NIS2 |
 | performance-audit | data layer, round trips, caching, API budgets, network, compute, memory, frontend | Core Web Vitals, execution plans |
 | compliance-audit | data-subject rights, consent, audit trails, sessions, retention, accessibility | GDPR, CCPA/CPRA, HIPAA, SOC 2, NIST, FedRAMP, NIS2, WCAG 2.2, Section 508 |
-| ci-optimization-audit | time per job and step, slow and dead tests, caches, compile cost, runner placement and cost | GitHub Actions run data, GitHub cache rules |
+| ci-optimization-audit | time per job, duplicate runs and tests, caches, idle tests, e2e page loads and browser use | GitHub Actions run data, tool documentation |
 
 ## 5. Functional requirements
 
@@ -69,7 +69,7 @@ flowchart LR
 
 **R5.6** — The compliance audit requires proof that enforcement happens on the server, not only in the interface.
 
-**R5.7** — The CI audit gives each finding a saving in minutes, marked measured (with a run id) or estimate, and a coverage risk. It never proposes a saving that drops a guard, security, data-safety, installer or release test. It changes nothing.
+**R5.7** — The CI audit gives each finding a saving in seconds, marked measured (with a run id) or estimate, and a coverage risk. It never proposes a saving that drops a guard, security, data-safety, installer, release or regression test. It changes nothing.
 
 ## 7. Design
 

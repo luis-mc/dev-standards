@@ -1,90 +1,139 @@
 ---
-description: CI speed and cost audit of the current repo: time per job, test and build waste, caches, runner placement, with ranked findings and no auto-fix. Use for a slow CI or CI cost review, or on /luismc-audits:ci-optimization-audit.
+description: CI speed audit of the current repo: the same work run twice, caches that do not help, slow and idle tests, e2e page loads and browser use. Ranked findings, no auto-fix. Use for a slow CI or on /luismc-audits:ci-optimization-audit.
 model: opus
 effort: medium
 ---
 
-# CI Speed & Cost Audit
+# CI Speed Audit
 
-Find the fastest CI run that keeps good coverage. This skill **measures, ranks and reports. It does not change code, tests or workflows**. A person triages the findings first.
+Find the fastest CI run that keeps the tests and their coverage. The skill **measures, ranks and reports. It does not change code, tests or workflows**. A person triages the findings first.
 
-## Process
+Scope: GitHub Actions with Rust, TypeScript/Node with Playwright, Go or .NET. Runner prices, budgets and billing are out of scope.
 
-1. **Measure real runs first.** Take the last 20 green runs on the default branch and the last 20 on pull requests. Use a script, not the model, to add up times:
-   `gh run list --workflow <file> --status success --limit 20 --json databaseId,createdAt,updatedAt`
-   `gh api repos/{owner}/{repo}/actions/runs/{id}/jobs --jq '.jobs[] | {name, runner_name, labels, steps: [.steps[] | {name, started_at, completed_at}]}'`
-   Split each job into setup, compile, test and upload. Mark the critical path (the longest chain of `needs`, not the longest job). Compare a cold run (cache miss) with a warm one.
-2. **Read the top 50 tests by duration** from the timing artifacts or the test reports. Read them before any other test.
-3. **Trace reachability** of packages, scripts, recorders and fixtures from shipped apps, build scripts, CI lists, hooks and native file reads. Imports between dead modules do not count.
-4. **List coverage per feature** before you propose a test deletion. Never rank by count per file.
-5. **Label every number.** Measured from a run: give the run id. Otherwise write `estimate` and the basis. Say what you could not measure or verify (for example GitHub cache rules you did not re-read).
-6. Keep output short. Use native file tools and scripts. Do not print logs.
+## Hard rules
+
+- **Never advise an ESLint cache for type-aware rules.** Measured: a cached run passed a file that an uncached run failed, after a change in another file.
+- **Never advise one fixed file time to get Go test-cache hits.** Measured: a changed file of the same size then gave `ok (cached)` and hid a failing test.
+- A saving that drops a guard, security, data-safety, installer, release or regression test is not a saving. Report it as rejected, with the reason.
+- Put no number in a finding unless a run id shows it or an official page states it. Otherwise write `estimate` and the basis.
+
+## Step 0: measure, then rank by the critical path
+
+1. Read runs with the jobs API: `gh api "repos/{o}/{r}/actions/runs/{id}/jobs?per_page=100"`. Use `created_at`, `started_at`, `completed_at` and the step times. Use a script to add them up.
+2. Report four numbers per workflow: wall time, sum of job time, longest `needs` chain, queue time (`started_at - created_at`).
+3. Sample pull request runs and default-branch runs apart. Keep failed runs and runs with `run_attempt` over 1 in a second sample: they show flakes.
+4. A saving off the critical path does not make the run faster. Say so in the finding.
+5. Without `gh` or run access, work from the workflow files and mark every saving `estimate`.
+
+## Checks, ranked by typical gain
+
+Each check gives: what to look for, how to detect it, the typical gain, and when not to apply it.
+
+### 1. The same work runs twice
+
+- **Look for:** the same suite, build or lint on one tree in two runs, jobs or operating systems. Causes: `push` with no branch filter beside `pull_request`; a full run on main after a green merge of the same tree; `merge_group` then `push`; an OS matrix over code with no platform branches; a coverage or `-race` run beside a plain run of the same tests; no `concurrency` cancel on pull requests.
+- **Detect:** group runs by workflow and `head_sha`. For merges compare tree hashes (`git rev-parse <sha>^{tree}`), because a squash changes the commit. Filter by event: scheduled re-runs also group. List each test target once per job. For an OS matrix, grep `cfg(windows)`, `cfg(unix)`, `process.platform`, `runtime.GOOS`, `//go:build`, `OperatingSystem.Is`.
+- **Gain:** up to the whole duplicate run or job. Wall time falls only if it is on the critical path.
+- **Do not apply:** when the main run seeds the caches that pull requests read (check 2): keep a small job that saves them. Trees match only if the base did not move. Keep a smoke run per shipped OS. Never cancel runs on main or deploys. A workflow skipped by a path filter leaves a required check pending.
+
+### 2. A cache that restores but does not help
+
+- **Look for:** a frozen key (an exact hit is never saved again, so a key of only a lockfile hash keeps the first output for months); a key that cannot hit (runner name, or a commit with no `restore-keys`); a cache saved only by pull request runs (only the default and base branches are shared, so each new pull request starts cold); jobs that share a key and race, so one stores an empty cache; file times (checkout gives every file a new time, and tools that compare times redo the work); a cache so large that restore plus save costs more than the work.
+- **Detect:** a "cache hit" line proves nothing: compare the next step on hit and miss runs. For cargo, count `Compiling` lines on a hit: only workspace crates should appear. List keys and sizes: `gh api repos/{o}/{r}/actions/caches`.
+- **Gain:** large where dependencies dominate. Measured with new file times: cargo test build 23.9 s cold, 0.1 s warm, 13.1 s warm with new file times (workspace crates rebuilt); ESLint `--cache` 4.1 s instead of 0.4 s, and 0.5 s with `--cache-strategy content`; `tsc --incremental` and `go test` compare content, so file times do not matter for them, except Go for files a test opens.
+- **Do not apply:** the two hard rules above.
+
+### 3. One browser page load per assertion
+
+- **Look for:** tests generated by loops over width, theme, locale or state that each load the same page; sign-in through the UI in `beforeEach`; `networkidle`; browser tests of a pure function, a validation rule or an API answer; `chromium.launch` inside a test.
+- **Detect:** `npx playwright test --list`, tests per file. Grep `test(` inside `for` or `forEach`, `beforeEach` with `goto` or password fills, `networkidle`. Rank files by total seconds from the JSON report.
+- **Gain:** page loads removed times the load time. Measured on a trivial page: browser launch and close 113 ms, new context and page 30 ms, load 188 ms, `networkidle` load 620 ms. The load is the cost, not the context. Sign in once in a setup project and reuse `storageState`.
+- **Do not apply:** do not share one page between tests to save 30 ms: keep isolation. Group only read-only checks, with soft asserts that name the case. A page that picks its layout at load needs a reload per width. Keep one real sign-in test. Tests that change server data need one account per worker. Move a check to a lower level only after the lower test fails on the same seeded bug.
+
+### 4. Tests that wait in line
+
+- **Look for:** `workers: 1` copied from a sample; `fullyParallel` off with few large files; `--runInBand`, `fileParallelism: false`, `-p 1`, `--test-threads=1`, `DisableTestParallelization`; Go tests that wait on I/O without `t.Parallel()`; many Rust test binaries under `cargo test`, which runs them one after another; slow xUnit tests in one class.
+- **Detect:** grep those settings. Compare the sum of test durations with wall time times cores. A low ratio means idle cores.
+- **Gain:** up to the core count for waiting tests, less for CPU-bound ones. Measured: Playwright 60 tests, 4 cores: 22 s with 1 worker, 8.3 s with 4. Rust, 24 test binaries that wait on I/O: 9.0 s with `cargo test`, 2.9 s with nextest.
+- **Do not apply:** nextest was slower on 480 tiny tests (0.8 s against 0.1 s) and skips doctests: keep `cargo test --doc`. Shared state (ports, files, database rows, environment variables) turns into flakes: after turning it on, run with `--repeat-each`, `-count` or `-shuffle=on`. Match workers to the runner's cores and measure: the app server and database use them too. The xUnit case was not conclusive.
+
+### 5. The same code compiled several ways
+
+- **Look for:** `cargo check` before `cargo clippy` on the same targets; `RUSTFLAGS`, features or profiles that differ between steps; a debug build then a release test; `dotnet test` after `dotnet build` without `--no-build`, or with another `-c`; every shard building the app.
+- **Detect:** list each build command with profile, features, target and flags. Count `Compiling` lines per step. Use `cargo build --timings`.
+- **Gain:** one full compile per duplicate. Measured: cargo check then clippy 23.1 s, clippy alone 15.4 s; a changed `RUSTFLAGS` rebuilt everything; `dotnet test` 5.5 to 6.9 s, 3.1 s with `--no-build`; .NET Debug build then Release test 11.7 s, one configuration 7.2 s. For shards, build once and reuse it (`cargo nextest archive`, a built web app).
+- **Do not apply:** clippy and test builds cannot share workspace output, so that second compile is not waste. Build-once adds a serial step and a transfer: with few shards and a short build it can be slower. Use `--no-build` only in the job that built. Testing release output is right when release behaviour differs.
+
+### 6. Heavy test environments where a light one is enough
+
+- **Look for:** `environment: 'jsdom'` for a whole suite where many files never touch the DOM; per-file isolation on pure unit tests; imports of a barrel file that loads the whole app.
+- **Detect:** read Vitest's printed duration split. If `environment` and `import` dwarf `tests`, this is the finding.
+- **Gain:** measured on 60 tiny files: node 3.0 to 3.3 s, jsdom 10 s, happy-dom 6.9 s, node with `--no-isolate` 0.6 s. This is the best case, because the tests do almost nothing.
+- **Do not apply:** without isolation, mocks, globals and module state leak between files and results can depend on order. Use it only for a project of pure unit tests. happy-dom is not a drop-in for jsdom.
+
+### 7. A database built again for each test
+
+- **Look for:** migrations, `EnsureCreated` or a new container in per-test setup.
+- **Detect:** grep the setup hooks. Count database creations per run in the database log.
+- **Gain:** measured with 80 tables: create and migrate 513 ms, clone from a template 111 ms, rollback of a transaction 32 ms. It grows with the number of migrations. Migrate once into a template, then clone per worker or per test.
+- **Do not apply:** rollback hides commit-time constraints, triggers and code that opens its own connection. No session may be connected to the template while it is cloned. Keep one job that runs the real migration chain. `fsync=off` did not speed up the clone: use it only on a throwaway server.
+
+### 8. Tests that add no proof
+
+- **Look for:** two levels asserting the same rule; tests of code nothing ships; parity tests for a finished migration; snapshots nobody reads; tests with no assertion or that assert only the mock; literal-text checks of config files.
+- **Detect:** start from the slowest 50 tests, not the whole suite. For each, name the bug that only this test would catch. Coverage per test is a hint, never proof.
+- **Gain:** the test's own time, often small outside e2e. Report seconds, never tests deleted.
+- **Do not apply:** equal line coverage is not equal protection. Safe removal, in order: name the behaviour and the test that stays; break that behaviour on purpose and see the remaining test fail; run mutation testing on those files only, before and after, and compare surviving mutants; delete in a small separate change. Never propose removing security, data-safety, migration or regression tests on speed alone. Do not set coverage or mutation score targets.
+
+### 9. Flakes hidden by retries, and tests that never run
+
+- **Look for:** `retries` above 0 with no report of flaky tests; rerun-until-green scripts; `continue-on-error` on a test step; tests skipped when a server or variable is missing; `.only`; test files no job selects.
+- **Detect:** count `run_attempt` over 1 and jobs that failed then passed on one commit. Read `flaky` and `skipped` in the reports. Compare the runner's list (`--list`, `cargo nextest list`, `go test -list`, `dotnet test --list-tests`) with the tests that ran.
+- **Gain:** fewer reruns; one rerun costs a whole run. Playwright drops the worker and its browser after a failure, so flakes also slow a passing run.
+- **Do not apply:** a flake can be a real race in the product. Do not set retries to 0 at once: report first (`--fail-on-flaky-tests` on main), then fix, then tighten.
+
+### 10. Shards that are uneven or too many
+
+- **Look for:** the slowest shard far above the mean; shards split by file with a few huge files; more shards than the work supports.
+- **Detect:** maximum over mean of the test step per shard. Fixed cost per shard is checkout, install, browser and server start. When it is a large part of a shard, use fewer shards and more workers.
+- **Gain:** at most `slowest - mean` seconds of wall time. Exact, so quote it.
+- **Do not apply:** Playwright splits by file unless `fullyParallel` is on, and Vitest always by file. `fullyParallel` breaks tests that depend on order. Do check 4 first.
+
+### 11. Everything runs for every change
+
+- **Look for:** a monorepo with no affected-only step on pull requests, or one that silently falls back to everything (Turborepo `--affected` treats all packages as changed when the clone is too shallow). For Go, `-count=1` and `-shuffle=on` switch its test cache off.
+- **Detect:** take ten recent pull requests. Compare the folders touched with the jobs that ran. Check `fetch-depth` beside `--affected`.
+- **Gain:** large for independent packages, about zero if one core package feeds all. Estimate from those ten pull requests.
+- **Do not apply:** this check loses the most coverage. Import graphs miss files read at run time, generated code, SQL, environment variables and subprocesses. An unmapped path runs everything; a lockfile or toolchain change runs everything; a full run guards merge and release. Playwright calls `--only-changed` a heuristic. An environment variable missing from a Turborepo task config can give a wrong cache hit.
+
+### 12. Slow tool choices
+
+- **Tools compiled in CI.** Grep `cargo install` and `go install`. Use a pinned prebuilt binary with a checksum. Measured: `cargo install cargo-nextest` took 3 min 40 s on 4 cores.
+- **Trace or video for every test.** Use `on-first-retry`, or `retain-on-failure` when retries are 0. Measured with 2 workers: off 12 s, `on` 15.9 to 17.3 s, `retain-on-failure` 14.9 to 16.1 s (it still records everything), `on-first-retry` 12.3 s. Not with `on-first-retry` and no retries: it records nothing.
+- **More browsers than the support promise needs.** Install only the engines used, and `--only-shell` for headless Chromium. Run other engines on a tagged set of flows. The owner of the browser support promise decides, because coverage falls. Do not cache browser files: Playwright says a restore takes about as long as the download.
+- **Type check on TypeScript 6.** Measured on 400 files: 6.5 s on 6.0, 0.5 s on 7.1. Not a drop-in: typescript-eslint does not run on TypeScript 7 as the installed `typescript` package, so keep both versions. It has experimental opt-in typed linting with 7.1, not faster yet. Typed linting is often the larger cost (measured 17.3 s typed, 4.0 s untyped). Some old `tsconfig` options are gone.
 
 ## Severity Rubric
 
-- **P0 (Critical):** over 25% of the critical path, or a cache that can never hit, or a wrong-runner spend that passes the budget.
-- **P1 (High):** 10 to 25% of the critical path, or a double compile, or a job that repeats work another job did.
-- **P2 (Medium):** 3 to 10%, or waste that grows with the repo.
-- **P3 (Low):** under 3%, or hygiene.
+Rank by the share of the critical path, with runs from Step 0.
 
-A finding that lowers coverage the repo needs (guard, security, data safety, installer, release behaviour) is not a saving. Report it as rejected, with the reason.
-
-## Checklist
-
-### 1. Time
-- Time per job and per step, split into setup, compile, test, upload.
-- Critical path against the longest job. Cold against warm.
-- Shard balance: max over mean per sharded job. Above 1.35 the weights are stale.
-- Jobs that wait on `needs` for no reason.
-
-### 2. Tests
-- Slowest 50 tests.
-- Migration-parity tests (new code against recorded output of old code) after the move is done.
-- Duplicates across levels (unit, integration, end-to-end).
-- Cross products: viewport x page x state. One viewport per behaviour.
-- Trivia and literal-text checks of workflow and config files.
-- Tests of unreachable code.
-- Tests that skip when their fixture server fails: silent dead weight. Count skips per run.
-- Coverage per feature, before and after the proposed change.
-- Keep: guard tests, security, data safety, installer and release behaviour. Before a data-safety check is dropped, show the shipped code still has one.
-
-### 3. Dead weight
-- Dead packages, scripts, recorders and fixtures.
-- Heavy build dependencies that nothing needs in CI.
-- Traps: guard documents that name enforcing tests; CI list files (shards, platform sets, timing files) with stale paths; guards reading `git ls-files` that fail until deletions are staged; dead-code removal that needs several passes; parallel agents sharing a scratch folder; lockfile bumps that break platform-only code; delete lists with CRLF.
-
-### 4. Compile
-- Compile time against test time, per job.
-- Rust: `[profile.test.package."*"] opt-level = 2` when tests do heavy work. It costs cold compile time: give both numbers.
-- Job and thread limits meant for a shared home PC that also apply on hosted runners (`RUNNER_ENVIRONMENT=github-hosted`).
-- Double compiles. Build once and reuse artifacts.
-- A second lint pass on another OS that compiles nothing the first cannot.
-
-### 5. Caches
-- What is cached: Rust target and registry, pnpm store, turbo, lint, typecheck.
-- Hit rate per cache from the run logs. Keys that can never hit: a path or key with the runner name, a key that carries the commit and has no restore prefix, a path with `..`.
-- Keys carry lockfile, manifest and toolchain. Restore by prefix.
-- Hosted runners start empty: check the hosted path, not only the self-hosted one. A composite action gated on `runner.environment == 'github-hosted'` leaves self-hosted runs unchanged.
-- Size against the 10 GB per-repository limit (`gh api repos/{owner}/{repo}/actions/cache/usage`). Only default-branch caches are shared across pull requests. A failed job saves no cache by default. Check these against the GitHub docs; say what you could not verify.
-
-### 6. Placement and money
-- Which job runs on which system, and why.
-- Cost per minute by system. Windows costs more than Linux: Windows only for tests that check the platform.
-- A split that is free on own machines but slower and dearer hosted.
-- Path filters, affected-only runs, docs-only skips.
-- Timeouts: longer for hosted only. A spend stop below the included budget.
-- What can be checked locally before push.
+- **P0:** over 25% of the critical path, or a cache that can never hit.
+- **P1:** 10 to 25%, or a double compile, or a job that repeats work another job did.
+- **P2:** 3 to 10%, or waste that grows with the repo.
+- **P3:** under 3%.
 
 ## Output Formatting
 
-**No Conversational Fluff.** Omit greetings and post-audit commentary. Go directly to the ranked findings, highest saving first (P0 to P3). If nothing survives verification, output: `[CI OK] No material CI speed or cost waste found.`
+No greeting and no closing remarks. Give the Step 0 numbers, then the findings, highest saving first. If nothing survives verification, output: `[CI OK] No material CI speed waste found.`
 
 For each finding, output exactly this layout:
 
-*   **Finding [ID]: [Short, Quantitative CI Waste Name]**
+*   **Finding [ID]: [Short name of the waste]**
     *   **Severity:** [P0 / P1 / P2 / P3]
-    *   **Area:** [Time / Tests / Dead weight / Compile / Caches / Placement and money]
+    *   **Check:** [1 to 12]
     *   **Location:** `[File path]:[Line number]` or the job and step name
     *   **Defect Statement:** One sentence naming the waste.
-    *   **Saving:** [N minutes per run, measured from run <id>] or [N minutes per run, estimate: <basis>]
-    *   **Coverage Risk:** What coverage is lost, or `none`, with the check that shows it (coverage list before and after).
+    *   **Saving:** [N seconds per run, measured from run <id>] or [N seconds per run, estimate: <basis>]; say whether it is on the critical path.
+    *   **Coverage Risk:** What coverage is lost, or `none`, with the check that shows it.
+
+End with a short list of what you could not measure or verify.

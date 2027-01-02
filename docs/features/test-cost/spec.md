@@ -170,7 +170,7 @@ flowchart LR
 
 ## 6. Non-functional requirements
 
-**R5.12** — The guidance also lists what to delete (section C), how to compile and cache on hosted runners (section D) and how to place jobs by cost (section E). The skill `luismc-audits:ci-optimization-audit` checks a repository against them. (DL581)
+**R5.12** — The guidance also says which tests to delete and how (section C) and how to make runs faster without losing coverage (section D). The skill `luismc-audits:ci-optimization-audit` checks a repository against them. (DL581)
 
 **R6.1** — A ready PR that changes one area finishes in about the time of that area's slowest job (3.0 minutes for the delivery area after sharding).
 
