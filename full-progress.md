@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 09:06 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
+**dev-standards** · last update 02 Jan 2027, 09:35 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
 
 | Needs you | Running | Live in 24 h |
 |:-:|:-:|:-:|
@@ -18,11 +18,11 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-266
-  R266 agents :active, r266p0, 2027-01-02T09:04, 2027-01-02T09:40
-  R266 join :r266p1, 2027-01-02T09:40, 2027-01-02T09:50
-  R266 ci :r266p2, 2027-01-02T09:50, 2027-01-02T10:30
-  R266 merge :r266p3, 2027-01-02T10:30, 2027-01-02T10:40
-  R266 Live :milestone, r266m, 2027-01-02T10:40, 0m
+  R266 agents :active, r266p0, 2027-01-02T09:04, 2027-01-02T09:55
+  R266 join :r266p1, 2027-01-02T09:55, 2027-01-02T10:05
+  R266 ci :r266p2, 2027-01-02T10:05, 2027-01-02T10:45
+  R266 merge :r266p3, 2027-01-02T10:45, 2027-01-02T11:00
+  R266 Live :milestone, r266m, 2027-01-02T11:00, 0m
 ```
 
 ### RELEASE-266 — late rows keep their status, never auto Needs you
@@ -32,18 +32,18 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~10:40**</sub> | <sub>own run (not opened yet)</sub> | <sub>one agent ~40 min, CI ~40 min; waits on RELEASE-265</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~11:00**</sub> | <sub>own run (not opened yet)</sub> | <sub>one agent ~40 min, CI ~40 min; waits on RELEASE-265</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>09:04</sub> | <sub>09:40</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>09:40</sub> | <sub>09:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>09:50</sub> | <sub>10:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>10:30</sub> | <sub>10:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>09:04</sub> | <sub>09:55</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>09:55</sub> | <sub>10:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>10:05</sub> | <sub>10:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>10:45</sub> | <sub>11:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`DL579`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Overdue sweep marks rows late; Needs you only with an owner reason</sub> | <sub>02 Jan ~09:40</sub> | <sub>—</sub> |
+| <sub>`DL579`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Overdue sweep marks rows late; Needs you only with an owner reason</sub> | <sub>02 Jan ~09:55</sub> | <sub>—</sub> |
 
 </details>
 
