@@ -1,5 +1,5 @@
 ---
-description: Privacy and regulatory compliance audit of the current repo against GDPR, CCPA/CPRA, HIPAA, SOC 2, NIST SP 800-53, FedRAMP High and NIS2, with ranked findings and no auto-fix. Use for a compliance audit, privacy review or GDPR assessment, or on /luismc-audits:compliance-audit.
+description: "Use for a compliance audit, privacy review or GDPR assessment. Checks the repo against GDPR, CCPA/CPRA, HIPAA, SOC 2, NIST SP 800-53, FedRAMP High and NIS2, with ranked findings and no auto-fix."
 model: opus
 effort: medium
 ---

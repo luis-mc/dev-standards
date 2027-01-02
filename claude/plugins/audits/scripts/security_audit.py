@@ -39,6 +39,7 @@ import audit_common as ac  # noqa: E402
 AUDIT = "security"
 RULES_FILE = HERE.parent / "rules" / "security.json"
 LIMIT = 40
+MIN_SCOPE_SCORE = 3  # a content hit of a weight-2 tag needs its path to match too (DL625)
 MAX_HITS_NEW_RULE = 25
 
 # ---------- scanner adapters ----------
@@ -250,7 +251,7 @@ _P = re.compile
 DISCOVER_PROFILE = [
     ("route", _P(r"(?i)(?:^|/)(?:routes?|controllers?|handlers?|api|endpoints?|views|pages/api|app/api)(?:/|\.)"),
      _P(r"(?:\b(?:app|router|server)\.(?:get|post|put|patch|delete|use|all)\(|@(?:app|router|bp)\.route|@(?:Get|Post|Put|Delete|Patch|Request)Mapping|\[Http(?:Get|Post|Put|Delete|Patch)|\bhttp\.HandleFunc|#\[(?:get|post|put|delete)\()"), 3),
-    ("auth", _P(r"(?i)(?:^|/)[\w.-]*(?:auth|session|login|permission|policy|guard|acl|rbac|middleware|jwt|token)[\w.-]*"),
+    ("auth", _P(r"(?i)(?:^|/)(?:auth[a-z]*|sessions?|login|permissions?|polic(?:y|ies)|guards?|acl|rbac|middleware|jwt)(?:[._-][\w.-]*)?(?:/|$)"),
      _P(r"(?i)\b(?:isAdmin|hasRole|hasPermission|checkPermission|authorize|authenticate|requireAuth|login_required|@PreAuthorize|\[Authorize)\b"), 3),
     ("data", _P(r"(?i)(?:^|/)(?:repositor(?:y|ies)|dao|models?|db|data|store|queries)(?:/|\.)|\.sql$|schema\.\w+$"),
      _P(r"(?i)\b(?:db\.(?:select|insert|update|delete|query)|\.findMany\(|\.findUnique\(|session\.query\(|objects\.(?:filter|get|all)\(|sqlx::query|SELECT\s.+\sFROM)"), 2),
@@ -276,25 +277,32 @@ def collect(root, *, offline=False, no_scanners=False, history=False, timeout=12
     rule_f, in_tests = ac.scan_rules(root, files, rules)
     scan_f, statuses = ac.run_scanners(root, build_scanners(history, which), offline=offline,
                                        disabled=no_scanners, timeout=timeout, runner=runner, which=which)
+    # gitleaks reads every file on disk. Keep only what is in the git-visible list (DL625).
+    scan_f, outside, moved = ac.keep_scanned_files(scan_f, files)
+    in_tests += moved
     # A scanner hit and an own-rule hit on the same secret line: keep the scanner's.
     scanned = {(f["file"], f["line"]) for f in scan_f if f["rule"].startswith("secret-") and f["line"]}
     rule_f = [f for f in rule_f if not (f["rule"].startswith("secret-") and (f["file"], f["line"]) in scanned)]
     findings = ac.dedupe(rule_f + scan_f)
     entries, base_problems = ac.load_baseline(root, AUDIT)
     shown, known, stale = ac.apply_baseline(findings, entries)
+    shown = ac.fold_repeats(shown)
     res = {"schema": ac.SCHEMA, "audit": AUDIT, "root": root.name, "files": len(files), "skipped": skipped,
            "stack": detect_stack(root, files), "scanners": statuses, "rules": {"built_in": n_builtin, "project": n_project},
            "rule_errors": rule_errs, "baseline": {"known": known, "stale": stale, "problems": base_problems},
-           "in_tests_skipped": in_tests, "findings_total": len(findings), "findings": shown}
+           "in_tests_skipped": in_tests, "scanner_outside_skipped": outside,
+           "findings_total": len(findings), "findings": shown}
     if discover:
-        picked, info = ac.pick_scope(root, files, DISCOVER_PROFILE)
+        picked, info = ac.pick_scope(root, files, DISCOVER_PROFILE, require_content=True, min_score=MIN_SCOPE_SCORE)
         res["discover"] = {"files": picked, **info}
     res["seconds"] = round(time.time() - t0, 1)
     return res
 
 
 def render(res, limit=LIMIT):
-    return ac.render_report("security audit collect", res, limit, tests_word="non-secret hit(s)")
+    mid = [f"## {res['scanner_outside_skipped']} scanner hit(s) in ignored or skipped files not listed (not in git's file list)"] \
+        if res.get("scanner_outside_skipped") else []
+    return ac.render_report("security audit collect", res, limit, middle=mid, tests_word="hit(s)")
 
 
 def default_json(root):

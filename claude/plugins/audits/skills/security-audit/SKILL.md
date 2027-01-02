@@ -1,5 +1,5 @@
 ---
-description: Security review of the current repo against NIST SP 800-53, FedRAMP High, SOC 2, ISO 27001 and NIS2, with ranked findings and no auto-fix. Use when the user asks for a security audit or security review, or on /luismc-audits:security-audit.
+description: "Use when the user asks for a security audit or security review. Checks the repo against NIST SP 800-53, FedRAMP High, SOC 2, ISO 27001 and NIS2, with ranked findings and no auto-fix."
 model: opus
 effort: medium
 ---

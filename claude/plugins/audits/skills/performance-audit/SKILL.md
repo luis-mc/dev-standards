@@ -1,5 +1,5 @@
 ---
-description: Runtime performance audit of the current repo: database round trips, pools, caching, retries, Core Web Vitals, memory and IO, with ranked findings and no auto-fix. Use for a performance audit or latency review, for slow APIs or an overloaded database, or on /luismc-audits:performance-audit.
+description: "Use for a performance audit or latency review, for slow APIs or an overloaded database. Checks database round trips, pools, caching, retries, Core Web Vitals, memory and IO, with ranked findings and no auto-fix."
 model: opus
 effort: medium
 ---

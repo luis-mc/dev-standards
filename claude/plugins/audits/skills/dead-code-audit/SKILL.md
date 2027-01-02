@@ -1,5 +1,5 @@
 ---
-description: Dead and unconnected code audit of the current repo: code no shipped entry point reaches, code only tests call, and suppressions that hide both. Ranked findings, no auto-fix. Use for dead code, unused code or on /luismc-audits:dead-code-audit.
+description: "Use for dead code, unused code or unconnected files. Finds code no shipped entry point reaches, code only tests call, and suppressions that hide both. Ranked findings, no auto-fix."
 model: opus
 effort: medium
 ---
