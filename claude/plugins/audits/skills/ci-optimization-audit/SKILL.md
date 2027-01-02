@@ -48,6 +48,8 @@ The script covers the rule part of checks 1 to 7, 9 to 14. Judge what it lists w
 13. **Fixed sleeps in tests.** `waitForTimeout`, `setTimeout` waits, `time.sleep`, `thread::sleep`, `Task.Delay`. The script sums the declared seconds per file and in total. Replace a wait with a wait on the condition. Also look for real retry waits (backoff that sleeps in a test) and use a fake clock. A sleep marked `test-cost: allow` with a reason is accepted: the script leaves it out.
 14. **A unit test that needs a browser.** A test file in a unit test project that imports `@playwright/test`, `playwright` or `puppeteer`, or calls `chromium`, `firefox` or `webkit` `.launch`. The script decides unit or e2e from the runner configs (test directories, includes, projects), not by file name. The fix is to assert on the rules or the markup without a browser, or to move the test to e2e. Never install a browser in the unit job: the test then passes on a persistent runner by a leftover browser cache and fails on a fresh one. A finding tagged `[judgment]` means two runner configs pick the file: say which one runs it. A file no config covers is listed apart, not classed.
 
+For code nothing ships, and the tests that only keep it alive, run `/luismc-audits:dead-code-audit`.
+
 ## Do not propose
 
 Swapping the linker. `opt-level` for test dependencies. Merging Rust test binaries. Dropping `-race`. Sharing one page between tests. Replacing ESLint or Prettier. Coverage or mutation score targets.
