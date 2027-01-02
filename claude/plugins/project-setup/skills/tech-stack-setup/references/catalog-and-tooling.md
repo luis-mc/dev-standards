@@ -50,9 +50,14 @@ absent check cannot pass for a passing one:
   report green over zero tests.
 - **The codegen drift check regenerates then diffs**, so a stale committed
   artifact cannot satisfy it.
-- **The secret scan checks out full history.** At the default clone depth
-  gitleaks silently examines one commit and reports clean. It is a step in the
-  `verify` job, not a job of its own: a few-second job bills a full minute.
+- **The secret scan reads the commits the run added, and full history runs
+  nightly.** The job checks out full history so the base commit is there. At the
+  default clone depth gitleaks would silently examine one commit and report
+  clean, so `secret_scan_range.py` reads full history instead of a range when
+  the base is missing or zero, is not an ancestor (a force push), or the clone
+  is shallow, or when `.gitleaks.toml` changed in the range. `secret-scan-full.yml`
+  runs full history every night. The scan is a step in the `verify` job, not a job of
+  its own: a few-second job bills a full minute.
 
 ### The tool names are this generator's choice, not the spec's
 

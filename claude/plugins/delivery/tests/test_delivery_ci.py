@@ -52,7 +52,7 @@ SAME_TREE = DELIVERY / "same_tree_pass.py"
 REACH = DELIVERY / "reach_check.py"
 TOOLS_PIN = DELIVERY / "tools_pin.py"
 AGENT_SETUP = DELIVERY / "agent_setup.sh"
-SHARED_WORKFLOWS = ("artifact-prune.yml", "train-cleanup.yml")
+SHARED_WORKFLOWS = ("artifact-prune.yml", "train-cleanup.yml", "secret-scan-full.yml")
 TRACKS = ("ts", "go", "rust", "dotnet")
 
 SHA = "a" * 40
@@ -1582,14 +1582,18 @@ def check_workflow(track: str, text: str) -> list[str]:
         if not re.search(rf"^    name: {re.escape(want)}\s*$", text, re.M):
             problems.append(f"job name {want!r} missing or changed")
 
-    # secret scan: pinned, full history
+    # secret scan: pinned, the added commits (DL592), full history when the range is in doubt
     v = jobs.get("verify", "")
     if "gitleaks/gitleaks-action" in text:
         problems.append("unpinned gitleaks-action still used")
     if "scripts/delivery/tools.json" not in v or "gitleaks" not in v:
         problems.append("verify must install gitleaks from scripts/delivery/tools.json")
     if not re.search(r"^          fetch-depth: 0\s*$", v, re.M):
-        problems.append("verify checkout must use fetch-depth: 0 (gitleaks scans full history)")
+        problems.append("verify checkout must use fetch-depth: 0 (the base commit must be there; a shallow clone scans full history)")
+    if "python3 scripts/delivery/secret_scan_range.py" not in v:
+        problems.append("verify must take the secret scan range from scripts/delivery/secret_scan_range.py (DL592)")
+    if '--log-opts="HEAD"' in v:
+        problems.append("verify must not scan full history on every run (DL592)")
     # DL115: gitleaks comes through ci_tool.py (per-runner cache, checked against the tools.json pin, retried),
     # never a bare download into RUNNER_TEMP.
     if "python3 scripts/delivery/ci_tool.py gitleaks" not in v:
@@ -1957,7 +1961,7 @@ def workflow_checker_detects_each_defect():
         ("dotnet", read(TEMPLATES.parent / "adapters/github-actions/dotnet/workflows/ci.yml"), "must come before 'Unit tests'",
          lambda t: swap_steps(t, "Build (typecheck + analyzers)", "Unit tests")),
         ("ts", ts, "secret scan must be the first",
-         lambda t: swap_steps(t, "Secret scan (gitleaks, full history)", "Lint")),
+         lambda t: swap_steps(t, "Secret scan (gitleaks, new commits)", "Lint")),
         ("ts", ts, "exactly one step running with E2E_QUARANTINE",
          lambda t: mutate(t, "E2E_QUARANTINE: only", "E2E_QUARANTINE: no")),
     ]

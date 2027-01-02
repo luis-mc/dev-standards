@@ -33,6 +33,9 @@ Seven checks (an eighth, `rust`, appears only on the rust track: see below), eac
   same-tree (DL453, D408) when a workflow in .github/workflows runs scripts/delivery/ci_skip_check.py (the decide job):
            FAILS unless that workflow also runs scripts/delivery/same_tree_pass.py and the script exists. No such
            workflow: no row.
+  secret-scan (DL592) when a workflow runs scripts/delivery/secret_scan_range.py (the secret scan reads only the added
+           commits): FAILS unless a workflow with a `schedule` trigger also runs gitleaks over full history
+           (`--log-opts="HEAD"`, secret-scan-full.yml) and the script exists. No such workflow: no row.
   workflow-guards (DL455, D409) scans .github/workflows/*.yml|yaml with a small text parser. FAILS, one line per
            workflow with the fix, when a `pull_request` trigger reaches a job with no draft guard (a job-level `if` with
            `!github.event.pull_request.draft` or `... == false`, an `if` that admits only other events, or a `needs` on a
@@ -911,6 +914,42 @@ def check_same_tree(root, cfg):
     return True, detail, [_item("ci.same-tree", "ok", detail)]
 
 
+def check_secret_scan(root, cfg):
+    """DL592: a workflow that scans only the added commits (it runs secret_scan_range.py) needs a full-history scan on a
+    schedule in some workflow, and the script in the project. No such workflow: no row."""
+    wf = os.path.join(root, ".github", "workflows")
+    if not os.path.isdir(wf):
+        return None
+    ranged, full, paths = [], [], set()
+    for n in sorted(os.listdir(wf)):
+        if not n.endswith((".yml", ".yaml")):
+            continue
+        try:
+            with open(os.path.join(wf, n), encoding="utf-8") as f:
+                text = "\n".join(l for l in f.read().splitlines() if not l.lstrip().startswith("#"))
+        except OSError:
+            continue
+        found = re.findall(r"python3?\s+(\S*secret_scan_range\.py)", text)
+        if found:
+            ranged.append(n)
+            paths.update(found)
+        if re.search(r"^\s*schedule:", text, re.M) and re.search(r'gitleaks"? git\b[^\n]*--log-opts="?(HEAD|\$\{LOG_OPTS:-HEAD\})"?', text):
+            full.append(n)
+    if not ranged:
+        return None
+    problems = []
+    if not full:
+        problems.append("%s scan only the added commits, but no workflow runs a full-history gitleaks scan on a schedule "
+                        "(secret-scan-full.yml)" % ", ".join(ranged))
+    if not any(os.path.isfile(os.path.join(root, p)) for p in paths):
+        problems.append("%s is missing" % (sorted(paths)[0] if paths else "scripts/delivery/secret_scan_range.py"))
+    if problems:
+        detail = "; ".join(problems) + ". Fix: python3 <plugin>/scripts/delivery_ci_install.py update --track <track>"
+        return False, detail, [_item("ci.secret-scan", "fail", detail)]
+    detail = "%s scan the added commits; the full history runs in %s" % (", ".join(ranged), ", ".join(full))
+    return True, detail, [_item("ci.secret-scan", "ok", detail)]
+
+
 # --- DL455 (D409): workflow guards ---------------------------------------------------------------------
 
 DRAFT_GUARD_RE = re.compile(r"!\s*github\.event\.pull_request\.draft\b|github\.event\.pull_request\.draft\s*==\s*false\b"
@@ -1628,7 +1667,7 @@ def check_stale_prs_branches(root, cfg):
 
 CHECKS = (("config", check_config), ("smoke", check_smoke), ("gh", check_gh), ("tz", check_tz), ("tz-match", check_tz_match), ("hooks", check_hooks), ("ledger", check_ledger),
           ("ci", check_ci), ("rust", check_rust),
-          ("scripts", check_scripts), ("same-tree", check_same_tree), ("workflow-guards", check_workflow_guards), ("fail-fast", check_fail_fast), ("ci-filters", check_ci_filters), ("shard-names", check_shard_names), ("run-times-shape", check_run_times_shape), ("unmapped", check_unmapped), ("affected-targets", check_affected_targets), ("plugins", check_plugins),
+          ("scripts", check_scripts), ("same-tree", check_same_tree), ("secret-scan", check_secret_scan), ("workflow-guards", check_workflow_guards), ("fail-fast", check_fail_fast), ("ci-filters", check_ci_filters), ("shard-names", check_shard_names), ("run-times-shape", check_run_times_shape), ("unmapped", check_unmapped), ("affected-targets", check_affected_targets), ("plugins", check_plugins),
           ("gate-steps", check_gate_steps), ("stack", check_stack), ("agent-setup-pins", check_agent_setup_pins),
           ("stale-prs-branches", check_stale_prs_branches))
 

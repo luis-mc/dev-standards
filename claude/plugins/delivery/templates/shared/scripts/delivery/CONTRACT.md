@@ -35,6 +35,7 @@ hook, language guard tests). tech-stack-setup and claude-setup carry no CI or de
 | `scripts/delivery/ci_skip_check.py` | same | ci |
 | `scripts/delivery/same_tree_pass.py` | same (DL453: first step of `decide`; imports `ci_skip_check.py`) | ci |
 | `scripts/delivery/reach_check.py` | same | ci |
+| `scripts/delivery/secret_scan_range.py` | same (DL592: prints the `gitleaks git --log-opts` value for the CI secret scan: `<base>..HEAD` for the commits a push or pull request added, or `HEAD` (full history) for a new branch, a zero or missing base, a force push, a shallow clone, an empty range, a `.gitleaks.toml` change in the range or any error; always exit 0) | ci |
 | `scripts/delivery/test_cost_lint.py` | same (DL494: lints test files for cross-product loops, time waits and missing time limits; warn only unless `--strict`; no model. DL545: findings listed in `scripts/delivery/test-cost-baseline.json`, which the installer writes once, do not fail until their line changes) | ci |
 | `scripts/delivery/cleanup.py` | same | cleanup |
 | `scripts/delivery/artifact_prune.py` | same | ci |
@@ -54,6 +55,7 @@ hook, language guard tests). tech-stack-setup and claude-setup carry no CI or de
 | `scripts/delivery/suites.json` | per product (`suites`: name, `full`, `cases` with `{cases}`, `full_args`, `ci_step`, `measure`); or `.claude/suites.json`, or `$SUITES_JSON` | gate |
 | `scripts/delivery/smoke.json` | `templates/<track>/scripts/delivery/smoke.json` | ci |
 | `.github/workflows/package.yml` | `adapters/github-actions/<track>/workflows/package.yml` | ci |
+| `.github/workflows/secret-scan-full.yml` | `adapters/github-actions/shared/workflows/secret-scan-full.yml` (DL592: full-history gitleaks every night and on `workflow_dispatch` (a `.gitleaks.toml` change is caught by `secret_scan_range.py` in the run that carries it, which then reads full history); no `continue-on-error`; a red run is a failed scheduled run, visible like `nightly-full.yml`) | ci |
 | `.github/workflows/train-cleanup.yml` | `adapters/github-actions/shared/workflows/train-cleanup.yml` | cleanup |
 | `.github/workflows/artifact-prune.yml` | `adapters/github-actions/shared/workflows/artifact-prune.yml` | ci |
 | `scripts/delivery/tools.json` | same | gate |

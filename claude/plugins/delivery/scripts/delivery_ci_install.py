@@ -102,6 +102,11 @@ and `.delivery/config.json` (project-owned: written when absent, never overwritt
 is already there is not added twice, and a settings file that is not valid JSON is left alone with a warning.
 `--only config,settings` (no --track needed) does just those two steps and leaves the template files alone.
 
+Secret scan range (DL592). The CI secret-scan step scans only the commits a push or pull request added
+(`scripts/delivery/secret_scan_range.py`, which reads full history when the range is in doubt). The shared workflow
+`secret-scan-full.yml` scans full history every night (a `.gitleaks.toml` change makes the run that carries it read full history); `install` and `update` write it
+for every track.
+
 Secret scan config (DL186). The CI secret-scan step runs `gitleaks git --config .gitleaks.toml`, so the installer
 writes `.gitleaks.toml` (from `templates/shared/.gitleaks.toml`, the only copy; tech-stack-setup carries none) when the
 project has none. The project owns it after that: `install` keeps a different one and `update` lists it as "differs".
