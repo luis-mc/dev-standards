@@ -831,10 +831,10 @@ DELIVERY_FENCE_RE = re.compile(r'(```delivery[ \t]*\r?\n)')
 
 
 def is_task_launch(root, ti, text, block, where):
-    """DL-140: the launch rules are for task launches. A launch is one when its prompt carries a ```delivery block
-    with a task or branch, or names a task of the record the way the recorder reads it (hook_post_tool.infer_task).
-    A lookup, a review or any other helper agent is not, and none of the rules below apply to it."""
-    if block.get('task') or block.get('branch'):
+    """DL-140: the launch rules are for task launches. A launch is one when its prompt carries a ```delivery block,
+    or names a task of the record the way the recorder reads it (hook_post_tool.infer_task). A lookup, a review or
+    any other helper agent is not, and none of the rules below apply to it."""
+    if DELIVERY_FENCE_RE.search(text):
         return True
     try:
         import hook_post_tool as PT
