@@ -101,6 +101,14 @@ flowchart LR
 
 **R5.22** — The parts the performance and compliance audits can reuse are in `scripts/audit_common.py`: file walk, finding format and IDs, redaction, bounded output, scanner runner, baseline, rules loader and scope picker. It has no security rules. Nothing is built yet for those two audits.
 
+**R5.23** — The script checks builds per job, not per workflow. It flags a build step that no later step of the job runs, ships or saves (P1; a lint, typecheck or audit job without a cache is decided by rule, any other job is tagged judgment). It flags a workspace-wide build in a test job (P2), and says which programs the tests need is not decided by rule unless the test setup builds them itself. It flags each job that compiles Rust or Go and restores no build cache (P1), and jobs that build the same thing with cache keys that differ or lack a `shared-key` (P2, judgment). A job that calls a reusable workflow is listed as not read. No such finding states a saving unless a measured step time is joined to it.
+
+**R5.24** — With run data, the script lists per job the steps whose median is over 60 s, and for each the other jobs that run a step of the same name. Matrix children and a reusable workflow called from another file count as one job. The list carries no verdict: the model asks whether each step is needed, cached or duplicated.
+
+**R5.25** — A run whose every job was skipped (a label gate) is reported as a P3 finding of its own and is not counted as a duplicate run. The script fetches the jobs of duplicate candidates for this, at most 8 extra calls, and lists the runs it could not check. A finding that the rules cannot decide carries `decision: judgment` in the JSON and the tag `[judgment]` in the text.
+
+**R5.26** — The skill says to measure seconds per test module before proposing to move tests to another runner OS, and to report all-skipped runs as harmless, not as duplicates.
+
 ## 7. Design
 
 Each skill is one `SKILL.md`. The CI audit has `scripts/ci_audit.py` and the security audit has `scripts/security_audit.py` with `scripts/audit_common.py` and `rules/security.json`. The skill runs its script first. The plugin has no hooks. The front matter holds `description`, `model` and `effort`. The model-profile table in `claude/plugins/project-setup/skills/claude-setup/assets/model-profiles.json` is the single source for `model` and `effort` (see [models](../models/spec.md)).
@@ -115,10 +123,10 @@ Each skill is one `SKILL.md`. The CI audit has `scripts/ci_audit.py` and the sec
 | Requirement | Test |
 |---|---|
 | R5.4 | `claude/plugins/project-setup/tests/test_model_profiles.py` (checks P1 and P2) |
-| R5.8, R5.9, R5.10, R5.11, R5.12 | `claude/plugins/audits/tests/test_ci_audit.py` |
+| R5.8, R5.9, R5.10, R5.11, R5.12, R5.23, R5.24, R5.25 | `claude/plugins/audits/tests/test_ci_audit.py` |
 | R5.15 to R5.20, R5.22 | `claude/plugins/audits/tests/test_security_audit.py`, on a fixture project with every scanner faked and no network |
 | R5.14, R5.21 | the same tests for the script side (nothing written without `--yes`, only files in the audit folder); the skill text is not covered, see section 11 |
-| R5.1, R5.2, R5.3, R5.5, R5.6, R5.7, R5.13 | not covered by a test yet; see section 11 |
+| R5.1, R5.2, R5.3, R5.5, R5.6, R5.7, R5.13, R5.26 | not covered by a test yet; see section 11 |
 
 ## 11. Not built yet
 
