@@ -443,8 +443,9 @@ class Watcher:
         return None
 
     def pass_needs_you(self) -> None:
-        """DL443: each row that closed NOT READY or ended with no push gets one agent.needs_you event, and its
-        task is set to Needs you in the project record when one exists. Rows closed long ago are left alone."""
+        """DL443: each row that closed NOT READY or ended with no push gets one agent.needs_you event, which wakes
+        the session. DL-137: it changes no task status; the session decides what the owner must do. Rows closed
+        long ago are left alone."""
         led = self.view()
         now = self.now()
         for a in led["agents"]:
@@ -469,18 +470,6 @@ class Watcher:
             self.mut(fn)
             if self.dry:
                 self.out("dry-run: needs you %s: %s" % (task, reason))
-            if a.get("task"):
-                self._set_needs_you(str(a["task"]), reason)
-
-    def _set_needs_you(self, task: str, reason: str) -> None:
-        """Best effort: `project_artifacts.py set-task-status <task> "Needs you" --reason ...` when the project has a record."""
-        if not any((self.root / rel).is_file() for rel in ("docs/project/registry.json",
-                                                           "docs/artifacts/registry.json")):
-            return
-        script = L._record_script(self.root)
-        if script is not None:
-            self.act([sys.executable, str(script), "set-task-status", task, "Needs you",
-                      "--reason", "Agent ended: %s. Decide the next step." % reason[:120]])
 
     # -- branch signals (DL14, D20): how a finished agent row is closed without claude.ai --
     def _default_branch(self) -> str:
@@ -1511,6 +1500,32 @@ class Watcher:
                 n = len(led["held_runs"])
                 self.mut(lambda l2: (l2.__setitem__("held_runs", []), L.add_event(l2, "ci.rerun_held", str(n), "delivery_watch")))
 
+    # -- DL-136: task statuses from the ledger and git --
+    def pass_record(self) -> None:
+        """Write Built or Live on the release task, its cargo and its riders from the facts the watcher has: a merged
+        train (a merge done by hand too), its smoke, its install, a release tag. One locked call of the record
+        script, no model. Idempotent and forward only (the script skips a row already there). A failed write is a
+        ledger event and a line, and the next pass tries again."""
+        import delivery_progress as P
+        rows = P.wants(self.root, led=self.view(), cfg=self.cfg)
+        if not rows:
+            return
+        if self.dry:
+            self.out("dry-run: record statuses " + ", ".join("%s->%s" % (r["task"], r["want"]) for r in rows))
+            return
+        rc, text = P.apply(self.root, rows)
+        ids = ", ".join("%s->%s" % (r["task"], r["want"]) for r in rows)
+        if rc == 0:
+            self.out("delivery_watch: record statuses written: %s" % ids)
+            self.mut(lambda led: L.add_event(led, "record.synced", ids[:200], "delivery_watch"))
+            return
+        key = (ids, text)
+        logged = self.__dict__.setdefault("_record_fail_logged", set())
+        if key not in logged:
+            logged.add(key)
+            self.out("delivery_watch: RECORD WRITE FAILED (rc=%s): %s; %s" % (rc, text, ids))
+            self.mut(lambda led: L.add_event(led, "record.failed", ("%s: %s" % (ids, text))[:300], "delivery_watch"))
+
     # -- installs, heartbeat --
     def pass_installs(self) -> None:
         for spec in self.cfg.get("install_state_files", []) or []:
@@ -1596,8 +1611,8 @@ class Watcher:
                 run(self.pass_agents, self.pass_checks)
         except Exception as exc:  # noqa: BLE001
             self.out("delivery_watch: agent changes not written: %s" % exc)
-        run(self.pass_trains, self.pass_close, self.pass_other_runs, self.pass_installs, self.pass_ci_runs,
-            self.retry_folds)
+        run(self.pass_trains, self.pass_close, self.pass_other_runs, self.pass_installs, self.pass_record,
+            self.pass_ci_runs, self.retry_folds)
         self.heartbeat(started or PROCESS_STARTED)
         return self.actions
 

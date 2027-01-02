@@ -12,10 +12,11 @@ ledger read-only; never writes it. A project without .delivery/ is untouched.
 The loop limit (config `stop_repeat_limit`, default 3, 0 = never): a finding that blocked `limit` turn ends in a row
 with its key and the ledger fields it depends on unchanged stops blocking and is announced once per session.
 
-Checks: DL-02 DL-03 DL-14 DL-18 DL-30 DL-31 DL-32 DL-33 DL-64 DL-76 DL-124 and Q-2.
+Checks: DL-02 DL-03 DL-14 DL-18 DL-30 DL-31 DL-32 DL-33 DL-64 DL-76 DL-124 DL-138 and Q-2.
 Disable one in .delivery/config.json "checks_off", all with CLAUDE_DELIVERY_HOOKS=off.
 """
 import fnmatch
+import hashlib
 import json
 import os
 import re
@@ -605,7 +606,21 @@ def check_fold(ledger):
     return out
 
 
-WARN_ONLY = ('DL-124',)
+DRIFT_PREFIX = 'DL-138:'      # said once per session for one set of rows, never a block
+
+
+def check_drift(root):
+    """DL-138: rows of the project record that disagree with the ledger and git (a merged train, a tag, a merged
+    branch, a record write the lock refused), with the one command that fixes them. Local files and local git only."""
+    import delivery_progress as P
+    lines = P.drift(root)
+    if not lines:
+        return []
+    return [(DRIFT_PREFIX + hashlib.sha1('|'.join(lines).encode('utf-8')).hexdigest()[:8], 'DL-138 the record drifts from the ledger and git: '
+             + '; '.join(lines[:6]))]
+
+
+WARN_ONLY = ('DL-124', 'DL-138')
 # DL-31, DL-64 and DL-124 are wording or bookkeeping notes: they never block and never cost a model turn. They go
 # to the hook state and hook_prompt_notes.py says them as one line at the owner's next prompt (DL475).
 NOTE_RULES = {'DL-31': 'an ETA needs a clock time and its dependency, no "tomorrow"',
@@ -736,6 +751,7 @@ def findings(root, data, cfg):
     out += check_running_idle(root, ledger, cfg)
     out += check_one_ci_per_release(root, ledger, cfg)
     out += check_fold(ledger)
+    out += check_drift(root)
     if text:
         out += check_eta_text(text)
         out += check_label_text(text, cfg, ledger)
@@ -782,7 +798,7 @@ def main():
     save_notes(root, note_line(found))
     found = [(k, m) for k, m in found if k.split(':')[0] not in NOTE_RULES]    # DL475: said at the next prompt
     warns = [m for k, m in found if k.split(':')[0] in WARN_ONLY]       # DS267: said, never blocking
-    once = (MANUAL_PREFIX, FOLD_PREFIX)
+    once = (MANUAL_PREFIX, FOLD_PREFIX, DRIFT_PREFIX)
     warns += [m for k, m in found if k.startswith(once) and first_warning(root, sid, k)]
     found = [(k, m) for k, m in found if k.split(':')[0] not in WARN_ONLY and not k.startswith(once)]
     if warns and not found:

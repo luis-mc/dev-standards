@@ -46,6 +46,7 @@
         "url": {"type": "string", "default": ""},
         "published_sha256": {"type": "string", "default": ""},
         "published_at": {"type": "string", "default": ""},
+        "pointer_published_at": {"type": "string", "default": "", "description": "DL587 (R9.15): when the short pointer page replaced the old claude.ai page; pending never lists it again."},
         "published_fingerprint": {"type": "string", "default": ""},
         "deferred_until": {"type": ["string", "null"], "default": null}
       }
