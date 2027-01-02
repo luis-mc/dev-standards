@@ -357,12 +357,25 @@ def plan_rows_all_tasked_pass_and_a_bad_registry_is_a_usage_error():
 
 @test
 def the_edit_hook_is_wired_for_pre_tool_use_and_resets_each_turn():
+    """The delivery plugin starts one dispatcher per event (DL-145); the dispatcher runs hook_design_edit on an edit
+    (PreToolUse), and on every prompt and every Stop, where it clears the turn's count."""
+    import importlib.util
     hooks = json.load(open(os.path.join(PLUGINS, 'delivery', 'hooks', 'hooks.json'), encoding='utf-8'))['hooks']
-    pre = [h for h in hooks['PreToolUse'] if 'hook_design_edit' in json.dumps(h)]
-    assert len(pre) == 1 and pre[0]['matcher'] == 'Edit|MultiEdit|Write'
+    spec = importlib.util.spec_from_file_location('hook_dispatch_under_test', os.path.join(PLUGINS, 'delivery', 'scripts', 'hook_dispatch.py'))
+    mod = importlib.util.module_from_spec(spec)
+    sys.path.insert(0, os.path.join(PLUGINS, 'delivery', 'scripts'))
+    try:
+        spec.loader.exec_module(mod)
+    finally:
+        sys.path.pop(0)
+    pre = [h for h in hooks['PreToolUse'] if 'hook_dispatch.py pre_tool' in json.dumps(h)]
+    assert len(pre) == 1 and all(x in pre[0]['matcher'].split('|') for x in ('Edit', 'MultiEdit', 'Write'))
+    assert ('hook_design_edit', ('Edit', 'MultiEdit', 'Write')) in mod.PARTS['pre_tool']
     assert not any('hook_design_edit' in json.dumps(h) for h in hooks['PostToolUse'])
-    for ev in ('UserPromptSubmit', 'Stop'):
-        assert any('hook_design_edit' in json.dumps(h) for h in hooks[ev]), ev
+    assert not any(n == 'hook_design_edit' for n, _ in mod.PARTS['post_tool'])
+    for ev, key in (('UserPromptSubmit', 'prompt'), ('Stop', 'stop')):
+        assert any('hook_dispatch.py %s' % key in json.dumps(h) for h in hooks[ev]), ev
+        assert ('hook_design_edit', None) in mod.PARTS[key], ev
 
 
 @test
