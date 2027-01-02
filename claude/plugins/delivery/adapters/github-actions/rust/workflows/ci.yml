@@ -5,27 +5,14 @@ name: CI
 # The gates are the requirement; clippy, cargo-deny and cargo-nextest are this
 # generator's choices (§13.1 names no tool). Record them in the Stack Profile. The secret scan
 # (§12) is a step in `verify`, not a separate job.
-# Path filter (DS206). A pull request runs this workflow only when it touches a Rust path:
-# crates/**, **/Cargo.toml, Cargo.lock, rust-toolchain.toml, rustfmt.toml, deny.toml, **/*.rs,
-# scripts/delivery/rust_ci.py, tools.json (and this file). Rust code under apps/ counts, so a
-# JS-only change does not run the Rust suite. The JS workflow ignores the same Rust paths in turn.
+# DL-116: a pull request always starts a run (no pull-request path filter). The push filter below is kept.
 on:
   pull_request:
     # CI runs when the PR is marked ready: drafts are skipped (see the job-level
     # `if`) and `ready_for_review` is what triggers the run on that transition.
     types: [opened, synchronize, reopened, ready_for_review]
-    paths:
-      - 'crates/**'
-      - '**/Cargo.toml'
-      - 'Cargo.lock'
-      - 'rust-toolchain.toml'
-      - 'rustfmt.toml'
-      - 'deny.toml'
-      - '**/*.rs'
-      - 'scripts/delivery/rust_ci.py'
-      - 'scripts/delivery/rust_scope.py'
-      - 'tools.json'
-      - '.github/workflows/ci.yml'
+    # DL-116: no `paths` or `paths-ignore` here. GitHub would start no run for a docs-only change and the
+    # watcher would wait for a run that never comes. Jobs skip work with their own `if`.
   push:
     branches: [main]
     # `paths-ignore`, not `paths`: the shared CI checks and ci_skip_check.py read push

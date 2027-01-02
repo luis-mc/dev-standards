@@ -610,25 +610,68 @@ class Wake:
         except Exception:   # noqa: BLE001
             return []
 
+    def measured_extension_min(self, basis):
+        """DL617: minutes to add to a default Expected: the measured p75 of finished agents (delivery_eta), else
+        twice the default ETA named in the basis ('default ETA, study: 20 min'). Never less than 5."""
+        try:
+            import delivery_eta
+            res = delivery_eta.estimate(self.root, "agent")
+            if res.get("history") and res.get("p75"):
+                return max(5, int(round(res["p75"]))), "measured p75 %.0f min" % res["p75"]
+        except Exception:   # noqa: BLE001
+            pass
+        m = re.search(r"(\d+)\s*min", str(basis or ""))
+        n = max(5, 2 * int(m.group(1))) if m else 30
+        return n, "twice the default %d min" % (n // 2)
+
+    def extend_default_expected(self, t):
+        """DL617 (DL611 finding): a task whose Expected is still the default is extended by code, with no wake.
+        The new Expected is now plus the measured time; the basis says so, so a second lateness is a real one and
+        wakes. True when the record script took the change."""
+        script = self.record_script()
+        hourly = self.overdue_hourly()
+        if script is None or hourly is None:
+            return False
+        minutes, why = self.measured_extension_min(t.get("expected_basis"))
+        try:
+            man = load_json((self.root / (load_json(self.root / "docs" / "docs.json", {}).get("record_dir") or "docs/project")) / "manifest.json", {})
+            when = hourly.local_now(man, self.now()) + timedelta(minutes=minutes)
+            when = when.replace(second=0, microsecond=0) + timedelta(minutes=(-when.minute) % 5)
+            exp = "%02d %s ~%02d:%02d" % (when.day, hourly.MONTHS[when.month - 1], when.hour, when.minute)
+        except Exception:   # noqa: BLE001
+            return False
+        basis = "auto: %s" % why
+        rc, _ = self.sh.run([sys.executable, str(script), "set-task-status", str(t.get("id")), str(t.get("status")),
+                             "--expected", exp, "--basis", basis[:80]], cwd=str(self.root), timeout=60)
+        return rc == 0
+
     def overdue_sweep(self):
-        """DL565 (D461), DL579: wake once per task and Expected value at Expected plus 5 minutes. It never changes a
-        status. Checked at most once a minute, in-process."""
+        """DL565 (D461), DL579, DL617: wake once per Expected value at Expected plus 5 minutes, one line for the
+        whole group. A task whose Expected is a default is extended by code from measured times, with no wake.
+        It never changes a status. Checked at most once a minute, in-process."""
         last = parse_iso(self.state.get("overdue_check"))
         if last and (self.now() - last).total_seconds() < OVERDUE_CHECK_SEC:
             return []
         self.state["overdue_check"] = iso(self.now())
         wake = self.overdue_rows()
-        news = []
-        live = set()
+        late = []
         for t in wake:
             key = "%s|%s" % (t.get("id"), t.get("expected"))
-            live.add(key)
-            if self.told("overdue:" + str(t.get("id")), key):
-                news.append(
-                    "OVERDUE %s expected %s: late is not Needs you. Set the real status or a new Expected (cloud agent: read its "
+            if not self.told("overdue:" + str(t.get("id")), key):
+                continue
+            if str(t.get("expected_basis") or "").startswith("default ETA") and self.extend_default_expected(t):
+                continue
+            late.append(t)
+        if not late:
+            return []
+        if len(late) == 1:
+            t = late[0]
+            return ["OVERDUE %s expected %s: late is not Needs you. Set the real status or a new Expected (cloud agent: read its "
                     "run log; local agent: ask it), then set-task-status %s <status> --expected ... --basis ..."
-                    % (t.get("id"), t.get("expected"), t.get("id")))
-        return news
+                    % (t.get("id"), t.get("expected"), t.get("id"))]
+        return ["OVERDUE %d tasks: %s. Late is not Needs you. Set the real status or a new Expected for each (cloud agent: "
+                "read its run log; local agent: ask it), then set-task-status <ID> <status> --expected ... --basis ..."
+                % (len(late), ", ".join("%s (%s)" % (t.get("id"), t.get("expected")) for t in late))]
 
     def record_fingerprint(self):
         """A hash of the record's registry and manifest bytes, or None when the project has no record."""
@@ -1115,8 +1158,20 @@ def drop_lock(root, pid=None):
             os.remove(str(path))
 
 
-def classify(text):
-    """(kind, wake) of one news line."""
+BATCH_KINDS = ("quiet", "no_push")   # DL617: news that waits for a batch (the wake waits `wake.batch_min`)
+DEFAULT_BATCH_MIN = 10
+
+
+def cfg_merge_mode(root) -> str:
+    """DL617: watcher.merge_mode of the project, 'auto' when unset."""
+    cfg = load_json(Path(root) / ".delivery" / "config.json", {})
+    w = cfg.get("watcher") if isinstance(cfg, dict) and isinstance(cfg.get("watcher"), dict) else {}
+    return "manual" if w.get("merge_mode") == "manual" else "auto"
+
+
+def classify(text, merge_mode="manual"):
+    """(kind, wake) of one news line. DL617: in auto merge mode a green result needs no action (the watcher merges),
+    so it is recorded for the pane and never wakes the model. The default is `manual`, the old behaviour."""
     t = text.strip()
     if t.startswith(("READY", "NOT READY", "FINISHED", "CLOUD")):
         kind = "verdict"
@@ -1145,6 +1200,8 @@ def classify(text):
             kind = "other"
     else:
         kind = "other"
+    if kind == "ci_green" and merge_mode == "auto":
+        return kind, False
     return kind, kind not in NO_WAKE_KINDS
 
 
@@ -1208,10 +1265,13 @@ def append_events(root, news, now=None) -> int:
     path.parent.mkdir(parents=True, exist_ok=True)
     seq = last_seq(root)
     lines = []
+    mode = cfg_merge_mode(root)
     for text in news:
         seq += 1
-        kind, wake = classify(text)
+        kind, wake = classify(text, mode)
         row = {"seq": seq, "at": iso(now or utcnow()), "kind": kind, "wake": wake, "text": str(text)}
+        if wake and kind in BATCH_KINDS:
+            row["batch"] = True
         if getattr(text, "key", None):
             row["event"] = text.key           # DL543: the ledger event this line tells
         lines.append(json.dumps(row, ensure_ascii=False))
@@ -1258,6 +1318,7 @@ def pending_events(root, session, limit=READ_MAX, now=None):
     held = claims_by_others(root, session)
     cutoff = (now or utcnow()) - timedelta(hours=READ_MAX_AGE_H)
     evs, new_mark = [], mark
+    held_at = None                       # DL617: the first batch event still waiting: (seq, time)
     for e in allv:
         if e["seq"] <= mark:
             continue
@@ -1266,8 +1327,25 @@ def pending_events(root, session, limit=READ_MAX, now=None):
         new_mark = e["seq"]
         at = parse_iso(e.get("at"))
         if e.get("wake") and str(e["seq"]) not in held and (at is None or at >= cutoff):
+            if e.get("batch") and held_at is None:
+                held_at = (e["seq"], at)
             evs.append(e)
+    if held_at is not None:
+        urgent = any(not e.get("batch") for e in evs)
+        age_min = ((now or utcnow()) - held_at[1]).total_seconds() / 60.0 if held_at[1] else 1e9
+        if not urgent and age_min < batch_min(root):
+            return [], max(mark, held_at[0] - 1)    # young batch news only: hold it, the mark stays before it
     return evs, new_mark
+
+
+def batch_min(root) -> float:
+    """DL617: `wake.batch_min` (default 10): how long batch news (quiet, no push) waits for company."""
+    cfg = load_json(Path(root) / ".delivery" / "config.json", {})
+    w = cfg.get("wake") if isinstance(cfg, dict) and isinstance(cfg.get("wake"), dict) else {}
+    try:
+        return float(w.get("batch_min")) if w.get("batch_min") is not None else DEFAULT_BATCH_MIN
+    except (TypeError, ValueError):
+        return DEFAULT_BATCH_MIN
 
 
 def do_read_events(root, session, now=None) -> list:

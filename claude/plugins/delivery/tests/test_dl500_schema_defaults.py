@@ -106,6 +106,7 @@ class SchemaDefaults(unittest.TestCase):
         self.assertEqual(W.DEFAULT_EVERY_S, default("wake.every_s"))
         self.assertEqual(W.DEFAULT_QUIET_MIN, default("wake.quiet_min"))
         self.assertEqual(W.DEFAULT_CLOUD_CHECK_MIN, default("wake.cloud_check_min"))
+        self.assertEqual(W.DEFAULT_BATCH_MIN, default("wake.batch_min"))   # DL617
         self.assertEqual(list(W.DEFAULT_KINDS), default("wake.kinds"))
         self.assertEqual(list(W.DEFAULT_IGNORE), default("wake.ignore_branches"))
         self.assertEqual(WATCH.DEFAULT_INTERVAL, default("watch_interval"))

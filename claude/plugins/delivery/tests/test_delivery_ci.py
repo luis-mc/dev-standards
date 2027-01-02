@@ -1608,8 +1608,8 @@ def check_workflow(track: str, text: str) -> list[str]:
         problems.append("the release's checksums file must not be a fallback")
 
     # triggers, paths-ignore, concurrency kept
-    if text.count("docs/**") < 2:
-        problems.append("docs/** must stay in paths-ignore for pull_request and push")
+    if text.count("docs/**") < 1:
+        problems.append("docs/** must stay in the push paths-ignore (DL617: the pull request has no filter)")
     if "\n" + CONCURRENCY not in text:
         problems.append("concurrency block differs from CONTRACT U8 (one ready-PR run at a time)")
     if "cancel-in-progress: ${{ github.event_name == 'pull_request' }}" in text:

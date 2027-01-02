@@ -21,7 +21,7 @@ class NoReplay(unittest.TestCase):
         DW.append_events(self.root, ["READY T%d b s: x" % i for i in range(30)])
         self.assertEqual(self.seqs("new"), [])
         self.assertEqual(DW.get_mark(self.root, "new"), 30)
-        DW.append_events(self.root, ["NO PUSH T9 (x): y"])
+        DW.append_events(self.root, ["EVENT agent.needs_you T9"])   # DL617: NO PUSH is batch news now
         self.assertEqual(self.seqs("new"), [31])
 
     def test_no_mark_on_an_empty_log_reads_the_first_event(self):

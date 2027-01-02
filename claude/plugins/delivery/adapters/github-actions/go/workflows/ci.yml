@@ -7,14 +7,14 @@ name: CI
 # twelve with different tools conforms — record the tools in the Stack Profile,
 # not here. The secret scan (§12) is a step in `verify`, not a separate job.
 #
-# Path filters are part of §13.1. Mobile has its own workflow on macOS runners
-# (§13.3), and expensive runners must not run on unrelated changes.
+# DL-116: a pull request always starts a run (no pull-request path filter). The push filter below is kept.
 on:
   pull_request:
     # CI runs when the PR is marked ready: drafts are skipped (see the job-level
     # `if`) and `ready_for_review` is what triggers the run on that transition.
     types: [opened, synchronize, reopened, ready_for_review]
-    paths-ignore: ['apps/ios/**', 'apps/android/**', '**/*.md', 'docs/**']
+    # DL-116: no `paths` or `paths-ignore` here. GitHub would start no run for a docs-only change and the
+    # watcher would wait for a run that never comes. Jobs skip work with their own `if`.
   push:
     branches: [main]
     paths-ignore: ['apps/ios/**', 'apps/android/**', '**/*.md', 'docs/**']
