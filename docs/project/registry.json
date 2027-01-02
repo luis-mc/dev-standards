@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2027-01-02T15:19+00:00",
+  "updated": "2027-01-02T16:08+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -14247,12 +14247,11 @@
       "id": "DL599",
       "owner": "delivery-speed",
       "app": "delivery",
-      "status": "Running",
+      "status": "Built",
       "item": "Cloud agent create: require repo source; brief covers update, session list, id",
       "detail": "Peer finding 02 Jan 2027: no sources = no push and no warning (add to launch check); update replaces job_config; persist_session false hides runs; session id is in last_run. Connectors already covered by DL-93.",
-      "expected": "02 Jan ~15:50",
-      "changed": "2027-01-02T15:17+00:00",
-      "expected_basis": "default ETA, other: 30 min",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T16:07+00:00",
       "rides": "DL603",
       "started": "2027-01-02T15:17+00:00"
     },
@@ -14376,30 +14375,30 @@
       "status": "Running",
       "item": "Release: dead-code audit on large repos, delivery launch fixes",
       "detail": "Peer findings 02 Jan 2027.",
-      "expected": "02 Jan ~17:05",
-      "changed": "2027-01-02T15:16+00:00",
+      "expected": "02 Jan ~17:10",
+      "changed": "2027-01-02T16:08+00:00",
       "release": 272,
-      "expected_basis": "two agents",
+      "expected_basis": "join agent",
       "phases": [
         {
           "name": "agents",
           "start": "2027-01-02T15:20+00:00",
-          "end": "2027-01-02T16:20+00:00"
+          "end": "2027-01-02T16:07+00:00"
         },
         {
           "name": "join",
-          "start": "2027-01-02T16:20+00:00",
-          "end": "2027-01-02T16:35+00:00"
+          "start": "2027-01-02T16:10+00:00",
+          "end": "2027-01-02T16:45+00:00"
         },
         {
           "name": "ci",
-          "start": "2027-01-02T16:35+00:00",
-          "end": "2027-01-02T16:55+00:00"
+          "start": "2027-01-02T16:45+00:00",
+          "end": "2027-01-02T17:05+00:00"
         },
         {
           "name": "merge",
-          "start": "2027-01-02T16:55+00:00",
-          "end": "2027-01-02T17:05+00:00"
+          "start": "2027-01-02T17:05+00:00",
+          "end": "2027-01-02T17:10+00:00"
         }
       ],
       "started": "2027-01-02T15:16+00:00"
@@ -14408,12 +14407,11 @@
       "id": "DL604",
       "owner": "delivery-speed",
       "app": "audits",
-      "status": "Running",
+      "status": "Built",
       "item": "Dead-code audit: recursion crash, file cap, tool lookup, exclude .delivery",
       "detail": "Peer findings 1-4, 02 Jan 2027.",
-      "expected": "02 Jan ~15:50",
-      "changed": "2027-01-02T15:16+00:00",
-      "expected_basis": "default ETA, other: 30 min",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T15:34+00:00",
       "rides": "DL603",
       "started": "2027-01-02T15:16+00:00"
     },
@@ -14421,26 +14419,51 @@
       "id": "DL605",
       "owner": "delivery-speed",
       "app": "delivery",
-      "status": "Running",
+      "status": "Built",
       "item": "Launch checks: read-only agents exempt, check:branch mention, agent-eta, sources",
       "detail": "Peer findings 6-8 and DL599, 02 Jan 2027.",
-      "expected": "02 Jan ~15:50",
-      "changed": "2027-01-02T15:16+00:00",
-      "expected_basis": "default ETA, other: 30 min",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T16:07+00:00",
       "rides": "DL603",
-      "started": "2027-01-02T15:16+00:00"
+      "started": "2027-01-02T15:16+00:00",
+      "ci_runs": {
+        "fetched_at": "2027-01-02T16:06+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "failed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53318175850",
+            "created": "2027-01-02T15:33:16Z",
+            "updated": "2027-01-02T15:38:45Z",
+            "branch": "DL605-launch-checks",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53320510712",
+            "created": "2027-01-02T15:53:12Z",
+            "updated": "2027-01-02T16:01:25Z",
+            "branch": "DL605-launch-checks",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DL606",
       "owner": "delivery-speed",
       "app": "delivery",
-      "status": "Waiting",
+      "status": "Running",
       "item": "Agent brief grants commit and push to its own branch in words",
       "detail": "Peer finding 5, 02 Jan 2027. Held: it changes what a permission check allows.",
-      "expected": "02 Jan ~15:50",
-      "changed": "2027-01-02T15:18+00:00",
-      "expected_basis": "default ETA, other: 30 min",
-      "rides": "DL603"
+      "expected": "02 Jan ~16:40",
+      "changed": "2027-01-02T16:07+00:00",
+      "expected_basis": "join agent",
+      "rides": "DL603",
+      "started": "2027-01-02T16:07+00:00"
     },
     {
       "id": "DL607",
@@ -14481,27 +14504,89 @@
       "id": "DL608",
       "owner": "delivery-speed",
       "app": "audits",
-      "status": "Running",
+      "status": "Built",
       "item": "Performance audit: script collects, model judges",
       "detail": "Owner asked 02 Jan 2027.",
-      "expected": "02 Jan ~15:50",
-      "changed": "2027-01-02T15:19+00:00",
-      "expected_basis": "default ETA, other: 30 min",
-      "rides": "DL607",
-      "started": "2027-01-02T15:19+00:00"
+      "expected": "02 Jan",
+      "changed": "2027-01-02T16:07+00:00",
+      "rides": "DL603",
+      "started": "2027-01-02T15:19+00:00",
+      "ci_runs": {
+        "fetched_at": "2027-01-02T16:06+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53320076402",
+            "created": "2027-01-02T15:49:32Z",
+            "updated": "2027-01-02T15:55:00Z",
+            "branch": "DL608-audits-perf-compliance",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53320132704",
+            "created": "2027-01-02T15:50:02Z",
+            "updated": "2027-01-02T16:03:09Z",
+            "branch": "DL608-audits-perf-compliance",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DL609",
       "owner": "delivery-speed",
       "app": "audits",
-      "status": "Running",
+      "status": "Built",
       "item": "Compliance audit: script collects evidence, model judges",
       "detail": "Owner asked 02 Jan 2027.",
-      "expected": "02 Jan ~15:50",
-      "changed": "2027-01-02T15:19+00:00",
-      "expected_basis": "default ETA, other: 30 min",
-      "rides": "DL607",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T16:07+00:00",
+      "rides": "DL603",
       "started": "2027-01-02T15:19+00:00"
+    },
+    {
+      "id": "DL610",
+      "owner": "delivery-speed",
+      "app": "audits",
+      "status": "Running",
+      "item": "Dead-code audit: drop registry warnings; Rust test and interface attributes",
+      "detail": "Peer findings 9-10, 02 Jan 2027. Added when DL604 pushes.",
+      "expected": "02 Jan ~16:40",
+      "changed": "2027-01-02T16:08+00:00",
+      "expected_basis": "join agent",
+      "rides": "DL603",
+      "started": "2027-01-02T16:08+00:00"
+    },
+    {
+      "id": "DL611",
+      "owner": "delivery-speed",
+      "app": "delivery",
+      "status": "Running",
+      "item": "Deep expert review of all plugins; report page",
+      "detail": "Owner asked 02 Jan 2027: architecture, performance, token cost, determinism, product quality. Fable agents.",
+      "expected": "02 Jan ~16:10",
+      "changed": "2027-01-02T15:49+00:00",
+      "expected_basis": "default ETA, study: 20 min",
+      "no_release": "review report only",
+      "started": "2027-01-02T15:49+00:00"
+    },
+    {
+      "id": "DL612",
+      "owner": "delivery-speed",
+      "app": "audits",
+      "status": "Running",
+      "item": "Audit scripts crash on Windows on non-cp1252 text",
+      "detail": "Review finding 02 Jan 2027: force UTF-8 output in audit_common.",
+      "expected": "02 Jan ~16:40",
+      "changed": "2027-01-02T16:07+00:00",
+      "expected_basis": "default ETA, other: 30 min",
+      "rides": "DL603",
+      "started": "2027-01-02T16:07+00:00"
     },
     {
       "id": "DP1",
