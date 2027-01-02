@@ -1,9 +1,9 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 12:31 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**dev-standards** · last update 02 Jan 2027, 12:35 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
-| Needs you | Running | Built | Live in 24 h |
-|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**10**</sub> | <sub>**1**</sub> | <sub>**9**</sub> |
+| Needs you | Running | Built | To do | Live in 24 h |
+|:-:|:-:|:-:|:-:|:-:|
+| <sub>**0**</sub> | <sub>**10**</sub> | <sub>**1**</sub> | <sub>**1**</sub> | <sub>**9**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -23,7 +23,7 @@ gantt
   R267 merge :r267p2, 2027-01-02T13:35, 2027-01-02T13:45
   R267 Live :milestone, r267m, 2027-01-02T13:45, 0m
   section RELEASE-269
-  R269 agents :r269p0, 2027-01-02T12:33, 2027-01-02T13:45
+  R269 agents :active, r269p0, 2027-01-02T12:33, 2027-01-02T13:45
   R269 ci :r269p1, 2027-01-02T13:55, 2027-01-02T14:35
   R269 merge :r269p2, 2027-01-02T14:35, 2027-01-02T14:45
   R269 Live :milestone, r269m, 2027-01-02T14:45, 0m
@@ -66,7 +66,7 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>12:33</sub> | <sub>13:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>12:33</sub> | <sub>13:45</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>13:55</sub> | <sub>14:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>14:35</sub> | <sub>14:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
@@ -74,6 +74,7 @@ gantt
 |:--|:--|:--|:--|:--|
 | <sub>`DL592`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Secret scan: new commits per push, full history nightly and on config change</sub> | <sub>02 Jan ~13:20</sub> | <sub>—</sub> |
 | <sub>`DL593`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Security audit: script collects, model judges, finds become rules</sub> | <sub>02 Jan ~13:45</sub> | <sub>—</sub> |
+| <sub>`DL595`</sub> | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>CI audit script: unused builds, compile jobs with no cache, long steps per job</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
 
@@ -109,14 +110,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1118)
+## All tasks by feature (1119)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>10</sub> | <sub>1</sub> | <sub>567</sub> | <sub>594</sub> | <sub>98%</sub> |
+| <sub>delivery-speed</sub> | <sub>11</sub> | <sub>1</sub> | <sub>567</sub> | <sub>595</sub> | <sub>97%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
