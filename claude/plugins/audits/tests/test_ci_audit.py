@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Tests for scripts/ci_audit.py (DL588). Fixtures only: no network, no gh."""
+"""Tests for scripts/ci_audit.py (DL588, DL589). Fixtures only: no network, no gh."""
 import json
 import re
+import shutil
 import sys
 import tempfile
 import unittest
@@ -106,8 +107,158 @@ class FilesOnly(unittest.TestCase):
     def test_ranking_numbers_and_sort(self):
         ranks = [f["rank"] for f in self.rep["findings"]]
         self.assertEqual(ranks, list(range(1, len(ranks) + 1)))
-        prios = [f["prio"] for f in self.rep["findings"]]
-        self.assertEqual(prios[0], 0)  # unfiltered push, .only and the like first when nothing is measured
+        sevs = [f["severity"] for f in self.rep["findings"]]
+        self.assertEqual(sevs, sorted(sevs))
+        self.assertEqual(sevs[0], "P0")  # unfiltered push, .only and the like first when nothing is measured
+
+
+class Severity(unittest.TestCase):
+    class M:
+        def __init__(self, ref):
+            self.ref = ref
+
+        def reference_s(self, path=None):
+            return self.ref
+
+    def f(self, rule, seconds=None, critical=None, declared=None):
+        return {"rule": rule, "seconds": seconds, "critical": critical, "declared_s": declared, "_wf": None}
+
+    def test_share_of_critical_path(self):
+        m = self.M(200.0)
+        sev = lambda s, c=True: ca.severity(self.f("tool-compiled-in-ci", s, c), m)
+        self.assertEqual([sev(60), sev(30), sev(10), sev(1)], ["P0", "P1", "P2", "P3"])
+        self.assertEqual(sev(60, False), "P3")          # off the critical path: no wall-time gain
+
+    def test_unmeasured_uses_fixed_value(self):
+        self.assertEqual(ca.severity(self.f("only"), None), "P0")
+        self.assertEqual(ca.severity(self.f("eslint-cache-metadata"), None), "P3")
+        self.assertEqual(ca.severity(self.f("no-such-rule"), None), "P2")
+
+    def test_double_compile_capped_at_p2(self):
+        self.assertEqual(ca.severity(self.f("check-then-clippy", 150.0, True), self.M(200.0)), "P2")
+        self.assertEqual(ca.severity(self.f("check-then-clippy", 1.0, True), self.M(200.0)), "P3")
+
+    def test_declared_sleep_seconds(self):
+        sev = lambda d: ca.severity(self.f("fixed-sleep", declared=d), None)
+        self.assertEqual([sev(90), sev(6), sev(1)], ["P1", "P2", "P3"])
+
+
+class FalsePositives(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.out, cls.rep = run_main("--no-gh")
+
+    def where(self, rule):
+        return {f["where"].split(":")[0] for f in self.rep["findings"] if f["rule"] == rule}
+
+    def test_strings_comments_regex_are_not_code(self):
+        files = {f["where"].split(":")[0] for f in self.rep["findings"]}
+        self.assertNotIn("tests/prose.spec.ts", files)
+        self.assertNotIn("tests/wait.rs:4", {f["where"] for f in self.rep["findings"]})
+
+    def test_fixture_folder_skipped_and_template_apart(self):
+        files = {f["where"].split(":")[0] for f in self.rep["findings"]}
+        self.assertNotIn("fixtures/c.spec.ts", files)
+        self.assertGreaterEqual(self.rep["fixtures_skipped"], 1)
+        self.assertFalse(any(f["where"].startswith("templates/") for f in self.rep["findings"]))
+        ta = self.rep["templates_apart"]
+        self.assertEqual(ta["by_rule"].get("only"), 1)
+        self.assertEqual(ta["by_rule"].get("fixed-sleep"), 1)
+        self.assertIn("Template or example folders", self.out)
+
+    def test_networkidle_only_as_argument(self):
+        self.assertEqual(self.where("networkidle"), {"tests/a.spec.ts"})
+
+    def test_scrub(self):
+        t = "a('x'); // c\nb = \"s\"; /* d */ e = `t`; f = /re\\(/; g = h / 2;"
+        out = ca.scrub(t, ".js")
+        self.assertEqual(len(out), len(t))
+        for w in ("'x'", "// c", '"s"', "`t`", "/re"):
+            self.assertNotIn(w, out)
+        self.assertIn("h / 2", out)
+        self.assertEqual(ca.scrub("let a: &'a str = 'c'; // x", ".rs"), "let a: &'a str = ' ';     ")
+        py = ca.scrub("x = 1  # c\ny = '''a\nb'''", ".py")
+        self.assertEqual(py.split("\n")[0].strip(), "x = 1")
+        self.assertNotIn("a", py.split("y =")[1])
+        self.assertEqual(ca.scrub("f('networkidle', 'x')", ".js", keep=("networkidle",)), "f('networkidle', ' ')")
+
+
+class Sleeps(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        _, cls.rep = run_main("--no-gh")
+        cls.f = {x["where"].split(":")[0]: x for x in cls.rep["findings"] if x["rule"] == "fixed-sleep"}
+
+    def test_summed_seconds_per_language(self):
+        want = {"tests/sleep.spec.ts": 2.5, "tests/wait.rs": 3.5, "tests/waits.py": 0.5, "tests/wait_test.go": 1.2,
+                "tests/WaitTests.cs": 1.0}
+        self.assertEqual({k: v["declared_s"] for k, v in self.f.items()}, want)
+        self.assertIn("+1 with a computed time", self.f["tests/sleep.spec.ts"]["text"])
+
+    def test_total_reported(self):
+        self.assertEqual(self.rep["fixed_sleeps"], {"files": 5, "declared_s": 8.7})
+
+
+class Platform(unittest.TestCase):
+    def audit(self, extra):
+        import contextlib
+        import io
+        tmp = Path(tempfile.mkdtemp()) / "r"
+        shutil.copytree(REPO, tmp)
+        for name, body in extra.items():
+            (tmp / name).parent.mkdir(parents=True, exist_ok=True)
+            (tmp / name).write_text(body)
+        out = Path(tempfile.mkdtemp()) / "o.json"
+        with contextlib.redirect_stdout(io.StringIO()):
+            ca.main(["--root", str(tmp), "--no-gh", "--json", str(out)])
+        return rules(json.loads(out.read_text()))
+
+    def test_branch_in_tests_and_tooling_does_not_silence(self):
+        # the fixture has process.platform in a test file and in scripts/
+        self.assertIn("os-matrix-no-platform-code", self.audit({}))
+
+    def test_branch_in_product_code_silences(self):
+        self.assertNotIn("os-matrix-no-platform-code", self.audit({"src/os.rs": "#[cfg(windows)]\nfn p() {}\n"}))
+
+    def test_branch_in_a_string_or_comment_does_not_silence(self):
+        body = "// cfg(windows)\nconst S: &str = \"cfg(unix)\";\n"
+        self.assertIn("os-matrix-no-platform-code", self.audit({"src/os.rs": body}))
+
+
+class Reports(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.out, cls.rep = run_main("--no-gh", "--reports", str(FIX / "reports"))
+        cls.r = cls.rep["reports"]
+
+    def test_slowest_first_with_seconds(self):
+        self.assertEqual([x["s"] for x in self.r["slowest"][:3]], [10.0, 4.5, 1.5])
+        self.assertEqual(self.r["slowest"][0]["test"], "opens")
+        self.assertEqual(self.r["tests"], 5)
+        self.assertEqual(self.r["files_read"], 3)
+
+    def test_unreadable_reported(self):
+        self.assertTrue(any("bad.xml" in x for x in self.r["files_skipped"]))
+        self.assertTrue(any("other.json" in x for x in self.r["files_skipped"]))
+
+    def test_vitest_null_duration_skipped(self):
+        self.assertEqual(sum(1 for x in self.r["slowest"] if x["file"].endswith("x.test.ts")), 1)
+
+    def test_in_markdown_and_optional(self):
+        self.assertIn("## Test reports: 5 tests", self.out)
+        _, rep = run_main("--no-gh")
+        self.assertNotIn("reports", rep)
+
+    def test_missing_folder(self):
+        _, rep = run_main("--no-gh", "--reports", str(FIX / "nope"))
+        self.assertEqual(rep["reports"]["tests"], 0)
+
+
+class Output(unittest.TestCase):
+    def test_default_json_path_has_repo_name(self):
+        p = ca.default_json("luis-mc/dev-standards", REPO)
+        self.assertTrue(p.endswith("ci-audit-luis-mc-dev-standards.json"))
+        self.assertTrue(ca.default_json(None, Path("/x/my repo")).endswith("ci-audit-my-repo.json"))
 
 
 class WithGh(unittest.TestCase):
@@ -140,11 +291,31 @@ class WithGh(unittest.TestCase):
         sb = [x for x in self.rep["findings"] if x["rule"] == "shard-builds"]
         self.assertEqual(sorted(x["seconds"] or 0 for x in sb), [0, 40.0])  # dotnet build never ran in the sample
 
-    def test_measured_seconds_rank_first(self):
-        secs = [f["seconds"] for f in self.rep["findings"] if f["seconds"] is not None]
-        self.assertEqual(secs, sorted(secs, reverse=True))
-        first_none = next(i for i, f in enumerate(self.rep["findings"]) if f["seconds"] is None)
-        self.assertTrue(all(f["seconds"] is None for f in self.rep["findings"][first_none:]))
+    def test_severity_then_seconds(self):
+        fs = self.rep["findings"]
+        keys = [(f["severity"], -(f["seconds"] if f["seconds"] is not None else f["declared_s"] or 0)) for f in fs]
+        self.assertEqual(keys, sorted(keys))
+        by = {f["rule"]: f for f in fs}
+        self.assertEqual(by["push-and-pr-unfiltered"]["severity"], "P0")   # unmeasured and serious: above measured minor items
+        self.assertLess(by["push-and-pr-unfiltered"]["rank"], by["tool-compiled-in-ci"]["rank"])
+
+    def test_double_compile_is_never_p1(self):
+        for f in self.rep["findings"]:
+            if f["rule"] in ("check-then-clippy", "test-after-build-no-no-build", "build-flags-differ", "rustflags-differ"):
+                self.assertIn(f["severity"], ("P2", "P3"))
+
+    def test_parallel_calls_keep_output_deterministic(self):
+        import random
+        import time as _t
+        base = fake_gh()
+
+        def slow(path):
+            _t.sleep(random.random() * 0.02)
+            return base(path)
+        _, a = run_main("--repo", "o/r", gh=slow)
+        _, b = run_main("--repo", "o/r", gh=slow)
+        self.assertEqual(a, b)
+        self.assertEqual(a, self.rep)
 
     def test_call_cap_and_read_only(self):
         self.assertLessEqual(len(self.calls), 30)

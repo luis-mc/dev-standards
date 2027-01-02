@@ -4,20 +4,25 @@
 One deterministic pass that does all the collecting for the ci-optimization-audit
 skill. The agent reads the short output and judges; it does not grep or call gh.
 
-    python3 ci_audit.py [--root DIR] [--repo OWNER/NAME] [--no-gh]
+    python3 ci_audit.py [--root DIR] [--repo OWNER/NAME] [--no-gh] [--reports DIR]
                         [--json FILE|-] [--top N] [--max-calls N] [--timeout S]
 
 Output: a short markdown summary on stdout (at most 150 lines) and one compact
-ranked JSON (default: <tmp>/ci-audit.json; `--json -` prints it instead).
+ranked JSON (default: <tmp>/ci-audit-<owner>-<name>.json; `--json -` prints it instead).
+Each finding has a severity P0..P3 set here, by its share of the critical path when it
+is measured and by a fixed value per rule when it is not. Findings are ranked by
+severity, then seconds. `--reports DIR` reads JUnit XML and Playwright or Vitest JSON
+and lists the slowest tests with seconds.
 
 Measuring (step 0, `gh api` only): wall time, job sum, longest `needs` chain and
 queue time per workflow, for pull-request runs, default-branch runs and
 failed or re-run runs, kept apart; slowest jobs and steps; runs duplicated per
 head sha; reruns; cache list and sizes.
-Detecting (files only, no gh needed): the rule part of the 12 checks in the
-DL584 research (triggers, concurrency, matrices, repeated commands, build flags,
-worker settings, loops, networkidle, trace and video, tools compiled in CI, per-test
-database setup, retries, skips, .only).
+Detecting (files only, no gh needed): the rule part of the checks (triggers,
+concurrency, matrices, repeated commands, build flags, worker settings, loops,
+networkidle, fixed sleeps, trace and video, tools compiled in CI, per-test database
+setup, retries, skips, .only). Test code is read with comments and string literals
+blanked; fixture folders are skipped and template or example folders are listed apart.
 
 Read-only. No network except `gh api`. No fix is applied. Anything that could not
 be collected is listed under "not collected"; nothing is guessed.
@@ -33,6 +38,8 @@ import subprocess
 import sys
 import tempfile
 import time
+import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
@@ -45,6 +52,38 @@ SKIP_DIRS = {".git", "node_modules", "target", "dist", "build", "vendor", ".venv
              "bin", "obj", ".next", ".turbo", "__pycache__", "coverage", "out"}
 MAX_FILE = 400_000
 MAX_FILES = 6000
+GH_WORKERS = 4
+MAX_REPORT_FILES = 300
+MAX_REPORT_BYTES = 30_000_000
+SEV = ("P0", "P1", "P2", "P3")
+# Severity of a finding that has no measured share. Fixed per rule; unknown rules get P2.
+FIXED_SEV = {
+    "push-and-pr-unfiltered": "P0", "cache-key-cannot-hit": "P0", "run-duplicated-per-sha": "P0",
+    "continue-on-error-test": "P0", "only": "P0",
+    "merge-group-and-push": "P1", "no-concurrency": "P1", "os-matrix-no-platform-code": "P1",
+    "same-command-in-two-jobs": "P1", "cache-frozen-key": "P1", "cache-whole-target": "P2",
+    "no-cache-saved-on-default": "P1", "cache-near-limit": "P1", "cache-too-large": "P2",
+    "serial-tests": "P1", "workers-1": "P1", "serial-config": "P1", "fully-parallel-off": "P2",
+    "go-no-parallel": "P2", "tool-compiled-in-ci": "P1", "trace-video-all": "P1",
+    "trace-retain-on-failure": "P2", "all-browsers": "P2", "chromium-full": "P3",
+    "playwright-browser-cache": "P3", "networkidle": "P2", "launch-in-test": "P2", "test-in-loop": "P2",
+    "ui-signin-per-test": "P1", "sqlx-test-per-test-db": "P1", "db-setup-per-test": "P1",
+    "global-dom-environment": "P2", "affected-shallow-clone": "P1", "no-affected-only": "P2",
+    "go-cache-off": "P2", "cancel-applies-to-main": "P2", "retries": "P2", "retry-script": "P2",
+    "skipped-tests": "P2", "reruns": "P1", "failed-then-passed": "P1", "uneven-shards": "P2",
+    "shard-builds": "P2", "eslint-cache-metadata": "P3", "fixed-file-times": "P2",
+    "queue-dominates": "P2", "fixed-sleep": "P2",
+    # a double compile is never P1, measured or not
+    "check-then-clippy": "P2", "test-after-build-no-no-build": "P2", "build-flags-differ": "P2",
+    "rustflags-differ": "P2",
+}
+SEV_CAP = {"check-then-clippy": "P2", "test-after-build-no-no-build": "P2", "build-flags-differ": "P2",
+           "rustflags-differ": "P2"}
+# Declared (not measured) wait time of fixed sleeps: seconds to severity.
+SLEEP_SEV = ((60.0, "P1"), (5.0, "P2"))
+FIXTURE_DIR = re.compile(r"(^|/)(fixtures?|__fixtures__|testdata|snapshots|__snapshots__|__mocks__|mocks)/", re.I)
+TEMPLATE_DIR = re.compile(r"(^|/)(templates?|examples?|samples?|scaffolds?|boilerplates?|starters?|skeletons?)/", re.I)
+TOOLING_DIR = re.compile(r"(^|/)(scripts?|tools?|tooling|\.github|\.husky|\.claude|eslint[-_]?rules?|lint)/", re.I)
 
 
 # --------------------------------------------------------------------------- YAML subset
@@ -279,12 +318,115 @@ def detect_repo(root: Path):
     return f"{m.group(1)}/{m.group(2)}" if m else None
 
 
+# --------------------------------------------------------------------------- source scrubber
+
+def scrub(text: str, ext: str, keep=()) -> str:  # keep=None: blank comments only
+    """Return `text` with comments and string literals blanked to spaces (same length, same
+    lines), so a rule only matches code. A string whose whole content is in `keep` is left
+    as it is (`'networkidle'` is an argument, not prose)."""
+    py, rs, cs = ext == ".py", ext == ".rs", ext == ".cs"
+    tick = not (py or rs or cs)            # JS, TS and Go: backtick strings
+    n, i, out, prev = len(text), 0, [], ""
+    js = ext == ".js"
+
+    def blank(a, b):
+        out.append("".join(ch if ch == "\n" else " " for ch in text[a:b]))
+
+    while i < n:
+        c = text[i]
+        two = text[i:i + 2]
+        if (py and c == "#") or (not py and two == "//"):
+            j = text.find("\n", i)
+            j = n if j < 0 else j
+            blank(i, j)
+            i = j
+        elif not py and two == "/*":
+            j = text.find("*/", i + 2)
+            j = n if j < 0 else j + 2
+            blank(i, j)
+            i = j
+        elif (py or cs) and text.startswith(('"""', "'''"), i):
+            q = text[i:i + 3]
+            j = text.find(q, i + 3)
+            j = n if j < 0 else j + 3
+            blank(i, j)
+            i = j
+        elif rs and c == "r" and re.match(r'r#*"', text[i:i + 12]) and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] == "_")):
+            h = re.match(r'r(#*)"', text[i:]).group(1)
+            end = '"' + h
+            j = text.find(end, i + 2 + len(h))
+            j = n if j < 0 else j + len(end)
+            blank(i, j)
+            i = j
+        elif c == "`" and tick:
+            j = i + 1
+            while j < n and text[j] != "`":
+                j += 2 if text[j] == "\\" else 1
+            j = min(n, j + 1)
+            blank(i, j)
+            i = j
+        elif c == "/" and js and (prev == "" or prev in "(,=:[!&|?{};"):
+            j = i + 1
+            cls = False
+            while j < n and text[j] != "\n" and (cls or text[j] != "/"):
+                cls = (text[j] == "[") or (cls and text[j] != "]")
+                j += 2 if text[j] == "\\" else 1
+            if j < n and text[j] == "/":
+                j += 1
+                blank(i, j)
+                i, prev = j, "x"
+            else:
+                out.append(c)
+                i, prev = i + 1, c
+        elif c in "\"'":
+            if rs and c == "'" and not re.match(r"'(\\.[^']*|[^\\'])'", text[i:i + 12]):
+                out.append(c)               # a lifetime, not a char literal
+                i += 1
+                continue
+            verbatim = cs and c == '"' and i > 0 and text[i - 1] == "@"
+            j = i + 1
+            while j < n and text[j] != "\n":
+                if verbatim and text[j] == '"':
+                    if text[j + 1:j + 2] == '"':
+                        j += 2
+                        continue
+                    break
+                if not verbatim and text[j] == "\\":
+                    j += 2
+                    continue
+                if text[j] == c:
+                    break
+                j += 1
+            closed = j < n and text[j] == c
+            end = j + 1 if closed else j
+            if keep is None or (closed and text[i + 1:j] in keep):
+                out.append(text[i:end])
+            else:
+                out.append(c)
+                blank(i + 1, j)
+                if closed:
+                    out.append(c)
+            i, prev = end, "x"
+        else:
+            out.append(c)
+            if not c.isspace():
+                prev = c
+            i += 1
+    return "".join(out)
+
+
+def _lang_ext(p: Path) -> str:
+    e = p.suffix.lower()
+    return ".js" if e in (".ts", ".tsx", ".jsx", ".mjs", ".cjs", ".mts", ".cts") else e
+
+
 # --------------------------------------------------------------------------- repo files
 
 class Repo:
     def __init__(self, root: Path):
         self.root = root
         self.files: list[Path] = []
+        self.skipped_fixtures = 0
         self._text: dict[Path, str] = {}
         self._walk()
         self.workflows = self._workflows()
@@ -458,22 +600,40 @@ class Measure:
         self.shard_fixed: dict[str, list] = defaultdict(list)
 
     def get(self, path, what):
-        if self.dead:
-            return None
-        if self.calls >= self.max_calls:
-            self.missing.append(f"{what}: call cap {self.max_calls} reached")
-            return None
-        if time.monotonic() > self.deadline:
-            self.missing.append(f"{what}: time limit reached")
-            return None
-        self.calls += 1
-        try:
-            return self.gh(path)
-        except GhError as e:
-            self.missing.append(f"{what}: {e}")
-            if self.calls == 1 or "not installed" in str(e) or "auth" in str(e).lower():
+        return self.get_many([(path, what)])[0]
+
+    def get_many(self, reqs):
+        """Run gh calls in parallel (at most GH_WORKERS at once). Calls are counted, capped and
+        timed in request order before anything starts, and results come back in request
+        order, so the output does not depend on which call ends first."""
+        todo, out = [], [None] * len(reqs)
+        for k, (path, what) in enumerate(reqs):
+            if self.dead:
+                break
+            if self.calls >= self.max_calls:
+                self.missing.append(f"{what}: call cap {self.max_calls} reached")
+            elif time.monotonic() > self.deadline:
+                self.missing.append(f"{what}: time limit reached")
+            else:
+                self.calls += 1
+                todo.append((k, path, what))
+
+        def one(t):
+            try:
+                return self.gh(t[1]), None
+            except GhError as e:
+                return None, str(e)
+
+        with ThreadPoolExecutor(max_workers=GH_WORKERS) as pool:
+            results = list(pool.map(one, todo))
+        for (k, _, what), (val, err) in zip(todo, results):
+            if err is None:
+                out[k] = val
+                continue
+            self.missing.append(f"{what}: {err}")
+            if self.calls == 1 or "not installed" in err or "auth" in err.lower():
                 self.dead = True
-            return None
+        return out
 
     def collect(self, workflows: dict[str, Workflow], n_pr=50, jobs_cap=(6, 4, 4)):
         r = self.slug
@@ -481,22 +641,29 @@ class Measure:
         self.default_branch = (info or {}).get("default_branch") or "main"
         if self.dead:
             return
-        def runs(q, what):
-            d = self.get(f"repos/{r}/actions/runs?{q}", what)
-            return [x for x in (d or {}).get("workflow_runs", []) if isinstance(x, dict)]
-        self.pr = runs(f"event=pull_request&status=completed&per_page={n_pr}", "pull-request runs")
-        self.default = runs(f"branch={self.default_branch}&event=push&status=completed&per_page=30", "default-branch runs")
-        self.runs_all = runs("status=completed&per_page=100", "recent runs (duplicates)")
-        self.caches = self.get(f"repos/{r}/actions/caches?per_page=100&sort=size_in_bytes&direction=desc", "caches")
+        reqs = [(f"repos/{r}/actions/runs?event=pull_request&status=completed&per_page={n_pr}", "pull-request runs"),
+                (f"repos/{r}/actions/runs?branch={self.default_branch}&event=push&status=completed&per_page=30", "default-branch runs"),
+                (f"repos/{r}/actions/runs?status=completed&per_page=100", "recent runs (duplicates)"),
+                (f"repos/{r}/actions/caches?per_page=100&sort=size_in_bytes&direction=desc", "caches")]
+        res = self.get_many(reqs)
+        runs = lambda d: [x for x in (d or {}).get("workflow_runs", []) if isinstance(x, dict)]
+        self.pr, self.default, self.runs_all = runs(res[0]), runs(res[1]), runs(res[2])
+        self.caches = res[3]
         pool = {x["id"]: x for x in self.pr + self.default + self.runs_all if "id" in x}
         bad = sorted((x for x in pool.values() if x.get("conclusion") in ("failure", "timed_out") or (x.get("run_attempt") or 1) > 1),
                      key=lambda x: (x.get("created_at") or "", x["id"]), reverse=True)
         ok = lambda xs: [x for x in xs if x.get("conclusion") == "success" and (x.get("run_attempt") or 1) == 1]
-        for label, sample, cap in (("pr", ok(self.pr), jobs_cap[0]), ("default", ok(self.default), jobs_cap[1]),
-                                   ("failed_or_rerun", bad, jobs_cap[2])):
-            self._jobs_for(label, sample, cap, workflows)
+        samples = (("pr", ok(self.pr), jobs_cap[0]), ("default", ok(self.default), jobs_cap[1]),
+                   ("failed_or_rerun", bad, jobs_cap[2]))
+        chosen = [(label, self._choose(sample, cap)) for label, sample, cap in samples]
+        reqs = [(f"repos/{r}/actions/runs/{x['id']}/attempts/{x.get('run_attempt') or 1}/jobs?per_page=100", f"jobs of run {x['id']}")
+                for _, xs in chosen for x in xs]
+        res = iter(self.get_many(reqs))
+        for label, xs in chosen:
+            self._rows_for(label, [(x, next(res)) for x in xs], workflows)
 
-    def _jobs_for(self, label, sample, cap, workflows):
+    @staticmethod
+    def _choose(sample, cap):
         per_wf = defaultdict(int)
         chosen = []
         for x in sorted(sample, key=lambda x: (x.get("created_at") or "", x["id"]), reverse=True):
@@ -504,10 +671,11 @@ class Measure:
             if per_wf[key] < 2 and len(chosen) < cap:
                 per_wf[key] += 1
                 chosen.append(x)
+        return chosen
+
+    def _rows_for(self, label, pairs, workflows):
         rows = []
-        for run in chosen:
-            att = run.get("run_attempt") or 1
-            d = self.get(f"repos/{self.slug}/actions/runs/{run['id']}/attempts/{att}/jobs?per_page=100", f"jobs of run {run['id']}")
+        for run, d in pairs:
             if d is None:
                 continue
             row = self._row(label, run, d.get("jobs", []), workflows)
@@ -518,7 +686,7 @@ class Measure:
             agg[r["workflow"]].append(r)
         out = []
         for wfname, rs in agg.items():
-            out.append({"workflow": wfname, "runs": len(rs), "run_ids": [r["run_id"] for r in rs],
+            out.append({"workflow": wfname, "path": rs[0]["path"], "runs": len(rs), "run_ids": [r["run_id"] for r in rs],
                         "wall_s": med([r["wall_s"] for r in rs]), "job_sum_s": med([r["job_sum_s"] for r in rs]),
                         "chain_s": med([r["chain_s"] for r in rs]), "chain_jobs": rs[0]["chain_jobs"],
                         "queue_med_s": med([r["queue_med_s"] for r in rs]), "queue_max_s": max(r["queue_max_s"] for r in rs)})
@@ -551,7 +719,7 @@ class Measure:
                     self.step_times[(path, j["name"], s.get("name", ""))].append(d)
             self.job_times[(path, j["name"])].append(durs[j["id"]])
         self._shards(path, jobs, durs)
-        return {"workflow": wfname, "run_id": run["id"], "wall_s": round(wall, 1) if wall is not None else None,
+        return {"workflow": wfname, "path": path, "run_id": run["id"], "wall_s": round(wall, 1) if wall is not None else None,
                 "job_sum_s": round(sum(durs.values()), 1), "chain_s": chain_s, "chain_jobs": chain_keys,
                 "queue_med_s": med(queues), "queue_max_s": round(max(queues), 1) if queues else 0.0}
 
@@ -621,6 +789,16 @@ class Measure:
                 vals += v
         return med(vals)
 
+    def reference_s(self, path=None):
+        """Critical-path seconds a share is taken of: this workflow's needs chain (pull-request
+        sample first), else the longest chain or wall time measured. None if nothing measured."""
+        rows = self.rows["pr"] + self.rows["default"]
+        own = [r["chain_s"] or r["wall_s"] for r in rows if r["path"] == path and (r["chain_s"] or r["wall_s"])]
+        if own:
+            return own[0]
+        allv = [r["chain_s"] or r["wall_s"] for r in rows if r["chain_s"] or r["wall_s"]]
+        return max(allv) if allv else None
+
     def critical(self, path, job):
         if path not in self.chain_jobs:
             return None
@@ -634,16 +812,35 @@ class Findings:
         self.items: list[dict] = []
         self.m = measure
 
-    def add(self, check, rule, where, text, seconds=None, critical=None, prio=1):
-        self.items.append({"check": check, "rule": rule, "where": where, "seconds": seconds,
-                           "critical": critical, "text": text, "prio": prio})
+    def add(self, check, rule, where, text, seconds=None, critical=None, declared=None, wf_path=None):
+        self.items.append({"check": check, "rule": rule, "where": where, "seconds": seconds, "declared_s": declared,
+                           "critical": critical, "text": text, "_wf": wf_path})
 
-    def step(self, check, rule, cmd_or_step, text, prio=1, file=None, line=None, wf=None, job=None, step=None):
+    def step(self, check, rule, text, file=None, line=None, wf=None, job=None, step=None):
         sec = crit = None
         if wf is not None and self.m is not None and step is not None:
             sec = self.m.step_seconds(wf.path, job, step)
             crit = self.m.critical(wf.path, job)
-        self.add(check, rule, f"{file}:{line}", text, sec, crit, prio)
+        self.add(check, rule, f"{file}:{line}", text, sec, crit, wf_path=wf.path if wf else None)
+
+
+def severity(f, m):
+    """P0..P3 for one finding. Measured: by share of the workflow's critical path (a finding
+    off the critical path is P3: it does not make the run faster). Declared wait time: by
+    seconds. Otherwise the fixed value of its rule. A double compile is never above P2."""
+    rule = f["rule"]
+    if f["declared_s"] is not None and f["seconds"] is None:
+        sev = next((v for lim, v in SLEEP_SEV if f["declared_s"] >= lim), "P3")
+    else:
+        sev = FIXED_SEV.get(rule, "P2")
+        ref = m.reference_s(f["_wf"]) if m is not None and f["seconds"] is not None else None
+        if ref:
+            share = f["seconds"] / ref
+            sev = "P0" if share > 0.25 else "P1" if share >= 0.10 else "P2" if share >= 0.03 else "P3"
+            if f["critical"] is False:
+                sev = "P3"
+    cap = SEV_CAP.get(rule)
+    return max(sev, cap, key=SEV.index) if cap else sev
 
 
 def _flag_set(cmd):
@@ -670,7 +867,7 @@ def run_checks(repo: Repo, m: Measure | None):
         # check 1: same work twice
         if pr and "push" in wf.triggers and not (isinstance(push, dict) and (push.get("branches") or push.get("branches-ignore") or push.get("tags"))):
             F.add(1, "push-and-pr-unfiltered", f"{wf.path}:{wf.trigger_ln['push']}",
-                  "push has no branch filter next to pull_request: each PR commit runs twice.", prio=0)
+                  "push has no branch filter next to pull_request: each PR commit runs twice.")
         if "merge_group" in wf.triggers and "push" in wf.triggers:
             F.add(1, "merge-group-and-push", f"{wf.path}:{wf.trigger_ln['merge_group']}",
                   "merge_group and push both run: the merged tree may run twice.")
@@ -680,7 +877,7 @@ def run_checks(repo: Repo, m: Measure | None):
                   "no concurrency group: a new push to a PR does not cancel the older run.")
         elif isinstance(conc, dict) and str(conc.get("cancel-in-progress", "")).lower() == "true" and push is not None:
             F.add(1, "cancel-applies-to-main", f"{wf.path}:{conc.ln.get('cancel-in-progress', 1)}",
-                  "cancel-in-progress is true for push too: check it cannot cancel a main or deploy run.", prio=2)
+                  "cancel-in-progress is true for push too: check it cannot cancel a main or deploy run.")
         for job in wf.jobs:
             strat = job["m"].get("strategy")
             mat = strat.get("matrix") if isinstance(strat, dict) else None
@@ -693,20 +890,20 @@ def run_checks(repo: Repo, m: Measure | None):
             if len(fam) > 1 and not has_platform:
                 F.add(1, "os-matrix-no-platform-code", f"{wf.path}:{job['line']}",
                       f"job matrix runs {len(osvals)} operating systems ({', '.join(sorted(fam))}) and no platform branch was found in the source.",
-                      seconds=m.job_seconds(wf.path, job) if m else None, critical=m.critical(wf.path, job) if m else None)
+                      seconds=m.job_seconds(wf.path, job) if m else None, critical=m.critical(wf.path, job) if m else None, wf_path=wf.path)
             # check 5: every shard builds
             if isinstance(mat, dict) and any(re.search(r"shard", str(k), re.I) for k in mat):
                 for step in job["steps"]:
                     for ln, c in step_cmds(step):
                         if re.match(r"^(cargo\s+build|npm\s+run\s+build|pnpm(\s+run)?\s+build|yarn\s+build|dotnet\s+build|go\s+build)\b", c):
-                            F.step(5, "shard-builds", c, f"every shard runs `{c[:60]}`: build once and share the output.",
+                            F.step(5, "shard-builds", f"every shard runs `{c[:60]}`: build once and share the output.",
                                    file=wf.path, line=ln, wf=wf, job=job, step=step)
             # check 2: cache keys
             for step in job["steps"]:
                 if re.match(r"actions/cache(/(save|restore))?@", step["uses"]):
                     _cache_step(F, wf, job, step)
                 if step["uses"].startswith("actions/cache") and re.search(r"ms-playwright", str(step["with"].get("path", ""))):
-                    F.step(12, "playwright-browser-cache", "", "caching Playwright browsers: restore takes about as long as the download.",
+                    F.step(12, "playwright-browser-cache", "caching Playwright browsers: restore takes about as long as the download.",
                            file=wf.path, line=step["line"], wf=wf, job=job, step=step)
             # check 11
             for step in job["steps"]:
@@ -714,15 +911,15 @@ def run_checks(repo: Repo, m: Measure | None):
                     if re.search(r"--affected\b", c):
                         depths = [str(s["with"].get("fetch-depth", "")) for s in job["steps"] if s["uses"].startswith("actions/checkout")]
                         if not depths or any(d in ("", "1") for d in depths):
-                            F.step(11, "affected-shallow-clone", c, "`--affected` with a shallow clone treats every package as changed.",
+                            F.step(11, "affected-shallow-clone", "`--affected` with a shallow clone treats every package as changed.",
                                    file=wf.path, line=ln, wf=wf, job=job, step=step)
             # check 9: continue-on-error on a test step or job
             for step in job["steps"]:
                 coe = str(step["m"].get("continue-on-error", "")).lower() == "true"
                 txt = step["name"] + " " + step["run"]
                 if coe and re.search(r"\b(test|spec|e2e|playwright|vitest|jest|pytest)\b", txt, re.I):
-                    F.step(9, "continue-on-error-test", "", "a test step has continue-on-error: its failure does not fail the run.",
-                           file=wf.path, line=step["m"].ln.get("continue-on-error", step["line"]), wf=wf, job=job, step=step, prio=0)
+                    F.step(9, "continue-on-error-test", "a test step has continue-on-error: its failure does not fail the run.",
+                           file=wf.path, line=step["m"].ln.get("continue-on-error", step["line"]), wf=wf, job=job, step=step)
         # check 11: monorepo with no affected-only step on PRs
         if pr and _is_monorepo(repo):
             prc = wf.triggers.get("pull_request")
@@ -745,14 +942,14 @@ def _cache_step(F, wf, job, step):
     restore = bool(w.get("restore-keys"))
     ln = step["m"].ln.get("with", step["line"])
     if re.search(r"runner\.name|github\.run_id|github\.run_number", key) or (re.search(r"github\.sha", key) and not restore):
-        F.step(2, "cache-key-cannot-hit", "", "cache key holds a runner name, run id or commit with no restore-keys: it cannot hit.",
+        F.step(2, "cache-key-cannot-hit", "cache key holds a runner name, run id or commit with no restore-keys: it cannot hit.",
                file=wf.path, line=ln, wf=wf, job=job, step=step)
     elif re.search(r"hashFiles\(", key) and not re.search(r"github\.sha|rustc|toolchain|matrix\.", key) \
             and re.search(r"(^|[\s/])(target|build|\.turbo|\.next/cache|\.cache|obj|bin)(/|\s|$)", path + " "):
-        F.step(2, "cache-frozen-key", "", "build-output cache keyed only by a lockfile hash: an exact hit is never saved again, so it goes stale.",
+        F.step(2, "cache-frozen-key", "build-output cache keyed only by a lockfile hash: an exact hit is never saved again, so it goes stale.",
                file=wf.path, line=ln, wf=wf, job=job, step=step)
     if re.search(r"(^|[\s/])target(/|\s|$)", path + " ") and "cargo" in wf.text:
-        F.step(2, "cache-whole-target", "", "whole cargo target folder cached: workspace crates rebuild after checkout and old output is never pruned.",
+        F.step(2, "cache-whole-target", "whole cargo target folder cached: workspace crates rebuild after checkout and old output is never pruned.",
                file=wf.path, line=ln, wf=wf, job=job, step=step)
 
 
@@ -782,40 +979,40 @@ def _cmd_checks(F, cmds, wfs, m):
         kw = dict(file=file, line=line, wf=c["wf"], job=c["job"], step=c["step"])
         # check 2
         if re.search(r"\beslint\b.*--cache\b", cmd) and "--cache-strategy" not in cmd:
-            F.step(2, "eslint-cache-metadata", cmd, "ESLint --cache with the default metadata strategy: useless after checkout (new file times). Never cache typed rules.", **kw)
+            F.step(2, "eslint-cache-metadata", "ESLint --cache with the default metadata strategy: useless after checkout (new file times). Never cache typed rules.", **kw)
         if re.search(r"\btouch\s+-[dt]\b|restore-mtime", cmd):
-            F.step(2, "fixed-file-times", cmd, "file times are set by hand: a Go or cargo cache can give a false green.", **kw)
+            F.step(2, "fixed-file-times", "file times are set by hand: a Go or cargo cache can give a false green.", **kw)
         # check 4
         for rx, what in ((r"--runInBand|\s-i(\s|$)", "--runInBand"), (r"--maxWorkers[= ]1\b", "--maxWorkers=1"),
                          (r"--test-threads[= ]1\b", "--test-threads=1"), (r"\bgo\s+test\b.*\s-p[= ]1\b", "go test -p 1"),
                          (r"--workers[= ]1\b", "--workers=1"), (r"--no-file-parallelism", "--no-file-parallelism"),
                          (r"-parallel[= ]1\b", "-parallel 1")):
             if re.search(rx, cmd):
-                F.step(4, "serial-tests", cmd, f"`{what}` runs tests one after another: check the cores are idle, then raise it.", **kw)
+                F.step(4, "serial-tests", f"`{what}` runs tests one after another: check the cores are idle, then raise it.", **kw)
         if re.search(r"\bdotnet\s+test\b.*(-m:1|--maxcpucount[= ]1)", cmd):
-            F.step(4, "serial-tests", cmd, "dotnet test with one CPU.", **kw)
+            F.step(4, "serial-tests", "dotnet test with one CPU.", **kw)
         # check 5
         if re.match(r"^cargo\s+check\b", cmd):
             if any(re.match(r"^cargo\s+clippy\b", o["cmd"]) for o in by_job.get((c["wf"].path, c["job"]["id"]), []) if c["job"]):
-                F.step(5, "check-then-clippy", cmd, "`cargo check` runs in the same job as `cargo clippy`: clippy covers it (measured 23.1 s against 15.4 s).", **kw)
+                F.step(5, "check-then-clippy", "`cargo check` runs in the same job as `cargo clippy`: clippy covers it (measured 23.1 s against 15.4 s).", **kw)
         # check 12
         if re.match(r"^(cargo\s+install|go\s+install)\b", cmd) and c["wf"]:
-            F.step(12, "tool-compiled-in-ci", cmd, "tool compiled in CI: use a pinned prebuilt binary with a checksum (measured 3 min 40 s for cargo-nextest).", **kw)
+            F.step(12, "tool-compiled-in-ci", "tool compiled in CI: use a pinned prebuilt binary with a checksum (measured 3 min 40 s for cargo-nextest).", **kw)
         if re.search(r"\bplaywright\s+install\b", cmd):
             rest = cmd.split("install", 1)[1]
             names = [w for w in re.findall(r"\b(chromium|firefox|webkit|chrome|msedge)\b", rest)]
             if not names or len(set(names)) > 1:
-                F.step(12, "all-browsers", cmd, "installs every browser engine (or more than one): install only the engines the promise needs.", **kw)
+                F.step(12, "all-browsers", "installs every browser engine (or more than one): install only the engines the promise needs.", **kw)
             elif names == ["chromium"] and "--only-shell" not in rest:
-                F.step(12, "chromium-full", cmd, "installs full Chromium: `--only-shell` is enough for headless runs.", prio=2, **kw)
+                F.step(12, "chromium-full", "installs full Chromium: `--only-shell` is enough for headless runs.", **kw)
         if re.search(r"--trace[= ]on\b|--video[= ]on\b", cmd):
-            F.step(12, "trace-video-all", cmd, "trace or video recorded for every test.", **kw)
+            F.step(12, "trace-video-all", "trace or video recorded for every test.", **kw)
         # check 11
         if re.search(r"\bgo\s+test\b", cmd) and re.search(r"-count[= ]1\b|-shuffle", cmd):
-            F.step(11, "go-cache-off", cmd, "`-count=1` or `-shuffle` switches Go's test cache off.", prio=2, **kw)
+            F.step(11, "go-cache-off", "`-count=1` or `-shuffle` switches Go's test cache off.", **kw)
         # check 9
         if re.search(r"--retries[= ]([1-9])", cmd) or re.search(r"\b(retry|rerun)\b.*\b(test|until)\b|until\s+.*test", cmd):
-            F.step(9, "retry-script", cmd, "a retry or rerun-until-green on the test command hides flakes.", **kw)
+            F.step(9, "retry-script", "a retry or rerun-until-green on the test command hides flakes.", **kw)
     # check 5: same job, build flags differ, dotnet build then test
     for (path, jid), cs in sorted(by_job.items()):
         seen = [(c, COMPILE_RX.match(c["cmd"])) for c in cs]
@@ -825,7 +1022,7 @@ def _cmd_checks(F, cmds, wfs, m):
             if re.match(r"^dotnet\s+test\b", c["cmd"]) and builds and "--no-build" not in c["cmd"]:
                 b = builds[0]
                 if b["line"] < c["line"] or b["file"] != c["file"]:
-                    F.step(5, "test-after-build-no-no-build", c["cmd"], "`dotnet test` after `dotnet build` without `--no-build` compiles again (measured 5.5 to 6.9 s against 3.1 s).",
+                    F.step(5, "test-after-build-no-no-build", "`dotnet test` after `dotnet build` without `--no-build` compiles again (measured 5.5 to 6.9 s against 3.1 s).",
                            file=c["file"], line=c["line"], wf=c["wf"], job=c["job"], step=c["step"])
         kinds = defaultdict(set)
         for c in comp:
@@ -836,7 +1033,7 @@ def _cmd_checks(F, cmds, wfs, m):
             if len({v[0] for v in vals}) > 1 and len(vals) > 1:
                 first = sorted(vals, key=lambda v: (v[2], v[1]))[-1]
                 c = next(x for x in comp if x["line"] == first[1] and x["file"] == first[2])
-                F.step(5, "build-flags-differ", first[3], f"{tool} compiles the same code with different flags in one job: each flag set is a full compile.",
+                F.step(5, "build-flags-differ", f"{tool} compiles the same code with different flags in one job: each flag set is a full compile.",
                        file=c["file"], line=c["line"], wf=c["wf"], job=c["job"], step=c["step"])
 
 
@@ -859,7 +1056,7 @@ def _dup_cmds(F, wfs, m):
                 sec = m.step_seconds(wf.path, job, step) if m else None
                 F.add(1, "same-command-in-two-jobs", f"{wf.path}:{ln}",
                       f"`{norm[:70]}` runs in {len(jobs)} jobs ({', '.join(sorted(jobs))}): same tree, same work unless the matrix differs.",
-                      sec, m.critical(wf.path, job) if m else None)
+                      sec, m.critical(wf.path, job) if m else None, wf_path=wf.path)
 
 
 def _is_monorepo(repo):
@@ -871,21 +1068,73 @@ def _is_monorepo(repo):
 
 
 def _platform_branches(repo):
-    rx = re.compile(r"cfg\(windows\)|cfg\(unix\)|cfg\(target_os|process\.platform|runtime\.GOOS|//go:build|OperatingSystem\.Is|os\.name\b|sys\.platform")
-    n = 0
-    for p in repo.matching(r"\.(rs|go|ts|tsx|js|mjs|cjs|cs|py)$"):
-        if rx.search(repo.text(p)):
-            n += 1
-            if n:
-                return True
+    """True if product source (not tests, fixtures, templates or tooling) branches on the OS.
+    Comments and string literals do not count."""
+    rx = re.compile(r"cfg\(windows\)|cfg\(unix\)|cfg\(target_os|process\.platform|runtime\.GOOS|//go:build|OperatingSystem\.Is|\bos\.name\b|sys\.platform")
+    for p in repo.files:
+        r = rel(repo.root, p)
+        ext = _lang_ext(p)
+        if ext not in SRC_EXT or FIXTURE_DIR.search(r) or TEMPLATE_DIR.search(r) or TOOLING_DIR.search(r) \
+                or is_test_file(r, lambda: repo.text(p)) or re.search(r"\.(config|setup)\.[cm]?[jt]s$", r):
+            continue
+        text = repo.text(p)
+        code = scrub(text, ext, keep=())
+        if rx.search(code) or (ext == ".go" and re.search(r"^//go:build\b", text, re.M)):
+            return True
     return False
 
 
-TEST_FILE = re.compile(r"(\.(test|spec)\.[cm]?[jt]sx?$|_test\.go$|Tests?\.cs$|(^|/)tests?/[^/]+\.(rs|py|cs|[cm]?[jt]s)$|(^|/)test_[^/]*\.py$|_test\.py$|\.rs$)")
+TEST_FILE = re.compile(r"(\.(test|spec)\.[cm]?[jt]sx?$|_test\.go$|Tests?\.cs$|(^|/)tests?/[^/]+\.(rs|py|cs|[cm]?[jt]s)$|(^|/)test_[^/]*\.py$|_test\.py$)")
+RUST_TEST_ATTR = re.compile(r"#\[(tokio::|sqlx::|async_std::)?test\b|#\[cfg\(test\)\]")
+SRC_EXT = {".rs", ".go", ".cs", ".py", ".js"}
 DB_RX = re.compile(r"migrate|EnsureCreated|CREATE\s+DATABASE|createdb|GenericContainer|PostgreSqlBuilder|Testcontainers|docker\s+run|db\s+push|MigrateAsync", re.I)
 HOOK_RX = re.compile(r"\b(beforeEach|beforeAll)\s*\(|\[(SetUp|TestInitialize)\]|@BeforeEach|def\s+setUp\b|def\s+setup_method\b|func\s+Test\w+\(|#\[(tokio::)?test\]|\[(Fact|Test)\b|\b(it|test)\(")
 SKIP_RX = re.compile(r"\.skip\s*\(|\bx(it|test|describe)\s*\(|t\.Skip(Now)?\(|#\[ignore|\[(Fact|Theory)\(Skip|pytest\.mark\.skip|\.fixme\s*\(|\bt\.Skipf\(")
 ONLY_RX = re.compile(r"\b(test|it|describe)\.only\s*\(|\b(fdescribe|fit)\s*\(")
+# Fixed waits in test code: (extension, regex, unit seconds per number). Group 1 is the number.
+_MS, _S = 0.001, 1.0
+SLEEP_RULES = (
+    (".js", re.compile(r"\bwaitForTimeout\(\s*(\d[\d_]*)\s*\)"), _MS),
+    (".js", re.compile(r"\bsetTimeout\(\s*(?:resolve|res|r|done|ok|cb|callback)\w*\s*,\s*(\d[\d_]*)\s*\)"), _MS),
+    (".js", re.compile(r"\bsetTimeout\(\s*\(\s*\)\s*=>\s*\w*[Rr]esolve\w*\(\s*\w*\s*\)\s*,\s*(\d[\d_]*)\s*\)"), _MS),
+    (".js", re.compile(r"\b(?:sleep|delay)\(\s*(\d[\d_]*)\s*\)"), _MS),
+    (".py", re.compile(r"\b(?:time|asyncio)\.sleep\(\s*(\d+(?:\.\d+)?)\s*\)"), _S),
+    (".rs", re.compile(r"\bsleep\(\s*(?:std::time::|core::time::)?Duration::from_millis\(\s*(\d[\d_]*)\s*\)"), _MS),
+    (".rs", re.compile(r"\bsleep\(\s*(?:std::time::|core::time::)?Duration::from_secs(?:_f64)?\(\s*(\d[\d_.]*)\s*\)"), _S),
+    (".go", re.compile(r"\btime\.Sleep\(\s*(\d+(?:\.\d+)?)\s*\*\s*time\.Millisecond\s*\)"), _MS),
+    (".go", re.compile(r"\btime\.Sleep\(\s*(\d+(?:\.\d+)?)\s*\*\s*time\.Second\s*\)"), _S),
+    (".cs", re.compile(r"\b(?:Task\.Delay|Thread\.Sleep)\(\s*(\d[\d_]*)\s*[,)]"), _MS),
+)
+# A sleep call whose duration is not a literal: counted, not summed.
+SLEEP_ANY = {".js": re.compile(r"\bwaitForTimeout\(|\b(?:sleep|delay)\(\s*\w"), ".py": re.compile(r"\b(?:time|asyncio)\.sleep\("),
+             ".rs": re.compile(r"\bsleep\(\s*(?:std::time::)?Duration::"), ".go": re.compile(r"\btime\.Sleep\("),
+             ".cs": re.compile(r"\b(?:Task\.Delay|Thread\.Sleep)\(")}
+
+
+def is_test_file(r, text_fn):
+    if r.startswith(".github/") or FIXTURE_DIR.search(r):
+        return False
+    if TEST_FILE.search(r):
+        return True
+    return r.endswith(".rs") and bool(RUST_TEST_ATTR.search(text_fn()))
+
+
+def _sleeps(ext, code):
+    """(line, seconds or None) for each fixed wait in scrubbed test code."""
+    hits = {}
+    for e, rx, unit in SLEEP_RULES:
+        if e != ext:
+            continue
+        for mt in rx.finditer(code):
+            ln = code.count("\n", 0, mt.start()) + 1
+            hits[(ln, mt.start())] = float(mt.group(1).replace("_", "")) * unit
+    rx = SLEEP_ANY.get(ext)
+    if rx:
+        for mt in rx.finditer(code):
+            at = code.count("\n", 0, mt.start()) + 1
+            if not any(abs(k[1] - mt.start()) < 40 and k[0] == at for k in hits):
+                hits[(at, mt.start())] = None
+    return [(k[0], v) for k, v in sorted(hits.items())]
 
 
 def _file_checks(F, repo):
@@ -893,31 +1142,38 @@ def _file_checks(F, repo):
     go_tests = go_par = 0
     for p in repo.files:
         r = rel(root, p)
-        text = None
-        name = p.name
-        is_cfg = bool(re.match(r"(playwright|vitest|vite|jest)\.config\.[cm]?[jt]s$", name))
-        is_test = bool(TEST_FILE.search(r)) and not r.startswith(".github/")
+        if FIXTURE_DIR.search(r):
+            repo.skipped_fixtures += 1
+            continue
+        is_cfg = bool(re.match(r"(playwright|vitest|vite|jest)\.config\.[cm]?[jt]s$", p.name))
+        ext = _lang_ext(p)
+        is_test = ext in SRC_EXT and is_test_file(r, lambda: scrub(repo.text(p), ext, keep=()))
         if not (is_cfg or is_test):
             continue
-        text = repo.text(p)
-        lines = text.splitlines()
         if is_cfg:
-            _config_checks(F, r, lines)
-        if not is_test:
+            _config_checks(F, r, scrub(repo.text(p), ".js", keep=None).splitlines())
             continue
+        code = scrub(repo.text(p), ext, keep=("networkidle",))
+        raw = repo.text(p).splitlines()
+        lines = code.splitlines()
         if r.endswith("_test.go"):
-            go_tests += len(re.findall(r"^func Test\w+\(", text, re.M))
-            go_par += text.count("t.Parallel()")
-        skips = only = 0
-        is_browser = "goto(" in text
+            go_tests += len(re.findall(r"^func Test\w+\(", code, re.M))
+            go_par += code.count("t.Parallel()")
+        waits = _sleeps(ext, code)
+        if waits:
+            total = sum(v for _, v in waits if v)
+            unsized = sum(1 for _, v in waits if v is None)
+            F.add(13, "fixed-sleep", f"{r}:{waits[0][0]}",
+                  f"{len(waits)} fixed wait(s) in test code, {total:g} s declared" + (f" (+{unsized} with a computed time)" if unsized else "")
+                  + ": wait for the condition, or use a fake clock.", declared=round(total, 3))
+        skips = 0
+        is_browser = "goto(" in code
         first_skip = 0
         db_hit = 0
         for i, ln in enumerate(lines):
             s = ln.strip()
-            if s.startswith(("//", "#", "*")) and not s.startswith("#["):
-                continue
-            if not r.endswith(".rs"):
-                if re.search(r"""['"]networkidle['"]""", ln):
+            if ext != ".rs":
+                if "networkidle" in ln and re.search(r"waitUntil|waitForLoadState|goto\(|waitForNavigation", ln):
                     F.add(3, "networkidle", f"{r}:{i + 1}", "`networkidle` waits for a quiet network: measured 620 ms against 188 ms for a load-and-wait.")
                 if re.search(r"(chromium|firefox|webkit)\.launch\(", ln):
                     F.add(3, "launch-in-test", f"{r}:{i + 1}", "browser launched inside a test file: launch once per worker.")
@@ -925,11 +1181,10 @@ def _file_checks(F, repo):
                     F.add(3, "test-in-loop", f"{r}:{i + 1}", "tests generated in a loop: each one may load the same page; group read-only checks.")
                 if re.search(r"\b(beforeEach|beforeAll)\s*\(", ln):
                     win = "\n".join(lines[i:i + 9])
-                    if re.search(r"\.goto\(", win) and re.search(r"\.fill\(.*(pass|user|email|login)|sign.?in|login", win, re.I):
+                    if re.search(r"\.goto\(", win) and re.search(r"\.fill\(", win) and re.search(r"pass|user|email|login|sign.?in", "\n".join(raw[i:i + 9]), re.I):
                         F.add(3, "ui-signin-per-test", f"{r}:{i + 1}", "sign-in through the UI in a hook: use a setup project with storageState.")
             if ONLY_RX.search(ln):
-                only += 1
-                F.add(9, "only", f"{r}:{i + 1}", "`.only` left in a test: the rest of the file never runs.", prio=0)
+                F.add(9, "only", f"{r}:{i + 1}", "`.only` left in a test: the rest of the file never runs.")
             if SKIP_RX.search(ln):
                 skips += 1
                 first_skip = first_skip or i + 1
@@ -940,26 +1195,24 @@ def _file_checks(F, repo):
                 db_hit += 1
                 F.add(7, "db-setup-per-test", f"{r}:{i + 1}", "database create, migrate or container start inside a per-test hook or test body.")
         if skips:
-            F.add(9, "skipped-tests", f"{r}:{first_skip}", f"{skips} skipped test marker(s) in this file: tests that never run.", prio=2)
+            F.add(9, "skipped-tests", f"{r}:{first_skip}", f"{skips} skipped test marker(s) in this file: tests that never run.")
     if go_tests >= 10 and go_par == 0:
-        F.add(4, "go-no-parallel", "*_test.go", f"{go_tests} Go tests and none calls t.Parallel(): tests that wait on I/O run in line.", prio=2)
-    # vitest / jest settings in package.json are read as commands above.
+        F.add(4, "go-no-parallel", "*_test.go", f"{go_tests} Go tests and none calls t.Parallel(): tests that wait on I/O run in line.")
 
 
 def _config_checks(F, r, lines):
-    for i, ln in enumerate(lines):
+    for i, s in enumerate(lines):
         n = i + 1
-        s = ln.split("//")[0]
         if re.search(r"\bworkers\s*:\s*1\b", s) or re.search(r"workers\s*:.*\?\s*1\s*:", s):
             F.add(4, "workers-1", f"{r}:{n}", "`workers: 1`: tests run one at a time; workers default to half the cores.")
         if re.search(r"fullyParallel\s*:\s*false", s):
-            F.add(4, "fully-parallel-off", f"{r}:{n}", "`fullyParallel: false`: tests inside a file run in line.", prio=2)
+            F.add(4, "fully-parallel-off", f"{r}:{n}", "`fullyParallel: false`: tests inside a file run in line.")
         if re.search(r"fileParallelism\s*:\s*false|singleThread\s*:\s*true|singleFork\s*:\s*true|maxWorkers\s*:\s*1\b", s):
             F.add(4, "serial-config", f"{r}:{n}", "test runner set to one worker or thread.")
         if re.search(r"\b(trace|video|screenshot)\s*:\s*['\"]on['\"]", s):
             F.add(12, "trace-video-all", f"{r}:{n}", "trace, video or screenshot recorded for every test: use on-first-retry (or retain-on-failure with no retries).")
         elif re.search(r"\b(trace|video)\s*:\s*['\"]retain-on-failure['\"]", s):
-            F.add(12, "trace-retain-on-failure", f"{r}:{n}", "retain-on-failure still records every test (measured 14.9 to 16.1 s against 12 s).", prio=2)
+            F.add(12, "trace-retain-on-failure", f"{r}:{n}", "retain-on-failure still records every test (measured 14.9 to 16.1 s against 12 s).")
         mt = re.search(r"\bretries\s*:\s*(.+?)[,}]?\s*$", s) or re.search(r"retryTimes\(\s*(\d+)", s)
         if mt and re.search(r"[1-9]", mt.group(1)) and "forbid" not in s:
             F.add(9, "retries", f"{r}:{n}", "retries above 0: a flake passes on the second try and nobody sees it. Report flaky tests first.")
@@ -969,7 +1222,7 @@ def _config_checks(F, r, lines):
 
 # --------------------------------------------------------------------------- measured findings
 
-def measure_findings(F: Findings, m: Measure, workflows):
+def measure_findings(F: Findings, m: Measure):
     # check 1: runs duplicated per head sha
     groups = defaultdict(list)
     for r in m.runs_all:
@@ -985,7 +1238,7 @@ def measure_findings(F: Findings, m: Measure, workflows):
         extra = med([e for _, e, _ in items])
         events = sorted({ev for _, _, evs in items for ev in evs})
         F.add(1, "run-duplicated-per-sha", f"workflow {name}: {len(items)} head sha(s), e.g. {items[0][0][:7]}",
-              f"same workflow ran more than once on one head sha (events: {', '.join(events)}).", seconds=extra, prio=0)
+              f"same workflow ran more than once on one head sha (events: {', '.join(events)}).", seconds=extra)
     # check 9: reruns and failed-then-passed
     reruns = [r for r in m.pr + m.default + m.runs_all if (r.get("run_attempt") or 1) > 1]
     seen = {}
@@ -996,14 +1249,14 @@ def measure_findings(F: Findings, m: Measure, workflows):
         ids = sorted(seen)[-3:]
         F.add(9, "reruns", "runs " + ", ".join(str(i) for i in ids),
               f"{len(seen)} recent run(s) needed a re-run (run_attempt above 1): flake or real failure; each re-run costs a whole run.",
-              seconds=round(total, 1), prio=0)
+              seconds=round(total, 1))
     by_sha = defaultdict(set)
     for r in m.runs_all + m.pr + m.default:
         by_sha[(r.get("name"), r.get("head_sha"))].add(r.get("conclusion"))
     fp = sorted((k for k, v in by_sha.items() if {"failure", "success"} <= v), key=str)
     if fp:
         F.add(9, "failed-then-passed", f"workflow {fp[0][0]}, head {str(fp[0][1])[:7]}",
-              f"{len(fp)} head sha(s) failed and later passed in another run: possible flake.", prio=1)
+              f"{len(fp)} head sha(s) failed and later passed in another run: possible flake.")
     # check 10: shards
     for (path, base), gains in sorted(m.shard_gain.items()):
         g = med(gains)
@@ -1032,37 +1285,137 @@ def measure_findings(F: Findings, m: Measure, workflows):
         for row in m.rows[label][:2]:
             if row["chain_s"] and row["wall_s"] and row["chain_s"] < row["wall_s"] * 0.5:
                 F.add(0, "queue-dominates", f"{label} workflow {row['workflow']}",
-                      f"needs chain {row['chain_s']} s is under half of wall {row['wall_s']} s: queue or waiting dominates.", seconds=None, prio=2)
+                      f"needs chain {row['chain_s']} s is under half of wall {row['wall_s']} s: queue or waiting dominates.", seconds=None)
+
+
+
+
+# --------------------------------------------------------------------------- test reports
+
+def _num(x):
+    return float(x) if isinstance(x, (int, float)) and not isinstance(x, bool) else None
+
+
+def _junit(root, file):
+    out = []
+    for tc in root.iter("testcase"):
+        t = _num(float(tc.get("time"))) if (tc.get("time") or "").replace(".", "", 1).isdigit() else None
+        if t is not None:
+            name = " ".join(x for x in (tc.get("classname"), tc.get("name")) if x)
+            out.append((t, name, tc.get("file") or tc.get("classname") or file))
+    return out
+
+
+def _playwright(node, file, out):
+    for sp in node.get("specs", []) or []:
+        for t in sp.get("tests", []) or []:
+            ds = [_num(r.get("duration")) for r in t.get("results", []) or []]
+            if any(d is not None for d in ds):
+                out.append((sum(d for d in ds if d is not None) / 1000.0, sp.get("title", ""), sp.get("file") or file))
+    for sub in node.get("suites", []) or []:
+        _playwright(sub, sub.get("file") or file, out)
+
+
+def _vitest(data, file):
+    out = []
+    for tr in data.get("testResults", []) or []:
+        for a in tr.get("assertionResults", []) or []:
+            d = _num(a.get("duration"))
+            if d is not None:
+                out.append((d / 1000.0, a.get("fullName") or a.get("title", ""), tr.get("name") or file))
+    return out
+
+
+def read_reports(d: Path, root: Path):
+    """Slowest tests from JUnit XML, Playwright JSON and Vitest or Jest JSON under `d`."""
+    rep = {"dir": str(d), "files_read": 0, "files_skipped": [], "tests": 0, "total_s": 0.0, "slowest": [], "slowest_files": []}
+    if not d.is_dir():
+        rep["files_skipped"].append(f"{d}: not a folder")
+        return rep
+    tests, budget = [], MAX_REPORT_BYTES
+    names = sorted(x for x in d.rglob("*") if x.is_file() and x.suffix.lower() in (".xml", ".json"))
+    for n, p in enumerate(names):
+        label = p.relative_to(d).as_posix()
+        if n >= MAX_REPORT_FILES or p.stat().st_size > budget:
+            rep["files_skipped"].append(f"{label}: over the size or count limit")
+            continue
+        budget -= p.stat().st_size
+        try:
+            if p.suffix.lower() == ".xml":
+                got = _junit(ET.parse(p).getroot(), label)
+            else:
+                data = json.loads(p.read_text("utf-8", "replace"))
+                got = []
+                if isinstance(data, dict) and "suites" in data:
+                    _playwright(data, label, got)
+                elif isinstance(data, dict) and "testResults" in data:
+                    got = _vitest(data, label)
+        except (ET.ParseError, ValueError, OSError):
+            rep["files_skipped"].append(f"{label}: not readable")
+            continue
+        if got:
+            rep["files_read"] += 1
+            tests += got
+        else:
+            rep["files_skipped"].append(f"{label}: no test times found")
+
+    def short(f):
+        try:
+            return Path(f).resolve().relative_to(root).as_posix()
+        except (ValueError, OSError):
+            return str(f)
+    tests.sort(key=lambda t: (-t[0], t[1], str(t[2])))
+    per_file = defaultdict(lambda: [0.0, 0])
+    for t, _, f in tests:
+        per_file[short(f)][0] += t
+        per_file[short(f)][1] += 1
+    rep["tests"] = len(tests)
+    rep["total_s"] = round(sum(t for t, _, _ in tests), 1)
+    rep["slowest"] = [{"s": round(t, 2), "test": nm[:90], "file": short(f)} for t, nm, f in tests[:15]]
+    rep["slowest_files"] = [{"s": round(v[0], 1), "tests": v[1], "file": k}
+                            for k, v in sorted(per_file.items(), key=lambda kv: (-kv[1][0], kv[0]))[:8]]
+    return rep
 
 
 # --------------------------------------------------------------------------- output
 
-def ranked(items):
+def ranked(items, m):
+    """Severity first, then seconds (measured, or declared for fixed waits), then a fixed
+    order. Findings under a template or example folder are returned apart, not ranked."""
+    seen, ranked_, apart = set(), [], []
     for it in items:
-        it["_k"] = (-(it["seconds"] or 0.0), it["prio"], it["check"], it["where"], it["rule"])
-    items.sort(key=lambda x: x["_k"])
-    for it in items:
-        del it["_k"]
-    out, seen = [], set()
-    for it in items:
+        it["severity"] = severity(it, m)
+    for it in sorted(items, key=lambda x: (SEV.index(x["severity"]), -(x["seconds"] if x["seconds"] is not None else x["declared_s"] or 0.0),
+                                           x["check"], x["where"], x["rule"])):
         key = (it["rule"], it["where"])
         if key in seen:
             continue
         seen.add(key)
-        out.append(it)
-    for n, it in enumerate(out, 1):
+        it.pop("_wf", None)
+        (apart if TEMPLATE_DIR.search(it["where"].split(":")[0]) else ranked_).append(it)
+    for n, it in enumerate(ranked_, 1):
         it["rank"] = n
-    return out
+    return ranked_, apart
 
 
-def build_report(repo: Repo, m: Measure | None, F: Findings, notes: list[str], slug):
-    items = ranked(F.items)
+def build_report(repo: Repo, m: Measure | None, F: Findings, notes: list[str], slug, reports):
+    items, apart = ranked(F.items, m)
     dropped = max(0, len(items) - JSON_MAX_FINDINGS)
+    by_rule = defaultdict(int)
+    for it in apart:
+        by_rule[it["rule"]] += 1
+    sleeps = [f for f in items if f["rule"] == "fixed-sleep"]
     rep = {"schema": SCHEMA, "repo": slug, "gh_used": bool(m and m.calls), "api_calls": m.calls if m else 0,
            "workflows_read": len([w for w in repo.workflows if w.ok]),
            "workflows_unparsed": sorted(w.path for w in repo.workflows if not w.ok),
            "not_collected": sorted(set(notes + (m.missing if m else []))),
-           "findings": items[:JSON_MAX_FINDINGS], "findings_dropped": dropped}
+           "fixtures_skipped": repo.skipped_fixtures,
+           "fixed_sleeps": {"files": len(sleeps), "declared_s": round(sum(f["declared_s"] or 0 for f in sleeps), 1)},
+           "findings": items[:JSON_MAX_FINDINGS], "findings_dropped": dropped,
+           "templates_apart": {"count": len(apart), "by_rule": dict(sorted(by_rule.items())),
+                               "sample": [{"rule": f["rule"], "where": f["where"]} for f in apart[:10]]}}
+    if reports is not None:
+        rep["reports"] = reports
     if m:
         rep["measure"] = {"default_branch": m.default_branch, **{k: v[:12] for k, v in m.rows.items()},
                           "slowest_jobs": [{"s": round(s, 1), "workflow": w, "job": j, "run": r, "sample": lb}
@@ -1110,18 +1463,36 @@ def markdown(rep, top):
     if ch:
         L_ += ["", f"## Caches: {ch['total_count']} total, {ch['listed']} listed, {ch['listed_bytes'] / 1024 ** 2:.0f} MB"]
         L_ += [f"- {x['bytes'] / 1024 ** 2:.0f} MB {x['key']} ({x['ref']})" for x in ch["largest"][:3]]
-    L_ += ["", "## Findings, ranked (check | where | seconds | text)"]
+    rp = rep.get("reports")
+    if rp:
+        L_ += ["", f"## Test reports: {rp['tests']} tests in {rp['files_read']} file(s), {fmt_s(rp['total_s'])} summed"]
+        L_ += [f"- {x['s']:.2f}s {x['test']} ({x['file']})" for x in rp["slowest"][:10]]
+        L_ += [f"- file {x['s']:.0f}s, {x['tests']} tests: {x['file']}" for x in rp["slowest_files"][:3]]
+        L_ += [f"- skipped: {x}" for x in rp["files_skipped"][:3]]
+    fs = rep["fixed_sleeps"]
+    if fs["files"]:
+        L_ += ["", f"## Fixed sleeps in tests: {fs['files']} file(s), {fs['declared_s']:g} s declared in total (waits with a computed time not summed)"]
+    L_ += ["", "## Findings, ranked (severity | check | where | seconds | text)"]
     for f in rep["findings"][:top]:
-        sec = f"{f['seconds']:.0f}s" if f["seconds"] is not None else "-"
+        sec = f"{f['seconds']:.0f}s" if f["seconds"] is not None else (f"decl {f['declared_s']:g}s" if f["declared_s"] is not None else "-")
         crit = {True: " [critical path]", False: " [off critical path]", None: ""}[f["critical"]]
-        L_.append(f"{f['rank']}. c{f['check']} {f['where']} | {sec} | {f['text']}{crit}")
+        L_.append(f"{f['rank']}. {f['severity']} c{f['check']} {f['where']} | {sec} | {f['text']}{crit}")
     rest = len(rep["findings"]) - top
     if rest > 0 or rep["findings_dropped"]:
         L_.append(f"... {max(rest, 0) + rep['findings_dropped']} more in the JSON")
+    ta = rep["templates_apart"]
+    if ta["count"]:
+        L_ += ["", f"## Template or example folders (listed apart, not ranked): {ta['count']}"]
+        L_ += [f"- {k}: {v}" for k, v in list(ta["by_rule"].items())[:8]]
     L_ += ["", "Check 8 (tests that add no proof) needs judgment: no rule covers it."]
     if len(L_) > MD_MAX_LINES:
         L_ = L_[:MD_MAX_LINES - 1] + ["... output cut at the line limit; see the JSON"]
     return "\n".join(L_)
+
+
+def default_json(slug, root: Path):
+    name = re.sub(r"[^A-Za-z0-9._-]+", "-", (slug or root.name).replace("/", "-")).strip("-") or "repo"
+    return os.path.join(tempfile.gettempdir(), f"ci-audit-{name}.json")
 
 
 def main(argv=None, gh=None):
@@ -1129,7 +1500,8 @@ def main(argv=None, gh=None):
     ap.add_argument("--root", default=".")
     ap.add_argument("--repo", help="OWNER/NAME; default from the origin remote")
     ap.add_argument("--no-gh", action="store_true", help="files only")
-    ap.add_argument("--json", default=os.path.join(tempfile.gettempdir(), "ci-audit.json"), help="JSON path, or - for stdout")
+    ap.add_argument("--reports", metavar="DIR", help="folder with JUnit XML, Playwright or Vitest JSON: list the slowest tests")
+    ap.add_argument("--json", help="JSON path, or - for stdout (default: <tmp>/ci-audit-<repo>.json)")
     ap.add_argument("--top", type=int, default=40)
     ap.add_argument("--max-calls", type=int, default=30)
     ap.add_argument("--timeout", type=float, default=100.0, help="seconds for all gh calls together")
@@ -1151,24 +1523,29 @@ def main(argv=None, gh=None):
     else:
         m = Measure(gh or real_gh, slug, a.max_calls, t0 + a.timeout)
         m.collect({w.path: w for w in repo.workflows if w.ok})
-        if m.dead and m.calls:
-            pass
-    F = run_checks(repo, m if m and m.calls and not m.dead else None)
+    live = m if m and m.calls and not m.dead else None
+    F = run_checks(repo, live)
     if m and not m.dead:
-        measure_findings(F, m, repo.workflows)
-    notes.append("per-file test seconds, flaky or skipped counts from reports, touched folders of recent PRs, and check 8: not collected")
+        measure_findings(F, m)
+    if a.reports:
+        reports = read_reports(Path(a.reports), root)
+    else:
+        reports = None
+        notes.append("test times, flaky or skipped counts: not collected (no --reports)")
+    notes.append("touched folders of recent PRs and check 8: not collected")
     if m and m.dead:
         notes += m.missing
-    rep = build_report(repo, m if m and not m.dead else None, F, notes, slug)
+    rep = build_report(repo, m if m and not m.dead else None, F, notes, slug, reports)
     if m and m.dead:
         rep["gh_used"] = False
     data = json.dumps(rep, indent=1, sort_keys=True)
-    if a.json == "-":
+    out = a.json or default_json(slug, root)
+    if out == "-":
         print(data)
         return 0
-    Path(a.json).write_text(data + "\n", "utf-8")
+    Path(out).write_text(data + "\n", "utf-8")
     print(markdown(rep, a.top))
-    print(f"\nJSON: {a.json}")
+    print(f"\nJSON: {out}")
     return 0
 
 
