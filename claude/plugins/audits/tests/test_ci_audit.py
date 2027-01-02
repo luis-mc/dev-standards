@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for scripts/ci_audit.py (DL588, DL589). Fixtures only: no network, no gh."""
+"""Tests for scripts/ci_audit.py (DL588, DL589, DL595). Fixtures only: no network, no gh."""
 import json
 import re
 import shutil
@@ -254,6 +254,160 @@ class Reports(unittest.TestCase):
         self.assertEqual(rep["reports"]["tests"], 0)
 
 
+class JobBuilds(unittest.TestCase):
+    """DL595: build steps per job, build caches per job, shared keys."""
+    WF = ".github/workflows/builds.yml"
+
+    @classmethod
+    def setUpClass(cls):
+        _, cls.rep = run_main("--no-gh")
+        cls.by = {}
+        for f in cls.rep["findings"]:
+            if f["where"].startswith(cls.WF):
+                cls.by.setdefault(f["rule"], []).append(f)
+
+    def test_unused_build_flagged_per_job(self):
+        got = {re.search(r"in job (\S+):", f["text"]).group(1): f for f in self.by["build-unused"]}
+        self.assertEqual(set(got), {"lint", "typecheck", "web-types", "node-e2e", "go-check"})
+        self.assertEqual(got["lint"]["where"], self.WF + ":9")
+        self.assertEqual(got["lint"]["check"], 5)
+
+    def test_unused_build_decided_by_rule_only_for_lint_jobs_without_cache(self):
+        got = {re.search(r"in job (\S+):", f["text"]).group(1): f["decision"] for f in self.by["build-unused"]}
+        self.assertEqual(got["lint"], "rule")
+        self.assertEqual(got["web-types"], "rule")
+        self.assertEqual(got["typecheck"], "judgment")     # has a cache: the build may warm it
+        self.assertEqual(got["node-e2e"], "judgment")      # a build-only step in a test job: a person decides
+
+    def test_used_build_not_flagged(self):
+        names = {re.search(r"in job (\S+):", f["text"]).group(1) for f in self.by["build-unused"]}
+        self.assertNotIn("unit", names)      # cargo test after cargo build uses it
+        self.assertNotIn("release", names)   # uploaded as an artifact
+
+    def test_workspace_build_in_test_job(self):
+        f = self.by["workspace-build-in-test-job"]
+        self.assertEqual(len(f), 1)
+        self.assertEqual(f[0]["where"], self.WF + ":29")
+        self.assertEqual(f[0]["decision"], "judgment")
+        self.assertIn("not decided by rule", f[0]["text"])
+
+    def test_workspace_build_by_rule_when_setup_builds_itself(self):
+        import contextlib
+        import io
+        tmp = Path(tempfile.mkdtemp()) / "r"
+        shutil.copytree(REPO, tmp)
+        (tmp / "tests" / "cli.rs").write_text('fn t() { let p = env!("CARGO_BIN_EXE_app"); }\n')
+        out = Path(tempfile.mkdtemp()) / "o.json"
+        with contextlib.redirect_stdout(io.StringIO()):
+            ca.main(["--root", str(tmp), "--no-gh", "--json", str(out)])
+        f = [x for x in json.loads(out.read_text())["findings"] if x["rule"] == "workspace-build-in-test-job"]
+        self.assertEqual(f[0]["decision"], "rule")
+        self.assertIn("tests/cli.rs", f[0]["text"])
+
+    def test_compile_job_without_cache_is_per_job(self):
+        got = {re.search(r"job (\S+) compiles", f["text"]).group(1) for f in self.by["compile-job-no-cache"]}
+        self.assertEqual(got, {"lint", "node-e2e", "go-check"})   # typecheck, unit, release restore a cache
+        e2e = next(f for f in self.by["compile-job-no-cache"] if "node-e2e" in f["text"])
+        self.assertIn("shared-key", e2e["text"])
+        self.assertIn("another language", e2e["text"])
+        self.assertIn("first run stays cold", e2e["text"])
+        self.assertEqual(e2e["decision"], "rule")
+
+    def test_the_ci_fixture_jobs_are_checked_one_by_one(self):
+        # ci.yml: lint restores a cache of target; test and e2e compile and restore none
+        ci = {re.search(r"job (\S+) compiles", f["text"]).group(1) for f in self.rep["findings"]
+              if f["rule"] == "compile-job-no-cache" and f["where"].startswith(".github/workflows/ci.yml")}
+        self.assertEqual(ci, {"test", "e2e"})
+
+    def test_shared_key_advice(self):
+        f = self.by["cache-key-not-shared"]
+        self.assertEqual(len(f), 1)
+        self.assertEqual(f[0]["decision"], "judgment")
+        for j in ("unit-two", "integration", "shared"):
+            self.assertIn(":" + j, f[0]["text"])
+        self.assertNotIn(":release", f[0]["text"])
+        self.assertIn("10 GB", f[0]["text"])
+
+    def test_no_saving_is_stated_without_a_measure(self):
+        for rule in ("build-unused", "workspace-build-in-test-job", "compile-job-no-cache", "cache-key-not-shared"):
+            for f in self.by[rule]:
+                self.assertIsNone(f["seconds"])
+                self.assertFalse(re.search(r"\d+\s*(s|sec|seconds|min)\b", f["text"]), f["text"])
+
+    def test_reusable_workflow_job_is_said_not_read(self):
+        import contextlib
+        import io
+        tmp = Path(tempfile.mkdtemp()) / "r"
+        shutil.copytree(REPO, tmp)
+        (tmp / ".github/workflows/call.yml").write_text("name: call\non: workflow_dispatch\njobs:\n  c:\n    uses: ./.github/workflows/builds.yml\n")
+        out = Path(tempfile.mkdtemp()) / "o.json"
+        with contextlib.redirect_stdout(io.StringIO()):
+            ca.main(["--root", str(tmp), "--no-gh", "--json", str(out)])
+        self.assertTrue(any("calls a reusable workflow" in x for x in json.loads(out.read_text())["not_collected"]))
+
+    def test_markdown_tags_judgment(self):
+        out, _ = run_main("--no-gh")
+        self.assertIn("[judgment]", out)
+        self.assertIn("[rule]", out)
+
+
+class LongStepsAndSkipped(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.out, cls.rep = run_main(gh=fake_gh(), *["--repo", "o/r"])
+
+    def test_steps_over_60_s_per_job(self):
+        ls = self.rep["long_steps"]
+        self.assertEqual(ls["over_s"], 60.0)
+        self.assertEqual(len(ls["jobs"]), 1)
+        j = ls["jobs"][0]
+        self.assertEqual((j["job"], j["steps"][0]["step"], j["steps"][0]["s"]), ("test", "Run cargo test --release --workspace", 70.0))
+        self.assertEqual([x["step"] for x in j["steps"]], ["Run cargo test --release --workspace"])   # the 45 s and 40 s steps are under 60
+        self.assertEqual(j["steps"][0]["also_in"], [{"workflow": ".github/workflows/ci.yml", "job": "e2e", "s": 20.0}])
+
+    def test_long_step_in_markdown(self):
+        self.assertIn("## Steps over 60 s per job", self.out)
+        self.assertIn("70s test / Run cargo test --release --workspace; same step also in 1 job(s): e2e 20s", self.out)
+        self.assertIn("needed, cached, duplicated", self.out)
+
+    def test_no_long_steps_without_gh(self):
+        _, rep = run_main("--no-gh")
+        self.assertNotIn("long_steps", rep)
+
+    def test_repeated_step_marked_across_jobs(self):
+        m = ca.Measure(None, "o/r", 1, 0)
+        m.step_times[("a.yml", "build", "Install")] = [90.0, 100.0]
+        m.step_times[("a.yml", "test (1)", "Install")] = [70.0]
+        m.step_times[("a.yml", "test (2)", "Install")] = [80.0]   # matrix children merge into one job
+        m.step_times[("a.yml", "test (1)", "Set up job")] = [99.0]
+        rows = ca.long_steps(m)
+        self.assertEqual([(r["job"], r["steps"][0]["s"]) for r in rows], [("build", 95.0), ("test", 80.0)])
+        self.assertEqual([a["job"] for a in rows[0]["steps"][0]["also_in"]], ["test"])
+        self.assertNotIn("Set up job", [s["step"] for r in rows for s in r["steps"]])
+
+    def test_all_skipped_runs_are_not_duplicates(self):
+        f = {x["rule"] + ":" + x["where"]: x for x in self.rep["findings"]}
+        gate = f["all-jobs-skipped-runs:workflow gate, e.g. run 303"]
+        self.assertIn("2 run(s) had every job skipped", gate["text"])
+        self.assertIn("not duplicates", gate["text"])
+        self.assertEqual(gate["severity"], "P3")
+        self.assertEqual(gate["decision"], "rule")
+        dups = [x["where"] for x in self.rep["findings"] if x["rule"] == "run-duplicated-per-sha"]
+        self.assertEqual(len(dups), 1)
+        self.assertIn("workflow ci", dups[0])                  # labeled, gate: not duplicates
+        self.assertIn("all-jobs-skipped-runs:workflow labeled, e.g. run 301", f)
+
+    def test_duplicate_kept_when_no_run_was_all_skipped(self):
+        # 302 ran a job; 301 was all skipped: one real run is left, so no duplicate
+        self.assertFalse(any("labeled" in x["where"] for x in self.rep["findings"] if x["rule"] == "run-duplicated-per-sha"))
+
+    def test_skipped_check_is_capped(self):
+        calls = []
+        _, rep = run_main("--repo", "o/r", "--max-calls", "7", gh=fake_gh(calls))
+        self.assertLessEqual(len(calls), 7)
+        self.assertTrue(any("not checked" in x or "call cap" in x for x in rep["not_collected"]))
+
+
 class Output(unittest.TestCase):
     def test_default_json_path_has_repo_name(self):
         p = ca.default_json("luis-mc/dev-standards", REPO)
@@ -335,6 +489,64 @@ class WithGh(unittest.TestCase):
         self.assertTrue(any("HTTP 401" in x for x in rep["not_collected"]))
         self.assertIn("workers-1", rules(rep))      # file checks still ran
         self.assertNotIn("measure", rep)
+
+
+class BrowserInUnitTest(unittest.TestCase):
+    """DL598: a unit test must not need a browser. Unit or e2e comes from the runner configs."""
+
+    @classmethod
+    def setUpClass(cls):
+        out = Path(tempfile.mkdtemp()) / "o.json"
+        import contextlib
+        import io
+        with contextlib.redirect_stdout(io.StringIO()):
+            ca.main(["--root", str(FIX / "repo_browser_unit"), "--no-gh", "--json", str(out)])
+        cls.rep = json.loads(out.read_text())
+        cls.hits = {f["where"].split(":")[0]: f for f in cls.rep["findings"] if f["rule"] == "browser-in-unit-test"}
+
+    def test_unit_files_with_a_browser_are_reported(self):
+        self.assertEqual(set(self.hits), {"src/render.test.ts", "src/launch.test.ts", "src/pup.test.js"})
+        self.assertEqual(self.hits["src/render.test.ts"]["where"], "src/render.test.ts:1")
+        self.assertTrue(all(f["severity"] == "P1" and f["decision"] == "rule" for f in self.hits.values()))
+
+    def test_import_forms(self):
+        # `from 'playwright'`, `require('playwright-core')` and `from 'puppeteer'`
+        self.assertEqual(self.hits["src/launch.test.ts"]["where"], "src/launch.test.ts:1")
+        self.assertIn("src/pup.test.js", self.hits)
+
+    def test_test_directory_of_the_browser_runner_is_not_reported(self):
+        self.assertNotIn("browser/home.spec.ts", self.hits)
+
+    def test_comment_and_string_are_not_a_use(self):
+        self.assertNotIn("src/pure.test.ts", self.hits)
+
+    def test_fix_text_never_says_install_a_browser(self):
+        t = self.hits["src/render.test.ts"]["text"]
+        self.assertIn("without one", t)
+        self.assertIn("move it to e2e", t)
+        self.assertIn("Do not install a browser in the unit job", t)
+
+    def test_both_runners_pick_the_file_is_judgment_not_a_guess(self):
+        f = [x for x in self.rep["findings"] if x["rule"] == "browser-test-runner-unclear"]
+        self.assertEqual([x["where"] for x in f], ["packages/web/tests/both.spec.ts:1"])
+        self.assertEqual(f[0]["decision"], "judgment")
+        self.assertNotIn("packages/web/tests/both.spec.ts", self.hits)
+
+    def test_file_no_runner_covers_is_listed_not_classed(self):
+        self.assertNotIn("misc/free.test.ts", self.hits)
+        self.assertTrue(any("match no unit or e2e runner config" in x for x in self.rep["not_collected"]))
+
+    def test_glob_and_config_reading(self):
+        self.assertTrue(ca._glob_rx("src/**/*.test.{ts,js}").search("src/a/b.test.js"))
+        self.assertTrue(ca._glob_rx("src/**/*.test.{ts,js}").search("src/b.test.ts"))
+        self.assertFalse(ca._glob_rx("src/**/*.test.{ts,js}").search("lib/b.test.ts"))
+        r = ca._Runner("pw", "web/playwright.config.ts", "testDir: './e2e'")
+        self.assertTrue(r.covers("web/e2e/a.spec.ts"))
+        self.assertFalse(r.covers("web/src/a.spec.ts"))
+
+    def test_existing_fixture_repo_gets_no_false_unit_finding(self):
+        _, rep = run_main("--no-gh")
+        self.assertNotIn("browser-in-unit-test", rules(rep))
 
 
 if __name__ == "__main__":

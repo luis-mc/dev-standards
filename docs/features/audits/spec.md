@@ -16,7 +16,7 @@ last_verified: 2027-01-02
 
 ## 1. In one paragraph
 
-`luismc-audits` has four skills that review a repository and write a severity-ranked report: `security-audit`, `performance-audit`, `compliance-audit` and `ci-optimization-audit`. They find and report. They never change code. A person triages the findings before any fix.
+`luismc-audits` has four skills that review a repository and write a severity-ranked report: `security-audit`, `performance-audit`, `compliance-audit` and `ci-optimization-audit`. They find and report. They never change application code. A person triages the findings before any fix.
 
 ## 2. Why
 
@@ -50,7 +50,7 @@ flowchart LR
 
 | Skill | Checklist covers | Frameworks named |
 |---|---|---|
-| security-audit | crypto isolation, storage, logging and leakage, supply chain, stack controls | NIST SP 800-53, FedRAMP High, DoD IL6, SOC 2, ISO 27001/27040, NIS2 |
+| security-audit | scanner results and fixed rules (script), then authorization, tenant isolation, business logic, sessions, logging (model pass), stack items only when the stack is detected | NIST SP 800-53, FedRAMP High, DoD IL6, SOC 2, ISO 27001/27040, NIS2 |
 | performance-audit | data layer, round trips, caching, API budgets, network, compute, memory, frontend | Core Web Vitals, execution plans |
 | compliance-audit | data-subject rights, consent, audit trails, sessions, retention, accessibility | GDPR, CCPA/CPRA, HIPAA, SOC 2, NIST, FedRAMP, NIS2, WCAG 2.2, Section 508 |
 | ci-optimization-audit | time per job, duplicate runs and tests, caches, idle tests, e2e page loads and browser use | GitHub Actions run data, tool documentation |
@@ -61,7 +61,7 @@ flowchart LR
 
 **R5.2** — Each skill states in its text that it reports and does not remediate.
 
-**R5.3** — Each skill has a Process section, a severity rubric, a checklist and an Output Formatting section.
+**R5.3** — Each skill has a process, a severity rubric, a checklist or framework mapping, and a report format. The security audit's process is the five steps of R5.14.
 
 **R5.4** — Each skill runs on `opus` at `medium` effort. Its front matter matches its model-profile row: see [models](../models/spec.md) R5.1.
 
@@ -83,9 +83,37 @@ flowchart LR
 
 **R5.13** — The CI audit skill runs the script first and judges only its output. It reads files only for the findings the script lists and for check 8. It reports measured times only. It has a short list of changes it does not propose.
 
+**R5.14** — The security audit is a mix of five steps. Collect: `scripts/security_audit.py` runs scanners and its own rules and prints one compact result. Judge: the model reads only the listed findings. Discover: one model pass, capped in files and scope, on what rules cannot express. Ratchet: a confirmed discovery becomes a rule in the audited project. Baseline: reviewed findings are recorded there. The script uses the standard library only and opens no connection itself.
+
+**R5.15** — Each finding has a stable ID made of its rule, its file and a hash of its snippet, with no line number, so moved code keeps its ID. Findings are in a fixed order (severity, rule, file, ID), the text output is bounded (default 40 findings, 16,000 characters, with a count of what was cut), and each finding carries its snippet. The same input gives the same output. Secret values are cut out of every snippet as `<redacted:LENGTH>` before it is hashed, printed or saved.
+
+**R5.16** — The scanners are gitleaks, `cargo audit` or `cargo deny`, govulncheck, `pnpm audit` or `npm audit`, `dotnet list package --vulnerable`, and Opengrep or Semgrep CE. A scanner that is not installed, does not apply, is turned off or fails is listed as such. It is never counted as clean, and the report says so. The script installs nothing, does not use Semgrep registry rules (Semgrep runs only on `.audit/semgrep/`, with metrics off) and does not use Trivy. The report names each scanner that contacts a network and what it sends. No scanner sends source code. `--offline` skips those that use a network.
+
+**R5.17** — The script holds built-in rules in `rules/security.json` for what is cheap and precise. Each rule has a severity, a message, a framework mapping and a sample that must match and one that must not (`tests/fixtures/security_rule_samples.json`). Non-secret rules skip comment lines and test files, and the count skipped is shown. Fixture and dependency folders are not scanned.
+
+**R5.18** — `--discover` lists at most 20 files (150,000 bytes) for the model pass. The script picks them by path and content markers for routes, auth and data access, in a fixed order, so the scope is the same each run. The model does not widen it. A stack item applies only when the script's `stack:` line names it.
+
+**R5.19** — Ratchet: `add-rule` writes one rule to `.audit/security-rules.json` in the audited project. It refuses an id that is not `proj-NAME`, a rule that does not compile, a rule that misses the sample line or finds nothing in the named file, and a rule with more than 25 hits. A bad project rule found later is listed and skipped, and the run goes on.
+
+**R5.20** — Baseline: `.audit/security-baseline.json` holds reviewed findings by ID with a status (`confirmed` or `dismissed`), a reason, and the rule, file and severity at review time. An entry with no reason hides nothing. Later runs report only new or changed findings. A finding is changed when its severity moved, or when it has the rule and file of an entry whose ID no longer matches. Entries no longer found are counted as stale.
+
+**R5.21** — The security skill changes no application code. It writes only the two files of R5.19 and R5.20, and only after the user agrees: the script writes nothing without `--yes`, and writes sorted JSON inside `.audit/` only.
+
+**R5.22** — The parts the performance and compliance audits can reuse are in `scripts/audit_common.py`: file walk, finding format and IDs, redaction, bounded output, scanner runner, baseline, rules loader and scope picker. It has no security rules. Nothing is built yet for those two audits.
+
+**R5.23** — The script checks builds per job, not per workflow. It flags a build step that no later step of the job runs, ships or saves (P1; a lint, typecheck or audit job without a cache is decided by rule, any other job is tagged judgment). It flags a workspace-wide build in a test job (P2), and says which programs the tests need is not decided by rule unless the test setup builds them itself. It flags each job that compiles Rust or Go and restores no build cache (P1), and jobs that build the same thing with cache keys that differ or lack a `shared-key` (P2, judgment). A job that calls a reusable workflow is listed as not read. No such finding states a saving unless a measured step time is joined to it.
+
+**R5.24** — With run data, the script lists per job the steps whose median is over 60 s, and for each the other jobs that run a step of the same name. Matrix children and a reusable workflow called from another file count as one job. The list carries no verdict: the model asks whether each step is needed, cached or duplicated.
+
+**R5.25** — A run whose every job was skipped (a label gate) is reported as a P3 finding of its own and is not counted as a duplicate run. The script fetches the jobs of duplicate candidates for this, at most 8 extra calls, and lists the runs it could not check. A finding that the rules cannot decide carries `decision: judgment` in the JSON and the tag `[judgment]` in the text.
+
+**R5.26** — The skill says to measure seconds per test module before proposing to move tests to another runner OS, and to report all-skipped runs as harmless, not as duplicates.
+
+**R5.27** — A unit test must not need a browser. The script reports a test file in a unit test project that imports `@playwright/test`, `playwright` or `puppeteer`, or calls `chromium`, `firefox` or `webkit` `.launch` (P1, rule `browser-in-unit-test`). Unit or e2e comes from the runner configs (test directories, include and exclude globs, projects), not from the file name. A file that a unit and a browser runner both pick is a judgment finding, and a file no config covers is listed apart. The fix is to assert on the rules or the markup without a browser, or to move the test to e2e. The fix is never to install a browser in the unit job: the test can pass on a persistent runner by a leftover browser cache and fail on a fresh one. The skill adds this as check 14.
+
 ## 7. Design
 
-Each skill is one `SKILL.md`. Only the CI audit has a script, `scripts/ci_audit.py`, which the skill runs first. The plugin has no hooks. The front matter holds `description`, `model` and `effort`. The model-profile table in `claude/plugins/project-setup/skills/claude-setup/assets/model-profiles.json` is the single source for `model` and `effort` (see [models](../models/spec.md)).
+Each skill is one `SKILL.md`. The CI audit has `scripts/ci_audit.py` and the security audit has `scripts/security_audit.py` with `scripts/audit_common.py` and `rules/security.json`. The skill runs its script first. The plugin has no hooks. The front matter holds `description`, `model` and `effort`. The model-profile table in `claude/plugins/project-setup/skills/claude-setup/assets/model-profiles.json` is the single source for `model` and `effort` (see [models](../models/spec.md)).
 
 ## 8. Failure modes
 
@@ -97,12 +125,14 @@ Each skill is one `SKILL.md`. Only the CI audit has a script, `scripts/ci_audit.
 | Requirement | Test |
 |---|---|
 | R5.4 | `claude/plugins/project-setup/tests/test_model_profiles.py` (checks P1 and P2) |
-| R5.8, R5.9, R5.10, R5.11, R5.12 | `claude/plugins/audits/tests/test_ci_audit.py` |
-| R5.1, R5.2, R5.3, R5.5, R5.6, R5.7, R5.13 | not covered by a test yet; see section 11 |
+| R5.8, R5.9, R5.10, R5.11, R5.12, R5.23, R5.24, R5.25, R5.27 | `claude/plugins/audits/tests/test_ci_audit.py` |
+| R5.15 to R5.20, R5.22 | `claude/plugins/audits/tests/test_security_audit.py`, on a fixture project with every scanner faked and no network |
+| R5.14, R5.21 | the same tests for the script side (nothing written without `--yes`, only files in the audit folder); the skill text is not covered, see section 11 |
+| R5.1, R5.2, R5.3, R5.5, R5.6, R5.7, R5.13, R5.26 | not covered by a test yet; see section 11 |
 
 ## 11. Not built yet
 
-NOT YET IMPLEMENTED: a test that reads each `SKILL.md` for R5.2, R5.3, R5.5 and R5.6. The seam is `claude/plugins/project-setup/tests/test_model_profiles.py`, which already walks every skill file.
+NOT YET IMPLEMENTED: a test that reads each `SKILL.md` for R5.2, R5.3, R5.5 and R5.6. The security scanner adapters are tested on faked output in the documented formats, not on real scanner output, because no scanner runs in CI. The seam is `claude/plugins/project-setup/tests/test_model_profiles.py`, which already walks every skill file.
 
 ## 12. Code map
 
@@ -111,6 +141,10 @@ Source: claude/plugins/audits/skills/performance-audit/SKILL.md
 Source: claude/plugins/audits/skills/compliance-audit/SKILL.md
 Source: claude/plugins/audits/skills/ci-optimization-audit/SKILL.md
 Source: claude/plugins/audits/scripts/ci_audit.py
+Source: claude/plugins/audits/scripts/security_audit.py
+Source: claude/plugins/audits/scripts/audit_common.py
+Source: claude/plugins/audits/rules/security.json
+Source: claude/plugins/audits/tests/test_security_audit.py
 Source: claude/plugins/audits/tests/test_ci_audit.py
 Source: claude/plugins/audits/.claude-plugin/plugin.json
 Source: claude/plugins/project-setup/tests/test_model_profiles.py

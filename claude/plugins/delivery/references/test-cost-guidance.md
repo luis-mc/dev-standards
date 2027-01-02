@@ -32,6 +32,7 @@ Read this when you add or change tests, or when CI test time grows. The goal: te
 - Set time limits per tier: a per-test and a per-job limit, so a hang fails in minutes.
 - Keep tables small. A table over about 20 rows is split or justified. It is often a cross product in disguise.
 - Unit first. A check that needs no browser is a unit test. End-to-end tests are for flows and what only a real page shows.
+- A unit test must not need a browser. Assert on the rules or the markup without one, or move the test to e2e. Never install a browser in the unit job: the test passes on a runner that kept a browser cache and fails on a fresh one.
 
 ## C. Fewer tests to keep (DL581)
 

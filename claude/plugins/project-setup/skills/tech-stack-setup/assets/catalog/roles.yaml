@@ -43,7 +43,7 @@ fixed:
       gates on another CI platform conforms.
   - id: secret_scanning
     name: Secret scanning
-    value: gitleaks, pre-commit hook and CI gate over full history
+    value: gitleaks, pre-commit hook and CI gate over the added commits, full history nightly
     binds: ["§12"]
   - id: promotion
     name: Promotion flow

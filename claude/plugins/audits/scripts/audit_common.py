@@ -1,0 +1,404 @@
+#!/usr/bin/env python3
+"""Shared parts of the audit collectors (DL593).
+
+The security audit uses these now. The performance and compliance audits can reuse
+them later. Nothing here knows about security.
+
+What is here: a file walk with fixed limits, one compact finding format with stable
+IDs, secret redaction, a bounded deterministic text output, a scanner runner that
+reports every scanner as ran, not installed, failed, n/a or skipped (never as clean),
+a baseline file, a ratchet rules file, and a scope picker.
+
+Read-only except `write_audit_file`, which writes only inside <root>/.audit/.
+No network. Python 3.11+, standard library only.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+SCHEMA = 1
+AUDIT_DIR = ".audit"
+SEVS = ("P0", "P1", "P2", "P3")
+SKIP_DIRS = {".git", "node_modules", "target", "dist", "build", "vendor", ".venv", "venv",
+             "bin", "obj", ".next", ".turbo", "__pycache__", "coverage", "out",
+             "fixtures", "testdata", AUDIT_DIR}
+SKIP_FILES = {"package-lock.json", "pnpm-lock.yaml", "yarn.lock", "Cargo.lock", "go.sum",
+              "poetry.lock", "uv.lock", "composer.lock"}
+MAX_FILE = 300_000
+MAX_FILES = 5000
+MAX_LINE = 400
+SNIPPET_MAX = 160
+TEST_DIRS = {"test", "tests", "__tests__", "spec", "specs", "e2e"}
+STATUSES = ("confirmed", "dismissed")
+
+# Secret values are cut out of every snippet before it is hashed or printed.
+_KEYWORDS = r"(?:password|passwd|pwd|secret|api[_-]?key|access[_-]?key|auth[_-]?token|access[_-]?token|token|private[_-]?key|credential)"
+_REDACTIONS = [
+    (re.compile(r"\b(AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36,}|xox[baprs]-[A-Za-z0-9-]{10,}"
+                r"|sk_live_[A-Za-z0-9]{16,}|AIza[0-9A-Za-z_-]{35})\b"), None),
+    (re.compile(r"(?i)(\b\w*" + _KEYWORDS + r"\w*[\"']?\s*[:=]\s*[\"'])([^\"']{4,})([\"'])"), 2),
+    (re.compile(r"(://[^/\s:@]+:)([^/\s@]+)(@)"), 2),
+    (re.compile(r"(?i)(bearer\s+)([A-Za-z0-9._~+/=-]{12,})"), 2),
+]
+_LONG = re.compile(r"[A-Za-z0-9+/=_\-]{20,}")
+
+
+def _mask(v: str) -> str:
+    return f"<redacted:{len(v)}>"
+
+
+def redact(text: str, sweep: bool = False) -> str:
+    """Replace secret values with <redacted:LEN>. `sweep` also masks every long token
+    (used for lines a scanner flagged, where our patterns may not know the format)."""
+    for rx, grp in _REDACTIONS:
+        if grp is None:
+            text = rx.sub(lambda m: _mask(m.group(0)), text)
+        else:
+            text = rx.sub(lambda m, g=grp: m.group(1) + _mask(m.group(g)) + m.group(3), text)
+    if sweep:
+        text = _LONG.sub(lambda m: _mask(m.group(0)), text)
+    return text
+
+
+def norm(s: str) -> str:
+    return " ".join(s.split())
+
+
+def snippet_of(line: str, sweep: bool = False) -> str:
+    s = norm(redact(line[:MAX_LINE], sweep))
+    return s if len(s) <= SNIPPET_MAX else s[:SNIPPET_MAX - 1] + "…"
+
+
+def finding_id(rule: str, file: str, snippet: str) -> str:
+    """Stable ID: rule, file and snippet hash. No line number, so moving code keeps it."""
+    h = hashlib.sha256(f"{rule}\0{file}\0{norm(snippet)}".encode("utf-8")).hexdigest()[:10]
+    return f"{rule}-{h}"
+
+
+def make_finding(rule, src, sev, file, snippet, msg="", ref="", line=0):
+    return {"id": finding_id(rule, file, snippet), "rule": rule, "src": src, "sev": sev,
+            "file": file, "line": line, "snippet": snippet, "msg": msg, "ref": ref, "n": 1}
+
+
+def sort_key(f):
+    return (SEVS.index(f["sev"]) if f["sev"] in SEVS else 9, f["rule"], f["file"], f["id"])
+
+
+def dedupe(findings):
+    """Same ID twice (same snippet repeated in a file): keep one, count it in `n`."""
+    out = {}
+    for f in findings:
+        if f["id"] in out:
+            out[f["id"]]["n"] += f.get("n", 1)
+        else:
+            out[f["id"]] = dict(f)
+    return sorted(out.values(), key=sort_key)
+
+
+# ---------- files ----------
+
+def is_test_path(rel: str) -> bool:
+    parts = rel.split("/")
+    name = parts[-1]
+    return (any(p in TEST_DIRS for p in parts[:-1]) or ".test." in name or ".spec." in name
+            or name.startswith("test_") or name.endswith(("_test.go", "_test.py", "Tests.cs")))
+
+
+def walk_files(root: Path):
+    """Sorted relative paths of scannable text files, plus counts of what was skipped."""
+    files, skipped = [], {"big": 0, "binary": 0, "limit": 0}
+    for dp, dns, fns in os.walk(root):
+        dns[:] = sorted(d for d in dns if d not in SKIP_DIRS)
+        for fn in sorted(fns):
+            if fn in SKIP_FILES or fn.endswith((".min.js", ".map", ".png", ".jpg", ".gif", ".ico",
+                                                ".pdf", ".zip", ".gz", ".woff", ".woff2", ".lock")):
+                continue
+            p = Path(dp) / fn
+            try:
+                if p.is_symlink() or not p.is_file():
+                    continue
+                if p.stat().st_size > MAX_FILE:
+                    skipped["big"] += 1
+                    continue
+            except OSError:
+                continue
+            if len(files) >= MAX_FILES:
+                skipped["limit"] += 1
+                continue
+            files.append(p.relative_to(root).as_posix())
+    return files, skipped
+
+
+def read_text(root: Path, rel: str):
+    try:
+        b = (root / rel).read_bytes()
+    except OSError:
+        return None
+    if b"\0" in b[:4096]:
+        return None
+    return b.decode("utf-8", errors="replace")
+
+
+# ---------- scanners ----------
+
+def run_cmd(cmd, cwd, timeout):
+    """(returncode, stdout, stderr). Never raises. Stdin is closed."""
+    try:
+        p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, errors="replace",
+                           timeout=timeout, stdin=subprocess.DEVNULL)
+        return p.returncode, p.stdout, p.stderr
+    except subprocess.TimeoutExpired:
+        return -1, "", f"timed out after {timeout}s"
+    except OSError as e:
+        return -1, "", str(e)
+
+
+class Scanner:
+    """name: shown in the report. need: program that must be on PATH.
+    applies(root) -> None, or the reason it does not apply. cmd(root) -> argv.
+    parse(stdout, root) -> findings, raises ValueError on output it cannot read.
+    net: what it contacts, or "" for nothing. empty_ok: empty output with exit 0 is a
+    valid "nothing found" (only for scanners that print nothing then)."""
+
+    def __init__(self, name, need, applies, cmd, parse, net="", empty_ok=False):
+        self.name, self.need, self.applies, self.cmd = name, need, applies, cmd
+        self.parse, self.net, self.empty_ok = parse, net, empty_ok
+
+
+def run_scanners(root, scanners, *, offline=False, disabled=False, timeout=120,
+                 runner=run_cmd, which=shutil.which):
+    """Returns (findings, statuses). A scanner that did not run is never counted as clean."""
+    findings, statuses = [], []
+    for sc in scanners:
+        st = {"name": sc.name, "state": "", "detail": "", "net": sc.net}
+        statuses.append(st)
+        why = sc.applies(root)
+        if why:
+            st.update(state="n/a", detail=why)
+        elif disabled:
+            st.update(state="not run", detail="--no-scanners")
+        elif offline and sc.net:
+            st.update(state="not run", detail="--offline, it contacts a network")
+        elif not which(sc.need):
+            st.update(state="not run", detail=f"{sc.need} is not installed")
+        else:
+            rc, out, err = runner(sc.cmd(root), str(root), timeout)
+            try:
+                if not out.strip():
+                    if rc == 0 and sc.empty_ok:
+                        res = []
+                    else:
+                        raise ValueError((err.strip().splitlines() or [f"no output, exit {rc}"])[0][:120])
+                else:
+                    res = sc.parse(out, root)
+                st.update(state="ran", detail=f"exit {rc}, {len(res)} finding(s)")
+                findings.extend(res)
+            except (ValueError, KeyError, TypeError, AttributeError) as e:
+                st.update(state="failed", detail=str(e)[:120] or "unreadable output")
+    return findings, statuses
+
+
+def jloads(text):
+    try:
+        return json.loads(text)
+    except ValueError as e:
+        raise ValueError(f"not JSON: {str(e)[:60]}")
+
+
+def jlines(text):
+    """A stream of JSON values, one per line, or concatenated objects."""
+    dec, i, out = json.JSONDecoder(), 0, []
+    text = text.strip()
+    while i < len(text):
+        while i < len(text) and text[i].isspace():
+            i += 1
+        if i >= len(text):
+            break
+        try:
+            v, i = dec.raw_decode(text, i)
+        except ValueError as e:
+            raise ValueError(f"not JSON: {str(e)[:60]}")
+        out.append(v)
+    return out
+
+
+# ---------- audit files in the audited project ----------
+
+def audit_path(root: Path, audit: str, kind: str) -> Path:
+    return root / AUDIT_DIR / f"{audit}-{kind}.json"
+
+
+def load_audit_file(path: Path):
+    """(data, problem). A missing file is not a problem."""
+    if not path.exists():
+        return None, ""
+    try:
+        d = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(d, dict):
+            raise ValueError("top level is not an object")
+        return d, ""
+    except (OSError, ValueError) as e:
+        return None, f"{path.name}: {str(e)[:80]}"
+
+
+def write_audit_file(root: Path, audit: str, kind: str, data: dict) -> Path:
+    """The only write in this module. Sorted keys, so a diff shows only the change."""
+    p = audit_path(root, audit, kind)
+    if p.resolve().parent != (root / AUDIT_DIR).resolve():
+        raise ValueError("refusing to write outside .audit/")
+    p.parent.mkdir(exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=p.parent, prefix=".tmp-")
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        fh.write(json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False) + "\n")
+    os.replace(tmp, p)
+    return p
+
+
+def load_baseline(root: Path, audit: str):
+    """(entries by id, problems). An entry needs id, a status and a reason."""
+    d, prob = load_audit_file(audit_path(root, audit, "baseline"))
+    entries, problems = {}, [prob] if prob else []
+    for e in (d or {}).get("reviewed", []):
+        if not isinstance(e, dict) or not e.get("id"):
+            problems.append("baseline entry without id")
+        elif e.get("status") not in STATUSES:
+            problems.append(f"{e['id']}: status must be one of {', '.join(STATUSES)}")
+        elif not str(e.get("reason", "")).strip():
+            problems.append(f"{e['id']}: no reason, so it hides nothing")
+        else:
+            entries[e["id"]] = e
+    return entries, problems
+
+
+def apply_baseline(findings, entries):
+    """New or changed findings only. A finding is `changed` when its severity moved, or
+    when its ID is new but an entry with the same rule and file no longer matches."""
+    present = {f["id"] for f in findings}
+    stale = sorted(i for i in entries if i not in present)
+    stale_rf = {(entries[i].get("rule"), entries[i].get("file")) for i in stale}
+    shown, known = [], {"confirmed": 0, "dismissed": 0}
+    for f in findings:
+        e = entries.get(f["id"])
+        if e is None:
+            if (f["rule"], f["file"]) in stale_rf:
+                f = dict(f, tag="changed")
+            shown.append(f)
+        elif e.get("sev") and e["sev"] != f["sev"]:
+            shown.append(dict(f, tag="changed"))
+        else:
+            known[e["status"]] += 1
+    return shown, known, stale
+
+
+# ---------- ratchet rules ----------
+
+def compile_rules(rule_dicts, origin):
+    """(compiled rules, errors). A bad rule is listed and skipped; the run goes on."""
+    out, errors = [], []
+    for r in rule_dicts:
+        try:
+            rid, sev = r["id"], r["sev"]
+            if sev not in SEVS:
+                raise ValueError(f"sev {sev}")
+            ext = r.get("ext", "*")
+            out.append({"id": rid, "sev": sev, "rx": re.compile(r["re"]), "msg": r.get("msg", ""),
+                        "map": r.get("map", ""), "ext": ext if ext == "*" else set(ext),
+                        "skip": re.compile(r["skip"]) if r.get("skip") else None,
+                        "code": bool(r.get("code", True)), "origin": origin})
+        except (KeyError, re.error, ValueError, TypeError) as e:
+            errors.append(f"{origin} rule {r.get('id', '?') if isinstance(r, dict) else '?'}: {str(e)[:60]}")
+    return out, errors
+
+
+def scan_rules(root: Path, files, rules, audit_src="rule"):
+    """Run line rules over files. Returns (findings, skipped_in_tests)."""
+    found, in_tests = [], 0
+    for rel in files:
+        ext = rel.rsplit(".", 1)[-1].lower() if "." in rel.rsplit("/", 1)[-1] else ""
+        applicable = [r for r in rules if r["ext"] == "*" or ext in r["ext"]]
+        if not applicable:
+            continue
+        text = read_text(root, rel)
+        if text is None:
+            continue
+        testy = is_test_path(rel)
+        for n, raw in enumerate(text.splitlines(), 1):
+            line = raw[:MAX_LINE]
+            if not line.strip():
+                continue
+            code_line = not line.lstrip().startswith(("//", "#", "*", "/*", "--", "<!--"))
+            for r in applicable:
+                if r["code"] and (not code_line):
+                    continue
+                if not r["rx"].search(line):
+                    continue
+                if r["skip"] and r["skip"].search(line):
+                    continue
+                if r["code"] and testy:
+                    in_tests += 1
+                    continue
+                found.append(make_finding(r["id"], r["origin"], r["sev"], rel, snippet_of(line),
+                                          r["msg"], r["map"], n))
+    return found, in_tests
+
+
+# ---------- scope picker ----------
+
+def pick_scope(root: Path, files, profile, max_files=20, max_bytes=150_000):
+    """Choose the files for a model pass, the same way each run. `profile` is a list of
+    (tag, path_regex, content_regex, weight). Score = weights of tags hit. Order:
+    score high to low, then path. Stops at max_files or max_bytes."""
+    scored = []
+    for rel in files:
+        tags, score = [], 0
+        text = None
+        for tag, prx, crx, w in profile:
+            hit = bool(prx.search(rel))
+            if not hit and crx is not None:
+                if text is None:
+                    text = read_text(root, rel) or ""
+                hit = bool(crx.search(text))
+            if hit:
+                tags.append(tag)
+                score += w
+        if tags and not is_test_path(rel):
+            scored.append((-score, rel, tags))
+    scored.sort()
+    picked, total = [], 0
+    for negs, rel, tags in scored:
+        try:
+            size = (root / rel).stat().st_size
+        except OSError:
+            continue
+        if len(picked) >= max_files or total + size > max_bytes:
+            continue
+        picked.append({"file": rel, "tags": tags, "bytes": size})
+        total += size
+    return picked, {"candidates": len(scored), "picked": len(picked), "bytes": total}
+
+
+# ---------- output ----------
+
+def render_findings(findings, limit, max_chars=16000):
+    """Lines for the findings block. Bounded by count and characters."""
+    lines, used, shown = [], 0, 0
+    for f in findings:
+        if shown >= limit:
+            break
+        tag = f" [{f['tag']}]" if f.get("tag") else ""
+        cnt = f" x{f['n']}" if f["n"] > 1 else ""
+        loc = f"{f['file']}:{f['line']}" if f["line"] else f["file"]
+        block = f"{f['sev']} {f['id']} {loc}{cnt}{tag}\n   `{f['snippet']}`"
+        if used + len(block) > max_chars:
+            break
+        lines.append(block)
+        used += len(block) + 1
+        shown += 1
+    return lines, shown

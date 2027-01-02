@@ -87,7 +87,7 @@ Then **show the fixed foundation and ask nothing about it.** From
 | CI | GitHub Actions, path-filtered, twelve required gates (`§13.1`), gated E2E (`§11.2`), a default-branch run that skips a tree already tested |
 | Delivery | a branch gate with a verifiable result, a pre-push guard hook, a merge script and a CI watcher (`§13.5`, `§13.6`) |
 | Promotion | preview per PR, staging on merge, production on release (`§13.2`) |
-| Security | gitleaks pre-commit + CI over full history, dependency scanning |
+| Security | gitleaks pre-commit + CI over the added commits, full history nightly, dependency scanning |
 | Contract | One machine-readable contract, authored first, all clients generated from it (`§4.1`) — the *format* is chosen in Phase 3 |
 | Secrets | three tiers, one validated config schema, value-free example env |
 

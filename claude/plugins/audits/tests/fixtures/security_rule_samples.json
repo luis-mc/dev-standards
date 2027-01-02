@@ -1,0 +1,70 @@
+{
+ "cookie-insecure": {
+  "bad": "cookie: { secure: false }",
+  "ok": "cookie: { secure: true }"
+ },
+ "cors-wildcard": {
+  "bad": "app.use(cors({ origin: '*' }))",
+  "ok": "app.use(cors({ origin: allowed }))"
+ },
+ "debug-enabled": {
+  "bad": "app.run(debug=True)",
+  "ok": "DEBUG = os.environ.get('DEBUG') == '1'"
+ },
+ "eval-dynamic": {
+  "bad": "const v = eval(req.query.expr)",
+  "ok": "model.eval()"
+ },
+ "jwt-no-verify": {
+  "bad": "jwt.verify(t, k, { algorithms: ['none'] })",
+  "ok": "jwt.verify(t, k, { algorithms: ['RS256'] })"
+ },
+ "secret-assign": {
+  "bad": "const dbPassword = \"hunter2hunter2\"",
+  "ok": "const dbPassword = process.env.DB_PASSWORD"
+ },
+ "secret-aws-key": {
+  "bad": "key = \"AKIAIOSFODNN7EXAMPLE\"",
+  "ok": "key = process.env.AWS_KEY"
+ },
+ "secret-private-key": {
+  "bad": "-----BEGIN RSA PRIVATE KEY-----",
+  "ok": "-----BEGIN PUBLIC KEY-----"
+ },
+ "secret-token": {
+  "bad": "t = \"xoxb-1234567890-abcdefghij\"",
+  "ok": "t = \"xox\""
+ },
+ "secret-url-password": {
+  "bad": "url = \"postgres://app:s3cretpw@db/app\"",
+  "ok": "url = \"postgres://db/app\""
+ },
+ "shell-dynamic": {
+  "bad": "exec(`convert ${file} out.png`)",
+  "ok": "execFile('convert', [file, 'out.png'])"
+ },
+ "sql-concat": {
+  "bad": "db.query(\"SELECT * FROM t WHERE id = \" + req.params.id)",
+  "ok": "db.query(\"SELECT * FROM t WHERE id = $1\", [id])"
+ },
+ "tls-verify-off": {
+  "bad": "https.request({ rejectUnauthorized: false })",
+  "ok": "https.request({ rejectUnauthorized: true })"
+ },
+ "unsafe-deserialize": {
+  "bad": "obj = pickle.loads(body)",
+  "ok": "obj = json.loads(body)"
+ },
+ "weak-cipher": {
+  "bad": "cipher = AES.new(key, AES.MODE_ECB)",
+  "ok": "cipher = AES.new(key, AES.MODE_GCM)"
+ },
+ "weak-hash": {
+  "bad": "crypto.createHash('md5').update(pw)",
+  "ok": "crypto.createHash('sha256')"
+ },
+ "xss-html-sink": {
+  "bad": "el.innerHTML = name",
+  "ok": "el.textContent = name"
+ }
+}

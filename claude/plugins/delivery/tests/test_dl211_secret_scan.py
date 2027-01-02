@@ -35,13 +35,15 @@ SECRETS = [
 
 class Scan(unittest.TestCase):
     def test_every_template_limits_the_scan_to_head(self):
+        """DL592: the range comes from secret_scan_range.py, which prints a range inside HEAD's history or HEAD."""
         files = sorted(TEMPLATES.parent.joinpath("adapters/github-actions").glob("*/workflows/ci.yml"))
         self.assertGreaterEqual(len(files), 4)
         for f in files:
             text = f.read_text(encoding="utf-8")
             line = [l for l in text.splitlines() if '" git --config' in l]
             self.assertEqual(len(line), 1, f.parts[-4])
-            self.assertIn('--log-opts="HEAD"', line[0], f.parts[-4])
+            self.assertIn('--log-opts="$log_opts"', line[0], f.parts[-4])
+            self.assertIn("secret_scan_range.py", text, f.parts[-4])
 
     def test_rules(self):
         for path in (SHARED, ROOT_CFG):

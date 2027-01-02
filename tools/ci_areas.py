@@ -153,8 +153,8 @@ RULES: list[tuple[str, frozenset[str]]] = [
     (re.escape(PS) + r"/claude-setup/assets/\.claude/rules/.*", frozenset({"specs", "profiles"})),
     # profiles (SKILL.md anywhere under the plugins, before the area folders)
     (r"claude/plugins/.*/SKILL\.md", frozenset({"profiles"})),
-    # the audits plugin's CI collector script and its tests (DL588) run in the profiles job
-    (r"claude/plugins/audits/(scripts|tests)/.*", frozenset({"profiles"})),
+    # the audits plugin's collector scripts, rules data and tests (DL588, DL593) run in the profiles job
+    (r"claude/plugins/audits/(scripts|tests|rules)/.*", frozenset({"profiles"})),
     (re.escape(PS) + r"/claude-setup/assets/.*", frozenset({"profiles"})),
     (r"claude/plugins/agents/agents/.*", frozenset({"profiles"})),
     # ci_pin.py and its test (DS305 moved the script out of the claude-setup assets)

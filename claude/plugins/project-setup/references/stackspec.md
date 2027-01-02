@@ -1322,8 +1322,16 @@ untested release path is a decision, and it should be a visible one.
 ## 12. Security and compliance
 
 - **Secret scanning** runs as a pre-commit hook, a pre-push hook (§13.5) *and* as
-  a CI gate. The CI scan MUST examine full history, not only the tip commit.
-  This section owns the rule; other sections cite it.
+  a CI gate. The CI scan of one push or pull request MUST examine every commit
+  that push or pull request added, not only the tip commit. It does not have to
+  read the whole history each time: full history grows with the repository and
+  can outrun a step time limit. Full history MUST be scanned in CI every night
+  and whenever the scanner's configuration changes. A range scan MUST fail
+  closed: a new branch, a force push, a missing or all-zero base commit, a base
+  that is not an ancestor of the head, or a shallow clone makes it scan full
+  history, never nothing. A red nightly scan MUST be as visible as any other
+  nightly failure. The scanner version stays pinned. This section owns the rule;
+  other sections cite it.
 - **Dependency scanning** runs in CI on every PR. It fails on known-exploitable
   advisories in production dependencies.
 - **Security headers** go on all browser-facing responses: HSTS (with `preload` only after the domain is verified for the preload list), a
@@ -1381,7 +1389,7 @@ MUST fail the build on:
 8. Contract tests
 9. Route-coverage tests — authorization and rate-limit declarations
 10. Dependency scan
-11. Secret scan, over full history (§12)
+11. Secret scan, over the commits the run added, with full history nightly and on a config change (§12)
 12. Layer-boundary check (§3.2)
 
 Workflows MUST be path-filtered so a change to one surface does not rebuild
@@ -1962,7 +1970,7 @@ Every item is checkable regardless of stack.
 - [ ] Route-coverage tests for authorization and rate-limit declarations
 - [ ] A suite finding zero tests fails rather than passes
 - [ ] All twelve §13.1 gates present and failing the build
-- [ ] Secret scan covers full history (§12)
+- [ ] Secret scan covers the added commits of each run, full history nightly and on a config change, and a range scan fails closed to full history (§12)
 - [ ] Workflows path-filtered; expensive runners not used on unrelated changes
 - [ ] CI cost kept down (SHOULD): no sub-minute job that could be a step, superseded PR runs cancelled but never default-branch runs, drafts skip CI, installs and task-runner results cached; a dominant job or step split into its own job or parallel shards
 - [ ] Default-branch push runs skip a tree a pull-request run already passed
