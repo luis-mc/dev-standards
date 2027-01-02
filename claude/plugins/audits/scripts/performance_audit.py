@@ -12,7 +12,7 @@ It measures nothing. It reads code and finds places where a cost is likely: a ro
 loop item, a query with no limit, a pool or call with no bound, a retry with no cap, a foreign
 key with no index, a heavy asset. Each hit says where to measure. No finding states a gain.
 
-It runs ruff (PERF, ASYNC and S113 rules) when it is installed and the project has Python. It
+It runs ruff (PERF and ASYNC rules) when it is installed and the project has Python. It
 installs nothing and opens no connection. Writes: `baseline` and `add-rule` write
 .audit/performance-baseline.json and .audit/performance-rules.json, and only with --yes.
 `scan` writes only the --json file (default: one file in the temp folder).
@@ -51,7 +51,7 @@ NOT_CHECKED = [
 
 # ---------- scanners ----------
 
-RUFF_SEV = {"ASYNC": "P2", "S113": "P2", "PERF203": "P3"}
+RUFF_SEV = {"ASYNC": "P2", "PERF203": "P3"}
 
 
 def parse_ruff(out, root):
@@ -80,7 +80,7 @@ def _has_python(files):
 
 def build_scanners(files):
     return [ac.Scanner("ruff", "ruff", _has_python(files),
-                       lambda r: ["ruff", "check", "--isolated", "--no-cache", "--select", "PERF,ASYNC,S113",
+                       lambda r: ["ruff", "check", "--isolated", "--no-cache", "--select", "PERF,ASYNC",
                                   "--output-format", "json", "--exit-zero", "."], parse_ruff, "")]
 
 

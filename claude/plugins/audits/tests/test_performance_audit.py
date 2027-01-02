@@ -212,7 +212,7 @@ class CollectTests(Base):
 class ScannerTests(Base):
     RUFF = [{"code": "PERF401", "message": "Use a list comprehension", "filename": "", "location": {"row": 7, "column": 9}},
             {"code": "ASYNC210", "message": "Async functions should not call blocking HTTP methods", "filename": "", "location": {"row": 14, "column": 5}},
-            {"code": "S113", "message": "Probable use of requests call without timeout", "filename": "", "location": {"row": 14, "column": 12}}]
+            {"code": "PERF203", "message": "try-except within a loop incurs performance overhead", "filename": "", "location": {"row": 14, "column": 12}}]
 
     def test_ruff_not_installed_is_not_run_never_clean(self):
         res = run_collect(self.root)
@@ -231,10 +231,10 @@ class ScannerTests(Base):
         res = run_collect(self.root, which=lambda n: "/x/" + n,
                           runner=fake_runner({"ruff": (0, json.dumps(data), "")}, calls))
         r = {f["rule"]: f for f in res["findings"] if f["src"] == "ruff"}
-        self.assertEqual({k: v["sev"] for k, v in r.items()}, {"ruff-PERF401": "P3", "ruff-ASYNC210": "P2", "ruff-S113": "P2"})
+        self.assertEqual({k: v["sev"] for k, v in r.items()}, {"ruff-PERF401": "P3", "ruff-ASYNC210": "P2", "ruff-PERF203": "P3"})
         self.assertEqual(r["ruff-PERF401"]["file"], "app/service.py")
         cmd = calls[0]
-        for flag in ("--isolated", "--no-cache", "PERF,ASYNC,S113", "--exit-zero"):
+        for flag in ("--isolated", "--no-cache", "PERF,ASYNC", "--exit-zero"):
             self.assertIn(flag, cmd)
         self.assertNotIn("--fix", cmd)
         self.assertNotIn("install", " ".join(cmd))
