@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 13:55 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**dev-standards** · last update 02 Jan 2027, 14:00 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -34,11 +34,12 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~14:20**</sub> | <sub>[PR #404](https://github.com/luis-mc/dev-standards/pull/404)</sub> | <sub>PR in CI</sub> |
 
-**RELEASE-269 CI as of 13:54 UTC** · CI 1 workflows: 1 passed
+**RELEASE-269 CI as of 14:00 UTC** · CI 2 workflows: 1 running, 1 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>spec-lint</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>13:40 UTC</sub> | <sub>in 7m 25s</sub> | <sub>[spec-lint run 53305167058 · workflow dispatch on DL594-integration](https://github.com/luis-mc/dev-standards/actions/runs/53305167058 "spec-lint run 53305167058 · workflow dispatch on DL594-integration")</sub> |
+| <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>13:55 UTC</sub> | <sub>in 16s</sub> | <sub>[secret-scan run 53306853663 · pull request on DL594-integration](https://github.com/luis-mc/dev-standards/actions/runs/53306853663 "secret-scan run 53306853663 · pull request on DL594-integration")</sub> |
+| <sub>spec-lint</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>13:55 UTC</sub> | <sub>elapsed 4m 32s</sub> | <sub>[spec-lint run 53306854299 · pull request on DL594-integration](https://github.com/luis-mc/dev-standards/actions/runs/53306854299 "spec-lint run 53306854299 · pull request on DL594-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
