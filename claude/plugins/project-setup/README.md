@@ -1,5 +1,12 @@
 # luismc-project-setup
 
+## At a glance
+
+- **What you get:** A Claude Code config for the project (model split, rules, status line, plugins on), a stack and a repository to STACKSPEC, and one doctor for the suite.
+- **Install:** `/plugin marketplace add luis-mc/dev-standards`, then `/plugin install luismc-project-setup@dev-standards`.
+- **First command:** `/luismc-project-setup:start` (warn mode first; add `--profile team` or `full` to go further)
+- **Turn off:** `/plugin disable luismc-project-setup@dev-standards`.
+
 ## What it does
 
 It sets a project up, one concern per skill.
@@ -26,7 +33,10 @@ On Claude Code 2.1.275 or later, one step also works: `/plugin install luismc-pr
 
 - Skill `tech-stack-setup`: a guided wizard that picks a coherent stack (TypeScript, Go, Rust or .NET) and generates a repository to STACKSPEC, or audits an existing one against it.
 - Skill `auth-setup`: builds the authentication and authorization stack to AUTHSPEC, or audits an existing one. It runs only after `tech-stack-setup`.
-- Skill `claude-setup`: applies opinionated defaults. They include a model split (the main session on Sonnet, Opus by `/model` for planning only, subagents on Sonnet), the Caveman output style, a status line, rule files and key bindings for the transcript-folds chords. It also turns on the six plugins of this marketplace in the project. It asks before it writes, never overwrites a `CLAUDE.md`, and shows a changed model key as a conflict. Full list: [setup-skills guide](../../../docs/guides/setup-skills.md).
+- Skill `claude-setup`: asks, then calls `claude_setup.py`, which applies opinionated defaults. They include a model split (the main session on Sonnet, Opus by `/model` for planning only, subagents on Sonnet), the Caveman output style, a status line, rule files and key bindings for the transcript-folds chords. It also turns on the six plugins of this marketplace in the project. It asks before it writes, never overwrites a `CLAUDE.md`, and shows a changed model key as a conflict. Full list: [setup-skills guide](../../../docs/guides/setup-skills.md).
+- Skill `start`: the first-run command. Profiles `solo`, `team`, `full`; warn mode first. It runs `scripts/start.py`.
+- Skill `doctor`: runs every installed plugin's doctor, one line each, and flags version drift (`scripts/doctor.py`).
+- Scripts `claude_setup.py` (plan, apply, verify) and `scaffold.py` (copy the tooling of a track and update it later without losing edits).
 - Hook (SessionStart): `plugin_update_offer.py` offers to apply the new project config when the plugins changed since the project was last set up.
 - References: `references/stackspec.md` and `references/authspec.md`, the two specs the skills build against.
 

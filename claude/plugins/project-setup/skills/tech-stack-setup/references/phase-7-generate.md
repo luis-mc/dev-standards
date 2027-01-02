@@ -9,6 +9,8 @@ This skill carries no CI logic. It picks technologies and copies the linters, gu
 
 `python3 <luismc-delivery>/scripts/delivery_ci_install.py install --track <track> --root .`
 
+Copy the tooling with the script, not by hand: `python3 <plugin>/scripts/scaffold.py apply --track <track> --root .`. It writes `assets/tooling/shared/` and `assets/tooling/<track>/` to the same paths, makes `.githooks/pre-commit` executable and records the SHA-256 of each file in `.dev-standards/scaffold.json`. Later, `scaffold.py update` replaces a file only when it still matches what was written, lists the files the owner edited (`keep`) and never replaces the files an owner edits after the first copy (`seed`: lockfile, workspace manifest, quarantine list, lint configs). `scaffold.py status` lists them without writing. The table below names what is copied and which clause it serves.
+
 Do it in the first commit, so the first branch is already gated:
 
 | Into the repository | From `assets/tooling/` | Clause |

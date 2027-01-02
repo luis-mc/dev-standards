@@ -1,5 +1,12 @@
 # luismc-agents
 
+## At a glance
+
+- **What you get:** Get a second opinion on a hard design call, or a risk ranking of audit findings, from a read-only architect agent.
+- **Install:** `/plugin marketplace add luis-mc/dev-standards`, then `/plugin install luismc-agents@dev-standards`.
+- **First command:** Ask Claude: "Use the architect agent to review this design."
+- **Turn off:** `/plugin disable luismc-agents@dev-standards`.
+
 ## What it does
 
 It adds one custom agent, `architect`, for hard design calls.

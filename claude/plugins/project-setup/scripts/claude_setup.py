@@ -208,14 +208,6 @@ def merge_settings(c: Ctx, which: str, want: dict, cur: dict, notes: list, confl
                 else:
                     conflicts.append({"key": here, "current": dst[k], "policy": v, "replace_with": name})
 
-    fill(out, want, "")
-    if which == "project":
-        ep = out.get("enabledPlugins")
-        if isinstance(ep, dict):
-            for k in list(ep):
-                if k.split("@")[0] in OLD_PLUGINS:
-                    del ep[k]
-                    notes.append(f"enabledPlugins.{k}: removed (old name)")
     # the old `||` form of the drift hook runs twice on exit 2: replace it
     for ev in (out.get("hooks") or {}).values():
         for e in ev if isinstance(ev, list) else []:
@@ -225,6 +217,14 @@ def merge_settings(c: Ctx, which: str, want: dict, cur: dict, notes: list, confl
                 if m:
                     notes.append("hooks: stale `||` drift hook replaced")
                     h["command"] = hook_cmd(m.group(1))
+    fill(out, want, "")
+    if which == "project":
+        ep = out.get("enabledPlugins")
+        if isinstance(ep, dict):
+            for k in list(ep):
+                if k.split("@")[0] in OLD_PLUGINS:
+                    del ep[k]
+                    notes.append(f"enabledPlugins.{k}: removed (old name)")
     return out
 
 
@@ -316,11 +316,20 @@ def rules_file(c: Ctx, p: Plan, target: str, dest: Path, content: str, key: str,
         p.add(target, dest, "add", label)
     elif cur == content:
         p.add(target, dest, "ok", label + " already set")
+    elif cur in shipped_variants(dest):
+        p.writes[dest] = (content, False)
+        p.add(target, dest, "overwrite", label + " (shipped file, other effort)")
     elif key in c.replace:
         p.writes[dest] = (content, False)
         p.add(target, dest, "overwrite", label + " (owner chose overwrite)")
     else:
         p.add(target, dest, "conflict", label + " differs from the shipped file", replace_with=key)
+
+
+def shipped_variants(dest: Path) -> set[str]:
+    if dest.name != "agents-and-integration.md":
+        return set()
+    return {render_rules(e) for e in EFFORTS}
 
 
 def installed_plugin_root(c: Ctx, name: str) -> Path | None:

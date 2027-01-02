@@ -1,5 +1,12 @@
 # luismc-transcript-folds
 
+## At a glance
+
+- **What you get:** Long diffs and finished shell commands folded to one line each in the transcript, with a band of two switches.
+- **Install:** `/plugin marketplace add luis-mc/dev-standards`, then `/plugin install luismc-transcript-folds@dev-standards`.
+- **First command:** `/fold-diffs`
+- **Turn off:** `/fold-diffs` and `/fold-commands` for now, or `/plugin disable luismc-transcript-folds@dev-standards`.
+
 ## What it does
 
 It folds a long diff in the transcript to one line with its path, first changed line and line counts.

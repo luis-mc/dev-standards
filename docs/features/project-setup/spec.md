@@ -195,6 +195,16 @@ flowchart TD
 |---|---|---|---|
 | 0001-docs-rewrite | Keep STACKSPEC and AUTHSPEC IDs in the rewrite? | Yes, layout and wording only | 2026-10-31 |
 
+**R5.31** — `scripts/claude_setup.py plan|apply|verify` does the work of `claude-setup`. `plan` prints the change list as JSON from the templates and the files on disk and writes nothing. `apply` writes it. `verify` runs the checks as code and exits 1 when one fails. It adds a missing settings key and never changes an existing value, except the two effort keys (the owner's answer) and `model` and `CLAUDE_CODE_SUBAGENT_MODEL` (a conflict the owner replaces with `--replace`). It never overwrites a `CLAUDE.md`. The skill only asks, shows the plan and calls the script. Plugin installs, the delivery config and docs init are listed as `followups`. (DL629)
+
+**R5.32** — `scripts/start.py` is the one first-run command, with the profiles `solo`, `team` and `full`. Without `--yes` it prints the plan. With `--yes` it applies the plan, writes `.delivery/config.json` through the delivery plugin when that file is absent, sets the profile's values only on keys that file already has, keeps `enforcement.mode` at `warn`, then runs verify and the doctor. An existing delivery config is never changed. (DL629)
+
+**R5.33** — `scripts/doctor.py` runs the doctor of every installed plugin (`scripts/doctor.py` or `scripts/*_doctor.py`, called with `--root`) and prints one line each: `ok`, `FAIL` or `n/a`. It prints a `DRIFT` line, with the update command, for a plugin installed at two versions, behind the marketplace checkout, or different from the project stamp. It exits 1 only when a doctor fails. (DL629)
+
+**R5.34** — `scripts/scaffold.py plan|apply|update|status` copies `assets/tooling/shared/` and `assets/tooling/<track>/` and records the SHA-256 of each file in `.dev-standards/scaffold.json`. `update` replaces a file only when it still matches what was written, lists an edited file as `keep`, and never replaces a `seed` file (lockfile, workspace manifest, quarantine list, lint configs). It never deletes a file. (DL629)
+
+**R5.35** — The one-time setup skills `claude-setup`, `start` and `tech-stack-setup` set `disable-model-invocation: true`, so their descriptions stay out of the session context. Each plugin README opens with an "At a glance" block: what you get, install, first command, how to turn off. (DL629)
+
 ## 11. Not built yet
 
 NOT YET IMPLEMENTED: tests for the wizard's filtering and for `check_stack.py` (R5.1), for the four-track tooling (R5.2), for the Stack Profile (R5.3), for the audit mode (R5.4, R5.5, R5.8), and for the no-overwrite rule (R5.9). The skills are prompts, so these tests need a fixture repository. The seam is `tools/`, next to `test_preflight.py`.
@@ -211,6 +221,12 @@ Source: claude/plugins/project-setup/skills/tech-stack-setup/assets/stack-profil
 Source: claude/plugins/project-setup/skills/tech-stack-setup/assets/catalog/roles.yaml
 Source: claude/plugins/project-setup/skills/auth-setup/SKILL.md
 Source: claude/plugins/project-setup/skills/claude-setup/SKILL.md
+Source: claude/plugins/project-setup/skills/start/SKILL.md
+Source: claude/plugins/project-setup/skills/doctor/SKILL.md
+Source: claude/plugins/project-setup/scripts/claude_setup.py
+Source: claude/plugins/project-setup/scripts/start.py
+Source: claude/plugins/project-setup/scripts/doctor.py
+Source: claude/plugins/project-setup/scripts/scaffold.py
 Source: claude/plugins/project-setup/skills/claude-setup/assets/model-profiles.json
 Source: claude/plugins/project-setup/skills/claude-setup/assets/.claude/hooks/questions_stop.py
 Source: claude/plugins/project-setup/.claude-plugin/plugin.json

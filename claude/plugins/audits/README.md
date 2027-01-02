@@ -1,5 +1,12 @@
 # luismc-audits
 
+## At a glance
+
+- **What you get:** Five audits (security, performance, compliance, CI speed, dead code) that give a severity-ranked list and change no code.
+- **Install:** `/plugin marketplace add luis-mc/dev-standards`, then `/plugin install luismc-audits@dev-standards`.
+- **First command:** `/luismc-audits:security-audit`
+- **Turn off:** `/plugin disable luismc-audits@dev-standards`.
+
 ## What it does
 
 It audits the current repository for security, performance, compliance, CI speed or dead code problems.
