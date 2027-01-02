@@ -15,7 +15,7 @@ code:
   - claude/plugins/delivery/templates/rust/scripts/delivery/*.py
   - claude/plugins/delivery/references/release-asset-names.md
   - claude/plugins/delivery/tests/test_delivery_*.py
-last_verified: 2026-12-17
+last_verified: 2027-01-02
 artifact: feature-delivery-speed.html
 ---
 # Delivery speed
@@ -99,7 +99,7 @@ flowchart LR
 
 **R5.14** — `ci_tool.py tool <name> [--platform P] [--exe NAME] [--dir]` reads `scripts/delivery/tools.json` (env `CI_TOOLS_JSON` overrides the file). A pin is `{"version", "platforms": {<plat>: {"kind", "url", "sha256", "file"?, "bin"?, "bin_dir"?}}}`. Kind `file` downloads once, caches and makes the file executable. Kind `archive` (tar.gz, tar.xz, zip) is verified and unpacked once into `<tool>/<version>/unpacked-<plat>/`; a member that escapes the folder, a link that escapes, or a device is refused. Kind `crate` verifies and unpacks the `.crate`, then builds it once with `cargo install --locked --path <src> --root <tool>/<version>/root-<plat>` (env `CI_TOOL_CARGO` names cargo). Unpack and build go to a unique `.partial` folder that is renamed, so a failure leaves nothing. It prints the absolute path of `bin_dir/<bin>`, of `bin_dir/<exe>` with `--exe`, or of the bin folder with `--dir`. Exit 0 prints the path; 1 is a fetch, checksum, unpack or build failure, or a missing exe or pin; 2 is bad usage. `fetch` and `gitleaks` are unchanged. (DS199)
 
-**R5.15** — `tools_pin.py` has the commands `rustup-init`, `crate` and `entry`; each merges a pin into `tools.json`. The shipped pins are `rustup-init` 1.29.3 (five platforms), `llvm` 20.1.8 (`linux_x64`, `linux_arm64`, `windows_x64`), and `cargo-deny` 0.20.2 and `cargo-xwin` 0.23.1 (crate sha256, five platforms). Zig 0.17.1 is pinned from the `ziglang` wheels on PyPI (`linux_x64`, `linux_arm64`, `windows_x64`, `darwin_x64`, `darwin_arm64`; sha256 from the PyPI API). Kind `wheel` unpacks the wheel as a zip, refuses a path that escapes, and restores the execute bit stored in the zip entry; `ci_tool.py tool zig` prints `.../unpacked-<plat>/ziglang/zig`. `tools_pin.py entry` accepts `--kind wheel`. Zig is optional for the Linux linker: a system C compiler comes first (D146). (DS199, DS205)
+**R5.15** — `tools_pin.py` has the commands `rustup-init`, `crate` and `entry`; each merges a pin into `tools.json`. The shipped pins are `rustup-init` 1.29.3 (five platforms), `llvm` 20.1.8 (`linux_x64`, `linux_arm64`, `windows_x64`), and `cargo-deny` 0.20.2, `cargo-xwin` 0.23.1 and `sqlx-cli` 0.8.6 (crate sha256, five platforms; see R5.43). Zig 0.17.1 is pinned from the `ziglang` wheels on PyPI (`linux_x64`, `linux_arm64`, `windows_x64`, `darwin_x64`, `darwin_arm64`; sha256 from the PyPI API). Kind `wheel` unpacks the wheel as a zip, refuses a path that escapes, and restores the execute bit stored in the zip entry; `ci_tool.py tool zig` prints `.../unpacked-<plat>/ziglang/zig`. `tools_pin.py entry` accepts `--kind wheel`. Zig is optional for the Linux linker: a system C compiler comes first (D146). (DS199, DS205)
 
 **R5.16** — A gate step in `gate.json` may carry `paths: KEY`. When `scope_map` maps path prefixes to keys, `plan_step` in `delivery_common.py` skips that step if files changed, every changed file lies under some `scope_map` key, and none lies under KEY. An unmapped file, an unknown key or a missing `scope_map` changes nothing. The rust `gate.json` ships the key `rust` only, so a Rust-only change skips JS steps only in a project that adds a `js` key and marks its JS steps `paths: "js"`. (DS201)
 
@@ -152,6 +152,10 @@ flowchart LR
 **R5.41** — `delivery_doctor.py` check `run-times-shape` warns when an artifact named `ci-run-times` (a local `ci-run-times.json`, else the newest one found with `gh`) lacks `wallSeconds`, `jobs` or `shards` with numeric ratios, since `shard_balance.py check` cannot read it. It never fails.
 
 **R5.42** — Implements DL-135 (task DL554, D456) in `large_files.py`, which `fast_guards.py` runs on a push and `.githooks/pre-commit` runs on a commit. It reads only the files the commit or push adds or changes, never the history. It refuses a file over `large_files.max_kb` (default 5120 KB) and a build-output binary or archive that `.gitignore` misses, unless a `large_files.allow` glob matches; a Git LFS pointer passes. The full rule is R13.96b of the delivery spec.
+
+**R5.43** — The rust CI templates compile each target once (DL591). The rust `ci.yml` has no `cargo check` step: `cargo clippy --all-targets` covers the same targets, so the gate step `typecheck` is gone from the rust `gate.json` and `lint` is its required step. `sqlx-cli` has no official prebuilt binary, so the integration job builds it once from a pinned, checksum-verified crates.io source (`tools.json` entry `sqlx-cli`, `tools_pin.py crate sqlx-cli <version> --bin sqlx --cargo-args "--no-default-features --features postgres"`) with `ci_tool.py tool sqlx-cli --dir`, and caches the built binary: the tool cache on self-hosted runners, `actions/cache` on GitHub-hosted ones. It is no longer `cargo install`ed from the index each run. A crate entry may carry `cargo_args`, added to `cargo install`. Proof: `test_ds201_rust_workflows.py`, `test_dl187_ci_templates_integration.py`, `test_ds199_tool_fetch.py`.
+
+**R5.44** — The ts workflows restore the pnpm store on a pull request without saving it (DL591). Where setup-node skips its cache on a pull request (DL553), a pull request runs `actions/cache/restore` with the key setup-node writes on a push run, so it starts warm and writes nothing. Proof: `test_dl147_workflow_needs.py`.
 
 ## 6. Non-functional requirements
 
