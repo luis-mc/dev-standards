@@ -14,12 +14,14 @@ No network. Python 3.11+, standard library only.
 """
 from __future__ import annotations
 
+import datetime
 import hashlib
 import json
 import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -295,6 +297,46 @@ def apply_baseline(findings, entries):
         else:
             known[e["status"]] += 1
     return shown, known, stale
+
+
+def last_scan_path(audit: str, root: Path) -> Path:
+    """Where a collector saves its full last result, in the temp folder."""
+    return Path(tempfile.gettempdir()) / f"{audit}-audit-{root.name}.json"
+
+
+def baseline_cmd(audit, root, *, ids, status, reason, yes, json_path=None):
+    """The `baseline` command shared by the collectors. Returns an exit code.
+    Writes .audit/<audit>-baseline.json only with yes=True."""
+    src = Path(json_path) if json_path else last_scan_path(audit, root)
+    try:
+        last = {f["id"]: f for f in json.loads(src.read_text(encoding="utf-8"))["findings"]}
+    except (OSError, ValueError, KeyError):
+        print(f"cannot read the last scan at {src}: run scan first", file=sys.stderr)
+        return 2
+    if not reason.strip():
+        print("a reason is required", file=sys.stderr)
+        return 2
+    ids = [i for i in ids.split(",") if i]
+    missing = [i for i in ids if i not in last]
+    if missing:
+        print("not in the last scan: " + ", ".join(missing), file=sys.stderr)
+        return 2
+    if not yes:
+        print(f"dry run: would write .audit/{audit}-baseline.json with " + ", ".join(ids) + ". Add --yes after the user agrees.")
+        return 0
+    data, prob = load_audit_file(audit_path(root, audit, "baseline"))
+    if prob:
+        print(prob, file=sys.stderr)
+        return 2
+    data = data or {"schema": SCHEMA, "reviewed": []}
+    cur = {e["id"]: e for e in data["reviewed"] if isinstance(e, dict) and "id" in e}
+    for i in ids:
+        f = last[i]
+        cur[i] = {"id": i, "status": status, "reason": reason.strip(), "rule": f["rule"], "file": f["file"],
+                  "sev": f["sev"], "date": datetime.date.today().isoformat()}
+    data["reviewed"] = [cur[k] for k in sorted(cur)]
+    print("wrote", write_audit_file(root, audit, "baseline", data))
+    return 0
 
 
 # ---------- ratchet rules ----------

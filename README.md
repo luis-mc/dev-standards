@@ -219,6 +219,10 @@ anything is touched.
 - **`/luismc-audits:ci-optimization-audit`** — finds the waste in a slow CI
   run: work done twice, caches that do not help, idle or slow tests and e2e
   page loads. Each finding gives the time saved and the coverage risk.
+- **`/luismc-audits:dead-code-audit`** — finds code that ships but no shipped
+  entry point uses: dead code, code only tests call, files nothing connects,
+  and suppressions that hide them. Go, Rust, .NET, TypeScript and Python. A
+  finding that dynamic use may explain is marked suspected, never certain.
 
 Run any of these at any time: on a brand-new project, an inherited codebase, or
 right before a release.
