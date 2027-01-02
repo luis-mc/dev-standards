@@ -1,5 +1,5 @@
 ---
-description: CI speed audit of the current repo: the same work run twice, caches that do not help, slow and idle tests, fixed sleeps, e2e page loads and browser use. Ranked findings, no auto-fix. Use for a slow CI or on /luismc-audits:ci-optimization-audit.
+description: "Use for a slow CI, a CI speed audit or a review of workflow cost. Finds the same work run twice, caches that do not help, slow and idle tests, fixed sleeps, e2e page loads and browser use. Ranked findings, no auto-fix."
 model: opus
 effort: medium
 ---

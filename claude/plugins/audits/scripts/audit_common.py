@@ -120,6 +120,52 @@ def dedupe(findings):
     return sorted(out.values(), key=sort_key)
 
 
+def fold_repeats(findings):
+    """One finding for the same rule and the same snippet in many files (DL625), for example one
+    generated line copied into eight folders. The first one stays, with `n` the total and `files`
+    the number of files; `members` keeps every ID and file so `baseline` can cover them all."""
+    groups, order = {}, []
+    for f in findings:
+        k = (f["rule"], norm(f["snippet"]))
+        if k not in groups:
+            groups[k] = []
+            order.append(k)
+        groups[k].append(f)
+    out = []
+    for k in order:
+        g = groups[k]
+        if len(g) == 1:
+            out.append(g[0])
+            continue
+        first = dict(g[0])
+        first["n"] = sum(x.get("n", 1) for x in g)
+        first["files"] = len({x["file"] for x in g})
+        first["members"] = [{"id": x["id"], "file": x["file"]} for x in g][:200]
+        out.append(first)
+    return out
+
+
+FILE_SCANNERS = ("gitleaks", "semgrep", "opengrep")
+
+
+def keep_scanned_files(findings, files):
+    """Drop the findings of file scanners (gitleaks reads every file on disk) whose path is not in
+    the list the rules read, so ignored and generated files cannot raise a P0 (DL625).
+    Returns (kept, dropped_outside, moved_to_tests). Dependency findings (lock files) stay."""
+    allowed = set(files)
+    kept, outside, in_tests = [], 0, 0
+    for f in findings:
+        if f["src"] in FILE_SCANNERS:
+            if f["file"] not in allowed:
+                outside += 1
+                continue
+            if is_test_path(f["file"]):
+                in_tests += 1
+                continue
+        kept.append(f)
+    return kept, outside, in_tests
+
+
 # ---------- files ----------
 
 def is_test_path(rel: str) -> bool:
@@ -129,32 +175,64 @@ def is_test_path(rel: str) -> bool:
             or name.startswith("test_") or name.endswith(("_test.go", "_test.py", "Tests.cs")))
 
 
-def walk_files(root: Path, max_files: int | None = None, assets: bool = False):
+def git_files(root: Path):
+    """Sorted paths (relative to root) that git tracks or would track: tracked plus untracked
+    that are not ignored. None when root is not in a git work tree or git is missing (DL625)."""
+    try:
+        r = subprocess.run(["git", "-C", str(root), "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+                           capture_output=True, timeout=60, stdin=subprocess.DEVNULL)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if r.returncode != 0:
+        return None
+    return sorted({p for p in r.stdout.decode("utf-8", errors="replace").split("\0") if p})
+
+
+def _skip_name(fn, assets):
+    return fn in SKIP_FILES or fn.endswith((".min.js", ".map", ".pdf", ".zip", ".gz", ".lock")) or \
+        (not assets and fn.endswith(ASSET_SUFFIXES))
+
+
+def walk_files(root: Path, max_files: int | None = None, assets: bool = False, use_git: bool = True):
     """Sorted relative paths of scannable text files, plus counts of what was skipped.
+    In a git work tree the list is `git ls-files --cached --others --exclude-standard`: ignored and
+    generated files are never read (DL625). Outside git, or with use_git=False, it is a directory walk.
     `skipped["limit"]` counts files left out by the cap (`max_files`, default MAX_FILES).
     A caller must say so when it is not zero: what it reports then rests on part of the repository."""
     cap = MAX_FILES if max_files is None else max_files
     # assets=True also lists images and fonts (for a size check); read_text skips them as binary.
     files, skipped = [], {"big": 0, "binary": 0, "limit": 0}
+    tracked = git_files(root) if use_git else None
+
+    def add(rel):
+        fn = rel.rsplit("/", 1)[-1]
+        if _skip_name(fn, assets):
+            return
+        p = root / rel
+        try:
+            if p.is_symlink() or not p.is_file():
+                return
+            if p.stat().st_size > MAX_FILE and not (assets and fn.endswith(ASSET_SUFFIXES)):
+                skipped["big"] += 1
+                return
+        except OSError:
+            return
+        if len(files) >= cap:
+            skipped["limit"] += 1
+            return
+        files.append(rel)
+
+    if tracked is not None:
+        for rel in tracked:
+            rel = rel.replace("\\", "/")
+            if any(part in SKIP_DIRS for part in rel.split("/")[:-1]):
+                continue
+            add(rel)
+        return files, skipped
     for dp, dns, fns in os.walk(root):
         dns[:] = sorted(d for d in dns if d not in SKIP_DIRS)
         for fn in sorted(fns):
-            if fn in SKIP_FILES or fn.endswith((".min.js", ".map", ".pdf", ".zip", ".gz", ".lock")) or \
-                    (not assets and fn.endswith(ASSET_SUFFIXES)):
-                continue
-            p = Path(dp) / fn
-            try:
-                if p.is_symlink() or not p.is_file():
-                    continue
-                if p.stat().st_size > MAX_FILE and not (assets and fn.endswith(ASSET_SUFFIXES)):
-                    skipped["big"] += 1
-                    continue
-            except OSError:
-                continue
-            if len(files) >= cap:
-                skipped["limit"] += 1
-                continue
-            files.append(p.relative_to(root).as_posix())
+            add((Path(dp) / fn).relative_to(root).as_posix())
     return files, skipped
 
 
@@ -403,8 +481,10 @@ def baseline_cmd(audit, root, *, ids, status, reason, yes, json_path=None):
     cur = {e["id"]: e for e in data["reviewed"] if isinstance(e, dict) and "id" in e}
     for i in ids:
         f = last[i]
-        cur[i] = {"id": i, "status": status, "reason": reason.strip(), "rule": f["rule"], "file": f["file"],
-                  "sev": f["sev"], "date": datetime.date.today().isoformat()}
+        # a folded finding (same rule and snippet in many files) baselines every member (DL625)
+        for m in f.get("members") or [{"id": i, "file": f["file"]}]:
+            cur[m["id"]] = {"id": m["id"], "status": status, "reason": reason.strip(), "rule": f["rule"],
+                            "file": m["file"], "sev": f["sev"], "date": datetime.date.today().isoformat()}
     data["reviewed"] = [cur[k] for k in sorted(cur)]
     print("wrote", write_audit_file(root, audit, "baseline", data))
     return 0
@@ -498,24 +578,33 @@ def scan_rules(root: Path, files, rules, audit_src="rule"):
 
 # ---------- scope picker ----------
 
-def pick_scope(root: Path, files, profile, max_files=20, max_bytes=150_000):
+def pick_scope(root: Path, files, profile, max_files=20, max_bytes=150_000, require_content=False, min_score=0):
     """Choose the files for a model pass, the same way each run. `profile` is a list of
     (tag, path_regex, content_regex, weight). Score = weights of tags hit. Order:
-    score high to low, then path. Stops at max_files or max_bytes."""
+    score high to low, then path. Stops at max_files or max_bytes.
+    With require_content (DL625) a file needs at least one content hit: a path match alone never
+    picks it, it only adds 1 to a tag that the content also hit. With min_score, a file below it is
+    not a candidate, so the pass stops when only weak matches are left."""
     scored = []
     for rel in files:
-        tags, score = [], 0
+        tags, score, content_hit = [], 0, False
         text = None
         for tag, prx, crx, w in profile:
-            hit = bool(prx.search(rel))
-            if not hit and crx is not None:
+            path_hit = bool(prx.search(rel))
+            c_hit = False
+            if crx is not None and (require_content or not path_hit):
                 if text is None:
                     text = read_text(root, rel) or ""
-                hit = bool(crx.search(text))
-            if hit:
+                c_hit = bool(crx.search(text))
+            if require_content:
+                if c_hit:
+                    tags.append(tag)
+                    score += w + (1 if path_hit else 0)
+                    content_hit = True
+            elif path_hit or c_hit:
                 tags.append(tag)
                 score += w
-        if tags and not is_test_path(rel):
+        if tags and (content_hit or not require_content) and score >= min_score and not is_test_path(rel):
             scored.append((-score, rel, tags))
     scored.sort()
     picked, total = [], 0
@@ -526,7 +615,7 @@ def pick_scope(root: Path, files, profile, max_files=20, max_bytes=150_000):
             continue
         if len(picked) >= max_files or total + size > max_bytes:
             continue
-        picked.append({"file": rel, "tags": tags, "bytes": size})
+        picked.append({"file": rel, "tags": tags, "bytes": size, "score": -negs})
         total += size
     return picked, {"candidates": len(scored), "picked": len(picked), "bytes": total}
 
@@ -540,7 +629,7 @@ def render_findings(findings, limit, max_chars=16000):
         if shown >= limit:
             break
         tag = f" [{f['tag']}]" if f.get("tag") else ""
-        cnt = f" x{f['n']}" if f["n"] > 1 else ""
+        cnt = (f" x{f['n']} in {f['files']} files" if f.get("files") else f" x{f['n']}") if f["n"] > 1 else ""
         loc = f"{f['file']}:{f['line']}" if f["line"] else f["file"]
         block = f"{f['sev']} {f['id']} {loc}{cnt}{tag}\n   `{f['snippet']}`"
         if used + len(block) > max_chars:
