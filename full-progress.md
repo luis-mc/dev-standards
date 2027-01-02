@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 13:38 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**dev-standards** · last update 02 Jan 2027, 13:43 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -34,11 +34,11 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~14:30**</sub> | <sub>own run (not opened yet)</sub> | <sub>join agent running</sub> |
 
-**RELEASE-269 CI as of 13:38 UTC** · CI 1 workflows: 1 running
+**RELEASE-269 CI as of 13:43 UTC** · CI 1 workflows: 1 running
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>spec-lint</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>13:35 UTC</sub> | <sub>elapsed 2m 43s</sub> | <sub>[spec-lint run 53304666814 · workflow dispatch on DL594-integration](https://github.com/luis-mc/dev-standards/actions/runs/53304666814 "spec-lint run 53304666814 · workflow dispatch on DL594-integration")</sub> |
+| <sub>spec-lint</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>13:40 UTC</sub> | <sub>elapsed 3m 00s</sub> | <sub>[spec-lint run 53305167058 · workflow dispatch on DL594-integration](https://github.com/luis-mc/dev-standards/actions/runs/53305167058 "spec-lint run 53305167058 · workflow dispatch on DL594-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
