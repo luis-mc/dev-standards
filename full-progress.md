@@ -1,13 +1,13 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 09:01 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
+**dev-standards** · last update 02 Jan 2027, 09:06 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
 
-| Needs you | Running |
-|:-:|:-:|
-| <sub>**0**</sub> | <sub>**5**</sub> |
+| Needs you | Running | Live in 24 h |
+|:-:|:-:|:-:|
+| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**2**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
-## Releases in flight (2)
+## Releases in flight (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -17,10 +17,6 @@
 gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
-  section RELEASE-265
-  R265 ci :active, r265p0, 2027-01-02T08:50, 2027-01-02T09:35
-  R265 merge :r265p1, 2027-01-02T09:35, 2027-01-02T09:45
-  R265 Live :milestone, r265m, 2027-01-02T09:45, 0m
   section RELEASE-266
   R266 agents :active, r266p0, 2027-01-02T09:04, 2027-01-02T09:40
   R266 join :r266p1, 2027-01-02T09:40, 2027-01-02T09:50
@@ -28,26 +24,6 @@ gantt
   R266 merge :r266p3, 2027-01-02T10:30, 2027-01-02T10:40
   R266 Live :milestone, r266m, 2027-01-02T10:40, 0m
 ```
-
-### RELEASE-265 — DL-18 not applicable for repos with no production deploy
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~09:45**</sub> | <sub>[PR #400](https://github.com/luis-mc/dev-standards/pull/400)</sub> | <sub>PR 400 CI rerun after docs fix, then watcher merge and fold</sub> |
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Ci</sub> | <sub>08:50</sub> | <sub>09:35</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>09:35</sub> | <sub>09:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-
-| Task | Status | Work | Expected | PR / CI |
-|:--|:--|:--|:--|:--|
-| <sub>`DL577`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>DL-18 smoke: per-repo not-applicable setting</sub> | <sub>02 Jan ~09:45</sub> | <sub>CI 2 workflows: 2 passed</sub> |
-
-</details>
 
 ### RELEASE-266 — late rows keep their status, never auto Needs you
 
@@ -84,6 +60,18 @@ gantt
 
 </details>
 
+## Shipped in the last 48 hours (2)
+
+<details>
+<summary><sub>Show / hide</sub></summary>
+
+| Task | Work | Release | Live since |
+|:--|:--|:--|:--|
+| <sub>`DL576`</sub> | <sub>RELEASE-265: DL-18 not applicable for repos with no production deploy</sub> | <sub>RELEASE-265</sub> | <sub>02 Jan 09:06</sub> |
+| <sub>`DL577`</sub> | <sub>DL-18 smoke: per-repo not-applicable setting</sub> | <sub>DL576</sub> | <sub>02 Jan 09:05</sub> |
+
+</details>
+
 ## All tasks by feature (1103)
 
 <details>
@@ -91,7 +79,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>5</sub> | <sub>0</sub> | <sub>558</sub> | <sub>579</sub> | <sub>99%</sub> |
+| <sub>delivery-speed</sub> | <sub>3</sub> | <sub>0</sub> | <sub>560</sub> | <sub>579</sub> | <sub>99%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
