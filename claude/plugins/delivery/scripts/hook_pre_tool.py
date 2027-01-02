@@ -579,7 +579,7 @@ def cloud_create_has_sources(ti):
     return False
 
 
-REPO_WORK_RE = re.compile(r'\b(?:git push|push(?:ed|es)?\b|commit|branch|pull request)\b', re.I)
+REPO_WORK_RE = re.compile(r'\b(?:git push|git commit|commits?|pull requests?|gh pr)\b', re.I)
 E2E_BRIEF_MARKER = ('e2e specs', 'no ui change')   # DL-89: any one in the brief satisfies the check
 
 
@@ -836,11 +836,6 @@ def check_launch(cfg, ledger, data, where, root=None, notes=None):
     text = brief_text(ti)
     block = delivery_block(text)
     readonly = where == 'local' and readonly_agent(ti)
-    if (where == 'cloud' and action == 'create' and H.check_on(cfg, 'DL-139') and not cloud_create_has_sources(ti)
-            and (block.get('branch') or REPO_WORK_RE.search(text))):
-        deny('DL-139 this create body has no session_context.sources, so the run has no repository checkout and '
-             'cannot push (the server does not warn). Add "session_context": {"sources": [{"type": "git_repository", '
-             '"url": "<repository url>"}]} to the body, then create the routine.')
     if H.check_on(cfg, 'DL-11'):
         check_join_brief(cfg, text, block)
     if H.check_on(cfg, 'DL-30'):
@@ -870,6 +865,11 @@ def check_launch(cfg, ledger, data, where, root=None, notes=None):
         deny('DL-37 set %s on this launch (medium for code agents).'
              % ('session_context.effort_level' if where == 'cloud'
                 else 'effort: an "effort: medium" line in the delivery block of the brief'))
+    if (where == 'cloud' and action == 'create' and H.check_on(cfg, 'DL-139') and not cloud_create_has_sources(ti)
+            and (block.get('branch') or REPO_WORK_RE.search(text))):
+        deny('DL-139 this create body has no session_context.sources, so the run has no repository checkout and '
+             'cannot push (the server does not warn). Add "session_context": {"sources": [{"type": "git_repository", '
+             '"url": "<repository url>"}]} to the body, then create the routine.')
     # A marker is a string, or a list of strings of which any one satisfies it (DL-36: a project on the CI-gate
     # path accepts "CI is the gate" where another says "one affected gate").
     low = text.lower()

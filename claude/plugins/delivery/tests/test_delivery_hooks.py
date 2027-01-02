@@ -799,7 +799,7 @@ def d4_local_agent_needs_pc_bound_unless_cloud_full():
 
 
 def trigger(body_extra=None, **session):
-    ctx = dict({'model': 'sonnet', 'effort_level': 'medium'}, **session)
+    ctx = dict({'model': 'sonnet', 'effort_level': 'medium', 'sources': [{'type': 'git_repository', 'url': 'https://example.test/r'}]}, **session)
     body = {'prompt': BRIEF, 'session_context': ctx, 'mcp_connections': [], 'clear_mcp_connections': True}
     body.update(body_extra or {})
     return {'action': 'create', 'body': body}
