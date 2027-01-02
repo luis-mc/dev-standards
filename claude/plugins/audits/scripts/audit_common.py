@@ -131,7 +131,7 @@ def walk_files(root: Path, max_files: int | None = None, assets: bool = False):
             try:
                 if p.is_symlink() or not p.is_file():
                     continue
-                if p.stat().st_size > MAX_FILE:
+                if p.stat().st_size > MAX_FILE and not (assets and fn.endswith(ASSET_SUFFIXES)):
                     skipped["big"] += 1
                     continue
             except OSError:
@@ -413,10 +413,30 @@ def compile_rules(rule_dicts, origin):
                         # optional: no hit when this text is in the next `span` lines / anywhere in the file
                         "absent": re.compile(r["absent"]) if r.get("absent") else None,
                         "absent_file": re.compile(r["absent_file"]) if r.get("absent_file") else None,
-                        "span": max(1, int(r.get("span", 1)))})
+                        "span": max(1, int(r.get("span", 1))),
+                        "end": re.compile(r["end"]) if r.get("end") else None})
         except (KeyError, re.error, ValueError, TypeError) as e:
             errors.append(f"{origin} rule {r.get('id', '?') if isinstance(r, dict) else '?'}: {str(e)[:60]}")
     return out, errors
+
+
+def _span_text(lines, n, r):
+    """Text a rule's `absent` is searched in: from the hit to `end` (a regex) if the rule has one,
+    else to the bracket that closes the first `(` of the hit, at most `span` lines."""
+    text = "\n".join(lines[n - 1:n - 1 + r["span"]])
+    m = r["rx"].search(text)
+    start = m.start() if m else 0
+    if r.get("end"):
+        e = r["end"].search(text, m.end() if m else 0)
+        return text[start:e.end()] if e else text[start:]
+    i = text.find("(", start)
+    depth = 0
+    while 0 <= i < len(text):
+        depth += (text[i] == "(") - (text[i] == ")")
+        if depth == 0:
+            return text[start:i + 1]
+        i += 1
+    return text[start:]
 
 
 def scan_rules(root: Path, files, rules, audit_src="rule"):
@@ -446,7 +466,7 @@ def scan_rules(root: Path, files, rules, audit_src="rule"):
                     continue
                 if r.get("absent_file") and r["absent_file"].search(text):
                     continue
-                if r.get("absent") and r["absent"].search(" ".join(lines[n - 1:n - 1 + r["span"]])):
+                if r.get("absent") and r["absent"].search(_span_text(lines, n, r)):
                     continue
                 if r["code"] and testy:
                     in_tests += 1

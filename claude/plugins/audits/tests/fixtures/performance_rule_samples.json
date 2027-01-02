@@ -1,0 +1,154 @@
+{
+ "select-star": {
+  "bad": "rows = db.query(\"SELECT * FROM users WHERE id = $1\")",
+  "ok": "rows = db.query(\"SELECT id, name FROM users WHERE id = $1\")"
+ },
+ "unbounded-sql": {
+  "bad": "rows = db.query(\"SELECT id, name FROM orders\")",
+  "ok": "rows = db.query(\"SELECT id, name FROM orders LIMIT 50\")"
+ },
+ "orm-find-many-no-limit": {
+  "bad": "const users = await prisma.user.findMany({ where: { active: true } });",
+  "ok": "const users = await prisma.user.findMany({\n  where: { active: true },\n  take: 50,\n});"
+ },
+ "mongoose-find-all": {
+  "bad": "const all = await User.find({});",
+  "ok": "const all = await User.find({}).limit(50);"
+ },
+ "orm-all-no-limit": {
+  "bad": "users = User.objects.all()",
+  "ok": "users = User.objects.all()[:50]"
+ },
+ "gorm-find-no-limit": {
+  "bad": "db.Find(&users)",
+  "ok": "db.Limit(50).Find(&users)"
+ },
+ "ef-tolist-no-limit": {
+  "bad": "var all = await _context.Orders.ToListAsync();",
+  "ok": "var open = await _context.Orders.Where(o => o.Open).Take(50).ToListAsync();"
+ },
+ "blocking-io": {
+  "bad": "const body = fs.readFileSync(file, 'utf8');",
+  "ok": "const body = await fs.promises.readFile(file, 'utf8');"
+ },
+ "deep-clone-json": {
+  "bad": "const copy = JSON.parse(JSON.stringify(state));",
+  "ok": "const copy = structuredClone(state);"
+ },
+ "requests-no-timeout": {
+  "bad": "r = requests.get(url)",
+  "ok": "r = requests.get(url, timeout=5)"
+ },
+ "urlopen-no-timeout": {
+  "bad": "data = urllib.request.urlopen(url)",
+  "ok": "data = urllib.request.urlopen(url, timeout=5)"
+ },
+ "go-http-no-timeout": {
+  "bad": "resp, err := http.Get(url)",
+  "ok": "c := &http.Client{\n\tTimeout: 10 * time.Second,\n}"
+ },
+ "axios-no-timeout": {
+  "bad": "const api = axios.create({ baseURL: url });",
+  "ok": "const api = axios.create({ baseURL: url, timeout: 5000 });"
+ },
+ "new-httpclient": {
+  "bad": "using var c = new HttpClient();",
+  "ok": "private static readonly HttpClient Client = new HttpClient();"
+ },
+ "retry-forever": {
+  "bad": "maxRetries: Infinity,",
+  "ok": "maxRetries: 3,"
+ },
+ "retry-bare-decorator": {
+  "bad": "@retry",
+  "ok": "@retry(stop=stop_after_attempt(3), wait=wait_exponential())"
+ },
+ "retry-no-stop": {
+  "bad": "@retry(wait=wait_fixed(1))",
+  "ok": "@retry(stop=stop_after_attempt(3), wait=wait_fixed(1))"
+ },
+ "axios-retry-no-delay": {
+  "bad": "axiosRetry(api, { retries: 3 });",
+  "ok": "axiosRetry(api, { retries: 3, retryDelay: axiosRetry.exponentialDelay });"
+ },
+ "urllib3-retry-no-backoff": {
+  "bad": "retry = Retry(total=3)",
+  "ok": "retry = Retry(total=3, backoff_factor=0.5)"
+ },
+ "go-sql-no-pool-limit": {
+  "bad": "db, err := sql.Open(\"postgres\", dsn)",
+  "ok": "db, err := sql.Open(\"postgres\", dsn)\ndb.SetMaxOpenConns(20)"
+ },
+ "db-pool-default-size": {
+  "bad": "const pool = new Pool({ connectionString });",
+  "ok": "const pool = new Pool({ connectionString, max: 10 });"
+ },
+ "db-client-no-timeouts": {
+  "bad": "const pool = new Pool({ connectionString, max: 10 });",
+  "ok": "const pool = new Pool({ connectionString, max: 10, connectionTimeoutMillis: 2000 });"
+ },
+ "hikari-default-pool": {
+  "bad": "var cfg = new HikariConfig();",
+  "ok": "var cfg = new HikariConfig();\ncfg.setMaximumPoolSize(10);"
+ },
+ "static-no-cache-lifetime": {
+  "bad": "app.use(express.static('public'));",
+  "ok": "app.use(express.static('public', { maxAge: '1y', immutable: true }));"
+ },
+ "global-cache-no-eviction-js": {
+  "bad": "const userCache = new Map();",
+  "ok": "const userCache = new Map();\nif (userCache.size > 500) userCache.delete(oldest);"
+ },
+ "global-cache-no-eviction-py": {
+  "bad": "user_cache = {}",
+  "ok": "user_cache = {}\nuser_cache.pop(oldest)"
+ },
+ "interval-never-cleared": {
+  "bad": "setInterval(refresh, 1000);",
+  "ok": "const t = setInterval(refresh, 1000);\nclearInterval(t);"
+ },
+ "listener-never-removed": {
+  "bad": "window.addEventListener('resize', onResize);",
+  "ok": "window.addEventListener('resize', onResize);\nwindow.removeEventListener('resize', onResize);"
+ },
+ "promise-all-unbounded": {
+  "bad": "await Promise.all(ids.map((id) => load(id)));",
+  "ok": "await Promise.all(chunk.map((id) => load(id)));"
+ },
+ "count-in-app": {
+  "bad": "const n = (await prisma.user.findMany()).length;",
+  "ok": "const n = await prisma.user.count({ where });"
+ },
+ "heavy-dep-import": {
+  "bad": "import _ from 'lodash';",
+  "ok": "import debounce from 'lodash/debounce';"
+ },
+ "blocking-third-party-script": {
+  "bad": "<script src=\"https://cdn.example.com/widget.js\"></script>",
+  "ok": "<script src=\"https://cdn.example.com/widget.js\" defer></script>"
+ },
+ "blocking-script": {
+  "bad": "<script src=\"/js/app.js\"></script>",
+  "ok": "<script src=\"/js/app.js\" defer></script>"
+ },
+ "img-no-dimensions": {
+  "bad": "<img src=\"/hero.jpg\" alt=\"Hero\">",
+  "ok": "<img src=\"/hero.jpg\" alt=\"Hero\" width=\"800\" height=\"400\">"
+ },
+ "css-import-remote": {
+  "bad": "@import url(\"https://fonts.example.com/css?family=Roboto\");",
+  "ok": "@import \"variables\";"
+ },
+ "runtime-css-in-js": {
+  "bad": "  \"styled-components\": \"^6.0.0\",",
+  "ok": "  \"tailwindcss\": \"^3.0.0\","
+ },
+ "polyfill-dependency": {
+  "bad": "  \"core-js\": \"^3.30.0\",",
+  "ok": "  \"react\": \"^18.0.0\","
+ },
+ "lock-contention-signal": {
+  "bad": "SELECT id FROM jobs WHERE id = 1 FOR UPDATE",
+  "ok": "SELECT id FROM jobs WHERE state = 'new' FOR UPDATE SKIP LOCKED"
+ }
+}
