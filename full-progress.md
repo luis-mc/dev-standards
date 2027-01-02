@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 12:54 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**dev-standards** · last update 02 Jan 2027, 13:00 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -39,13 +39,15 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**03 Jan ~13:20**</sub> | <sub>[PR #403](https://github.com/luis-mc/dev-standards/pull/403)</sub> | <sub>PR 403 re-running after one test fix</sub> |
 
-**RELEASE-267 CI as of 12:54 UTC** · CI 3 workflows: 1 running, 2 passed
+**RELEASE-267 CI as of 12:59 UTC** · CI 5 workflows: 1 running, 4 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>12:50 UTC</sub> | <sub>in 23s</sub> | <sub>[secret-scan run 53299728228 · pull request on DL580-integration](https://github.com/luis-mc/dev-standards/actions/runs/53299728228 "secret-scan run 53299728228 · pull request on DL580-integration")</sub> |
-| <sub>spec-lint</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>12:50 UTC</sub> | <sub>elapsed 3m 59s</sub> | <sub>[spec-lint run 53299728245 · pull request on DL580-integration](https://github.com/luis-mc/dev-standards/actions/runs/53299728245 "spec-lint run 53299728245 · pull request on DL580-integration")</sub> |
-| <sub>template-build</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>12:50 UTC</sub> | <sub>in 1m 10s</sub> | <sub>[template-build run 53299728295 · pull request on DL580-integration](https://github.com/luis-mc/dev-standards/actions/runs/53299728295 "template-build run 53299728295 · pull request on DL580-integration")</sub> |
+| <sub>Plugin smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>12:57 UTC</sub> | <sub>in 31s</sub> | <sub>[Plugin smoke run 53300559113 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/53300559113 "Plugin smoke run 53300559113 · push on main")</sub> |
+| <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>12:57 UTC</sub> | <sub>in 35s</sub> | <sub>[secret-scan run 53300559156 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/53300559156 "secret-scan run 53300559156 · push on main")</sub> |
+| <sub>spec-lint</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>12:57 UTC</sub> | <sub>elapsed 1m 02s</sub> | <sub>[spec-lint run 53300559148 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/53300559148 "spec-lint run 53300559148 · push on main")</sub> |
+| <sub>template-build</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>12:57 UTC</sub> | <sub>in 1m 15s</sub> | <sub>[template-build run 53300559166 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/53300559166 "template-build run 53300559166 · push on main")</sub> |
+| <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>12:57 UTC</sub> | <sub>in 16s</sub> | <sub>[Train cleanup run 53300559288 · pull request on DL580-integration](https://github.com/luis-mc/dev-standards/actions/runs/53300559288 "Train cleanup run 53300559288 · pull request on DL580-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
@@ -84,7 +86,7 @@ gantt
 |:--|:--|:--|:--|:--|
 | <sub>`DL592`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Secret scan: new commits per push, full history nightly and on config change</sub> | <sub>02 Jan ~13:20</sub> | <sub>—</sub> |
 | <sub>`DL595`</sub> | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>CI audit script: unused builds, compile jobs with no cache, long steps per job</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`DL593`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Security audit: script collects, model judges, finds become rules</sub> | <sub>02 Jan</sub> | <sub>CI 1 workflows: 1 cancelled</sub> |
+| <sub>`DL593`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Security audit: script collects, model judges, finds become rules</sub> | <sub>02 Jan</sub> | <sub>CI 1 workflows: 1 running</sub> |
 
 </details>
 
