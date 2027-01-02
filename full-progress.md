@@ -52,7 +52,7 @@ gantt
 | <sub>`DL599`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Cloud agent create: require repo source; brief covers update, session list, id</sub> | <sub>02 Jan ~16:15</sub> | <sub>—</sub> |
 | <sub>`DL605`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Launch checks: read-only agents exempt, check:branch mention, agent-eta, sources</sub> | <sub>02 Jan ~16:15</sub> | <sub>CI 1 workflows: 1 running</sub> |
 | <sub>`DL606`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Agent brief grants commit and push to its own branch in words</sub> | <sub>02 Jan ~16:35</sub> | <sub>—</sub> |
-| <sub>`DL610`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Dead-code audit: drop registry warnings; Rust test and interface attributes</sub> | <sub>02 Jan ~15:50</sub> | <sub>—</sub> |
+| <sub>`DL610`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Dead-code audit: drop registry warnings; Rust test and interface attributes</sub> | <sub>02 Jan ~16:35</sub> | <sub>—</sub> |
 | <sub>`DL604`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Dead-code audit: recursion crash, file cap, tool lookup, exclude .delivery</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
 
 </details>
@@ -75,8 +75,8 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`DL608`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Performance audit: script collects, model judges</sub> | <sub>02 Jan ~15:50</sub> | <sub>CI 1 workflows: 1 queued</sub> |
-| <sub>`DL609`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Compliance audit: script collects evidence, model judges</sub> | <sub>02 Jan ~15:50</sub> | <sub>—</sub> |
+| <sub>`DL608`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Performance audit: script collects, model judges</sub> | <sub>02 Jan ~16:35</sub> | <sub>CI 1 workflows: 1 queued</sub> |
+| <sub>`DL609`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Compliance audit: script collects evidence, model judges</sub> | <sub>02 Jan ~16:35</sub> | <sub>—</sub> |
 
 </details>
 
