@@ -4,7 +4,7 @@ title: Model and effort profiles
 apps: [luismc-project-setup, luismc-agents]
 topics: [models]
 status: live
-version: 0.5.6
+version: 0.5.7
 owner: agents
 type: reference
 code:
@@ -190,6 +190,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.5.7 | 2027-01-02 | RELEASE-267 | The audit skill ci-optimization-audit joins the judgment profile (opus, medium). | DL581 |
 | 0.5.6 | 2026-12-08 | RELEASE-233 | The model profiles list the new delivery questions skill (mechanical). | DL475 |
 | 0.5.5 | 2026-11-29 | RELEASE-215 | The mechanical profile (Sonnet, medium) lists the two delivery skills, delivery-ci-setup and delivery-onboard.<br>The architect agent's description is shorter, use case first (D350). Its model and effort do not change. | DS328, DS331 |
 | 0.5.4 | 2026-11-29 | RELEASE-213 | The shipped agents-and-integration rule says who opens a ready pull request (DL-08) and who merges (DL-03). | DS314 |

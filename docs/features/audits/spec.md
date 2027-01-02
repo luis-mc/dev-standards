@@ -4,7 +4,7 @@ title: Audit skills (luismc-audits)
 apps: [luismc-audits]
 topics: [audits, models]
 status: live
-version: 0.1.5
+version: 0.2.0
 owner: agents
 type: reference
 code:
@@ -121,6 +121,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.2.0 | 2027-01-02 | RELEASE-267 | R5.1 and R5.7: the plugin ships a fourth skill, ci-optimization-audit, with a measuring step and 12 ranked checks.<br>R5.8: scripts/ci_audit.py collects run times (gh api) and rule checks (files) for a CI audit, read-only, capped, and says what it could not collect.<br>R5.9 to R5.13: severity P0 to P3 set by the script, false-positive rules (strings, comments, fixtures, templates), fixed sleeps, --reports and parallel gh, and a skill that runs the script first. | DL581, DL588, DL589 |
 | 0.1.5 | 2026-11-29 | RELEASE-217 | R5.4 cites models R5.1 for the front-matter match instead of restating it. No rule changes. | DS339 |
 | 0.1.4 | 2026-11-29 | RELEASE-215 | Shorter skill descriptions, use case first (D350). | DS331 |
 | 0.1.3 | 2026-11-29 | RELEASE-213 | The two audit skills name AUTHSPEC without a version number and cite sections that exist. | DS314 |

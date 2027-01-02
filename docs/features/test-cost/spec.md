@@ -4,7 +4,7 @@ title: Test and validation cost
 apps: []
 topics: [ci, testing]
 status: live
-version: 0.6.3
+version: 0.7.0
 owner: agents
 type: explanation
 code:
@@ -238,6 +238,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.7.0 | 2027-01-02 | RELEASE-267 | R5.12: the test-cost guidance adds what to delete with proof and how to speed up runs; it fixes its tree and worker advice. | DL581 |
 | 0.6.3 | 2026-12-15 | RELEASE-255 | Test cost guidance opens with 'Tests follow the code': change or delete obsolete tests with no proof, keep the set lean (delivery R5.364, D452). | DL550 |
 | 0.6.2 | 2026-12-10 | RELEASE-253 | The guidance names the test cost baseline the installer writes (delivery R5.360): strict fails only on new findings and on changed lines. | DL545 |
 | 0.6.1 | 2026-12-10 | RELEASE-249 | Guidance: shard ratio limit is 1.35; name sharded jobs K/N or list them in ci_report.sharded_jobs; skipped runs. | DL532 |

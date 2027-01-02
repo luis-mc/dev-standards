@@ -4,7 +4,7 @@ title: Delivery speed
 apps: [luismc-delivery, luismc-project-setup]
 topics: [delivery, ci]
 status: live
-version: 0.24.1
+version: 0.25.0
 owner: agents
 type: explanation
 code:
@@ -244,6 +244,7 @@ Written by the release fold. Do not edit by hand.
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.25.0 | 2027-01-02 | RELEASE-267 | R5.43 and R5.44: the rust CI templates drop cargo check beside clippy and pin sqlx-cli (source build, checksum, cached binary); pull requests restore the pnpm store without saving. | DL591 |
 | 0.24.1 | 2026-12-17 | RELEASE-261 | D462: the smoke gate runs the whole e2e suite when a UI path changed and the specs cannot be named. | DL567 |
 | 0.24.0 | 2026-12-17 | RELEASE-257 | The push guard fast_guards.py also refuses a large file or a build-output binary (R5.42). | DL554 |
 | 0.23.4 | 2026-12-15 | RELEASE-255 | The removed-test WARN (test_budget.py --dup-check, D445) is gone; D452 supersedes it (delivery R5.212, R5.364). | DL550 |
@@ -263,6 +264,5 @@ Written by the release fold. Do not edit by hand.
 | 0.21.1 | 2026-11-29 | RELEASE-217 | R5.17 to R5.19, R5.21 and R5.26 to R5.30 cite their DL rows and keep only this repository's detail (D359). R5.18 drops the clause about the removed cancel_joined_runs.py. | DS337 |
 | 0.21.0 | 2026-11-29 | RELEASE-216 | change_notes.py is a thin caller of docs_fold.py with the same command line and exit codes; alone it runs its own code (D357).<br>Front matter apps lists luismc-delivery and luismc-project-setup (D371). | DS333, DS335 |
 | 0.20.2 | 2026-11-29 | RELEASE-213 | The plan table points to the R5 rules instead of restating them; DL1 names record_dir; R5.7 cites R5.32 for the log switch. | DS324 |
-| 0.20.1 | 2026-11-27 | RELEASE-211 | Test paths only: the tests that lived in tools/ now sit in their plugin's tests/ folder (DS307). No requirement changes. | DS307 |
 
 Older rows are in [history.md](history.md).
