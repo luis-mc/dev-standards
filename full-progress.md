@@ -1,13 +1,13 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 16:27 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**dev-standards** · last update 02 Jan 2027, 16:29 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**14**</sub> | <sub>**5**</sub> | <sub>**11**</sub> | <sub>**27**</sub> |
+| <sub>**0**</sub> | <sub>**15**</sub> | <sub>**5**</sub> | <sub>**9**</sub> | <sub>**27**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
-## Releases in flight (3)
+## Releases in flight (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -24,17 +24,11 @@ gantt
   R272 merge :r272p3, 2027-01-02T17:05, 2027-01-02T17:10
   R272 Live :milestone, r272m, 2027-01-02T17:10, 0m
   section RELEASE-274
-  R274 agents :r274p0, 2027-01-02T16:35, 2027-01-02T17:45
-  R274 join :r274p1, 2027-01-02T17:45, 2027-01-02T18:30
-  R274 ci :r274p2, 2027-01-02T18:30, 2027-01-02T18:50
-  R274 merge :r274p3, 2027-01-02T18:50, 2027-01-02T19:00
-  R274 Live :milestone, r274m, 2027-01-02T19:00, 0m
-  section RELEASE-275
-  R275 agents :r275p0, 2027-01-02T17:45, 2027-01-02T20:30
-  R275 join :r275p1, 2027-01-02T20:30, 2027-01-02T21:30
-  R275 ci :r275p2, 2027-01-02T21:30, 2027-01-02T21:50
-  R275 merge :r275p3, 2027-01-02T21:50, 2027-01-02T22:00
-  R275 Live :milestone, r275m, 2027-01-02T22:00, 0m
+  R274 agents :r274p0, 2027-01-02T16:34, 2027-01-02T19:00
+  R274 join :r274p1, 2027-01-02T19:00, 2027-01-02T20:30
+  R274 ci :r274p2, 2027-01-02T20:30, 2027-01-02T21:00
+  R274 merge :r274p3, 2027-01-02T21:00, 2027-01-02T21:15
+  R274 Live :milestone, r274m, 2027-01-02T21:15, 0m
 ```
 
 ### RELEASE-272 — Release: dead-code audit on large repos, delivery launch fixes
@@ -79,18 +73,19 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~19:00**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~21:15**</sub> | <sub>own run (not opened yet)</sub> | <sub>9 cloud agents, one release</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>16:35</sub> | <sub>17:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>17:45</sub> | <sub>18:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>18:30</sub> | <sub>18:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>18:50</sub> | <sub>19:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>16:34</sub> | <sub>19:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>19:00</sub> | <sub>20:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>20:30</sub> | <sub>21:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>21:00</sub> | <sub>21:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`DL615`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Cheap hook entry, one full refusal, wake started from code</sub> | <sub>02 Jan ~17:45</sub> | <sub>—</sub> |
+| <sub>`DL616`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>One dispatcher, async recorders, refusal report, typed launch, pre-flight</sub> | <sub>02 Jan ~19:00</sub> | <sub>—</sub> |
 | <sub>`DL617`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Quiet wakes, default estimates extended by code, CI templates fixed</sub> | <sub>02 Jan ~17:45</sub> | <sub>—</sub> |
 | <sub>`DL619`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Docs hooks: early exit, cheap launcher, one stop check</sub> | <sub>02 Jan ~17:45</sub> | <sub>—</sub> |
 | <sub>`DL621`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Record status change under 1 s</sub> | <sub>02 Jan ~17:45</sub> | <sub>—</sub> |
@@ -98,24 +93,6 @@ gantt
 | <sub>`DL625`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Audits: tracked files only, no false top findings, valid front matter</sub> | <sub>02 Jan ~17:45</sub> | <sub>—</sub> |
 | <sub>`DL627`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Status line, pre-commit and shipped CI files made fast</sub> | <sub>02 Jan ~17:45</sub> | <sub>—</sub> |
 | <sub>`DL630`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Hooks tested on Windows in CI</sub> | <sub>02 Jan ~17:45</sub> | <sub>—</sub> |
-
-</details>
-
-### RELEASE-275 — Release: review waves 2 and 3
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**02 Jan ~22:00**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>17:45</sub> | <sub>20:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>20:30</sub> | <sub>21:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>21:30</sub> | <sub>21:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>21:50</sub> | <sub>22:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 </details>
 
@@ -132,14 +109,13 @@ gantt
 
 </details>
 
-## Waiting and on hold (10)
+## Waiting and on hold (9)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`DL616`</sub> | <sub>One dispatcher, async recorders, refusal report, typed launch, pre-flight</sub> | <sub>02 Jan ~17:00</sub> | <sub>default ETA, other: 30 min</sub> |
 | <sub>`DL618`</sub> | <sub>Cost per task, test tamper check, merge mode by risk</sub> | <sub>02 Jan ~17:00</sub> | <sub>default ETA, other: 30 min</sub> |
 | <sub>`DL620`</sub> | <sub>Code applies merge and CI events without a model turn</sub> | <sub>02 Jan ~17:00</sub> | <sub>default ETA, other: 30 min</sub> |
 | <sub>`DL622`</sub> | <sub>Record that merges cleanly across branches</sub> | <sub>02 Jan ~17:00</sub> | <sub>default ETA, other: 30 min</sub> |
@@ -196,7 +172,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>25</sub> | <sub>5</sub> | <sub>585</sub> | <sub>632</sub> | <sub>95%</sub> |
+| <sub>delivery-speed</sub> | <sub>24</sub> | <sub>5</sub> | <sub>585</sub> | <sub>632</sub> | <sub>95%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
