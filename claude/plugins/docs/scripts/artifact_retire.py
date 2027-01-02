@@ -129,7 +129,18 @@ def _git(cwd, args, data=None):
         return None
 
 
+_HISTORY = {}      # DL621: (record dir, rev) -> the answer below; git history does not change while a command runs
+
+
 def history_feature_urls(record_dir, rev='HEAD'):
+    """[{key, title, url}], from one git log and a git show per commit, read once per command. Oldest first"""
+    ck = (str(record_dir), rev)
+    if ck not in _HISTORY:
+        _HISTORY[ck] = _history_feature_urls(record_dir, rev)
+    return [dict(h) for h in _HISTORY[ck]]
+
+
+def _history_feature_urls(record_dir, rev='HEAD'):
     """[{key, title, url}] oldest first: every feature entry that had a url in a commit of manifest.json
     reachable from `rev`. At most HISTORY_LIMIT commits that touch a url line; one `git log` and one `git show` per commit; nothing cached."""
     r = _git(record_dir, ['log', '-n', str(HISTORY_LIMIT), '--format=%H', '-G', '"url"', rev, '--', 'manifest.json'])

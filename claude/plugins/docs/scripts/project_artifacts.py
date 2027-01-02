@@ -15,12 +15,12 @@ from __future__ import annotations
 
 import argparse
 import contextlib
-import copy
 import difflib
 import hashlib
 import inspect
 import json
 import os
+import pickle
 import re
 import shutil
 import subprocess
@@ -311,19 +311,29 @@ def parse_iso(s):
 READ_ONLY_GIT = ('rev-parse', 'symbolic-ref', 'status', 'diff', 'log', 'show', 'ls-files', 'config', 'worktree')
 
 
+_GIT_KEPT = {}       # DL621: answers about the repository's shape and settings, asked once per command
+_GIT_STABLE = ('rev-parse', 'symbolic-ref', 'config')
+
+
 def git(cwd, *a, check=False, ok=(0,)):
-    """Run a read-only git command (R4.13). The plugin never writes git state: anything else is refused."""
+    """Run a read-only git command (R4.13). The plugin never writes git state: anything else is refused.
+    What `rev-parse`, `symbolic-ref` and `config --get` say does not change while a command runs, so each is asked once."""
     sub = a[0] if a else ''
     if sub not in READ_ONLY_GIT or (sub == 'config' and '--get' not in a) or (sub == 'worktree' and a[1:2] != ('list',)):
         raise Fail(2, 'refusing to run git %s: the plugin never writes git state (ARTIFACTSPEC 1.8.0)' % ' '.join(a[:2]))
     cmd = ['git', '-c', 'core.autocrlf=false', '-c', 'core.safecrlf=false',
            '-c', 'core.quotepath=off', '-c', 'core.longpaths=true'] + list(a)
     env = dict(os.environ, GIT_TERMINAL_PROMPT='0')
-    try:
-        r = subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True,
-                           encoding='utf-8', errors='replace', env=env)
-    except OSError as e:
-        raise Fail(2, 'git is not available: %s' % e)
+    ck = (str(cwd), a) if sub in _GIT_STABLE else None
+    r = _GIT_KEPT.get(ck) if ck else None
+    if r is None:
+        try:
+            r = subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True,
+                               encoding='utf-8', errors='replace', env=env)
+        except OSError as e:
+            raise Fail(2, 'git is not available: %s' % e)
+        if ck:
+            _GIT_KEPT[ck] = r
     if check and r.returncode not in ok:
         raise Fail(2, 'git %s failed: %s' % (' '.join(a[:2]), (r.stderr or r.stdout).strip()))
     return r
@@ -521,6 +531,7 @@ def snapshot(ctx):
 
 
 def restore(ctx, snap):
+    forget_contents()
     d = ctx.record_dir
     if d.is_dir():
         for p in sorted(d.rglob('*'), key=lambda x: len(x.parts), reverse=True):
@@ -617,7 +628,21 @@ def dump_json(data):
     return json.dumps(data, indent=2, ensure_ascii=False) + '\n'
 
 
+def clone(data):
+    """A deep copy of plain data (DL621: pickle is several times faster than copy.deepcopy)."""
+    return pickle.loads(pickle.dumps(data, -1))
+
+
+def forget_contents():
+    """DL621: the renderer keeps what it read of content/ for the length of a command; drop it after a write."""
+    clear = getattr(R, 'clear_caches', None)
+    if clear is not None:
+        clear()
+
+
 def write_text(p, text):
+    if 'content' in Path(p).parts:
+        forget_contents()
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_bytes(text.replace('\r\n', '\n').encode('utf-8'))
 
@@ -778,7 +803,7 @@ class Record:
         self.dir = Path(d)
         self.manifest = manifest
         self.registry = registry
-        self._tasks0 = (copy.deepcopy(self.tasks()) if isinstance(registry, dict) else None)
+        self._tasks0 = (clone(self.tasks()) if isinstance(registry, dict) else None)
         self.exists = exists
         self._now = None
         self._contents = None
@@ -813,7 +838,7 @@ class Record:
         if not isinstance(manifest, dict) or not isinstance(registry, dict):
             raise Fail(2, 'unreadable record: manifest.json and registry.json must be objects')
         check_file_names(manifest, d)
-        raw_tasks = copy.deepcopy(registry.get('tasks')) if isinstance(registry.get('tasks'), list) else None
+        raw_tasks = clone(registry.get('tasks')) if isinstance(registry.get('tasks'), list) else None
         old_merged = manifest.get('merged_status') == 'Done'
         old_done, migrated = migrate_done(manifest, registry)
         old_releases = migrate_releases(registry)
@@ -1204,6 +1229,8 @@ def validate_structure(rec):
     feat_by_name.update({x.get('key'): x for x in rf if x.get('key') not in feat_by_name})    # R4.33: a retired key stays a valid owner
     seen = {}
     ledger_numbers = ledger_release_numbers(session_root(str(rec.dir)))
+    by_id = {x.get('id'): x for x in tasks if isinstance(x, dict)}       # DL621: built once, not per task
+    rel_counts = release_counts(by_id)
     for t in tasks:
         if not isinstance(t, dict):
             f('R4.5', 'registry.json', 'a task is not an object')
@@ -1251,7 +1278,7 @@ def validate_structure(rec):
                 f('R5.34a', 'registry.json', '%s: waits_on must be one of %s' % (label, ', '.join(WAITS_ON)))
             elif isinstance(st, str) and st in statuses and st not in ('Waiting', 'On hold'):
                 f('R5.34a', 'registry.json', '%s: waits_on belongs on a Waiting or On hold row, not on a %s row' % (label, st))
-        for req, msg in release_problems(t, {x.get('id'): x for x in tasks if isinstance(x, dict)}) + phases_problems(t, old_warns=True) + started_problems(t) + release_label_problems(t, ledger_numbers):
+        for req, msg in release_problems(t, by_id, rel_counts) + phases_problems(t, old_warns=True) + started_problems(t) + release_label_problems(t, ledger_numbers):
             f(req, 'registry.json', '%s: %s' % (label, msg))
         ex = t.get('expected')
         if isinstance(ex, str) and isinstance(st, str) and st in statuses:
@@ -1456,13 +1483,14 @@ def run_change(ctx, apply, new_ok=False):
             mb = rec.manifest.get('default_branch')
             if isinstance(mb, str) and mb:
                 ctx.branch = mb
-            rec.pre_findings = all_findings(rec)           # earlier findings may stay; new ones may not (R7.1)
+            rec.pre_findings = cached_all_findings(ctx, rec)   # earlier findings may stay; new ones may not (R7.1)
         else:
             if not new_ok:
                 raise no_record_fail(ctx)
             rec = Record(ctx.record_dir, exists=False)
         try:
             result = apply(rec) or {}
+            forget_contents()                       # apply may have written under content/
             result = finish_change(ctx, rec, result)
             note = remove_stale_rule(ctx)
             if note:
@@ -1603,6 +1631,90 @@ def refresh_stale(rec):
             rec.render_keys[key] = 'new'
 
 
+def _is_fresh_page(rec, key, old, stamp):
+    """DL621: the file is what the record renders now, with its own stamp. A fresh render with a new stamp would
+    show the same findings, so it is not checked a second time."""
+    if not old:
+        return False
+    st = existing_stamp(old)
+    if st is None:
+        return False
+    try:
+        fresh = same_page(render_one(rec, key, stamp_text_from_iso(st), st), old)
+    except Fail:
+        return False
+    if fresh:
+        # the renderer keeps the time of the page it drew in a module variable that the checks read; leave it as
+        # the render with the new stamp, which this call replaces, would have left it
+        R.RENDER_NOW = R._parse_iso(stamp.iso)
+    return fresh
+
+
+FINDINGS_CACHE_REL = os.path.join(PUBLISH_REL, 'findings-cache.json')
+
+
+def _tree_signature(folder, skip=('tests', '__pycache__', '.git')):
+    out = []
+    for base, dirs, files in os.walk(str(folder)):
+        dirs[:] = sorted(d for d in dirs if d not in skip)
+        for name in sorted(files):
+            st = os.stat(os.path.join(base, name))
+            out.append((os.path.join(base, name), st.st_mtime_ns, st.st_size))
+    return out
+
+
+def findings_key(ctx, rec, stamp):
+    """DL621: a hash of everything all_findings reads: the record as loaded (not only as stored: a load migrates), the
+    pages, the content folders, the design file, the plugin's own files, the delivery ledger and the minute."""
+    h = hashlib.sha256()
+    h.update(('v1\0%s\0' % stamp.iso).encode('utf-8'))
+    h.update(dump_json(rec.manifest).encode('utf-8'))
+    h.update(dump_json(rec.registry).encode('utf-8'))
+    for _k, _kind, e in rec.artifacts():
+        if isinstance(e.get('file'), str):
+            old = read_html(rec.dir / e['file'])
+            h.update(('\0page\0' + e['file'] + '\0').encode('utf-8') + (old or '\0none').encode('utf-8'))
+    h.update(repr(_tree_signature(rec.dir / 'content')).encode('utf-8'))
+    for extra in (rec.dir / 'design.css', rec.dir / 'retired'):
+        h.update(repr(_tree_signature(extra) if extra.is_dir() else
+                      ((extra.stat().st_mtime_ns, extra.stat().st_size) if extra.is_file() else None)).encode('utf-8'))
+    h.update(repr(_tree_signature(PLUGIN_DIR)).encode('utf-8'))
+    h.update(repr((R.RENDER_NOW, R.PR_LINKS_NOW)).encode('utf-8'))
+    led = Path(ctx.root) / '.delivery' / 'ledger.json'
+    h.update(repr((led.stat().st_mtime_ns, led.stat().st_size) if led.is_file() else None).encode('utf-8'))
+    return h.hexdigest()
+
+
+def cached_all_findings(ctx, rec):
+    """all_findings, kept on disk (git-ignored, beside the publish copy) for the same record state in the same minute,
+    so a command that changes nothing (refresh, render, the hooks) does not check every page again. Any trouble with
+    the cache means the findings are computed."""
+    path = Path(ctx.root) / FINDINGS_CACHE_REL
+    try:
+        key = findings_key(ctx, rec, rec.now())
+    except Exception:
+        return all_findings(rec)
+    kept = {}
+    try:
+        data = json.loads(path.read_text(encoding='utf-8'))
+        kept = data.get('entries') if isinstance(data, dict) and isinstance(data.get('entries'), dict) else {}
+        if isinstance(kept.get(key), list):
+            return [tuple(x) for x in kept[key]]
+    except (OSError, ValueError, AttributeError, TypeError):
+        kept = {}
+    found = all_findings(rec)
+    try:
+        entries = dict(list(kept.items())[-3:])          # a command asks up to twice; keep a few states
+        entries[key] = [list(x) for x in found]
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_name(path.name + '.%d.tmp' % os.getpid())
+        tmp.write_text(json.dumps({'entries': entries}), encoding='utf-8', newline='\n')
+        os.replace(str(tmp), str(path))
+    except OSError:
+        pass
+    return found
+
+
 def all_findings(rec):
     """What a writing command compares before and after a change (R7.1): the record-level findings, those of
     every rendered file, and those a fresh render would show (a registry finding reappears in the file drawn from
@@ -1613,8 +1725,9 @@ def all_findings(rec):
         if not isinstance(key, str) or not KEY_RE.match(key) or not isinstance(e.get('file'), str):
             continue
         try:
-            out += check_html_findings(rec, key)
-            if key not in rec.broken():
+            old = read_html(rec.dir / e['file'])
+            out += check_html_findings(rec, key, old)
+            if key not in rec.broken() and not _is_fresh_page(rec, key, old, stamp):
                 out += check_html_findings(rec, key, render_one(rec, key, stamp.text, stamp.iso))
         except Fail:
             pass
@@ -2027,7 +2140,24 @@ def release_label_problems(task, ledger_numbers=()):
     return []
 
 
-def release_problems(task, by_id):
+def _release_shared(task, rel, by_id, rel_counts):
+    """Another row of by_id holds the same release number."""
+    if rel_counts is None:
+        return any(x is not task and release_number(x) == rel for x in by_id.values())
+    return rel_counts.get(rel, 0) - (1 if by_id.get(task.get('id')) is task else 0) > 0
+
+
+def release_counts(by_id):
+    """DL621: how many rows of by_id hold each release number, so one row's duplicate check is a lookup."""
+    counts = {}
+    for x in by_id.values():
+        n = release_number(x)
+        if n is not None:
+            counts[n] = counts.get(n, 0) + 1
+    return counts
+
+
+def release_problems(task, by_id, rel_counts=None):
     """R5.40, R5.41, R5.45, R5.47: [(requirement, message)] for the release fields of one task row."""
     out = []
     rel = task.get('release')
@@ -2036,8 +2166,7 @@ def release_problems(task, by_id):
         out.append(('R5.45', 'release is still true; it needs a number (the next writing command numbers it)'))
     elif 'release' in task and release_number(task) is None:
         out.append(('R5.45', 'release must be a positive whole number (RELEASE-n)'))
-    elif release_number(task) is not None and any(
-            x is not task and release_number(x) == rel for x in by_id.values()):
+    elif release_number(task) is not None and _release_shared(task, rel, by_id, rel_counts):
         out.append(('R5.45', 'RELEASE-%d is used by more than one task' % rel))
     if (phases is not None or risk is not None) and not is_release(task):
         out.append(('R5.40', 'phases and risk belong to a release task (--release)'))
@@ -4031,7 +4160,7 @@ def set_local_entry(root, key, value):
     tmp = path.with_name(path.name + '.tmp')
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+        tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + '\n', encoding='utf-8', newline='\n')
         os.replace(tmp, path)
     except OSError as ex:
         warn('%s was not written (%s)' % (LOCAL_STATE_REL.replace(os.sep, '/'), ex))
@@ -4523,7 +4652,7 @@ def cmd_move_record(args):
             data['record_dir'] = new_rel
         if data:
             settings.parent.mkdir(parents=True, exist_ok=True)
-            settings.write_text(json.dumps(data, indent=2) + '\n', encoding='utf-8')
+            settings.write_text(json.dumps(data, indent=2) + '\n', encoding='utf-8', newline='\n')
         elif settings.is_file():
             settings.unlink()
     result['moved'] = has_old
