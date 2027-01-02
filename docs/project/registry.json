@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2026-12-28T01:01+00:00",
+  "updated": "2027-01-02T09:06+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -12780,8 +12780,8 @@
       "status": "Running",
       "item": "Watch delivery events for this session (wake watcher)",
       "detail": "Background delivery_wake.py --wake; restarted after each event batch; no work queued",
-      "expected": "31 Dec ~23:59",
-      "changed": "2026-12-25T09:42+00:00",
+      "expected": "09 Jan ~23:59",
+      "changed": "2027-01-02T08:56+00:00",
       "expected_basis": "runs until the session ends; owner chose a week-ahead Expected",
       "no_release": "background event watcher for this session",
       "started": "2026-12-17T15:45+00:00"
@@ -13373,6 +13373,156 @@
           }
         ]
       }
+    },
+    {
+      "id": "DL576",
+      "owner": "delivery-speed",
+      "app": "",
+      "status": "Live",
+      "item": "RELEASE-265: DL-18 not applicable for repos with no production deploy",
+      "detail": "Owner 01 Jan 2027: repos that ship an installer (no Production smoke workflow) keep listing every merged PR under DL-18 not smoke-tested. Add a per-repo setting so DL-18 can be marked not applicable; the warning stops listing them.",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T09:06+00:00",
+      "release": 265,
+      "phases": [
+        {
+          "name": "ci",
+          "start": "2027-01-02T08:50+00:00",
+          "end": "2027-01-02T09:35+00:00"
+        },
+        {
+          "name": "merge",
+          "start": "2027-01-02T09:35+00:00",
+          "end": "2027-01-02T09:45+00:00"
+        }
+      ],
+      "started": "2027-01-01T00:29+00:00",
+      "pr": 400
+    },
+    {
+      "id": "DL577",
+      "owner": "delivery-speed",
+      "app": "delivery",
+      "status": "Live",
+      "item": "DL-18 smoke: per-repo not-applicable setting",
+      "detail": "Add a .delivery/config.json setting (for example smoke: not_applicable) that makes the ledger and the warning skip DL-18 for repos with no production deploy, and a ledger way to record it per PR. Update deliveryspec DL-18, README, tests in tests/test_recording.py, change note.",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T09:05+00:00",
+      "rides": "DL576",
+      "started": "2027-01-01T00:29+00:00",
+      "ci_runs": {
+        "fetched_at": "2027-01-02T09:00+00:00",
+        "runs": [
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53063012850",
+            "created": "2027-01-01T00:34:34Z",
+            "updated": "2027-01-01T00:34:35Z",
+            "branch": "DL577-smoke-na",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53063012832",
+            "created": "2027-01-01T00:34:34Z",
+            "updated": "2027-01-01T00:34:42Z",
+            "branch": "DL577-smoke-na",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "failed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53065789161",
+            "created": "2027-01-01T00:58:18Z",
+            "updated": "2027-01-01T01:02:41Z",
+            "branch": "DL577-integration",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53065789154",
+            "created": "2027-01-01T00:58:18Z",
+            "updated": "2027-01-01T00:58:42Z",
+            "branch": "DL577-integration",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53275125660",
+            "created": "2027-01-02T08:56:30Z",
+            "updated": "2027-01-02T09:00:22Z",
+            "branch": "DL577-integration",
+            "event": "pull_request",
+            "kind": "branch"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53275125658",
+            "created": "2027-01-02T08:56:30Z",
+            "updated": "2027-01-02T08:56:49Z",
+            "branch": "DL577-integration",
+            "event": "pull_request",
+            "kind": "branch"
+          }
+        ]
+      }
+    },
+    {
+      "id": "DL578",
+      "owner": "delivery-speed",
+      "app": "docs",
+      "status": "Running",
+      "item": "RELEASE-266: late rows keep their status, never auto Needs you",
+      "detail": "Request from the ci-runners-shared-pool session, 02 Jan 2027.",
+      "expected": "02 Jan ~10:40",
+      "changed": "2027-01-02T08:59+00:00",
+      "expected_basis": "one agent ~40 min, CI ~40 min; waits on RELEASE-265",
+      "release": 266,
+      "phases": [
+        {
+          "name": "agents",
+          "start": "2027-01-02T09:04+00:00",
+          "end": "2027-01-02T09:40+00:00"
+        },
+        {
+          "name": "join",
+          "start": "2027-01-02T09:40+00:00",
+          "end": "2027-01-02T09:50+00:00"
+        },
+        {
+          "name": "ci",
+          "start": "2027-01-02T09:50+00:00",
+          "end": "2027-01-02T10:30+00:00"
+        },
+        {
+          "name": "merge",
+          "start": "2027-01-02T10:30+00:00",
+          "end": "2027-01-02T10:40+00:00"
+        }
+      ],
+      "started": "2027-01-02T08:57+00:00"
+    },
+    {
+      "id": "DL579",
+      "owner": "delivery-speed",
+      "app": "docs",
+      "status": "Running",
+      "item": "Overdue sweep marks rows late; Needs you only with an owner reason",
+      "detail": "Cloud agent started 09:04. Sweep keeps status and shows late; Needs you needs a reason.",
+      "expected": "02 Jan ~09:40",
+      "changed": "2027-01-02T08:58+00:00",
+      "expected_basis": "cloud agent, ~30 min",
+      "rides": "DL578",
+      "started": "2027-01-02T08:57+00:00"
     },
     {
       "id": "DP1",
