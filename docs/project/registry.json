@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2027-01-02T11:39+00:00",
+  "updated": "2027-01-02T11:48+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -13638,12 +13638,11 @@
       "id": "DL586",
       "owner": "delivery-speed",
       "app": "docs",
-      "status": "Running",
+      "status": "Live",
       "item": "RELEASE-268: Full Progress stays true (status from merges, no false Needs you)",
       "detail": "Owner 02 Jan 2027, D470 and D471.",
-      "expected": "02 Jan ~12:40",
-      "changed": "2027-01-02T11:36+00:00",
-      "expected_basis": "PR 402 in CI",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T11:48+00:00",
       "release": 268,
       "phases": [
         {
@@ -13665,7 +13664,7 @@
       "started": "2027-01-02T11:04+00:00",
       "pr": 402,
       "ci_runs": {
-        "fetched_at": "2027-01-02T11:39+00:00",
+        "fetched_at": "2027-01-02T11:47+00:00",
         "runs": [
           {
             "name": "secret-scan",
@@ -13679,13 +13678,53 @@
           },
           {
             "name": "spec-lint",
-            "state": "running",
+            "state": "passed",
             "url": "https://github.com/luis-mc/dev-standards/actions/runs/53291793324",
             "created": "2027-01-02T11:36:06Z",
-            "updated": "2027-01-02T11:36:33Z",
+            "updated": "2027-01-02T11:43:17Z",
             "branch": "DL586-integration",
             "event": "pull_request",
             "kind": "pr"
+          },
+          {
+            "name": "Train cleanup",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53292662819",
+            "created": "2027-01-02T11:44:26Z",
+            "updated": "2027-01-02T11:44:41Z",
+            "branch": "DL586-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53292662820",
+            "created": "2027-01-02T11:44:26Z",
+            "updated": "2027-01-02T11:44:44Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
+          },
+          {
+            "name": "Plugin smoke",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53292662829",
+            "created": "2027-01-02T11:44:26Z",
+            "updated": "2027-01-02T11:45:01Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
+          },
+          {
+            "name": "spec-lint",
+            "state": "running",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53292662917",
+            "created": "2027-01-02T11:44:26Z",
+            "updated": "2027-01-02T11:44:57Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
           }
         ]
       }
@@ -13694,11 +13733,11 @@
       "id": "DL587",
       "owner": "delivery-speed",
       "app": "docs",
-      "status": "Built",
+      "status": "Live",
       "item": "Auto Built/Live, no auto Needs you, lock guard, drift check, pointer page",
       "detail": "D470: all four fixes. D471: old claude.ai page becomes a pointer.",
       "expected": "02 Jan",
-      "changed": "2027-01-02T11:36+00:00",
+      "changed": "2027-01-02T11:48+00:00",
       "rides": "DL586",
       "started": "2027-01-02T11:04+00:00"
     },
