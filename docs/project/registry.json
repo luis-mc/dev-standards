@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2027-01-02T17:45+00:00",
+  "updated": "2027-01-02T17:54+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -14732,7 +14732,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:43+00:00",
+        "fetched_at": "2027-01-02T17:49+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -14769,7 +14769,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:43+00:00",
+        "fetched_at": "2027-01-02T17:49+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -14836,7 +14836,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:43+00:00",
+        "fetched_at": "2027-01-02T17:49+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -14913,7 +14913,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:43+00:00",
+        "fetched_at": "2027-01-02T17:49+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -14940,7 +14940,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:43+00:00",
+        "fetched_at": "2027-01-02T17:49+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -14967,7 +14967,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:43+00:00",
+        "fetched_at": "2027-01-02T17:49+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15014,7 +15014,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:43+00:00",
+        "fetched_at": "2027-01-02T17:49+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15041,7 +15041,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:43+00:00",
+        "fetched_at": "2027-01-02T17:49+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15068,7 +15068,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:43+00:00",
+        "fetched_at": "2027-01-02T17:49+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15095,7 +15095,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:43+00:00",
+        "fetched_at": "2027-01-02T17:49+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15122,7 +15122,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:43+00:00",
+        "fetched_at": "2027-01-02T17:49+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15159,7 +15159,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:43+00:00",
+        "fetched_at": "2027-01-02T17:49+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15186,7 +15186,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:43+00:00",
+        "fetched_at": "2027-01-02T17:49+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15243,7 +15243,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:43+00:00",
+        "fetched_at": "2027-01-02T17:49+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15300,7 +15300,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:43+00:00",
+        "fetched_at": "2027-01-02T17:49+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15337,7 +15337,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:43+00:00",
+        "fetched_at": "2027-01-02T17:49+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15374,7 +15374,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:43+00:00",
+        "fetched_at": "2027-01-02T17:49+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15465,6 +15465,28 @@
       "expected_basis": "tenth agent",
       "rides": "DL613",
       "started": "2027-01-02T17:45+00:00"
+    },
+    {
+      "id": "DL638",
+      "owner": "delivery-speed",
+      "app": "delivery",
+      "status": "Waiting",
+      "item": "Research workflow layout; advisory check for too many runs and slow jobs",
+      "detail": "Peer Crsp finding 02 Jan 2027, full text in docs/work/DL638/. After DL613 is live.",
+      "expected": "02 Jan ~22:30",
+      "changed": "2027-01-02T17:53+00:00",
+      "expected_basis": "agent after DL613 is live, about 2 h"
+    },
+    {
+      "id": "DL639",
+      "owner": "delivery-speed",
+      "app": "delivery",
+      "status": "Waiting",
+      "item": "Tree-match guard in CI templates: main skips runs the PR already passed",
+      "detail": "Peer Crsp finding 02 Jan 2027, part 4: code plus a check that fails; tag Release still runs.",
+      "expected": "02 Jan ~22:30",
+      "changed": "2027-01-02T17:54+00:00",
+      "expected_basis": "agent after DL613 is live, about 2 h"
     },
     {
       "id": "DP1",
