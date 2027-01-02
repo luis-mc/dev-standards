@@ -142,16 +142,12 @@ class NeedsYouTests(unittest.TestCase):
         kinds = [e["kind"] for e in L.load(root)["events"]]
         self.assertEqual(kinds.count("agent.needs_you"), 1)
 
-    def test_task_status_set_when_record_exists(self):
-        _, _, _, sh = go(row(state="done", result="not-ready", done_at=ago(5), head_sha=SHA), registry=True)
-        calls = [c for c in sh.calls if "set-task-status" in c]
-        self.assertEqual(len(calls), 1)
-        self.assertEqual(calls[0][-5:-2], ["set-task-status", "DL9", "Needs you"])
-        self.assertEqual(calls[0][-2], "--reason")        # DL579: Needs you always carries a reason
-
-    def test_no_task_status_without_record(self):
-        _, _, _, sh = go(row(state="done", result="not-ready", done_at=ago(5), head_sha=SHA))
-        self.assertFalse([c for c in sh.calls if "set-task-status" in c])
+    def test_no_task_status_is_written(self):
+        """DL-137: the event wakes the session; no status changes, with a record or without one."""
+        for registry in (True, False):
+            _, kinds, _, sh = go(row(state="done", result="not-ready", done_at=ago(5), head_sha=SHA), registry=registry)
+            self.assertIn("agent.needs_you", kinds)
+            self.assertFalse([c for c in sh.calls if "set-task-status" in c or "set-task-statuses" in c])
 
 
 if __name__ == "__main__":

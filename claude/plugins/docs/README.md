@@ -54,6 +54,7 @@ The docs hooks act only in a project with `docs/docs.json`. The record hooks act
 
 Files the hooks write:
 
+- `.claude/artifacts-record.lock-failed`, the last record write the lock refused (R4.42); the next write removes it.
 - `.claude/artifacts-queue.json`, the queue of status events.
 - `.claude/artifacts-stop-state.json`, per-session state.
 - The record folder, only when the session-start hook copies an old record worktree into it.

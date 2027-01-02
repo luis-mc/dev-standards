@@ -272,7 +272,7 @@
         "every_s": {"type": "integer", "minimum": 30, "default": 300, "description": "Seconds between checks."},
         "quiet_min": {"type": "number", "minimum": 1, "default": 20, "description": "Minutes with no push after a push that count as an agent's end."},
         "cloud_check_min": {"type": "number", "minimum": 1, "default": 12, "description": "Minutes between CHECK RUN lines for an open cloud agent with no verdict yet (up to 4)."},
-        "kinds": {"type": "array", "default": ["agent.needs_you", "agent.stalled", "agent.lost", "agent.head_mismatch", "train.green", "train.red", "train.merged", "merge.failed", "push.failed", "post_merge.failed", "install.failed", "install.done"], "items": {"type": "string"}, "description": "Ledger event kinds that wake the session."},
+        "kinds": {"type": "array", "default": ["agent.needs_you", "agent.stalled", "agent.lost", "agent.head_mismatch", "train.green", "train.red", "train.merged", "merge.failed", "push.failed", "post_merge.failed", "install.failed", "install.done", "record.failed"], "items": {"type": "string"}, "description": "Ledger event kinds that wake the session."},
         "ignore_branches": {"type": "array", "default": ["dependabot/*", "gh-pages", "renovate/*"], "items": {"type": "string"}, "description": "Branch globs never read (default dependabot/*, renovate/*, gh-pages)."}
       }
     },

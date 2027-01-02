@@ -41,7 +41,7 @@ What it catches, for any project with a .delivery/ folder:
   --status   prints the whole status in one line and exits: the last check line and whether Full Progress is pending.
   events     ledger events of the kinds in `wake.kinds` (default: agent.needs_you, agent.stalled, agent.lost,
              agent.head_mismatch, train.green, train.red, train.merged, merge.failed, push.failed,
-             post_merge.failed, install.failed, install.done). Each ledger event is told once (DL543): its key
+             post_merge.failed, install.failed, install.done, record.failed). Each ledger event is told once (DL543): its key
              (time, kind, ref, writer) is kept in wake.json and in the events.jsonl line that told it.
   watcher    when no delivery_watch is alive for this root, it runs one watcher pass itself each tick
              (--no-takeover turns that off), so trains still merge and the ledger stays current.
@@ -96,7 +96,7 @@ ENDED_RECORD = ("Built", "Live", "Dropped")
 ACTIVE = ("queued", "running", "pushed", "stalled")
 DEFAULT_KINDS = ("agent.needs_you", "agent.stalled", "agent.lost", "agent.head_mismatch", "train.green",
                  "train.red", "train.merged", "merge.failed", "push.failed", "post_merge.failed",
-                 "install.failed", "install.done")
+                 "install.failed", "install.done", "record.failed")
 DEFAULT_IGNORE = ("dependabot/*", "gh-pages", "renovate/*")
 TASK_RE = re.compile(r"^([A-Z][A-Z0-9]*?\d+)(?:-|$)")
 WORK_RE = re.compile(r"^docs/work/([A-Z][A-Z0-9]*?\d+)(?:/[^/]*report[^/]*|-[^/]*report[^/]*)\.md$", re.I)
