@@ -40,15 +40,13 @@ Every hook does nothing in a project without `.delivery/`, and starts no python 
 
 | Event | Script | What it does |
 |---|---|---|
-| PreToolUse (Bash, PowerShell, Agent, Workflow, RemoteTrigger, AskUserQuestion, Write, Edit, MultiEdit) | `hook_pre_tool.py` | Denies a call that breaks a delivery rule, with the rule ID and the fix. It reads the ledger and the config. It may run `gh run view` (read-only). |
-| PreToolUse (Edit, MultiEdit, Write) | `hook_design_edit.py` | In a project with `docs/design-system/`, warns on the first edit that adds CSS or a hand-made UI part to app code in a turn, and denies a repeat. |
-| PostToolUse and PostToolUseFailure | `hook_post_tool.py` | Records pushes, pull requests, merges, installs, agent launches, artifact publishes and questions in the ledger. It never blocks. |
-| PostToolUse (Write, Edit, MultiEdit) | `hook_test_cost.py` | Runs the test cost lint on a test file the agent just wrote and returns the findings as context. Silent when clean. No model. |
-| UserPromptSubmit | `hook_post_tool.py`, `hook_design_edit.py` | Marks questions answered and stamps the owner's prompt. Clears the design-edit count for the turn. |
-| Stop | `hook_stop.py`, `hook_design_edit.py` | Blocks the end of a turn while the ledger or the last reply breaks a rule, at most `enforcement.block_ceiling` times for the same findings. It may run `gh` read-only calls. |
-| SessionStart | `hook_session_start.py` | Adds a ledger summary and the question rules to the session. Lists merged pull requests with `gh pr list` (read-only). Starts the watcher in the background when no watcher has a fresh heartbeat, and stops a hung or older one by its recorded process ID. |
+| PreToolUse (Bash, PowerShell, Agent, RemoteTrigger, AskUserQuestion, Write, Edit, MultiEdit) | `hook_dispatch.py pre_tool` | Runs `hook_pre_tool.py`: denies a call that breaks a delivery rule, with the rule ID and the fix, every fault of a launch at once; fills a missing model or effort. It reads the ledger only when a check needs it. It may run `gh run view` (read-only). For Edit, MultiEdit and Write it also runs `hook_design_edit.py`: in a project with `docs/design-system/`, it warns on the first edit that adds CSS or a hand-made UI part to app code in a turn, and denies a repeat. |
+| PostToolUse and PostToolUseFailure | `hook_dispatch.py post_tool` | Runs `hook_post_tool.py`: records pushes, pull requests, merges, installs, agent launches, artifact publishes and questions in the ledger. It never blocks. The shell recorder is async and starts only for a command that names git, the host CLI, msiexec, schtasks or ci_watch. Runs `hook_test_cost.py` for Write, Edit and MultiEdit: the test cost lint on a test file the agent just wrote, findings as context, silent when clean. No model. |
+| UserPromptSubmit | `hook_dispatch.py prompt` | Runs `hook_post_tool.py` (marks questions answered, stamps the owner's prompt), `hook_prompt_notes.py` (says the saved notes once) and `hook_design_edit.py` (clears the design-edit count for the turn). |
+| Stop | `hook_dispatch.py stop` | Runs `hook_stop.py`: blocks the end of a turn while the ledger or the last reply breaks a rule, at most `enforcement.block_ceiling` times for the same findings. It may run `gh` read-only calls. Also `hook_design_edit.py`. |
+| SessionStart | `hook_dispatch.py start` | Runs `hook_session_start.py`: adds a ledger summary and the question rules to the session, lists merged pull requests with `gh pr list` (read-only), starts the watcher in the background when no watcher has a fresh heartbeat, and stops a hung or older one by its recorded process ID. Then `hook_cloud_setup.py`. |
 | SessionStart, Stop (async, `asyncRewake`) | `hook_wake.py` | Starts the wait for wake news from code (DL-142). News arrives as a system reminder. Does nothing when the pane module wakes the session. |
-| SessionStart | `hook_cloud_setup.py` | In a cloud session only, runs the project's `scripts/delivery/cloud_setup.sh` when it exists. |
+| (part of `start`) | `hook_cloud_setup.py` | In a cloud session only, runs the project's `scripts/delivery/cloud_setup.sh` when it exists. |
 
 Files it writes, all in the project unless noted:
 
@@ -77,7 +75,8 @@ Network calls:
 
 | Script | What it does |
 |---|---|
-| `hook_*.py` | Stop, PreToolUse, PostToolUse, SessionStart hooks (registered by `hooks/hooks.json`) |
+| `hook_*.py` | Stop, PreToolUse, PostToolUse, SessionStart hooks; `hooks/hooks.json` starts them through `hook_dispatch.py` (one per event) and `hooks/entry.sh` |
+| `delivery_launch_plan.py` | `--task <ID>`: before a launch, the siblings, caps, cloud or PC, measured eta and a ready `delivery` block (DL-147) |
 | `delivery_ledger.py` | the ledger `.delivery/ledger.json` |
 | `delivery_watch.py` | background watcher: pushes the next train, opens its PR (or adopts the one open PR of a train pushed by hand), merges at green, tidies CI runs |
 | `delivery_progress.py` | task statuses from the ledger and git, no model (DL-136, DL-138): `drift` lists rows that disagree, `sync` writes Built or Live in one locked call; the watcher runs the same step |

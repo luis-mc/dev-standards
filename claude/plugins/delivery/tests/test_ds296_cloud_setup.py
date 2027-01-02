@@ -183,7 +183,8 @@ class HookTests(unittest.TestCase):
 
     def test_registered_in_hooks_json(self):
         hooks = json.loads((PLUGIN / "hooks/hooks.json").read_text())["hooks"]["SessionStart"]
-        self.assertTrue(any("hook_cloud_setup.py" in h["command"] for e in hooks for h in e["hooks"]))
+        self.assertTrue(any("hook_dispatch.py start" in h["command"] for e in hooks for h in e["hooks"]))   # DL-145
+        self.assertIn("('hook_cloud_setup', None)", (PLUGIN / "scripts" / "hook_dispatch.py").read_text(encoding="utf-8"))
 
 
 class ResolverTests(unittest.TestCase):

@@ -86,7 +86,9 @@ import delivery_config as C  # noqa: E402
 import hooklib as H  # noqa: E402
 
 PLUGIN = os.path.dirname(HERE)
-HOOK_SCRIPTS = ("hook_pre_tool.py", "hook_post_tool.py", "hook_stop.py", "hook_session_start.py")
+HOOK_SCRIPTS = ("hook_dispatch.py", "hook_wake.py")     # what hooks.json starts (DL-145); the dispatcher runs the parts
+HOOK_PARTS = ("hook_pre_tool.py", "hook_post_tool.py", "hook_stop.py", "hook_session_start.py", "hook_prompt_notes.py",
+              "hook_design_edit.py", "hook_test_cost.py", "hook_cloud_setup.py")
 SETTINGS = (os.path.join(".claude", "settings.json"), os.path.join(".claude", "settings.local.json"))
 
 
@@ -157,6 +159,7 @@ def check_hooks(root, cfg):
         return False, "the plugin's hooks/hooks.json is missing or unreadable. Reinstall luismc-delivery."
     text = json.dumps(hooks)
     missing = [s for s in HOOK_SCRIPTS if s not in text or not os.path.isfile(os.path.join(HERE, s))]
+    missing += [s for s in HOOK_PARTS if not os.path.isfile(os.path.join(HERE, s))]
     if missing:
         return False, "hooks.json or scripts/ lack %s. Reinstall luismc-delivery." % ", ".join(missing)
     places = [os.path.join(root, p) for p in SETTINGS] + [os.path.join(os.path.expanduser("~"), ".claude", "settings.json")]

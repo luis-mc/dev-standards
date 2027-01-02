@@ -1,63 +1,65 @@
 {
-  "description": "luismc-delivery: Stop blocks (trains, agents, ETAs, watcher, registry, wording, questions), PreToolUse denies, SessionStart ledger summary, PostToolUse ledger writes (DELIVERYSPEC section 5). Opt-in: nothing happens in a project without .delivery/; an async wake hook (DL-142)",
+  "description": "luismc-delivery: Stop blocks (trains, agents, ETAs, watcher, registry, wording, questions), PreToolUse denies, SessionStart ledger summary, PostToolUse ledger writes (DELIVERYSPEC section 5). One dispatcher per event (DL-145). Opt-in: nothing happens in a project without .delivery/",
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash|PowerShell|Agent|Workflow|RemoteTrigger|AskUserQuestion|Write|Edit|MultiEdit",
+        "matcher": "Bash|PowerShell|Agent|RemoteTrigger|AskUserQuestion|Write|Edit|MultiEdit",
         "hooks": [
           {
             "type": "command",
-            "command": ". \"${CLAUDE_PLUGIN_ROOT}/hooks/entry.sh\" hook_pre_tool.py || exit 0",
+            "command": ". \"${CLAUDE_PLUGIN_ROOT}/hooks/entry.sh\" hook_dispatch.py pre_tool || exit 0",
             "shell": "bash",
             "timeout": 30
-          }
-        ]
-      },
-      {
-        "matcher": "Edit|MultiEdit|Write",
-        "hooks": [
-          {
-            "type": "command",
-            "command": ". \"${CLAUDE_PLUGIN_ROOT}/hooks/entry.sh\" hook_design_edit.py || exit 0",
-            "shell": "bash",
-            "timeout": 10
           }
         ]
       }
     ],
     "PostToolUse": [
       {
-        "matcher": "Bash|PowerShell|Workflow|Agent|RemoteTrigger|Artifact|AskUserQuestion",
+        "matcher": "Agent|RemoteTrigger|Artifact|AskUserQuestion|Write|Edit|MultiEdit",
         "hooks": [
           {
             "type": "command",
-            "command": ". \"${CLAUDE_PLUGIN_ROOT}/hooks/entry.sh\" hook_post_tool.py || exit 0",
+            "command": ". \"${CLAUDE_PLUGIN_ROOT}/hooks/entry.sh\" hook_dispatch.py post_tool || exit 0",
             "shell": "bash",
             "timeout": 15
           }
         ]
       },
       {
-        "matcher": "Write|Edit|MultiEdit",
+        "matcher": "Bash|PowerShell",
         "hooks": [
           {
             "type": "command",
-            "command": ". \"${CLAUDE_PLUGIN_ROOT}/hooks/entry.sh\" hook_test_cost.py || exit 0",
+            "command": "DELIVERY_STDIN_RE='(^|[^[:alnum:]_.-])(gh|git|msiexec|schtasks)([^[:alnum:]_]|$)|ci_watch' . \"${CLAUDE_PLUGIN_ROOT}/hooks/entry.sh\" hook_dispatch.py post_tool || exit 0",
             "shell": "bash",
-            "timeout": 10
+            "timeout": 15,
+            "async": true
           }
         ]
       }
     ],
     "PostToolUseFailure": [
       {
-        "matcher": "Bash|PowerShell|Workflow|Agent|RemoteTrigger|Artifact|AskUserQuestion",
+        "matcher": "Agent|RemoteTrigger|Artifact|AskUserQuestion",
         "hooks": [
           {
             "type": "command",
-            "command": ". \"${CLAUDE_PLUGIN_ROOT}/hooks/entry.sh\" hook_post_tool.py || exit 0",
+            "command": ". \"${CLAUDE_PLUGIN_ROOT}/hooks/entry.sh\" hook_dispatch.py post_tool || exit 0",
             "shell": "bash",
             "timeout": 15
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "DELIVERY_STDIN_RE='(^|[^[:alnum:]_.-])(gh|git|msiexec|schtasks)([^[:alnum:]_]|$)|ci_watch' . \"${CLAUDE_PLUGIN_ROOT}/hooks/entry.sh\" hook_dispatch.py post_tool || exit 0",
+            "shell": "bash",
+            "timeout": 15,
+            "async": true
           }
         ]
       }
@@ -67,29 +69,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": ". \"${CLAUDE_PLUGIN_ROOT}/hooks/entry.sh\" hook_post_tool.py || exit 0",
+            "command": ". \"${CLAUDE_PLUGIN_ROOT}/hooks/entry.sh\" hook_dispatch.py prompt || exit 0",
             "shell": "bash",
-            "timeout": 15
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": ". \"${CLAUDE_PLUGIN_ROOT}/hooks/entry.sh\" hook_prompt_notes.py || exit 0",
-            "shell": "bash",
-            "timeout": 10
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": ". \"${CLAUDE_PLUGIN_ROOT}/hooks/entry.sh\" hook_design_edit.py || exit 0",
-            "shell": "bash",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       }
@@ -99,19 +81,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": ". \"${CLAUDE_PLUGIN_ROOT}/hooks/entry.sh\" hook_stop.py || exit 0",
+            "command": ". \"${CLAUDE_PLUGIN_ROOT}/hooks/entry.sh\" hook_dispatch.py stop || exit 0",
             "shell": "bash",
             "timeout": 60
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": ". \"${CLAUDE_PLUGIN_ROOT}/hooks/entry.sh\" hook_design_edit.py || exit 0",
-            "shell": "bash",
-            "timeout": 10
           }
         ]
       },
@@ -121,9 +93,9 @@
             "type": "command",
             "command": ". \"${CLAUDE_PLUGIN_ROOT}/hooks/entry.sh\" hook_wake.py || exit 0",
             "shell": "bash",
+            "timeout": 21600,
             "async": true,
-            "asyncRewake": true,
-            "timeout": 21600
+            "asyncRewake": true
           }
         ]
       }
@@ -133,17 +105,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": ". \"${CLAUDE_PLUGIN_ROOT}/hooks/entry.sh\" hook_session_start.py || exit 0",
-            "shell": "bash",
-            "timeout": 60
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": ". \"${CLAUDE_PLUGIN_ROOT}/hooks/entry.sh\" hook_cloud_setup.py || exit 0",
+            "command": ". \"${CLAUDE_PLUGIN_ROOT}/hooks/entry.sh\" hook_dispatch.py start || exit 0",
             "shell": "bash",
             "timeout": 170
           }
@@ -155,9 +117,9 @@
             "type": "command",
             "command": ". \"${CLAUDE_PLUGIN_ROOT}/hooks/entry.sh\" hook_wake.py || exit 0",
             "shell": "bash",
+            "timeout": 21600,
             "async": true,
-            "asyncRewake": true,
-            "timeout": 21600
+            "asyncRewake": true
           }
         ]
       }

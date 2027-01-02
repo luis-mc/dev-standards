@@ -504,17 +504,22 @@ def log_every_block_appends_time_hook_rule_message():
     p.pre('Bash', {'command': 'gh pr merge 5 --auto'})
     lines = read_log(p)
     assert len(lines) == 3, lines
-    t, hook, rule, msg = lines[0].split('\t')
+    t, hook, rule, msg = lines[0].split('\t')[:4]       # DL-143: then the session and the input size
     assert t == '2026-10-14T20:00:00Z' and hook == 'stop' and rule == 'DL-03' and 'green and not merged' in msg, lines
     assert lines[2].split('\t')[1:3] == ['pre-tool', 'DL-05'], lines
     p.close()
 
 
 @test
-def no_blocks_log_by_default_or_when_nothing_blocks():
+def refusals_are_logged_by_default_and_nothing_is_logged_when_nothing_blocks():
+    """DL-143: a refusal and a Stop block always leave a line, with the session and the size of the refused input."""
     p = Project(ledger(trains=[train(state='green', green_at=iso(30))]))
     assert blocked(p.stop(''))
-    assert read_log(p) == []
+    lines = read_log(p)
+    assert len(lines) == 1 and lines[0].split('\t')[1:3] == ['stop', 'DL-03'], lines
+    assert len(lines[0].split('\t')) == 6 and lines[0].split('\t')[5].isdigit(), lines
+    p.pre('Bash', {'command': 'gh pr merge 5 --auto'})
+    assert [l.split('\t')[1] for l in read_log(p)] == ['stop', 'pre-tool']
     q = Project(ledger(), config={'enforcement': {'log_every_block': True}})
     expect_pass(q.stop(''))
     assert read_log(q) == []
@@ -1005,21 +1010,25 @@ def session_start_restarts_watcher_dead_after_20_min():
 
 @test
 def hooks_json_wires_every_script():
+    """DL-145: one dispatcher per event, the filters and the wake hook."""
     with open(os.path.join(PLUGIN, 'hooks', 'hooks.json'), encoding='utf-8') as f:
         h = json.load(f)['hooks']
     def cmds(event):
         return [x['command'] for g in h[event] for x in g['hooks']]
-    assert 'hook_stop.py' in cmds('Stop')[0]
-    assert 'hook_session_start.py' in cmds('SessionStart')[0]
-    pre = h['PreToolUse'][0]
-    assert pre['matcher'] == 'Bash|PowerShell|Agent|Workflow|RemoteTrigger|AskUserQuestion|Write|Edit|MultiEdit' and 'hook_pre_tool.py' in pre['hooks'][0]['command']
+    assert ' hook_dispatch.py stop ' in cmds('Stop')[0] and ' hook_dispatch.py start ' in cmds('SessionStart')[0]
+    pre = h['PreToolUse']
+    assert len(pre) == 1 and pre[0]['matcher'] == 'Bash|PowerShell|Agent|RemoteTrigger|AskUserQuestion|Write|Edit|MultiEdit'
+    assert 'Workflow' not in json.dumps(h)          # no script handles it
+    assert ' hook_dispatch.py pre_tool ' in pre[0]['hooks'][0]['command']
     for ev in ('PostToolUse', 'PostToolUseFailure'):
-        assert h[ev][0]['matcher'] == 'Bash|PowerShell|Workflow|Agent|RemoteTrigger|Artifact|AskUserQuestion'
-        assert 'hook_post_tool.py' in h[ev][0]['hooks'][0]['command']
-    assert 'hook_post_tool.py' in cmds('UserPromptSubmit')[0]
+        sync, shell = h[ev]
+        assert 'Bash' not in sync['matcher'] and not sync['hooks'][0].get('async')      # launches are read by the next cap check
+        assert shell['matcher'] == 'Bash|PowerShell' and shell['hooks'][0]['async'] is True
+        assert 'DELIVERY_STDIN_RE=' in shell['hooks'][0]['command'] and ' hook_dispatch.py post_tool ' in shell['hooks'][0]['command']
+    assert ' hook_dispatch.py prompt ' in cmds('UserPromptSubmit')[0] and len(cmds('UserPromptSubmit')) == 1
     for ev in h:
         for c in cmds(ev):
-            assert c.startswith('. "${CLAUDE_PLUGIN_ROOT}/hooks/entry.sh" hook_') and c.endswith(' || exit 0') and 'grep' not in c, c   # DL-140
+            assert '. "${CLAUDE_PLUGIN_ROOT}/hooks/entry.sh" hook_' in c and c.endswith(' || exit 0') and 'grep' not in c, c   # DL-140
 
 
 @test

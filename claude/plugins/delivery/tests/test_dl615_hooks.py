@@ -40,7 +40,7 @@ class HooksJson(unittest.TestCase):
                     self.assertIn('hooks/entry.sh', h["command"])
                     self.assertNotIn("grep", h["command"])
                     self.assertNotIn("WindowsApps", h["command"])
-        self.assertGreater(n, 10)
+        self.assertGreaterEqual(n, 8)
 
     def test_wake_hook_is_async_and_rewakes(self):
         hj = json.loads((PLUGIN / "hooks" / "hooks.json").read_text(encoding="utf-8"))
