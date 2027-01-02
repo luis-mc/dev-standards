@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 15:49 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**dev-standards** · last update 02 Jan 2027, 15:50 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -75,7 +75,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`DL608`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Performance audit: script collects, model judges</sub> | <sub>02 Jan ~15:50</sub> | <sub>—</sub> |
+| <sub>`DL608`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Performance audit: script collects, model judges</sub> | <sub>02 Jan ~15:50</sub> | <sub>CI 1 workflows: 1 queued</sub> |
 | <sub>`DL609`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Compliance audit: script collects evidence, model judges</sub> | <sub>02 Jan ~15:50</sub> | <sub>—</sub> |
 
 </details>
