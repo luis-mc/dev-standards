@@ -1205,8 +1205,10 @@ def sc_required_steps(t: T, shared: Path) -> None:
         c = dc.load_gate(tooling / track)
         order = [x["name"] for x in c["steps"]]
         last_req = max(order.index(n) for n in c["required_steps"])
-        t.check("%s: typecheck is a required step" % track, "typecheck" in c["required_steps"])
-        t.check("%s: guards come before typecheck" % track, order.index("guards") < order.index("typecheck"))
+        # DL591: rust has no separate typecheck step; `cargo clippy --all-targets` (lint) covers it
+        types = "lint" if track == "rust" else "typecheck"
+        t.check("%s: %s is a required step" % (track, types), types in c["required_steps"])
+        t.check("%s: guards come before %s" % (track, types), order.index("guards") < order.index(types))
         t.check("%s: unit comes after the required steps" % track, order.index("unit") > last_req)
         t.check("%s: required steps also run in pre-push" % track,
                 all(x["pre_push"] for x in c["steps"] if x["name"] in c["required_steps"]))
@@ -2761,7 +2763,9 @@ def sc_assets(t: T, shared: Path) -> None:
                 all(set(re.findall(r"\{(\w+)\}", s.get("run", "") + s.get("run_full", ""))) <= {"base", "changed_dirs", "affected_dirs", "e2e_specs"}
                     for s in cfg["steps"]))
         t.check(label + ": has typecheck, lint-or-build and unit steps",
-                {"typecheck", "unit"} <= set(steps))
+                ({"lint", "unit"} if "rust" in label else {"typecheck", "unit"}) <= set(steps))
+        t.check(label + ": no cargo check step beside clippy (DL591)",
+                not any("cargo check" in x.get("run", "") for x in cfg["steps"]))
         t.check(label + ": no single quotes in commands (cmd.exe)",
                 all("'" not in s.get("run", "") + s.get("run_full", "") for s in cfg["steps"]))
     t.eq("a non-frozen setup is recognised",
