@@ -688,6 +688,9 @@ entry (R4.1). `retire` removes a finished feature cleanly and keeps what history
 
 - **R4.39** — The plugin never commits or pushes the project's record or any branch of the project. The one exception is the `progress` branch (R4.13, R4.28): with `progress_branch.enabled` true in the manifest, `progress-branch --push` writes and pushes ONLY that orphan branch, from its own worktree, with no model (feature spec R5.43). A missing key is `false`. Verified by `test_progress_branch.py` and `test_dl484_progress_default.py`.
 - **R4.40** — Setup writes `progress_branch.enabled` once, from the owner's answer (default yes), through `init --progress-branch yes|no` or `progress-setting`. Without the flag nothing is written. The schema default `false` describes a missing key and does not change. Verified by `test_dl484_progress_default.py`.
+- **R4.41** — A command run inside a linked git worktree reads and writes the record of the main checkout, never the worktree's own copy, and says so once on stderr. A task added or numbered there cannot reuse an ID or land in the wrong copy. The lock of R4.17 is the main checkout's. Verified by `test_dl587_record_writes.py`.
+- **R4.42** — The record lock is held only while the record is read, changed, rendered and validated. The host (`gh`: live CI runs), the publish copy and the docs index build run with no lock held; `refresh_ci_runs` asks the host on a copy of the tasks and the lock covers only writing the result. A lock whose holder process is gone is taken over at once; a lock older than 300 seconds is taken over too. A command that cannot get the lock in 60 seconds writes nothing, prints `RECORD WRITE FAILED` with the holder's pid and the lock's age on stderr, exits 1, and leaves `.claude/artifacts-record.lock-failed` (git-ignored) for the end-of-turn drift check (DELIVERYSPEC DL-138). The next write that gets the lock removes that file. Verified by `test_dl587_record_writes.py`.
+- **R4.43** — `set-task-statuses --file <json|->` sets many tasks Built or Live in one locked write (`[{"id": "DM1", "status": "Built"}]`). It never moves a row backwards: a task already at or past the status, and a Dropped task, is skipped, so a second run changes nothing. An unknown task or one of a retired feature is reported and the others are still written; the exit code is then 1 and stderr names them. Each written task gets what `set-task-status` gives it (`changed`, Expected set to today, no basis, no `waits_on`). It is the writer the delivery watcher uses (DELIVERYSPEC DL-136). Verified by `test_dl587_record_writes.py`.
 
 ---
 
@@ -2119,6 +2122,7 @@ delivery watcher, merges are caught up at session start (R8.5).
   fail-safe (R9.8) or a release change (R9.9) asks for it. Verified by
   `test_unchanged_copy_is_not_asked_for_outside_the_hourly_failsafe` and
   `test_daily_failsafe_fires_after_24_hours`.
+- **R9.15** — With `progress_branch.enabled` true the old claude.ai Full Progress page is never republished, so it goes stale. When the manifest still holds its `url` or `published_sha256`, `pending` lists it once as a pointer page (`"pointer": true`, a short page in `.claude/artifacts-publish/full-progress-pointer.html` that links the progress branch). `mark-published` then records `pointer_published_at` and `pending` never lists the page again. A record with no published page gets nothing. Verified by `test_dl587_record_writes.py`.
 
 ---
 

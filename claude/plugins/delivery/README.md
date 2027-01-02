@@ -79,6 +79,7 @@ Network calls:
 | `hook_*.py` | Stop, PreToolUse, PostToolUse, SessionStart hooks (registered by `hooks/hooks.json`) |
 | `delivery_ledger.py` | the ledger `.delivery/ledger.json` |
 | `delivery_watch.py` | background watcher: pushes the next train, opens its PR (or adopts the one open PR of a train pushed by hand), merges at green, tidies CI runs |
+| `delivery_progress.py` | task statuses from the ledger and git, no model (DL-136, DL-138): `drift` lists rows that disagree, `sync` writes Built or Live in one locked call; the watcher runs the same step |
 | `rules/clarifying-questions.md` | the canonical question rules (Q-1..Q-5); SessionStart injects them every session |
 | `rules/test-cost.md` | four test-cost rules; SessionStart injects them. Detail in `references/test-cost-guidance.md` |
 | `delivery_config.py validate` | checks `.delivery/config.json` against `references/config-schema.json` |
