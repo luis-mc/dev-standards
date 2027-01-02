@@ -841,6 +841,7 @@
         "additionalProperties": true
       }
     },
+    "costs": {"type": "object", "description": "DL618: tokens and a list-price estimate per task and release, written by delivery_cost.py --write. Report only.", "additionalProperties": true},
     "events": {
       "type": "array",
       "maxItems": 500,
