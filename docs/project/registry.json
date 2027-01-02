@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2027-01-02T15:01+00:00",
+  "updated": "2027-01-02T15:02+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -14242,6 +14242,16 @@
       "changed": "2027-01-02T14:07+00:00",
       "rides": "DL594",
       "started": "2027-01-02T13:22+00:00"
+    },
+    {
+      "id": "DL599",
+      "owner": "delivery-speed",
+      "app": "delivery",
+      "status": "To do",
+      "item": "Cloud agent create: require repo source; brief covers update, session list, id",
+      "detail": "Peer finding 02 Jan 2027: no sources = no push and no warning (add to launch check); update replaces job_config; persist_session false hides runs; session id is in last_run. Connectors already covered by DL-93.",
+      "expected": "",
+      "changed": "2027-01-02T15:02+00:00"
     },
     {
       "id": "DP1",
