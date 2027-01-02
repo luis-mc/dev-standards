@@ -6,7 +6,7 @@ rendered HTML by hand.
 
 | Artifact | File | Where |
 |---|---|---|
-| Full Progress: dev-standards | `full-progress-dev-standards.html` | https://claude.ai/artifact/Niw1dVxGJczpzPrnyg2arv |
+| Full Progress: dev-standards | `full-progress-dev-standards.html` | (not published) |
 | Feature: Model and effort profiles | `feature-model-and-effort-profiles.html` | a file in the repository, open it in a browser; never published |
 | Feature: Delivery speed | `feature-delivery-speed.html` | a file in the repository, open it in a browser; never published |
 | Feature: Transcript folds | `feature-transcript-folds.html` | a file in the repository, open it in a browser; never published |

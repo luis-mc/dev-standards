@@ -10,11 +10,10 @@
   "full_progress_artifact": {
     "key": "full-progress",
     "title": "Full Progress: dev-standards",
-    "url": "https://claude.ai/artifact/Niw1dVxGJczpzPrnyg2arv",
+    "url": "",
     "file": "full-progress-dev-standards.html",
-    "published_sha256": "b9e475387d22055e46e6c3a4c1c3c06836f7f9c6567e75ab9f3d680f892df5c7",
+    "published_sha256": "",
     "published_at": "2026-12-08T20:18+00:00",
-    "published_fingerprint": "dd05b6fb026882ded05ba605eca31e701b2c3528bc299d989201b08d0f6970c5",
     "deferred_until": "2026-12-09T00:00+00:00"
   },
   "feature_artifacts": [
@@ -26,7 +25,7 @@
       "apps": [
         "luismc-project-setup"
       ],
-      "updated": "2027-01-02T11:48+00:00"
+      "updated": "2027-01-02T11:57+00:00"
     },
     {
       "key": "delivery-speed",
@@ -38,7 +37,7 @@
         "STACKSPEC",
         "tech-stack-setup"
       ],
-      "updated": "2027-01-02T11:48+00:00"
+      "updated": "2027-01-02T11:57+00:00"
     },
     {
       "key": "transcript-folds",
@@ -49,13 +48,13 @@
         "luismc-transcript-folds",
         "luismc-project-setup"
       ],
-      "updated": "2027-01-02T11:48+00:00"
+      "updated": "2027-01-02T11:57+00:00"
     }
   ],
   "project_prefixes": [
     "DS"
   ],
-  "updated": "2027-01-02T11:48+00:00",
+  "updated": "2027-01-02T11:57+00:00",
   "retired": [],
   "deleted": [
     {
@@ -68,6 +67,12 @@
       "key": "models",
       "url": "https://claude.ai/artifact/9MMjfeWhPCwH19NV39oBBn",
       "deleted": "2026-10-11T03:03+01:00",
+      "gone": true
+    },
+    {
+      "key": "full-progress",
+      "url": "https://claude.ai/artifact/Niw1dVxGJczpzPrnyg2arv",
+      "deleted": "2027-01-02T11:57+00:00",
       "gone": true
     }
   ],
