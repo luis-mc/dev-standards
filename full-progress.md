@@ -1,9 +1,9 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 10:21 UTC · generated from `docs/project/registry.json` by luismc-docs 2.51.0
+**dev-standards** · last update 02 Jan 2027, 10:33 UTC · generated from `docs/project/registry.json` by luismc-docs 2.51.0
 
-| Needs you | Running | Live in 24 h |
-|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**5**</sub> |
+| Needs you | Running | Waiting | Live in 24 h |
+|:-:|:-:|:-:|:-:|
+| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**1**</sub> | <sub>**5**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -18,10 +18,10 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-267
-  R267 agents :active, r267p0, 2027-01-02T10:22, 2027-01-02T11:20
-  R267 ci :r267p1, 2027-01-02T11:20, 2027-01-02T12:00
-  R267 merge :r267p2, 2027-01-02T12:00, 2027-01-02T12:10
-  R267 Live :milestone, r267m, 2027-01-02T12:10, 0m
+  R267 agents :active, r267p0, 2027-01-02T10:22, 2027-01-02T12:15
+  R267 ci :r267p1, 2027-01-02T12:15, 2027-01-02T12:55
+  R267 merge :r267p2, 2027-01-02T12:55, 2027-01-02T13:05
+  R267 Live :milestone, r267m, 2027-01-02T13:05, 0m
 ```
 
 ### RELEASE-267 — CI speed rules and a CI optimization audit skill
@@ -31,17 +31,19 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~12:10**</sub> | <sub>own run (not opened yet)</sub> | <sub>one cloud agent ~45 min, CI ~40 min</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~13:05**</sub> | <sub>own run (not opened yet)</sub> | <sub>research agent added, then skill rewrite, then CI</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>10:22</sub> | <sub>11:20</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>11:20</sub> | <sub>12:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>12:00</sub> | <sub>12:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>10:22</sub> | <sub>12:15</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>12:15</sub> | <sub>12:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>12:55</sub> | <sub>13:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`DL581`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI speed guidance in delivery and new ci-optimization-audit skill</sub> | <sub>02 Jan ~11:20</sub> | <sub>—</sub> |
+| <sub>`DL584`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Research CI speed and test quality checks for the audit skill</sub> | <sub>02 Jan ~11:40</sub> | <sub>—</sub> |
+| <sub>`DL583`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Refocus the CI audit on run speed, duplicate tests and e2e browser reuse</sub> | <sub>02 Jan ~12:15</sub> | <sub>—</sub> |
 
 </details>
 
@@ -73,14 +75,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1106)
+## All tasks by feature (1108)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>3</sub> | <sub>0</sub> | <sub>563</sub> | <sub>582</sub> | <sub>99%</sub> |
+| <sub>delivery-speed</sub> | <sub>5</sub> | <sub>0</sub> | <sub>563</sub> | <sub>584</sub> | <sub>99%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
