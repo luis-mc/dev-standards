@@ -13,6 +13,7 @@ REG = {"tasks": [
     {"id": "BB1", "app": "api", "status": "To do"},
     {"id": "CC1", "status": "To do"},
 ]}
+TASK = "```delivery\ntask: ZZ9\n```\n"
 OFF = {"brief_markers": [], "checks_off": ["DL-89", "DL-37"]}
 
 
@@ -69,22 +70,22 @@ class PcBoundTests(unittest.TestCase):
         self.root = make_root(dict(OFF, caps={"cloud": 50, "local": 3, "total": 53}))
 
     def test_reason_with_no_step_warns_and_passes(self):
-        why, notes = launch(self.root, "PC-bound: it is easier\nDo it", "Agent")
+        why, notes = launch(self.root, TASK + "PC-bound: it is easier\nDo it", "Agent")
         self.assertIsNone(why)
         self.assertEqual(len(notes), 1)
         self.assertIn("DL-127", notes[0])
 
     def test_reason_with_a_step_is_silent(self):
-        why, notes = launch(self.root, "PC-bound: runs the Windows installer build\nDo it", "Agent")
+        why, notes = launch(self.root, TASK + "PC-bound: runs the Windows installer build\nDo it", "Agent")
         self.assertIsNone(why)
         self.assertEqual(notes, [])
 
     def test_no_line_still_denied(self):
-        self.assertIn("DL-39", launch(self.root, "Do it", "Agent")[0])
+        self.assertIn("DL-39", launch(self.root, TASK + "Do it", "Agent")[0])
 
     def test_checks_off(self):
         root = make_root(dict(OFF, checks_off=["DL-89", "DL-37", "DL-127"]))
-        self.assertEqual(launch(root, "PC-bound: easier\nDo it", "Agent")[1], [])
+        self.assertEqual(launch(root, TASK + "PC-bound: easier\nDo it", "Agent")[1], [])
 
 
 class BranchNameTests(unittest.TestCase):

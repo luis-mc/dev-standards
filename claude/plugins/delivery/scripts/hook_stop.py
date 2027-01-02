@@ -625,7 +625,8 @@ WARN_ONLY = ('DL-124', 'DL-138')
 # to the hook state and hook_prompt_notes.py says them as one line at the owner's next prompt (DL475).
 NOTE_RULES = {'DL-31': 'an ETA needs a clock time and its dependency, no "tomorrow"',
               'DL-64': 'say RELEASE-n, not a train or branch label',
-              'DL-124': 'Running with no agent'}
+              'DL-124': 'Running with no agent',
+              'WAKE': 'no wake is running for this session (DL-142: the plugin starts one at the next turn end; it never blocks)'}
 NOTES_SLOT = 'notes'
 
 
@@ -763,9 +764,12 @@ WAKE_STALE_S = 90
 
 
 def wake_missing(root, sid, cfg):
-    """DL477: one line when a writer is live but this session's wake heartbeat is older than 90 seconds."""
+    """DL477, DL-142: one line when a writer is live but this session's wake heartbeat is older than 90 seconds and
+    the pane module is not waking it. The line is a note for the owner at the next prompt, never a block."""
     import delivery_wake as W
     if not W.writer_live(root, int((cfg.get('wake') or {}).get('every_s') or W.DEFAULT_EVERY_S)):
+        return None
+    if W.pane_alive(root, sid):         # DL-142: the pane module wakes this session with no model call
         return None
     hb = W.state_dir(root) / ('wake-heartbeat-%s' % W.safe_id(sid))
     try:

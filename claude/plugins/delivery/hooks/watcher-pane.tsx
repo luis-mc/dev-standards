@@ -143,7 +143,7 @@ async function wakeCycle($: EngineInterface) {
     const root = await repoRoot($)
     await wakeRun($, script, ['--root', root, '--once'])
     const session = String(await $.session.id())
-    const r = await wakeRun($, script, ['--root', root, '--read-events', '--session', session])
+    const r = await wakeRun($, script, ['--root', root, '--read-events', '--pane', '--session', session])
     await update($, note, () => '')
     const events = parseEvents(r.stdout)
     if (events.length === 0) return

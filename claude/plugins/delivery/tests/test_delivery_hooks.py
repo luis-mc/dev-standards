@@ -814,16 +814,22 @@ def dl36_37_model_effort_and_brief_markers():
     assert denied(r) and 'DL-36' in why(r), r
     p.close()
     p = Project(ledger())
+    # DL-141: a missing model or effort is filled through updatedInput when the body has a session_context
     r = p.pre('RemoteTrigger', {'action': 'create', 'body': {'prompt': BRIEF, 'clear_mcp_connections': True, 'session_context': {'effort_level': 'medium'}}})
-    assert 'DL-37' in why(r) and 'model' in why(r), r
+    upd = (r[1] or {})['hookSpecificOutput']
+    assert upd['permissionDecision'] == 'allow' and upd['updatedInput']['body']['session_context']['model'] == 'sonnet', r
     r = p.pre('RemoteTrigger', {'action': 'create', 'body': {'prompt': BRIEF, 'clear_mcp_connections': True, 'session_context': {'model': 'sonnet'}}})
-    assert 'DL-37' in why(r) and 'effort_level' in why(r), r
+    upd = (r[1] or {})['hookSpecificOutput']
+    assert upd['updatedInput']['body']['session_context']['effort_level'] == 'medium', r
+    # with no session_context there is no place to put them: refused, both at once
+    r = p.pre('RemoteTrigger', {'action': 'create', 'body': {'prompt': BRIEF, 'clear_mcp_connections': True}})
+    assert denied(r) and why(r).count('DL-37') == 2 and 'effort_level' in why(r) and 'model' in why(r), r
     r = p.pre('RemoteTrigger', {'action': 'create', 'body': {'prompt': BRIEF, 'session_context': {'model': 'sonnet', 'effort_level': 'medium'}}})
     assert 'DL-93' in why(r) and 'clear_mcp_connections' in why(r), r      # DL100
     expect_pass(p.pre('RemoteTrigger', {'action': 'list'}))
-    r = p.pre('Agent', {'prompt': BRIEF + 'PC-bound: x\n'})
-    assert 'DL-37' in why(r), r
-    r = p.pre('Agent', {'prompt': 'PC-bound: x\nno block', 'model': 'sonnet'})
+    r = p.pre('Agent', {'prompt': BRIEF + 'PC-bound: x\n'})         # DL-141: the model is filled, the call goes on
+    assert (r[1] or {})['hookSpecificOutput']['updatedInput']['model'] == 'sonnet', r
+    r = p.pre('Agent', {'prompt': 'PC-bound: x\nTask ZZ9\nno block', 'model': 'sonnet'})      # no delivery block: no place for effort
     assert 'DL-37' in why(r) and 'effort' in why(r), r
     p.close()
 
@@ -1013,7 +1019,7 @@ def hooks_json_wires_every_script():
     assert 'hook_post_tool.py' in cmds('UserPromptSubmit')[0]
     for ev in h:
         for c in cmds(ev):
-            assert c.startswith('if command -v python3 2>/dev/null | grep -qv WindowsApps; then python3 "${CLAUDE_PLUGIN_ROOT}/scripts/') and '; else python "' in c and '|| python' not in c, c
+            assert c.startswith('. "${CLAUDE_PLUGIN_ROOT}/hooks/entry.sh" hook_') and c.endswith(' || exit 0') and 'grep' not in c, c   # DL-140
 
 
 @test
