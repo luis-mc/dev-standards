@@ -1,9 +1,9 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 17:42 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**dev-standards** · last update 02 Jan 2027, 17:43 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**5**</sub> | <sub>**17**</sub> | <sub>**2**</sub> | <sub>**36**</sub> |
+| <sub>**0**</sub> | <sub>**6**</sub> | <sub>**17**</sub> | <sub>**1**</sub> | <sub>**36**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -18,11 +18,11 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-274
-  R274 agents :active, r274p0, 2027-01-02T16:34, 2027-01-02T19:00
-  R274 join :r274p1, 2027-01-02T19:00, 2027-01-02T20:30
-  R274 ci :r274p2, 2027-01-02T20:30, 2027-01-02T21:00
-  R274 merge :r274p3, 2027-01-02T21:00, 2027-01-02T21:15
-  R274 Live :milestone, r274m, 2027-01-02T21:15, 0m
+  R274 agents :active, r274p0, 2027-01-02T16:34, 2027-01-02T17:45
+  R274 join :r274p1, 2027-01-02T17:50, 2027-01-02T19:15
+  R274 ci :r274p2, 2027-01-02T19:15, 2027-01-02T19:45
+  R274 merge :r274p3, 2027-01-02T19:45, 2027-01-02T20:00
+  R274 Live :milestone, r274m, 2027-01-02T20:00, 0m
 ```
 
 ### RELEASE-274 — Release: review wave 1, fast and trustworthy
@@ -32,20 +32,21 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~21:15**</sub> | <sub>own run (not opened yet)</sub> | <sub>9 cloud agents, one release</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~20:00**</sub> | <sub>own run (not opened yet)</sub> | <sub>tenth agent joins and fills gaps</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>16:34</sub> | <sub>19:00</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>19:00</sub> | <sub>20:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>20:30</sub> | <sub>21:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>21:00</sub> | <sub>21:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>16:34</sub> | <sub>17:45</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>17:50</sub> | <sub>19:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>19:15</sub> | <sub>19:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>19:45</sub> | <sub>20:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`DL633`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Review gaps: tenth agent after the nine, before the join</sub> | <sub>02 Jan ~19:15</sub> | <sub>—</sub> |
 | <sub>`DL634`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>agent-done ready should move the task row to Built; overdue row says so</sub> | <sub>02 Jan ~19:15</sub> | <sub>—</sub> |
 | <sub>`DL635`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>QUIET wake counts no-push minutes from the wrong time</sub> | <sub>02 Jan ~19:15</sub> | <sub>—</sub> |
+| <sub>`DL636`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI audit: three false positives and a 6000-file cap</sub> | <sub>02 Jan ~19:15</sub> | <sub>—</sub> |
 | <sub>`DL615`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Cheap hook entry, one full refusal, wake started from code</sub> | <sub>02 Jan</sub> | <sub>CI 1 workflows: 1 passed</sub> |
 | <sub>`DL616`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>One dispatcher, async recorders, refusal report, typed launch, pre-flight</sub> | <sub>02 Jan</sub> | <sub>CI 1 workflows: 1 passed</sub> |
 | <sub>`DL617`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Quiet wakes, default estimates extended by code, CI templates fixed</sub> | <sub>02 Jan</sub> | <sub>CI 1 workflows: 1 passed</sub> |
@@ -79,7 +80,7 @@ gantt
 
 </details>
 
-## Waiting and on hold (2)
+## Waiting and on hold (1)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -87,7 +88,6 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`DL632`</sub> | <sub>Rerun the plugin review after wave 3</sub> | <sub>03 Jan ~02:00</sub> | <sub>after the review release is live</sub> |
-| <sub>`DL636`</sub> | <sub>CI audit: three false positives and a 6000-file cap</sub> | <sub>02 Jan ~19:30</sub> | <sub>tenth agent</sub> |
 
 </details>
 
