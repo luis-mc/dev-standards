@@ -3,11 +3,11 @@
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**7**</sub> | <sub>**3**</sub> | <sub>**9**</sub> |
+| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**15**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
-## Releases in flight (3)
+## Releases in flight (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -17,55 +17,12 @@
 gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
-  section RELEASE-267
-  R267 agents :done, r267p0, 2027-01-02T10:22, 2027-01-02T12:45
-  R267 ci :active, r267p1, 2027-01-02T12:45, 2027-01-02T13:10
-  R267 fix :r267p2, 2027-01-03T12:50, 2027-01-03T12:55
-  R267 merge :r267p3, 2027-01-03T13:10, 2027-01-03T13:20
-  R267 Live :milestone, r267m, 2027-01-03T13:20, 0m
   section RELEASE-269
   R269 agents :active, r269p0, 2027-01-02T12:33, 2027-01-02T13:45
   R269 ci :r269p1, 2027-01-02T13:55, 2027-01-02T14:35
   R269 merge :r269p2, 2027-01-02T14:35, 2027-01-02T14:45
   R269 Live :milestone, r269m, 2027-01-02T14:45, 0m
 ```
-
-### RELEASE-267 — CI speed rules and a CI optimization audit skill
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**03 Jan ~13:20**</sub> | <sub>[PR #403](https://github.com/luis-mc/dev-standards/pull/403)</sub> | <sub>PR 403 re-running after one test fix</sub> |
-
-**RELEASE-267 CI as of 12:59 UTC** · CI 5 workflows: 1 running, 4 passed
-
-| CI workflow | State | Started | Time | Run |
-|:--|:--|:-:|--:|:-:|
-| <sub>Plugin smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>12:57 UTC</sub> | <sub>in 31s</sub> | <sub>[Plugin smoke run 53300559113 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/53300559113 "Plugin smoke run 53300559113 · push on main")</sub> |
-| <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>12:57 UTC</sub> | <sub>in 35s</sub> | <sub>[secret-scan run 53300559156 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/53300559156 "secret-scan run 53300559156 · push on main")</sub> |
-| <sub>spec-lint</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>12:57 UTC</sub> | <sub>elapsed 1m 02s</sub> | <sub>[spec-lint run 53300559148 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/53300559148 "spec-lint run 53300559148 · push on main")</sub> |
-| <sub>template-build</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>12:57 UTC</sub> | <sub>in 1m 15s</sub> | <sub>[template-build run 53300559166 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/53300559166 "template-build run 53300559166 · push on main")</sub> |
-| <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>12:57 UTC</sub> | <sub>in 16s</sub> | <sub>[Train cleanup run 53300559288 · pull request on DL580-integration](https://github.com/luis-mc/dev-standards/actions/runs/53300559288 "Train cleanup run 53300559288 · pull request on DL580-integration")</sub> |
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>10:22</sub> | <sub>12:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>12:45</sub> | <sub>13:10</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Fix</sub> | <sub>12:50</sub> | <sub>12:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>13:10</sub> | <sub>13:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-
-| Task | Status | Work | Expected | PR / CI |
-|:--|:--|:--|:--|:--|
-| <sub>`DL581`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed guidance in delivery and new ci-optimization-audit skill</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
-| <sub>`DL583`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Refocus the CI audit on run speed, duplicate tests and e2e browser reuse</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
-| <sub>`DL584`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Research CI speed and test quality checks for the audit skill</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
-| <sub>`DL588`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Script that collects CI timings and check evidence for the audit, no model</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
-| <sub>`DL589`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Add second-pass findings to the audit skill and script</sub> | <sub>02 Jan</sub> | <sub>CI 1 workflows: 1 passed</sub> |
-| <sub>`DL591`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI templates: drop cargo check, prebuilt sqlx-cli, restore-only pnpm cache</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
-
-</details>
 
 ### RELEASE-269 — Release: range secret scan and mixed security audit
 
@@ -118,13 +75,30 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (9)
+## Built, not released (1)
+
+<details>
+<summary><sub>Show / hide</sub></summary>
+
+| Task | Work | Expected | Waiting on |
+|:--|:--|:--|:--|
+| <sub>`DL584`</sub> | <sub>Research CI speed and test quality checks for the audit skill</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
+
+</details>
+
+## Shipped in the last 48 hours (15)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`DL580`</sub> | <sub>RELEASE-267: CI speed rules and a CI optimization audit skill</sub> | <sub>RELEASE-267</sub> | <sub>02 Jan 13:00</sub> |
+| <sub>`DL581`</sub> | <sub>CI speed guidance in delivery and new ci-optimization-audit skill</sub> | <sub>DL580</sub> | <sub>02 Jan 13:00</sub> |
+| <sub>`DL583`</sub> | <sub>Refocus the CI audit on run speed, duplicate tests and e2e browser reuse</sub> | <sub>DL580</sub> | <sub>02 Jan 13:00</sub> |
+| <sub>`DL588`</sub> | <sub>Script that collects CI timings and check evidence for the audit, no model</sub> | <sub>DL580</sub> | <sub>02 Jan 13:00</sub> |
+| <sub>`DL589`</sub> | <sub>Add second-pass findings to the audit skill and script</sub> | <sub>DL580</sub> | <sub>02 Jan 13:00</sub> |
+| <sub>`DL591`</sub> | <sub>CI templates: drop cargo check, prebuilt sqlx-cli, restore-only pnpm cache</sub> | <sub>DL580</sub> | <sub>02 Jan 13:00</sub> |
 | <sub>`DL586`</sub> | <sub>RELEASE-268: Full Progress stays true (status from merges, no false Needs you)</sub> | <sub>RELEASE-268</sub> | <sub>02 Jan 11:48</sub> |
 | <sub>`DL587`</sub> | <sub>Auto Built/Live, no auto Needs you, lock guard, drift check, pointer page</sub> | <sub>DL586</sub> | <sub>02 Jan 11:48</sub> |
 | <sub>`DL590`</sub> | <sub>Study: how each audit runs (model, script, mix) and the best design</sub> | <sub>—</sub> | <sub>02 Jan 11:31</sub> |
@@ -144,7 +118,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>7</sub> | <sub>7</sub> | <sub>567</sub> | <sub>597</sub> | <sub>97%</sub> |
+| <sub>delivery-speed</sub> | <sub>6</sub> | <sub>2</sub> | <sub>573</sub> | <sub>597</sub> | <sub>98%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
