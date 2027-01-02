@@ -24,8 +24,11 @@ def proj():
 class HookTests(unittest.TestCase):
     def test_hooks_json_wires_both_hooks(self):
         hj = json.loads((SCRIPTS.parent / "hooks/hooks.json").read_text())
-        self.assertIn("hook_stop_docs.py", json.dumps(hj["hooks"]["Stop"]))
-        self.assertIn("hook_session_start_docs.py", json.dumps(hj["hooks"]["SessionStart"]))
+        # DL619: one process per event; the dispatcher runs both handlers
+        self.assertIn("hook_dispatch.py", json.dumps(hj["hooks"]["Stop"]))
+        self.assertIn("hook_dispatch.py", json.dumps(hj["hooks"]["SessionStart"]))
+        self.assertEqual(len(hj["hooks"]["Stop"]), 1)
+        self.assertEqual(len(hj["hooks"]["SessionStart"]), 1)
         for ev in hj["hooks"].values():
             for g in ev:
                 for h in g["hooks"]:

@@ -35,6 +35,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from hook_adopt import not_adopted  # noqa: E402
 import forge  # noqa: E402
 import adapter_commands as AC  # noqa: E402  the host command words (DL521)
 
@@ -47,7 +48,7 @@ DISABLE_VALUES = {'off', '0', 'false', 'no'}
 TASK_ID_RE = re.compile(r'^([A-Z]{2,5}[0-9]+)-')
 MANIFEST_REL = 'manifest.json'
 STATE_NAME = os.path.join('.claude', 'artifacts-stop-state.json')
-MAX_SESSIONS = 40       # stop-state entries (a session has up to two: its blocks and its delivered rule)
+MAX_SESSIONS = 120      # stop-state entries (a session has up to four: <sid>, rule:, turn:, plan:)
 BACKGROUND_TOOLS = ('Agent', 'Task')
 WATCH_ONLY_SCRIPTS = ('delivery_watch.py', 'ci_watch.py')   # monitors, not work (R8.8)
 WATCH_LAUNCHERS = ('python', 'python3', 'py')
@@ -155,17 +156,86 @@ def merged_status_of(manifest):
     return 'Built' if value in ('Built', 'Done') else 'Live'
 
 
+_SNAPSHOTS = {}     # path -> what read_state returned, so write_state can tell what this process changed
+LOCK_WAIT = 3.0
+LOCK_STALE = 10.0
+
+
 def read_state(path):
     """The per-session stop state (see hook_stop_artifacts); {} when missing or unreadable."""
     try:
         with open(path, encoding='utf-8') as f:
             data = json.load(f)
     except (OSError, ValueError):
-        return {}
-    return data if isinstance(data, dict) else {}
+        data = {}
+    if not isinstance(data, dict):
+        data = {}
+    _SNAPSHOTS[path] = json.loads(json.dumps(data))
+    return data
+
+
+def _take_lock(path):
+    """DL619: a lock file next to the state file. Returns its path, or None when it could not be taken in
+    LOCK_WAIT seconds (the write then goes ahead without it: a state write never fails a hook)."""
+    lock = path + '.lock'
+    end = time.time() + LOCK_WAIT
+    while True:
+        try:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.close(fd)
+            return lock
+        except FileExistsError:
+            try:
+                if time.time() - os.path.getmtime(lock) > LOCK_STALE:
+                    os.remove(lock)
+                    continue
+            except OSError:
+                pass
+        except OSError:
+            return None
+        if time.time() >= end:
+            return None
+        time.sleep(0.01)
+
+
+def _merge_changes(disk, before, state):
+    """DL619: apply to `disk` what this process changed between `before` (what it read) and `state` (what it wants)."""
+    merged = dict(disk)
+    for key in before:
+        if key not in state:
+            merged.pop(key, None)
+    for key, value in state.items():
+        if key not in before or before[key] != value:
+            merged.pop(key, None)       # keeps the most recently used session last
+            merged[key] = value
+    return merged
 
 
 def write_state(path, state):
+    """Write the state file. DL619: under a lock, it re-reads the file and applies only the keys this process
+    changed since its read_state, so parallel hooks of other sessions keep their entries."""
+    lock = _take_lock(path)
+    try:
+        before = _SNAPSHOTS.get(path, {})
+        try:
+            with open(path, encoding='utf-8') as f:
+                disk = json.load(f)
+            if not isinstance(disk, dict):
+                disk = {}
+        except (OSError, ValueError):
+            disk = {}
+        merged = _merge_changes(disk, before, state)
+        state.clear()
+        state.update(merged)
+        _write_state_file(path, state)
+        _SNAPSHOTS[path] = json.loads(json.dumps(state))
+    finally:
+        if lock:
+            remove_quietly(lock)
+
+
+def _write_state_file(path, state):
     if len(state) > MAX_SESSIONS:
         for k in list(state)[:len(state) - MAX_SESSIONS]:
             del state[k]
@@ -223,6 +293,14 @@ def sweep_stale_temps(path):
                 os.remove(full)
         except OSError:
             pass
+
+
+def adopted_root(data):
+    """DL619: the repository root when the project is adopted, else None. The test is on files only (hook_adopt),
+    so a project that never adopted the plugin pays no git call and writes nothing."""
+    if not_adopted(data):
+        return None
+    return hook_root(data)
 
 
 def hook_root(data):
@@ -764,6 +842,8 @@ def main():
     if hooks_off():
         return 0
     data = read_input()
+    if not_adopted(data):      # DL619: not adopted, so no git call, no state file
+        return 0
     code = queue_events(data)
     try:
         deliver_rule(data)

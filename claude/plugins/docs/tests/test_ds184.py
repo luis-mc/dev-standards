@@ -131,7 +131,9 @@ class Ds184Tests(unittest.TestCase):
         h = json.loads((D.Path(__file__).resolve().parent.parent / "hooks/hooks.json").read_text())
         for ev in h["hooks"].values():
             c = ev[0]["hooks"][0]["command"]
-            self.assertIn("command -v python3", c)
+            self.assertIn("hash python3", c)       # DL619: no-fork launcher
+            self.assertIn("exec python3", c)
+            self.assertNotIn("command -v", c)
             self.assertNotIn("||", c)
 
 

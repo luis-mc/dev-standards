@@ -41,12 +41,12 @@ On Claude Code 2.1.275 or later, one step also works: `/plugin install luismc-do
 
 ## What it runs and sends
 
-The docs hooks act only in a project with `docs/docs.json`. The record hooks act only in a project with a record manifest.
+The hooks act only in a project that adopted the plugin: `docs/docs.json`, `.claude/artifacts.json` or a record manifest in `docs/project/` or `docs/artifacts/`. The test is on files alone (`hook_adopt.py`). Without one of them a hook exits before any git call and writes no file. Each event starts one process: `hook_dispatch.py stop` runs both Stop handlers and `hook_dispatch.py session-start` runs both SessionStart handlers. The launcher in `hooks.json` starts Python with `exec` and no pipe.
 
 | Event | Script | What it does |
 |---|---|---|
-| SessionStart | `hook_session_start_docs.py` | Adds the documentation rule to the session. |
-| SessionStart | `hook_session_start_artifacts.py` | Adds the project-artifacts rule to the session. Copies an old record worktree into the record folder when that copy is newer. Lists pull requests with `gh pr list` (read-only) and queues status changes for merged or closed task branches. |
+| SessionStart | `hook_session_start_docs.py` | Adds the documentation rule to the session. When the project's `AGENTS.md` or `CLAUDE.md` already holds the docs section, it adds one short line that points there. |
+| SessionStart | `hook_session_start_artifacts.py` | Adds the project-artifacts rule to the session. Copies an old record worktree into the record folder when that copy is newer. Copies only when the old worktree folder exists. Lists pull requests with `gh pr list` (read-only; the list is cached for 10 minutes in `.claude/artifacts-gh-cache.json`) and queues status changes for merged or closed task branches. |
 | Stop | `hook_stop_docs.py` | Warns when mapped code changed on the branch without a doc, a change note or `Docs: none, <reason>`. It only warns. |
 | Stop | `hook_stop_artifacts.py` | Blocks the end of a turn while status events wait or Full Progress needs publishing, when background work has no Running task, or when a plan in `docs/work/` has untasked rows. After 3 unchanged blocks it lets the turn end. |
 | PostToolUse (Bash, Agent, Task) and PostToolUseFailure (Bash) | `hook_post_tool_use.py` | Queues a status event after `gh pr create`, `gh pr ready`, `gh pr merge` or a CI watch, and notes background work. It may run `gh run view` (read-only). |
@@ -56,7 +56,8 @@ Files the hooks write:
 
 - `.claude/artifacts-record.lock-failed`, the last record write the lock refused (R4.42); the next write removes it.
 - `.claude/artifacts-queue.json`, the queue of status events.
-- `.claude/artifacts-stop-state.json`, per-session state.
+- `.claude/artifacts-stop-state.json`, per-session state. Parallel hooks write it under `.claude/artifacts-stop-state.json.lock` and each keeps only its own changes.
+- `.claude/artifacts-gh-cache.json`, the last pull request list of the session-start catch-up.
 - The record folder, only when the session-start hook copies an old record worktree into it.
 
 Network calls:
@@ -89,7 +90,7 @@ Network calls:
 
 Bundled: `vendor/mermaid.min.js`, Mermaid 11.4.1 from the npm package `mermaid@11.4.1` (MIT, `vendor/LICENSE-mermaid`). `docs_index.py` uses it by default (`--mermaid PATH` and `fetch-mermaid` override).
 
-Scripts (`scripts/`, Python standard library only): `docs_setup.py`, `docs_index.py`, `docs_fold.py`, `docs_check.py`, `docs_work.py`, `design_system.py`, `docs_lib.py`, `hook_stop_docs.py`, `hook_session_start_docs.py`, and for the artifacts `project_artifacts.py`, `render_artifacts.py`, `artifact_*.py`, `publish_hourly.py`, `hook_post_tool_use.py`, `hook_stop_artifacts.py`, `hook_session_start_artifacts.py`, `hook_user_prompt_submit.py`, `plan_rows_check.py`. Tests: `python3 -I -m unittest discover -s claude/plugins/docs/tests`. The artifacts, design-system guard and `spec_check` suites in `tests/` run on their own, for example `python3 -I claude/plugins/docs/tests/test_render_artifacts.py`.
+Scripts (`scripts/`, Python standard library only): `docs_setup.py`, `docs_index.py`, `docs_fold.py`, `docs_check.py`, `docs_work.py`, `design_system.py`, `docs_lib.py`, `hook_stop_docs.py`, `hook_session_start_docs.py`, `hook_dispatch.py`, `hook_adopt.py`, and for the artifacts `project_artifacts.py`, `render_artifacts.py`, `artifact_*.py`, `publish_hourly.py`, `hook_post_tool_use.py`, `hook_stop_artifacts.py`, `hook_session_start_artifacts.py`, `hook_user_prompt_submit.py`, `plan_rows_check.py`. Tests: `python3 -I -m unittest discover -s claude/plugins/docs/tests`. The artifacts, design-system guard and `spec_check` suites in `tests/` run on their own, for example `python3 -I claude/plugins/docs/tests/test_render_artifacts.py`.
 
 Install: `claude plugin install luismc-docs@dev-standards --scope project`. First use in a repo: `python3 <plugin>/scripts/docs_setup.py migrate` (plan), then `--apply`, set `apps` and `topics` in `docs/docs.json`, `docs_index.py build`, `docs_check.py`.
 

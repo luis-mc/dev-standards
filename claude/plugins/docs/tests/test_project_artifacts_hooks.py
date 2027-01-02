@@ -773,6 +773,7 @@ def hooks_json_registers_no_before_command_hook():
 def start_runs_migrate_and_passes_its_note_to_the_context():
     """AR50: the session-start hook calls `migrate`; a note goes into the context and the system message."""
     work = make_repo()
+    os.makedirs(os.path.join(work, '.claude', 'worktrees', 'artifacts-record'))     # DL619: migrate runs only when the old worktree may exist
     env = set_pending(work, mode='migrate-note')
     rc, out, err, _ = start(work, dict(env, **gh_env(work)))
     res = json.loads(out)
@@ -1507,14 +1508,18 @@ def hooks_json_registers_the_three_hooks():
     cfg = read_json(os.path.join(PLUGIN, 'hooks', 'hooks.json'))
     assert cfg and isinstance(cfg.get('hooks'), dict), cfg
     # luismc-docs holds the artifacts hooks and its own docs hooks (Stop, SessionStart): the artifacts one is among them
+    # DL619: Stop and SessionStart are one process each, hook_dispatch.py, which runs both handlers
     want = {'PostToolUse': 'hook_post_tool_use.py', 'PostToolUseFailure': 'hook_post_tool_use.py',
-            'Stop': 'hook_stop_artifacts.py', 'SessionStart': 'hook_session_start_artifacts.py'}
+            'Stop': 'hook_dispatch.py', 'SessionStart': 'hook_dispatch.py'}
+    sys.path.insert(0, SCRIPTS)
+    import hook_dispatch
+    assert 'hook_stop_artifacts' in hook_dispatch.EVENTS['stop'] and 'hook_session_start_artifacts' in hook_dispatch.EVENTS['session-start']
     for event, script in want.items():
         groups = cfg['hooks'].get(event)
         assert groups, event
         cmds = [h['command'] for g in groups for h in g['hooks'] if h.get('type') == 'command']
         assert any('${CLAUDE_PLUGIN_ROOT}/scripts/' + script in c for c in cmds), (event, cmds)
-        assert all(c.startswith('if command -v python3 ') and '; else python ' in c and '||' not in c for c in cmds), cmds
+        assert all(c.startswith('if hash python3 ') and '; else exec python ' in c and '||' not in c for c in cmds), cmds
         assert os.path.isfile(os.path.join(SCRIPTS, script)), script
     # R8.8: Agent and Task start background work, so PostToolUse also covers them
     assert [g.get('matcher') for g in cfg['hooks']['PostToolUse']] == ['Bash|Agent|Task']

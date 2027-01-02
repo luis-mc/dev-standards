@@ -95,7 +95,7 @@ STALE_RULE_REL = '.claude/rules/project-artifacts.md'     # the copy 1.0.0 `init
 PUBLISH_REL = os.path.join('.claude', 'artifacts-publish')      # the publish copy of Full Progress (R5.31)
 GITIGNORE_LINES = ['.claude/artifacts-queue.json', '.claude/artifacts-stop-state.json', '.claude/artifacts-publish/',
                    '.claude/artifacts-local.json', '.claude/artifacts-record.lock', '.claude/artifacts-record.lock-failed',
-                   '.claude/worktrees/']
+                   '.claude/worktrees/', '.claude/artifacts-stop-state.json.lock', '.claude/artifacts-gh-cache.json']
 
 
 # --------------------------------------------------------------------------
