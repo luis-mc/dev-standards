@@ -1,9 +1,9 @@
 # Full Progress
 **dev-standards** · last update 02 Jan 2027, 13:22 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
-| Needs you | Running | Built | Waiting | To do | Live in 24 h |
-|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**2**</sub> | <sub>**1**</sub> | <sub>**2**</sub> | <sub>**16**</sub> |
+| Needs you | Running | Built | To do | Live in 24 h |
+|:-:|:-:|:-:|:-:|:-:|
+| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**2**</sub> | <sub>**16**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -18,10 +18,11 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-269
-  R269 agents :active, r269p0, 2027-01-02T12:33, 2027-01-02T13:50
-  R269 ci :r269p1, 2027-01-02T13:55, 2027-01-02T14:35
-  R269 merge :r269p2, 2027-01-02T14:35, 2027-01-02T14:45
-  R269 Live :milestone, r269m, 2027-01-02T14:45, 0m
+  R269 agents :active, r269p0, 2027-01-02T12:33, 2027-01-02T13:25
+  R269 join :r269p1, 2027-01-02T13:28, 2027-01-02T14:00
+  R269 ci :r269p2, 2027-01-02T14:00, 2027-01-02T14:20
+  R269 merge :r269p3, 2027-01-02T14:20, 2027-01-02T14:30
+  R269 Live :milestone, r269m, 2027-01-02T14:30, 0m
 ```
 
 ### RELEASE-269 — Release: range secret scan and mixed security audit
@@ -31,20 +32,21 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~14:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>three agents</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~14:30**</sub> | <sub>own run (not opened yet)</sub> | <sub>join agent running</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>12:33</sub> | <sub>13:50</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>13:55</sub> | <sub>14:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>14:35</sub> | <sub>14:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>12:33</sub> | <sub>13:25</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>13:28</sub> | <sub>14:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>14:00</sub> | <sub>14:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>14:20</sub> | <sub>14:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`DL595`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI audit script: unused builds, compile jobs with no cache, long steps per job</sub> | <sub>02 Jan ~13:50</sub> | <sub>—</sub> |
-| <sub>`DL598`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>CI audit: report unit tests that launch a browser; add the test rule</sub> | <sub>02 Jan ~13:45</sub> | <sub>—</sub> |
+| <sub>`DL598`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI audit: report unit tests that launch a browser; add the test rule</sub> | <sub>02 Jan ~14:00</sub> | <sub>—</sub> |
 | <sub>`DL592`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Secret scan: new commits per push, full history nightly and on config change</sub> | <sub>02 Jan</sub> | <sub>CI 1 workflows: 1 passed</sub> |
 | <sub>`DL593`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Security audit: script collects, model judges, finds become rules</sub> | <sub>02 Jan</sub> | <sub>CI 1 workflows: 1 passed</sub> |
+| <sub>`DL595`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI audit script: unused builds, compile jobs with no cache, long steps per job</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
 
 </details>
 
@@ -109,7 +111,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>6</sub> | <sub>2</sub> | <sub>574</sub> | <sub>598</sub> | <sub>98%</sub> |
+| <sub>delivery-speed</sub> | <sub>5</sub> | <sub>3</sub> | <sub>574</sub> | <sub>598</sub> | <sub>98%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
