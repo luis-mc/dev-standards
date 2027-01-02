@@ -1,0 +1,19 @@
+model Order {
+  id         String   @id
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id])
+  items      Item[]
+}
+
+model Item {
+  id      String @id
+  orderId String
+  order   Order  @relation(fields: [orderId], references: [id])
+
+  @@index([orderId])
+}
+
+model Customer {
+  id     String  @id
+  orders Order[]
+}

@@ -1,0 +1,178 @@
+{
+ "rules": {
+  "log-secret": {
+   "bad": "console.log(\"login\", req.body.password)",
+   "ok": "logger.info(\"password policy loaded\")\nprint(json.dumps(reap(root, token)))"
+  },
+  "log-pii": {
+   "bad": "logger.info(f\"created user {user.email}\")",
+   "ok": "logger.info(\"email queue drained\")"
+  },
+  "log-phi": {
+   "bad": "log.info(\"saved\", patient.diagnosis)",
+   "ok": "log.info(\"saved\", patient.id)"
+  },
+  "tls-off-db": {
+   "bad": "url = postgres://db/app?sslmode=disable",
+   "ok": "url = postgres://db/app?sslmode=verify-full"
+  },
+  "iac-encryption-off": {
+   "bad": "storage_encrypted = false",
+   "ok": "storage_encrypted = true"
+  },
+  "iac-public-access": {
+   "bad": "publicly_accessible = true",
+   "ok": "publicly_accessible = false"
+  },
+  "weak-cipher-mode": {
+   "bad": "const c = crypto.createCipher('aes192', key);",
+   "ok": "const c = crypto.createCipheriv('aes-256-gcm', key, iv);"
+  },
+  "session-lifetime-long": {
+   "bad": "expiresIn: '365d'",
+   "ok": "expiresIn: '15m'"
+  },
+  "cleartext-url": {
+   "bad": "const API = \"http://api.partner.com/v1\";",
+   "ok": "const API = \"https://api.partner.com/v1\";"
+  },
+  "a11y-img-no-alt": {
+   "bad": "<img src=\"/a.png\">",
+   "ok": "<img src=\"/a.png\" alt=\"A chart of sales\">"
+  },
+  "a11y-click-no-keyboard": {
+   "bad": "<div onClick={open}>Open</div>",
+   "ok": "<div role=\"button\" tabIndex={0} onClick={open} onKeyDown={onKey}>Open</div>"
+  },
+  "a11y-positive-tabindex": {
+   "bad": "<a tabindex=\"3\" href=\"/x\">x</a>",
+   "ok": "<a tabindex=\"0\" href=\"/x\">x</a>"
+  },
+  "a11y-outline-none": {
+   "bad": "button:focus { outline: none; }",
+   "ok": "button:focus-visible { outline: 2px solid; }\nbutton:focus:not(:focus-visible) {\n  outline: none;\n}"
+  },
+  "a11y-zoom-disabled": {
+   "bad": "<meta name=\"viewport\" content=\"width=device-width, user-scalable=no\">",
+   "ok": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+  },
+  "a11y-no-lang": {
+   "bad": "<html>",
+   "ok": "<html lang=\"en\">"
+  },
+  "a11y-input-no-label": {
+   "bad": "<input type=\"text\" name=\"q\">",
+   "ok": "<input id=\"q\" type=\"text\">\n<label class=\"c\">\n  <input type=\"checkbox\" name=\"x\">\n</label>"
+  }
+ },
+ "signals": {
+  "frameworks-named": {
+   "bad": "This service handles HIPAA data.",
+   "ok": "This service stores notes."
+  },
+  "pii-fields": {
+   "bad": "  email VARCHAR(255) NOT NULL,",
+   "ok": "  status VARCHAR(20) NOT NULL,"
+  },
+  "phi-fields": {
+   "bad": "  diagnosis TEXT,",
+   "ok": "  invoice_total INT,"
+  },
+  "financial-fields": {
+   "bad": "  iban VARCHAR(34),",
+   "ok": "  plan VARCHAR(10),"
+  },
+  "erase-path": {
+   "bad": "def anonymize_user(user_id):",
+   "ok": "def list_users():"
+  },
+  "soft-delete": {
+   "bad": "  deleted_at TIMESTAMP,",
+   "ok": "  created_at TIMESTAMP,"
+  },
+  "export-path": {
+   "bad": "def export_my_data(user):",
+   "ok": "def export_report(rows):"
+  },
+  "rectify-path": {
+   "bad": "async function updateProfile(req) {",
+   "ok": "async function listProfiles(req) {"
+  },
+  "consent-record": {
+   "bad": "user.marketing_consent = True",
+   "ok": "user.marketing_plan = True"
+  },
+  "tracker-sdk": {
+   "bad": "<script src=\"https://www.googletagmanager.com/gtm.js\"></script>",
+   "ok": "<script src=\"/app.js\"></script>"
+  },
+  "audit-log": {
+   "bad": "await writeAudit(actor, 'export', target);",
+   "ok": "await writeReport(actor);"
+  },
+  "append-only": {
+   "bad": "object_lock_enabled = true",
+   "ok": "object_cache_enabled = true"
+  },
+  "retention-rule": {
+   "bad": "retention_in_days = 90",
+   "ok": "return_in_days = 90"
+  },
+  "tls-in-transit": {
+   "bad": "url = postgres://db/app?sslmode=verify-full",
+   "ok": "url = postgres://db/app"
+  },
+  "at-rest": {
+   "bad": "storage_encrypted = true",
+   "ok": "storage_engine = innodb"
+  },
+  "password-hash": {
+   "bad": "import bcrypt",
+   "ok": "import bcc"
+  },
+  "fips": {
+   "bad": "fips = true",
+   "ok": "fiscal = true"
+  },
+  "authz-check": {
+   "bad": "@login_required",
+   "ok": "@cached"
+  },
+  "tenant-scope": {
+   "bad": "where tenant_id = $1",
+   "ok": "where status = $1"
+  },
+  "session-present": {
+   "bad": "const jwt = require('jsonwebtoken');",
+   "ok": "const fs = require('fs');"
+  },
+  "session-expiry": {
+   "bad": "cookie: { maxAge: 900000 }",
+   "ok": "cookie: { secure: true }"
+  },
+  "mfa": {
+   "bad": "verifyTotp(code)",
+   "ok": "verifyCode(code)"
+  },
+  "processor-sdk": {
+   "bad": "    \"stripe\": \"^14.0.0\",",
+   "ok": "    \"left-pad\": \"^1.0.0\","
+  },
+  "region-config": {
+   "bad": "region = \"eu-west-1\"",
+   "ok": "region = var.region"
+  },
+  "processor-doc": {
+   "bad": "docs/subprocessors.md",
+   "ok": "docs/guide.md"
+  },
+  "incident-doc": {
+   "bad": "SECURITY.md",
+   "ok": "docs/guide.md"
+  },
+  "breach-code": {
+   "bad": "def notify_regulator(incident):",
+   "ok": "def notify_user(msg):"
+  }
+ }
+}

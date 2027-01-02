@@ -1,0 +1,1228 @@
+{
+ "note": "Built-in compliance rules, evidence signals and implications. A rule shows evidence or its absence. It never shows that a project complies. Samples: tests/fixtures/compliance_rule_samples.json. Project rules live in .audit/compliance-rules.json.",
+ "rules": [
+  {
+   "id": "log-secret",
+   "sev": "P1",
+   "re": "(?i)(?-i:\\b(?:logger|logging|log|console|print|println|printf|puts|Logger|Log[A-Z]\\w*)\\b)[.\\w]*\\s*\\([^()\\n]*(?:\\.(?:password|passwd|token|authorization|cvv|ssn|card_?number|api_?key|secret)\\b|\\{[^}]*\\b(?:password|passwd|token|cvv|ssn|card_?number)\\b[^}]*\\}|\\b(?:password|passwd|token|ssn|cvv|authorization)\\s*[,)+])",
+   "msg": "A log call that writes a password, token, card number or SSN. Logs are kept, copied and read by many.",
+   "map": "GDPR Art. 32; PCI DSS 3.4; NIST SP 800-53 AU-3, SI-11; SOC 2 CC6.1",
+   "ext": [
+    "js",
+    "jsx",
+    "ts",
+    "tsx",
+    "mjs",
+    "cjs",
+    "py",
+    "go",
+    "java",
+    "kt",
+    "cs",
+    "rb",
+    "php",
+    "rs"
+   ],
+   "code": true
+  },
+  {
+   "id": "log-pii",
+   "sev": "P2",
+   "re": "(?i)(?-i:\\b(?:logger|logging|log|console|print|println|printf|puts|Logger|Log[A-Z]\\w*)\\b)[.\\w]*\\s*\\([^()\\n]*(?:\\.(?:email|phone|mobile|dob|date_?of_?birth|birthdate|full_?name|ssn)\\b|\\b(?:user|customer|patient)\\.address\\b|\\{[^}]*\\b(?:email|phone|dob)\\b[^}]*\\}|\\b(?:email|phone|dob)\\s*[,)+])",
+   "msg": "A log call that writes an email, phone, birth date or name. Personal data in logs outlives a deletion request.",
+   "map": "GDPR Art. 5(1)(c), 17, 32; CCPA 1798.105; SOC 2 C1.2; NIST SP 800-53 AU-3",
+   "ext": [
+    "js",
+    "jsx",
+    "ts",
+    "tsx",
+    "mjs",
+    "cjs",
+    "py",
+    "go",
+    "java",
+    "kt",
+    "cs",
+    "rb",
+    "php",
+    "rs"
+   ],
+   "code": true
+  },
+  {
+   "id": "log-phi",
+   "sev": "P1",
+   "re": "(?i)(?-i:\\b(?:logger|logging|log|console|print|println|printf|puts|Logger|Log[A-Z]\\w*)\\b)[.\\w]*\\s*\\([^()\\n]*\\.(?:diagnosis|medical_?record|mrn|prescription|icd_?10|health_?condition|lab_?result)\\b",
+   "msg": "A log call that writes health data. Protected health information in logs is a HIPAA risk.",
+   "map": "HIPAA 164.312(b), 164.502(b); GDPR Art. 9; NIST SP 800-53 AU-3",
+   "ext": [
+    "js",
+    "jsx",
+    "ts",
+    "tsx",
+    "mjs",
+    "cjs",
+    "py",
+    "go",
+    "java",
+    "kt",
+    "cs",
+    "rb",
+    "php",
+    "rs"
+   ],
+   "code": true
+  },
+  {
+   "id": "tls-off-db",
+   "sev": "P1",
+   "re": "(?i)\\bsslmode\\s*[:=]\\s*[\\\"']?(?:disable|allow|prefer)\\b|\\bssl\\s*[:=]\\s*false\\b|\\buseSSL\\s*=\\s*false|\\bencrypt\\s*=\\s*false|TrustServerCertificate\\s*=\\s*true",
+   "msg": "A database connection set to send data without TLS, or to trust any certificate.",
+   "map": "HIPAA 164.312(e)(1); GDPR Art. 32; SOC 2 CC6.7; NIST SP 800-53 SC-8, SC-13; FedRAMP High SC-8",
+   "ext": [
+    "js",
+    "jsx",
+    "ts",
+    "tsx",
+    "mjs",
+    "cjs",
+    "py",
+    "go",
+    "java",
+    "kt",
+    "cs",
+    "rb",
+    "php",
+    "rs",
+    "yaml",
+    "yml",
+    "json",
+    "env",
+    "toml",
+    "ini",
+    "properties",
+    "conf",
+    "cfg",
+    "tf",
+    "hcl"
+   ],
+   "code": true
+  },
+  {
+   "id": "iac-encryption-off",
+   "sev": "P1",
+   "re": "(?i)\\b(?:storage_encrypted|encrypted|encryption_enabled|enable_key_rotation|kms_key_rotation)\\s*=\\s*false\\b",
+   "msg": "Infrastructure code turns encryption or key rotation off.",
+   "map": "HIPAA 164.312(a)(2)(iv); GDPR Art. 32; SOC 2 CC6.1; NIST SP 800-53 SC-28, SC-12",
+   "ext": [
+    "tf",
+    "hcl"
+   ],
+   "code": true
+  },
+  {
+   "id": "iac-public-access",
+   "sev": "P1",
+   "re": "(?i)\\bpublicly_accessible\\s*=\\s*true|\\bacl\\s*=\\s*\\\"public-read|\\bblock_public_(?:acls|policy)\\s*=\\s*false|\\brestrict_public_buckets\\s*=\\s*false",
+   "msg": "Infrastructure code opens a database or bucket to the public.",
+   "map": "GDPR Art. 32; HIPAA 164.312(a)(1); SOC 2 CC6.6; NIST SP 800-53 AC-3, SC-7",
+   "ext": [
+    "tf",
+    "hcl"
+   ],
+   "code": true
+  },
+  {
+   "id": "weak-cipher-mode",
+   "sev": "P1",
+   "re": "(?i)\\b(?:createCipher|createDecipher)\\(|AES/ECB|MODE_ECB|[\\\"'](?:des|rc4|des-ede3?|aes-\\d+-ecb)[\\\"']|\\bDES\\.new\\(|\\bARC4\\b|\\bTripleDES\\b",
+   "msg": "A cipher that is broken, has no IV, or uses ECB mode, on data that may be personal.",
+   "map": "GDPR Art. 32; HIPAA 164.312(a)(2)(iv); NIST SP 800-53 SC-13; FedRAMP High SC-13 (FIPS 140)",
+   "ext": [
+    "js",
+    "jsx",
+    "ts",
+    "tsx",
+    "mjs",
+    "cjs",
+    "py",
+    "go",
+    "java",
+    "kt",
+    "cs",
+    "rb",
+    "php",
+    "rs"
+   ],
+   "code": true
+  },
+  {
+   "id": "session-lifetime-long",
+   "sev": "P3",
+   "re": "(?i)\\b(?:expiresIn|session_?lifetime|session_?timeout|maxAge)\\s*[:=]\\s*[\\\"']?(?:\\d{3,}\\s*d|\\d+\\s*(?:y|years?|months?))\\b",
+   "msg": "A session or token lifetime of months. Privileged screens need short idle and absolute limits.",
+   "map": "NIST SP 800-53 AC-12, SC-10; SOC 2 CC6.1; FedRAMP High AC-12",
+   "ext": [
+    "js",
+    "jsx",
+    "ts",
+    "tsx",
+    "mjs",
+    "cjs",
+    "py",
+    "go",
+    "java",
+    "kt",
+    "cs",
+    "rb",
+    "php",
+    "rs",
+    "yaml",
+    "yml",
+    "json"
+   ],
+   "code": true
+  },
+  {
+   "id": "cleartext-url",
+   "sev": "P3",
+   "re": "(?i)[\\\"'`]http://(?!localhost|127\\.0\\.0\\.1|0\\.0\\.0\\.0|\\[::1\\]|host\\.docker|[\\w.-]*\\.(?:local|internal|test|example))[\\w.-]+",
+   "msg": "A plain http:// address in code. If personal data goes there, it crosses the network in clear.",
+   "map": "HIPAA 164.312(e)(1); GDPR Art. 32; NIST SP 800-53 SC-8",
+   "ext": [
+    "js",
+    "jsx",
+    "ts",
+    "tsx",
+    "mjs",
+    "cjs",
+    "py",
+    "go",
+    "java",
+    "kt",
+    "cs",
+    "rb",
+    "php",
+    "rs",
+    "yaml",
+    "yml",
+    "json",
+    "env"
+   ],
+   "code": true,
+   "skip": "(?i)w3\\.org|xmlns|schemas?\\.|json-schema|apache\\.org/licenses|example\\.(?:com|org)|purl\\.org|opengis|localhost"
+  },
+  {
+   "id": "a11y-img-no-alt",
+   "sev": "P3",
+   "re": "<img\\b",
+   "msg": "An image with no alt attribute. A screen reader has nothing to read.",
+   "map": "WCAG 2.2 AA; Section 508 (SC 1.1.1)",
+   "ext": [
+    "html",
+    "htm",
+    "jsx",
+    "tsx",
+    "vue",
+    "svelte",
+    "ejs",
+    "hbs",
+    "erb",
+    "cshtml"
+   ],
+   "code": true,
+   "absent": "(?i)\\balt\\s*=|\\{\\.\\.\\.",
+   "span": 4,
+   "end": ">"
+  },
+  {
+   "id": "a11y-click-no-keyboard",
+   "sev": "P3",
+   "re": "(?i)<(?:div|span|li|td)\\b[^>]*\\bonClick\\s*=",
+   "msg": "A click handler on an element a keyboard cannot reach.",
+   "map": "WCAG 2.2 AA; Section 508 (SC 2.1.1)",
+   "ext": [
+    "html",
+    "htm",
+    "jsx",
+    "tsx",
+    "vue",
+    "svelte",
+    "ejs",
+    "hbs",
+    "erb",
+    "cshtml"
+   ],
+   "code": true,
+   "absent": "(?i)\\b(?:role|tabIndex|onKey(?:Down|Up|Press))\\b",
+   "span": 3,
+   "end": ">"
+  },
+  {
+   "id": "a11y-positive-tabindex",
+   "sev": "P3",
+   "re": "(?i)\\btabindex\\s*=\\s*[\\\"'{]*\\s*[1-9]\\d*",
+   "msg": "A positive tabindex changes the focus order away from the page order.",
+   "map": "WCAG 2.2 AA; Section 508 (SC 2.4.3)",
+   "ext": [
+    "html",
+    "htm",
+    "jsx",
+    "tsx",
+    "vue",
+    "svelte",
+    "ejs",
+    "hbs",
+    "erb",
+    "cshtml"
+   ],
+   "code": true
+  },
+  {
+   "id": "a11y-outline-none",
+   "sev": "P3",
+   "re": "(?i)outline\\s*:\\s*(?:none|0)\\b",
+   "msg": "Focus outline removed. Check that another focus style replaces it.",
+   "map": "WCAG 2.2 AA; Section 508 (SC 2.4.7)",
+   "ext": [
+    "css",
+    "scss",
+    "less",
+    "html",
+    "htm",
+    "jsx",
+    "tsx",
+    "vue",
+    "svelte",
+    "ejs",
+    "hbs",
+    "erb",
+    "cshtml"
+   ],
+   "code": true,
+   "skip": "(?i):focus-visible|box-shadow",
+   "skip_before": "(?i):focus-visible|:focus:not|box-shadow",
+   "before": 3
+  },
+  {
+   "id": "a11y-zoom-disabled",
+   "sev": "P2",
+   "re": "(?i)user-scalable\\s*=\\s*(?:no|0)|maximum-scale\\s*=\\s*1(?:\\.0)?\\b",
+   "msg": "Pinch zoom is switched off.",
+   "map": "WCAG 2.2 AA; Section 508 (SC 1.4.4)",
+   "ext": [
+    "html",
+    "htm",
+    "jsx",
+    "tsx",
+    "vue",
+    "svelte",
+    "ejs",
+    "hbs",
+    "erb",
+    "cshtml"
+   ],
+   "code": true
+  },
+  {
+   "id": "a11y-no-lang",
+   "sev": "P3",
+   "re": "(?i)<html\\b",
+   "msg": "The page language is not set.",
+   "map": "WCAG 2.2 AA; Section 508 (SC 3.1.1)",
+   "ext": [
+    "html",
+    "htm",
+    "ejs",
+    "hbs",
+    "erb",
+    "cshtml"
+   ],
+   "code": true,
+   "absent": "(?i)\\blang\\s*=",
+   "span": 2,
+   "end": ">"
+  },
+  {
+   "id": "a11y-input-no-label",
+   "sev": "P3",
+   "re": "(?i)<input\\b",
+   "msg": "An input with no id, aria-label or aria-labelledby. It may sit inside a label: check.",
+   "map": "WCAG 2.2 AA; Section 508 (SC 1.3.1, 3.3.2)",
+   "ext": [
+    "html",
+    "htm",
+    "jsx",
+    "tsx",
+    "vue",
+    "svelte",
+    "ejs",
+    "hbs",
+    "erb",
+    "cshtml"
+   ],
+   "code": true,
+   "absent": "(?i)\\b(?:aria-label|aria-labelledby|id)\\b|type\\s*=\\s*[\\\"']?(?:hidden|submit|button|image|reset)",
+   "span": 3,
+   "end": ">",
+   "skip": "(?i)<label\\b",
+   "skip_before": "(?i)<label\\b(?:(?!</label>).)*$",
+   "before": 2
+  }
+ ],
+ "controls": [
+  {
+   "id": "scope",
+   "label": "frameworks the repository names",
+   "frameworks": "scoping: which frameworks apply is decided by the project, not by this script",
+   "signals": [
+    {
+     "id": "frameworks-named",
+     "label": "framework names in text files",
+     "ext": [
+      "md",
+      "txt",
+      "yml",
+      "yaml",
+      "json"
+     ],
+     "code": false,
+     "re": "(?i)\\b(GDPR|CCPA|CPRA|HIPAA|SOC ?2|NIST(?: SP)? 800-53|FedRAMP(?: High)?|NIS2|PCI[- ]DSS|ISO ?27001)\\b",
+     "values": true
+    }
+   ]
+  },
+  {
+   "id": "data-inventory",
+   "label": "data inventory: field names that often hold personal data",
+   "frameworks": "GDPR Art. 30; CCPA 1798.100; HIPAA 164.514; SOC 2 C1.1; NIST SP 800-53 PM-5",
+   "signals": [
+    {
+     "id": "pii-fields",
+     "label": "personal-data field names in schemas and models",
+     "ext": [
+      "js",
+      "jsx",
+      "ts",
+      "tsx",
+      "mjs",
+      "cjs",
+      "py",
+      "go",
+      "java",
+      "kt",
+      "cs",
+      "rb",
+      "php",
+      "rs",
+      "sql",
+      "prisma"
+     ],
+     "code": true,
+     "re": "(?i)\\b(?:e-?mail(?:_?address)?|phone(?:_?number)?|mobile|first_?name|last_?name|full_?name|date_?of_?birth|dob|birth_?date|ssn|social_?security(?:_?number)?|national_?id|passport(?:_?number)?|street_?address|home_?address|postal_?code|zip_?code|ip_?address|geo_?location)\\b",
+     "path": "(?i)(?:models?|schemas?|migrations?|entit(?:y|ies)|prisma|drizzle|dtos?|types)(?:/|\\.)|\\.sql$|\\.prisma$|schema",
+     "values": true
+    },
+    {
+     "id": "phi-fields",
+     "label": "health-data field names in schemas and models",
+     "ext": [
+      "js",
+      "jsx",
+      "ts",
+      "tsx",
+      "mjs",
+      "cjs",
+      "py",
+      "go",
+      "java",
+      "kt",
+      "cs",
+      "rb",
+      "php",
+      "rs",
+      "sql",
+      "prisma"
+     ],
+     "code": true,
+     "re": "(?i)\\b(?:diagnos[ie]s|medical_?record(?:_?number)?|mrn|patient(?:_?id)?|prescription|icd_?10|health_?condition|treatment|insurance_?id|lab_?result)\\b",
+     "path": "(?i)(?:models?|schemas?|migrations?|entit(?:y|ies)|prisma|drizzle|dtos?|types)(?:/|\\.)|\\.sql$|\\.prisma$|schema",
+     "values": true
+    },
+    {
+     "id": "financial-fields",
+     "label": "payment and bank field names in schemas and models",
+     "ext": [
+      "js",
+      "jsx",
+      "ts",
+      "tsx",
+      "mjs",
+      "cjs",
+      "py",
+      "go",
+      "java",
+      "kt",
+      "cs",
+      "rb",
+      "php",
+      "rs",
+      "sql",
+      "prisma"
+     ],
+     "code": true,
+     "re": "(?i)\\b(?:card_?number|pan|cvv|cvc|iban|account_?number|routing_?number|bank_?account|credit_?card)\\b",
+     "path": "(?i)(?:models?|schemas?|migrations?|entit(?:y|ies)|prisma|drizzle|dtos?|types)(?:/|\\.)|\\.sql$|\\.prisma$|schema",
+     "values": true
+    }
+   ]
+  },
+  {
+   "id": "erasure",
+   "label": "erasure and deletion",
+   "frameworks": "GDPR Art. 17; CCPA 1798.105; NIST SP 800-53 SI-12",
+   "signals": [
+    {
+     "id": "erase-path",
+     "label": "erase, purge or anonymise code",
+     "ext": [
+      "js",
+      "jsx",
+      "ts",
+      "tsx",
+      "mjs",
+      "cjs",
+      "py",
+      "go",
+      "java",
+      "kt",
+      "cs",
+      "rb",
+      "php",
+      "rs",
+      "sql"
+     ],
+     "code": true,
+     "re": "(?i)\\b(?:anonymi[sz]e\\w*|erase_?\\w*|delete_?(?:user|account|customer|me)\\w*|purge\\w*|hard_?delete\\w*|forget_?me|gdpr_?\\w*delete\\w*|right_?to_?erasure|crypto_?shred\\w*)\\b|\\bDELETE\\s+FROM\\s+\\w*(?:users?|accounts?|customers?|profiles?|members?)\\b"
+    },
+    {
+     "id": "soft-delete",
+     "label": "soft-delete flags",
+     "ext": [
+      "js",
+      "jsx",
+      "ts",
+      "tsx",
+      "mjs",
+      "cjs",
+      "py",
+      "go",
+      "java",
+      "kt",
+      "cs",
+      "rb",
+      "php",
+      "rs",
+      "sql",
+      "prisma"
+     ],
+     "code": true,
+     "re": "(?i)\\b(?:is_?deleted|deleted_?at|soft_?delete\\w*|paranoid)\\b"
+    }
+   ]
+  },
+  {
+   "id": "subject-rights",
+   "label": "access, export and correction",
+   "frameworks": "GDPR Art. 15, 16, 20; CCPA 1798.106, 1798.110",
+   "signals": [
+    {
+     "id": "export-path",
+     "label": "data export or subject access code",
+     "ext": [
+      "js",
+      "jsx",
+      "ts",
+      "tsx",
+      "mjs",
+      "cjs",
+      "py",
+      "go",
+      "java",
+      "kt",
+      "cs",
+      "rb",
+      "php",
+      "rs"
+     ],
+     "code": true,
+     "re": "(?i)\\b(?:export_?(?:user|my|account|personal|data)\\w*|data_?export\\w*|download_?(?:my|user|personal)_?data|subject_?access\\w*|dsar|portab\\w+)\\b"
+    },
+    {
+     "id": "rectify-path",
+     "label": "profile update code",
+     "ext": [
+      "js",
+      "jsx",
+      "ts",
+      "tsx",
+      "mjs",
+      "cjs",
+      "py",
+      "go",
+      "java",
+      "kt",
+      "cs",
+      "rb",
+      "php",
+      "rs"
+     ],
+     "code": true,
+     "re": "(?i)\\b(?:update_?profile|edit_?profile|change_?email|update_?account|rectif\\w+)\\b"
+    }
+   ]
+  },
+  {
+   "id": "consent",
+   "label": "consent and tracking",
+   "frameworks": "GDPR Art. 6, 7; ePrivacy 5(3); CPRA 1798.120, 1798.135; HIPAA 164.508",
+   "signals": [
+    {
+     "id": "consent-record",
+     "label": "consent records or opt-out flags",
+     "ext": [
+      "js",
+      "jsx",
+      "ts",
+      "tsx",
+      "mjs",
+      "cjs",
+      "py",
+      "go",
+      "java",
+      "kt",
+      "cs",
+      "rb",
+      "php",
+      "rs",
+      "html",
+      "htm",
+      "jsx",
+      "tsx",
+      "vue",
+      "svelte",
+      "ejs",
+      "hbs",
+      "erb",
+      "cshtml",
+      "sql",
+      "prisma"
+     ],
+     "code": true,
+     "re": "(?i)\\b(?:consents?|opt_?in|opt_?out|do_?not_?sell|global_?privacy_?control|gpc|tos_?version|terms_?(?:version|accepted)|privacy_?policy_?(?:version|accepted)|marketing_?consent|cookie_?consent)\\b"
+    },
+    {
+     "id": "tracker-sdk",
+     "label": "analytics and tracking SDKs",
+     "ext": [
+      "js",
+      "jsx",
+      "ts",
+      "tsx",
+      "mjs",
+      "cjs",
+      "py",
+      "go",
+      "java",
+      "kt",
+      "cs",
+      "rb",
+      "php",
+      "rs",
+      "html",
+      "htm",
+      "jsx",
+      "tsx",
+      "vue",
+      "svelte",
+      "ejs",
+      "hbs",
+      "erb",
+      "cshtml",
+      "json"
+     ],
+     "code": true,
+     "re": "(?i)(googletagmanager|google-analytics|gtag\\(|\\bfbq\\(|connect\\.facebook\\.net|hotjar|mixpanel|amplitude|segment\\.(?:com|io)|clarity\\.ms|posthog|fullstory)",
+     "values": true
+    }
+   ]
+  },
+  {
+   "id": "audit-logging",
+   "label": "audit trail",
+   "frameworks": "SOC 2 CC7.2; NIST SP 800-53 AU-2, AU-3, AU-9; HIPAA 164.312(b); NIS2 Art. 21",
+   "signals": [
+    {
+     "id": "audit-log",
+     "label": "audit log code",
+     "ext": [
+      "js",
+      "jsx",
+      "ts",
+      "tsx",
+      "mjs",
+      "cjs",
+      "py",
+      "go",
+      "java",
+      "kt",
+      "cs",
+      "rb",
+      "php",
+      "rs",
+      "sql",
+      "prisma"
+     ],
+     "code": true,
+     "re": "(?i)\\b(?:audit_?(?:log|trail|event|entry)\\w*|AuditLog\\w*|auditLogger|write_?audit\\w*|record_?audit\\w*)\\b"
+    },
+    {
+     "id": "append-only",
+     "label": "append-only or tamper-evident storage",
+     "ext": [
+      "js",
+      "jsx",
+      "ts",
+      "tsx",
+      "mjs",
+      "cjs",
+      "py",
+      "go",
+      "java",
+      "kt",
+      "cs",
+      "rb",
+      "php",
+      "rs",
+      "tf",
+      "yaml",
+      "yml"
+     ],
+     "code": true,
+     "re": "(?i)\\b(?:append_?only|worm|object_?lock\\w*|hash_?chain|immutable_?log|tamper_?(?:proof|evident))\\b"
+    }
+   ]
+  },
+  {
+   "id": "retention",
+   "label": "retention and expiry",
+   "frameworks": "GDPR Art. 5(1)(e); HIPAA 164.316(b)(2); SOC 2 C1.2; NIST SP 800-53 SI-12, AU-11",
+   "signals": [
+    {
+     "id": "retention-rule",
+     "label": "retention, expiry or clean-up settings",
+     "ext": [
+      "js",
+      "jsx",
+      "ts",
+      "tsx",
+      "mjs",
+      "cjs",
+      "py",
+      "go",
+      "java",
+      "kt",
+      "cs",
+      "rb",
+      "php",
+      "rs",
+      "tf",
+      "yaml",
+      "yml",
+      "json",
+      "sql"
+     ],
+     "code": true,
+     "re": "(?i)\\b(?:retention\\w*|expire_?after\\w*|expireAfterSeconds|ttl_?(?:days|seconds)|lifecycle_rule|delete_?older\\w*|older_?than|data_?expiry|prune_?\\w*|purge_?(?:old|expired)\\w*)\\b"
+    }
+   ]
+  },
+  {
+   "id": "encryption",
+   "label": "encryption",
+   "frameworks": "GDPR Art. 32; HIPAA 164.312(a)(2)(iv), 164.312(e); SOC 2 CC6.1, CC6.7; NIST SP 800-53 SC-8, SC-13, SC-28; FedRAMP High",
+   "signals": [
+    {
+     "id": "tls-in-transit",
+     "label": "TLS settings",
+     "ext": [
+      "js",
+      "jsx",
+      "ts",
+      "tsx",
+      "mjs",
+      "cjs",
+      "py",
+      "go",
+      "java",
+      "kt",
+      "cs",
+      "rb",
+      "php",
+      "rs",
+      "yaml",
+      "yml",
+      "json",
+      "env",
+      "toml",
+      "ini",
+      "properties",
+      "conf",
+      "cfg",
+      "tf",
+      "hcl"
+     ],
+     "code": true,
+     "re": "(?i)\\bsslmode\\s*[:=]\\s*[\\\"']?(?:require|verify-ca|verify-full)|\\bssl\\s*[:=]\\s*true|rejectUnauthorized\\s*:\\s*true|Strict-Transport-Security|\\bhsts\\b|force_?ssl|ssl_?redirect|VersionTLS1[23]|TLSv1[._]?[23]"
+    },
+    {
+     "id": "at-rest",
+     "label": "encryption at rest",
+     "ext": [
+      "js",
+      "jsx",
+      "ts",
+      "tsx",
+      "mjs",
+      "cjs",
+      "py",
+      "go",
+      "java",
+      "kt",
+      "cs",
+      "rb",
+      "php",
+      "rs",
+      "yaml",
+      "yml",
+      "json",
+      "env",
+      "toml",
+      "ini",
+      "properties",
+      "conf",
+      "cfg",
+      "tf",
+      "hcl",
+      "sql"
+     ],
+     "code": true,
+     "re": "(?i)\\b(?:storage_?encrypted\\s*=\\s*true|encrypted\\s*=\\s*true|kms_?key\\w*|aws_kms\\w*|server_?side_?encryption\\w*|aes-?256\\w*|pgcrypto|pgp_sym_encrypt|createCipheriv|Fernet|field_?encrypt\\w*|EncryptedType|encryption_?at_?rest)\\b"
+    },
+    {
+     "id": "password-hash",
+     "label": "password hashing",
+     "ext": [
+      "js",
+      "jsx",
+      "ts",
+      "tsx",
+      "mjs",
+      "cjs",
+      "py",
+      "go",
+      "java",
+      "kt",
+      "cs",
+      "rb",
+      "php",
+      "rs"
+     ],
+     "code": true,
+     "re": "(?i)\\b(bcrypt|argon2\\w*|scrypt|pbkdf2\\w*)\\b",
+     "values": true
+    },
+    {
+     "id": "fips",
+     "label": "FIPS mode",
+     "ext": [
+      "js",
+      "jsx",
+      "ts",
+      "tsx",
+      "mjs",
+      "cjs",
+      "py",
+      "go",
+      "java",
+      "kt",
+      "cs",
+      "rb",
+      "php",
+      "rs",
+      "yaml",
+      "yml",
+      "json",
+      "env",
+      "toml",
+      "ini",
+      "properties",
+      "conf",
+      "cfg",
+      "tf",
+      "hcl"
+     ],
+     "code": true,
+     "re": "(?i)\\bfips\\b"
+    }
+   ]
+  },
+  {
+   "id": "access-control",
+   "label": "access control and sessions",
+   "frameworks": "SOC 2 CC6.1-CC6.3; NIST SP 800-53 AC-2, AC-3, AC-6, AC-12, IA-2; HIPAA 164.312(a)(1); FedRAMP High",
+   "signals": [
+    {
+     "id": "authz-check",
+     "label": "role and permission checks",
+     "ext": [
+      "js",
+      "jsx",
+      "ts",
+      "tsx",
+      "mjs",
+      "cjs",
+      "py",
+      "go",
+      "java",
+      "kt",
+      "cs",
+      "rb",
+      "php",
+      "rs"
+     ],
+     "code": true,
+     "re": "(?i)(?:\\b(?:hasRole|hasPermission|has_perm\\w*|login_required|permission_required|requireAuth\\w*|rbac|abac)\\b|@PreAuthorize|\\[Authorize)"
+    },
+    {
+     "id": "tenant-scope",
+     "label": "tenant or row-level scoping",
+     "ext": [
+      "js",
+      "jsx",
+      "ts",
+      "tsx",
+      "mjs",
+      "cjs",
+      "py",
+      "go",
+      "java",
+      "kt",
+      "cs",
+      "rb",
+      "php",
+      "rs",
+      "sql",
+      "prisma"
+     ],
+     "code": true,
+     "re": "(?i)\\b(?:tenant_?id|org(?:anization)?_?id|workspace_?id)\\b|ENABLE\\s+ROW\\s+LEVEL\\s+SECURITY|CREATE\\s+POLICY"
+    },
+    {
+     "id": "session-present",
+     "label": "session or token issuing code",
+     "ext": [
+      "js",
+      "jsx",
+      "ts",
+      "tsx",
+      "mjs",
+      "cjs",
+      "py",
+      "go",
+      "java",
+      "kt",
+      "cs",
+      "rb",
+      "php",
+      "rs"
+     ],
+     "code": true,
+     "re": "(?i)\\b(?:express-session|cookie-session|SessionMiddleware|flask_login|django\\.contrib\\.sessions|iron-session|next-auth|jsonwebtoken|jwt\\.sign|set_cookie|res\\.cookie)\\b"
+    },
+    {
+     "id": "session-expiry",
+     "label": "session idle or absolute limits",
+     "ext": [
+      "js",
+      "jsx",
+      "ts",
+      "tsx",
+      "mjs",
+      "cjs",
+      "py",
+      "go",
+      "java",
+      "kt",
+      "cs",
+      "rb",
+      "php",
+      "rs",
+      "yaml",
+      "yml",
+      "json"
+     ],
+     "code": true,
+     "re": "(?i)\\b(?:idle_?timeout|absolute_?timeout|session_?(?:timeout|lifetime|ttl|expir\\w*)|SESSION_COOKIE_AGE|PERMANENT_SESSION_LIFETIME|maxAge|max_age|expiresIn|expires_in|sliding_?expiration)\\b"
+    },
+    {
+     "id": "mfa",
+     "label": "second factor",
+     "ext": [
+      "js",
+      "jsx",
+      "ts",
+      "tsx",
+      "mjs",
+      "cjs",
+      "py",
+      "go",
+      "java",
+      "kt",
+      "cs",
+      "rb",
+      "php",
+      "rs"
+     ],
+     "code": true,
+     "re": "(?i)\\b\\w*(?:mfa|totp|two_?factor|2fa|webauthn|otpauth)\\w*\\b"
+    }
+   ]
+  },
+  {
+   "id": "third-parties",
+   "label": "processors and regions",
+   "frameworks": "GDPR Art. 28, 44-49; CCPA 1798.140; HIPAA 164.308(b); SOC 2 CC9.2; NIS2 Art. 21",
+   "signals": [
+    {
+     "id": "processor-sdk",
+     "label": "processor and vendor SDKs",
+     "ext": [
+      "js",
+      "jsx",
+      "ts",
+      "tsx",
+      "mjs",
+      "cjs",
+      "py",
+      "go",
+      "java",
+      "kt",
+      "cs",
+      "rb",
+      "php",
+      "rs",
+      "json",
+      "toml",
+      "txt"
+     ],
+     "code": true,
+     "re": "(?i)[\\\"'](?:@?(?:stripe|twilio|@sendgrid/mail|mailgun|mailchimp|segment|mixpanel|amplitude|datadog|sentry|intercom|hubspot|salesforce|openai|anthropic|@aws-sdk/[\\w-]+|aws-sdk|firebase|auth0|okta|posthog|algolia|zendesk)[\\w/@-]*)[\\\"']|\\b(?:import|from)\\s+(?:stripe|twilio|sendgrid|mailchimp|mixpanel|sentry_sdk|boto3|openai|anthropic)\\b",
+     "values": true
+    },
+    {
+     "id": "region-config",
+     "label": "regions named in configuration",
+     "ext": [
+      "js",
+      "jsx",
+      "ts",
+      "tsx",
+      "mjs",
+      "cjs",
+      "py",
+      "go",
+      "java",
+      "kt",
+      "cs",
+      "rb",
+      "php",
+      "rs",
+      "yaml",
+      "yml",
+      "json",
+      "env",
+      "toml",
+      "ini",
+      "properties",
+      "conf",
+      "cfg",
+      "tf",
+      "hcl"
+     ],
+     "code": true,
+     "re": "(?i)\\b(?:region|location)\\s*[:=]\\s*[\\\"']?((?:eu|us|ap|sa|ca|me|af)-[a-z]+-\\d|westeurope|northeurope|eastus2?|westus2?|uksouth)",
+     "values": true
+    },
+    {
+     "id": "processor-doc",
+     "label": "a processors or sub-processors document",
+     "ext": "*",
+     "code": true,
+     "path": "(?i)(?:^|/)(?:dpa|sub-?processors?|processors?)(?:[-_. ]|$)"
+    }
+   ]
+  },
+  {
+   "id": "incident-response",
+   "label": "incident and breach handling",
+   "frameworks": "GDPR Art. 33, 34; NIS2 Art. 23; HIPAA 164.404-164.408; SOC 2 CC7.3-CC7.5; NIST SP 800-53 IR-4, IR-6",
+   "signals": [
+    {
+     "id": "incident-doc",
+     "label": "a security policy or incident document",
+     "ext": "*",
+     "code": true,
+     "path": "(?i)(?:^|/)(?:SECURITY\\.md|security\\.txt|incident[-_ ]?response\\S*|breach\\S*|runbooks?/)"
+    },
+    {
+     "id": "breach-code",
+     "label": "breach-notification code",
+     "ext": [
+      "js",
+      "jsx",
+      "ts",
+      "tsx",
+      "mjs",
+      "cjs",
+      "py",
+      "go",
+      "java",
+      "kt",
+      "cs",
+      "rb",
+      "php",
+      "rs"
+     ],
+     "code": true,
+     "re": "(?i)\\b(?:breach_?notif\\w*|notify_?(?:dpa|regulator|authority)\\w*|incident_?(?:response|report)\\w*|security_?contact)\\b"
+    }
+   ]
+  }
+ ],
+ "implications": [
+  {
+   "id": "erasure-soft-delete-only",
+   "sev": "P2",
+   "if": [
+    "soft-delete"
+   ],
+   "unless": [
+    "erase-path"
+   ],
+   "msg": "Soft-delete flags are used and no erase, purge or anonymise code was found: personal data may stay readable after a delete request. This is the absence of a signal in the files read. It is not proof of a gap.",
+   "map": "GDPR Art. 17; CCPA 1798.105; NIST SP 800-53 SI-12"
+  },
+  {
+   "id": "retention-none-seen",
+   "sev": "P2",
+   "if": [
+    "pii-fields",
+    "phi-fields"
+   ],
+   "unless": [
+    "retention-rule"
+   ],
+   "msg": "Personal-data fields exist and no retention, expiry or clean-up setting was found. This is the absence of a signal in the files read. It is not proof of a gap.",
+   "map": "GDPR Art. 5(1)(e); HIPAA 164.316(b)(2); SOC 2 C1.2; NIST SP 800-53 SI-12"
+  },
+  {
+   "id": "tracker-without-consent-signal",
+   "sev": "P2",
+   "if": [
+    "tracker-sdk"
+   ],
+   "unless": [
+    "consent-record"
+   ],
+   "msg": "A tracking SDK is present and no consent record or opt-out flag was found. This is the absence of a signal in the files read. It is not proof of a gap.",
+   "map": "ePrivacy 5(3); GDPR Art. 6, 7; CPRA 1798.120, 1798.135"
+  },
+  {
+   "id": "no-export-seen",
+   "sev": "P3",
+   "if": [
+    "pii-fields"
+   ],
+   "unless": [
+    "export-path"
+   ],
+   "msg": "Personal-data fields exist and no data export or subject-access code was found. This is the absence of a signal in the files read. It is not proof of a gap.",
+   "map": "GDPR Art. 15, 20; CCPA 1798.110"
+  },
+  {
+   "id": "phi-no-audit-log-seen",
+   "sev": "P2",
+   "if": [
+    "phi-fields"
+   ],
+   "unless": [
+    "audit-log"
+   ],
+   "msg": "Health-data fields exist and no audit-log code was found. This is the absence of a signal in the files read. It is not proof of a gap.",
+   "map": "HIPAA 164.312(b); NIST SP 800-53 AU-2; SOC 2 CC7.2"
+  },
+  {
+   "id": "pii-no-audit-log-seen",
+   "sev": "P3",
+   "if": [
+    "pii-fields"
+   ],
+   "unless": [
+    "audit-log"
+   ],
+   "msg": "Personal-data fields exist and no audit-log code was found. This is the absence of a signal in the files read. It is not proof of a gap.",
+   "map": "SOC 2 CC7.2; NIST SP 800-53 AU-2; NIS2 Art. 21"
+  },
+  {
+   "id": "no-encryption-at-rest-seen",
+   "sev": "P3",
+   "if": [
+    "pii-fields",
+    "phi-fields",
+    "financial-fields"
+   ],
+   "unless": [
+    "at-rest"
+   ],
+   "msg": "Personal, health or payment fields exist and no encryption-at-rest setting was found in the files read. The database or disk may be encrypted elsewhere. This is the absence of a signal in the files read. It is not proof of a gap.",
+   "map": "GDPR Art. 32; HIPAA 164.312(a)(2)(iv); NIST SP 800-53 SC-28"
+  },
+  {
+   "id": "session-no-expiry-seen",
+   "sev": "P2",
+   "if": [
+    "session-present"
+   ],
+   "unless": [
+    "session-expiry"
+   ],
+   "msg": "Sessions or tokens are issued and no idle or absolute limit was found. This is the absence of a signal in the files read. It is not proof of a gap.",
+   "map": "NIST SP 800-53 AC-12, SC-10; SOC 2 CC6.1; FedRAMP High AC-12"
+  },
+  {
+   "id": "no-incident-path-seen",
+   "sev": "P3",
+   "if": [
+    "pii-fields",
+    "phi-fields"
+   ],
+   "unless": [
+    "incident-doc",
+    "breach-code"
+   ],
+   "msg": "Personal-data fields exist and no incident or breach document or code was found. This is the absence of a signal in the files read. It is not proof of a gap.",
+   "map": "GDPR Art. 33; NIS2 Art. 23; HIPAA 164.404"
+  }
+ ]
+}

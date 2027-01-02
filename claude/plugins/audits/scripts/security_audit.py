@@ -239,25 +239,11 @@ STACK_HINTS = {
     "go.mod": ["gin-gonic", "echo", "gorm", "chi"],
     "Cargo.toml": ["axum", "actix-web", "rocket", "sqlx", "diesel"],
 }
-LANGS = {"package.json": "node", "pyproject.toml": "python", "requirements.txt": "python", "go.mod": "go",
-         "Cargo.toml": "rust", "pom.xml": "java", "build.gradle": "java"}
+LANGS = ac.LANGS
 
 
 def detect_stack(root, files):
-    tags = set()
-    for f in files:
-        base = f.rsplit("/", 1)[-1]
-        if f.count("/") > 2:
-            continue
-        if base in LANGS:
-            tags.add(LANGS[base])
-            txt = (ac.read_text(root, f) or "").lower()
-            for h in STACK_HINTS.get(base, []):
-                if re.search(r"[\"'\s/]" + re.escape(h) + r"[\"'\s=<>~^@:\[]", txt):
-                    tags.add(h)
-        elif base.endswith((".csproj", ".sln")):
-            tags.add("dotnet")
-    return sorted(tags)
+    return ac.detect_stack(root, files, STACK_HINTS, LANGS)
 
 
 _P = re.compile
@@ -308,51 +294,7 @@ def collect(root, *, offline=False, no_scanners=False, history=False, timeout=12
 
 
 def render(res, limit=LIMIT):
-    out = [f"# security audit collect: {res['root']}"]
-    if res["skipped"]["limit"]:
-        out.append(f"!! PARTIAL SCAN: the file cap was hit. {res['skipped']['limit']} file(s) were NOT read by the rules "
-                   f"(only {res['files']} were). A secret or pattern in a skipped file is not listed, so the findings "
-                   "below are not the whole repository. Raise the cap with --max-files N, or scan a sub-folder with --root.")
-    out += [
-           f"files {res['files']} scanned (skipped: {res['skipped']['big']} big, {res['skipped']['binary']} binary, "
-           f"{res['skipped']['limit']} over the file cap); stack: {', '.join(res['stack']) or 'unknown'}",
-           "## scanners (a scanner that did not run is NOT a clean result)"]
-    for s in res["scanners"]:
-        net = f" | network: {s['net']}" if s["net"] and s["state"] == "ran" else ""
-        out.append(f"- {s['name']}: {s['state']}" + (f" ({s['detail']})" if s["detail"] else "") + net)
-    r = res["rules"]
-    out.append(f"## rules: {r['built_in']} built in, {r['project']} project" +
-               (f"; errors: {'; '.join(res['rule_errors'])}" if res["rule_errors"] else "") +
-               (f"; {res['in_tests_skipped']} non-secret hit(s) in test files not listed" if res["in_tests_skipped"] else ""))
-    b = res["baseline"]
-    if b["known"]["confirmed"] or b["known"]["dismissed"] or b["stale"] or b["problems"]:
-        out.append(f"## baseline: {b['known']['confirmed']} confirmed and {b['known']['dismissed']} dismissed hidden; "
-                   f"{len(b['stale'])} no longer found" + (f"; problems: {'; '.join(b['problems'][:5])}" if b["problems"] else ""))
-    fs = res["findings"]
-    counts = {s: sum(1 for f in fs if f["sev"] == s) for s in ac.SEVS}
-    out.append(f"## findings: {len(fs)} new or changed ("
-               + ", ".join(f"{s} {n}" for s, n in counts.items() if n) + ")" if fs else "## findings: none new or changed by the rules and the scanners that ran")
-    lines, shown = ac.render_findings(fs, limit)
-    out.extend(lines)
-    if shown < len(fs):
-        rest = fs[shown:]
-        by = {}
-        for f in rest:
-            by[f["rule"]] = by.get(f["rule"], 0) + 1
-        out.append(f"... {len(rest)} more not shown (lowest severity first cut): "
-                   + ", ".join(f"{k} {v}" for k, v in sorted(by.items())[:12]) + ". Full list: --json FILE")
-    legend = {}
-    for f in fs[:shown]:
-        if f["msg"] and f["rule"] not in legend:
-            legend[f["rule"]] = f"{f['msg']} {f['ref']}".strip()
-    if legend:
-        out.append("## rule legend")
-        out.extend(f"- {k}: {v}" for k, v in sorted(legend.items()))
-    d = res.get("discover")
-    if d is not None:
-        out.append(f"## discover scope: {d['picked']} of {d['candidates']} candidate files, {d['bytes']} bytes (same each run)")
-        out.extend(f"- {x['file']} [{','.join(x['tags'])}] {x['bytes']}" for x in d["files"])
-    return "\n".join(out) + "\n"
+    return ac.render_report("security audit collect", res, limit, tests_word="non-secret hit(s)")
 
 
 def default_json(root):
@@ -367,39 +309,8 @@ def cmd_baseline(a):
 
 
 def cmd_add_rule(a):
-    root = Path(a.root).resolve()
-    if not re.fullmatch(r"proj-[a-z0-9-]{2,40}", a.id):
-        print("rule id must look like proj-name", file=sys.stderr)
-        return 2
-    ext = [e.strip().lstrip(".") for e in a.ext.split(",")] if a.ext != "*" else "*"
-    rule = {"id": a.id, "sev": a.sev, "re": a.re, "msg": a.msg, "ext": ext, "code": True,
-            "sample": a.sample, "added": datetime.date.today().isoformat()}
-    comp, errs = ac.compile_rules([rule], "project")
-    if errs:
-        print("rule refused: " + errs[0], file=sys.stderr)
-        return 2
-    if not comp[0]["rx"].search(a.sample):
-        print("rule refused: it does not match the sample line of the confirmed finding", file=sys.stderr)
-        return 2
-    files, _ = ac.walk_files(root)
-    hits, _ = ac.scan_rules(root, files, [comp[0]])
-    if not any(h["file"] == a.file for h in hits):
-        print(f"rule refused: it finds nothing in {a.file}", file=sys.stderr)
-        return 2
-    if len(hits) > MAX_HITS_NEW_RULE:
-        print(f"rule refused: {len(hits)} hits is too broad (limit {MAX_HITS_NEW_RULE}). Narrow the pattern.", file=sys.stderr)
-        return 2
-    if not a.yes:
-        print(f"dry run: the rule finds {len(hits)} place(s). Would write .audit/security-rules.json. Add --yes after the user agrees.")
-        return 0
-    data, prob = ac.load_audit_file(ac.audit_path(root, AUDIT, "rules"))
-    if prob:
-        print(prob, file=sys.stderr)
-        return 2
-    data = data or {"schema": ac.SCHEMA, "rules": []}
-    data["rules"] = sorted([r for r in data["rules"] if r.get("id") != a.id] + [rule], key=lambda r: r["id"])
-    print("wrote", ac.write_audit_file(root, AUDIT, "rules", data))
-    return 0
+    return ac.add_rule_cmd(AUDIT, Path(a.root).resolve(), rid=a.id, rx=a.re, sev=a.sev, msg=a.msg, file=a.file,
+                           sample=a.sample, ext=a.ext, yes=a.yes, max_hits=MAX_HITS_NEW_RULE)
 
 
 def main(argv=None, runner=ac.run_cmd, which=None):

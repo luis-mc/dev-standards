@@ -1,0 +1,615 @@
+{
+ "note": "Built-in performance rules. Samples for each rule are in tests/fixtures/performance_rule_samples.json. Project rules live in .audit/performance-rules.json. A hit says where to measure. It is not a measurement.",
+ "rules": [
+  {
+   "id": "select-star",
+   "sev": "P3",
+   "re": "(?i)\\bselect\\s+\\*\\s+from\\b",
+   "msg": "SELECT * reads every column. Check that the caller uses them all.",
+   "map": "measure: bytes per row returned",
+   "ext": [
+    "js",
+    "jsx",
+    "ts",
+    "tsx",
+    "mjs",
+    "cjs",
+    "py",
+    "go",
+    "java",
+    "kt",
+    "cs",
+    "rb",
+    "php",
+    "rs"
+   ],
+   "code": true
+  },
+  {
+   "id": "unbounded-sql",
+   "sev": "P2",
+   "re": "(?i)\\bselect\\b[^;]{0,160}\\bfrom\\s+[\\w.\\\"]+",
+   "msg": "SELECT with no WHERE and no LIMIT in the next lines: it reads the whole table.",
+   "map": "measure: EXPLAIN (ANALYZE, BUFFERS)",
+   "ext": [
+    "js",
+    "jsx",
+    "ts",
+    "tsx",
+    "mjs",
+    "cjs",
+    "py",
+    "go",
+    "java",
+    "kt",
+    "cs",
+    "rb",
+    "php",
+    "rs"
+   ],
+   "skip": "(?i)select\\s+(?:1|now\\(\\)|version\\(\\))",
+   "absent": "(?i)\\b(?:limit|top\\s+\\d|fetch\\s+first|where|count\\s*\\(|group\\s+by|sum\\s*\\(|max\\s*\\(|min\\s*\\(|avg\\s*\\()",
+   "span": 4,
+   "code": true
+  },
+  {
+   "id": "orm-find-many-no-limit",
+   "sev": "P2",
+   "re": "\\.(?:findMany|findAll)\\(",
+   "msg": "findMany or findAll with no take, limit or cursor within 6 lines.",
+   "map": "measure: EXPLAIN (ANALYZE, BUFFERS)",
+   "ext": [
+    "js",
+    "jsx",
+    "ts",
+    "tsx",
+    "mjs",
+    "cjs"
+   ],
+   "absent": "\\b(?:take|limit|cursor|first)\\b",
+   "span": 6,
+   "code": true
+  },
+  {
+   "id": "mongoose-find-all",
+   "sev": "P2",
+   "re": "\\b[A-Z]\\w*\\.find\\(\\s*\\{?\\s*\\}?\\s*\\)",
+   "msg": "find() with an empty filter and no limit returns the whole collection.",
+   "map": "measure: collection size, explain()",
+   "ext": [
+    "js",
+    "jsx",
+    "ts",
+    "tsx",
+    "mjs",
+    "cjs"
+   ],
+   "absent": "limit|paginate",
+   "span": 3,
+   "end": ";",
+   "code": true
+  },
+  {
+   "id": "orm-all-no-limit",
+   "sev": "P2",
+   "re": "\\.objects\\.all\\(\\)|\\.query\\([\\w.]+\\)\\.all\\(\\)",
+   "msg": "An ORM all() with no slice, limit or paginator on this or the next line.",
+   "map": "measure: EXPLAIN (ANALYZE, BUFFERS)",
+   "ext": [
+    "py"
+   ],
+   "absent": "(?i)\\[|paginat|\\.limit\\(|\\.iterator|\\.count\\(|\\.exists\\(|\\.values_list\\(",
+   "span": 2,
+   "end": "\\Z",
+   "code": true
+  },
+  {
+   "id": "gorm-find-no-limit",
+   "sev": "P2",
+   "re": "\\b(?:db|tx|DB)\\.Find\\(&\\w+\\)",
+   "msg": "gorm Find straight on the db handle, with no Where or Limit, reads every row.",
+   "map": "measure: EXPLAIN (ANALYZE, BUFFERS)",
+   "ext": [
+    "go"
+   ],
+   "code": true
+  },
+  {
+   "id": "ef-tolist-no-limit",
+   "sev": "P2",
+   "re": "\\b\\w*[cC]ontext\\.\\w+\\.ToList(?:Async)?\\(\\)",
+   "msg": "EF ToList on a whole table with no Where or Take.",
+   "map": "measure: EXPLAIN (ANALYZE, BUFFERS)",
+   "ext": [
+    "cs"
+   ],
+   "absent": "Where|Take|Skip|First",
+   "span": 2,
+   "code": true
+  },
+  {
+   "id": "blocking-io",
+   "sev": "P3",
+   "re": "\\b(?:readFileSync|writeFileSync|appendFileSync|readdirSync|statSync|existsSync|execSync|spawnSync|execFileSync)\\(",
+   "msg": "Blocking call. In a request path it freezes the event loop for every request. Fine at startup or in a CLI.",
+   "map": "measure: event-loop delay",
+   "ext": [
+    "js",
+    "jsx",
+    "ts",
+    "tsx",
+    "mjs",
+    "cjs"
+   ],
+   "code": true
+  },
+  {
+   "id": "deep-clone-json",
+   "sev": "P3",
+   "re": "JSON\\.parse\\(\\s*JSON\\.stringify\\(",
+   "msg": "A deep copy through JSON costs CPU and memory in proportion to the object. Check it is not on a hot path.",
+   "map": "measure: CPU profile",
+   "ext": [
+    "js",
+    "jsx",
+    "ts",
+    "tsx",
+    "mjs",
+    "cjs"
+   ],
+   "code": true
+  },
+  {
+   "id": "requests-no-timeout",
+   "sev": "P2",
+   "re": "\\brequests\\.(?:get|post|put|patch|delete|head|request)\\(",
+   "msg": "requests has no timeout by default: a stalled server holds the caller for ever.",
+   "map": "read: requests docs, Timeouts",
+   "ext": [
+    "py"
+   ],
+   "absent": "timeout",
+   "span": 6,
+   "code": true
+  },
+  {
+   "id": "urlopen-no-timeout",
+   "sev": "P2",
+   "re": "\\burlopen\\(",
+   "msg": "urlopen has no timeout by default.",
+   "map": "read: urllib.request.urlopen",
+   "ext": [
+    "py"
+   ],
+   "absent": "timeout",
+   "span": 3,
+   "code": true
+  },
+  {
+   "id": "go-http-no-timeout",
+   "sev": "P2",
+   "re": "\\bhttp\\.(?:Get|Post|Head|PostForm)\\(|\\bhttp\\.DefaultClient\\b|\\bhttp\\.Client\\{",
+   "msg": "Go's default HTTP client has no timeout.",
+   "map": "read: net/http Client.Timeout",
+   "ext": [
+    "go"
+   ],
+   "absent": "Timeout",
+   "span": 4,
+   "code": true
+  },
+  {
+   "id": "axios-no-timeout",
+   "sev": "P3",
+   "re": "\\baxios\\.create\\(",
+   "msg": "axios has no timeout by default.",
+   "map": "read: axios request config",
+   "ext": [
+    "js",
+    "jsx",
+    "ts",
+    "tsx",
+    "mjs",
+    "cjs"
+   ],
+   "absent": "timeout",
+   "span": 6,
+   "code": true
+  },
+  {
+   "id": "new-httpclient",
+   "sev": "P2",
+   "re": "\\bnew\\s+HttpClient\\s*\\(",
+   "msg": "A new HttpClient per use leaves sockets open. Share one or use IHttpClientFactory.",
+   "map": "read: IHttpClientFactory",
+   "ext": [
+    "cs"
+   ],
+   "skip": "\\bstatic\\b|readonly",
+   "code": true
+  },
+  {
+   "id": "retry-forever",
+   "sev": "P1",
+   "re": "(?i)\\b(?:retries|max_?retries|maxRetries|max_?attempts|retry_?count|tries)\\s*[:=]\\s*(?:Infinity|-1|math\\.inf|float\\(['\\\"]inf['\\\"]\\))|\\bstop_never\\b",
+   "msg": "A retry count with no end. Against a failing dependency it multiplies the load.",
+   "map": "read: the retry library's stop setting",
+   "ext": [
+    "js",
+    "jsx",
+    "ts",
+    "tsx",
+    "mjs",
+    "cjs",
+    "py",
+    "go",
+    "java",
+    "kt",
+    "cs",
+    "rb",
+    "php",
+    "rs"
+   ],
+   "code": true
+  },
+  {
+   "id": "retry-bare-decorator",
+   "sev": "P1",
+   "re": "^\\s*@retry(?:\\(\\s*\\))?\\s*$",
+   "msg": "A bare tenacity retry retries for ever with no wait.",
+   "map": "read: tenacity stop and wait",
+   "ext": [
+    "py"
+   ],
+   "code": true
+  },
+  {
+   "id": "retry-no-stop",
+   "sev": "P1",
+   "re": "^\\s*@retry\\(",
+   "msg": "A retry decorator with no stop setting retries for ever.",
+   "map": "read: tenacity stop and wait",
+   "ext": [
+    "py"
+   ],
+   "absent": "stop",
+   "span": 4,
+   "code": true
+  },
+  {
+   "id": "axios-retry-no-delay",
+   "sev": "P3",
+   "re": "\\baxiosRetry\\(",
+   "msg": "axios-retry without retryDelay retries at once, with no backoff or jitter.",
+   "map": "read: axios-retry retryDelay",
+   "ext": [
+    "js",
+    "jsx",
+    "ts",
+    "tsx",
+    "mjs",
+    "cjs"
+   ],
+   "absent": "retryDelay",
+   "span": 4,
+   "code": true
+  },
+  {
+   "id": "urllib3-retry-no-backoff",
+   "sev": "P3",
+   "re": "\\bRetry\\(",
+   "msg": "A urllib3 Retry without backoff_factor retries at once.",
+   "map": "read: urllib3 Retry backoff_factor",
+   "ext": [
+    "py"
+   ],
+   "absent": "backoff_factor",
+   "span": 4,
+   "code": true
+  },
+  {
+   "id": "go-sql-no-pool-limit",
+   "sev": "P2",
+   "re": "\\bsql\\.Open\\(",
+   "msg": "database/sql has no limit on open connections by default.",
+   "map": "read: DB.SetMaxOpenConns; measure: max connections of the database",
+   "ext": [
+    "go"
+   ],
+   "absent_file": "SetMaxOpenConns",
+   "code": true
+  },
+  {
+   "id": "db-pool-default-size",
+   "sev": "P3",
+   "re": "\\bnew\\s+(?:pg\\.)?Pool\\(|\\bcreatePool\\(|\\bcreate_engine\\(",
+   "msg": "Pool size left at the library default. Set it from the database's connection limit divided by the instances.",
+   "map": "measure: pool wait time, database connections in use",
+   "ext": [
+    "js",
+    "jsx",
+    "ts",
+    "tsx",
+    "mjs",
+    "cjs",
+    "py"
+   ],
+   "absent": "\\bmax\\b|connectionLimit|pool_size|poolclass|NullPool",
+   "span": 8,
+   "code": true
+  },
+  {
+   "id": "db-client-no-timeouts",
+   "sev": "P2",
+   "re": "\\bnew\\s+(?:pg\\.)?(?:Pool|Client)\\(|\\bcreatePool\\(|\\bcreate_engine\\(|\\bpsycopg2?\\.connect\\(",
+   "msg": "No acquire, connect or statement timeout within 8 lines: a slow query can pin connections and stall the queue.",
+   "map": "read: the client's timeout settings",
+   "ext": [
+    "js",
+    "jsx",
+    "ts",
+    "tsx",
+    "mjs",
+    "cjs",
+    "py"
+   ],
+   "absent": "connectionTimeoutMillis|acquireTimeout|connectTimeout|statement_timeout|query_timeout|pool_timeout|connect_args|options=|connect_timeout",
+   "span": 8,
+   "code": true
+  },
+  {
+   "id": "hikari-default-pool",
+   "sev": "P3",
+   "re": "\\bnew\\s+Hikari(?:Config|DataSource)\\(",
+   "msg": "Hikari pool size left at its default.",
+   "map": "read: Hikari maximumPoolSize",
+   "ext": [
+    "java",
+    "kt"
+   ],
+   "absent_file": "[mM]aximumPoolSize",
+   "code": true
+  },
+  {
+   "id": "static-no-cache-lifetime",
+   "sev": "P3",
+   "re": "\\bexpress\\.static\\(",
+   "msg": "Static files served with no cache lifetime.",
+   "map": "read: response Cache-Control header",
+   "ext": [
+    "js",
+    "jsx",
+    "ts",
+    "tsx",
+    "mjs",
+    "cjs"
+   ],
+   "absent": "maxAge|immutable|etag|setHeaders",
+   "span": 3,
+   "code": true
+  },
+  {
+   "id": "global-cache-no-eviction-js",
+   "sev": "P2",
+   "re": "^(?:export\\s+)?(?:const|let|var)\\s+\\w*[cC]ache\\w*\\s*(?::[^=]+)?=\\s*(?:new\\s+(?:Map|Set)\\s*\\(|\\{\\s*\\}|\\[\\s*\\])",
+   "msg": "A module-level cache with no eviction, size limit or expiry in the file grows for as long as the process runs.",
+   "map": "measure: heap over time",
+   "ext": [
+    "js",
+    "jsx",
+    "ts",
+    "tsx",
+    "mjs",
+    "cjs"
+   ],
+   "absent_file": "(?i)lru|ttl|maxsize|max_size|\\.delete\\(|evict|\\.clear\\(|expire|maxage",
+   "code": true
+  },
+  {
+   "id": "global-cache-no-eviction-py",
+   "sev": "P2",
+   "re": "^\\w*[cC]ache\\w*\\s*(?::[^=]+)?=\\s*(?:\\{\\}|dict\\(\\)|\\[\\]|defaultdict\\()",
+   "msg": "A module-level cache with no eviction, size limit or expiry in the file grows for as long as the process runs.",
+   "map": "measure: heap over time",
+   "ext": [
+    "py"
+   ],
+   "absent_file": "(?i)lru|ttl|maxsize|max_size|\\.pop\\(|\\bdel\\s|evict|\\.clear\\(|expire|cachetools",
+   "code": true
+  },
+  {
+   "id": "interval-never-cleared",
+   "sev": "P3",
+   "re": "\\bsetInterval\\(",
+   "msg": "setInterval with no clearInterval in the file: the timer and what it holds live for ever.",
+   "map": "measure: heap and timers over time",
+   "ext": [
+    "js",
+    "jsx",
+    "ts",
+    "tsx",
+    "mjs",
+    "cjs"
+   ],
+   "absent_file": "clearInterval",
+   "code": true
+  },
+  {
+   "id": "listener-never-removed",
+   "sev": "P3",
+   "re": "\\b(?:window|document)\\.addEventListener\\(|\\.addListener\\(",
+   "msg": "A listener added with no removal in the file. In a component it leaks on each mount.",
+   "map": "measure: listener count in devtools",
+   "ext": [
+    "js",
+    "jsx",
+    "ts",
+    "tsx",
+    "mjs",
+    "cjs"
+   ],
+   "absent_file": "removeEventListener|removeListener|\\.off\\(|AbortController",
+   "code": true
+  },
+  {
+   "id": "promise-all-unbounded",
+   "sev": "P3",
+   "re": "\\bPromise\\.all\\(\\s*\\w+(?:\\.\\w+)*\\.map\\(",
+   "msg": "Promise.all over a list of unknown size starts every call at once.",
+   "map": "measure: peak concurrent connections",
+   "ext": [
+    "js",
+    "jsx",
+    "ts",
+    "tsx",
+    "mjs",
+    "cjs"
+   ],
+   "absent": "(?i)p-?limit|pLimit|chunk|batch|throttle|limit\\(|slice\\(",
+   "span": 4,
+   "code": true
+  },
+  {
+   "id": "count-in-app",
+   "sev": "P3",
+   "re": "\\b(?:findMany|findAll)\\(.*\\)\\)?\\.(?:length|reduce)\\b|\\blen\\(\\s*[\\w.]*\\.objects\\.(?:all|filter)\\(",
+   "msg": "Rows are fetched to be counted or summed in the application. Let the database count or sum.",
+   "map": "measure: rows transferred",
+   "ext": [
+    "js",
+    "jsx",
+    "ts",
+    "tsx",
+    "mjs",
+    "cjs",
+    "py"
+   ],
+   "code": true
+  },
+  {
+   "id": "heavy-dep-import",
+   "sev": "P3",
+   "re": "^\\s*import\\b[^'\\\"\\n]*\\bfrom\\s+['\\\"](?:moment|lodash|recharts|chart\\.js(?:/auto)?|monaco-editor|three|antd|@mui/icons-material|rxjs)['\\\"]|^\\s*(?:const|var|let)\\s+\\w+\\s*=\\s*require\\(['\\\"](?:moment|lodash)['\\\"]\\)",
+   "msg": "A large library imported whole. Check it is split out, tree-shaken or loaded late.",
+   "map": "measure: bundle analyzer",
+   "ext": [
+    "js",
+    "jsx",
+    "ts",
+    "tsx",
+    "mjs",
+    "cjs"
+   ],
+   "code": true
+  },
+  {
+   "id": "blocking-third-party-script",
+   "sev": "P2",
+   "re": "(?i)<script\\b[^>]*\\bsrc\\s*=\\s*[\\\"'](?:https?:)?//",
+   "msg": "A third-party script with no async or defer blocks the page parser.",
+   "map": "measure: Lighthouse, main-thread blocking time",
+   "ext": [
+    "html",
+    "htm",
+    "ejs",
+    "hbs",
+    "erb",
+    "cshtml",
+    "twig"
+   ],
+   "skip": "(?i)\\b(?:async|defer)\\b|type\\s*=\\s*[\\\"']module[\\\"']",
+   "code": true
+  },
+  {
+   "id": "blocking-script",
+   "sev": "P3",
+   "re": "(?i)<script\\b[^>]*\\bsrc\\s*=\\s*[\\\"'](?!https?:|//)",
+   "msg": "A script with no async or defer blocks the page parser.",
+   "map": "measure: Lighthouse, main-thread blocking time",
+   "ext": [
+    "html",
+    "htm",
+    "ejs",
+    "hbs",
+    "erb",
+    "cshtml",
+    "twig"
+   ],
+   "skip": "(?i)\\b(?:async|defer)\\b|type\\s*=\\s*[\\\"']module[\\\"']",
+   "code": true
+  },
+  {
+   "id": "img-no-dimensions",
+   "sev": "P3",
+   "re": "<img\\b",
+   "msg": "An image with no width and height shifts the layout when it loads.",
+   "map": "measure: CLS",
+   "ext": [
+    "html",
+    "htm",
+    "jsx",
+    "tsx",
+    "vue",
+    "svelte",
+    "ejs",
+    "hbs"
+   ],
+   "absent": "(?i)\\b(?:width|height)\\s*=|\\bfill\\b|\\bsizes\\b|\\{\\.\\.\\.",
+   "span": 4,
+   "end": ">",
+   "code": true
+  },
+  {
+   "id": "css-import-remote",
+   "sev": "P3",
+   "re": "^\\s*@import\\s+url\\(|@import\\s+['\\\"]https?:",
+   "msg": "A CSS @import of a remote file chains downloads and blocks rendering.",
+   "map": "measure: waterfall in devtools",
+   "ext": [
+    "css",
+    "scss"
+   ],
+   "code": true
+  },
+  {
+   "id": "runtime-css-in-js",
+   "sev": "P3",
+   "re": "\\\"(?:styled-components|@emotion/react|@emotion/styled)\\\"\\s*:",
+   "msg": "Runtime CSS-in-JS builds styles in the browser. Check its cost against a compiled stylesheet.",
+   "map": "measure: scripting time in a profile",
+   "ext": [
+    "json"
+   ],
+   "code": true
+  },
+  {
+   "id": "polyfill-dependency",
+   "sev": "P3",
+   "re": "\\\"(?:core-js|@babel/polyfill|babel-polyfill|whatwg-fetch)\\\"\\s*:",
+   "msg": "A polyfill package. Check that modern browsers are not sent it.",
+   "map": "measure: bundle analyzer",
+   "ext": [
+    "json"
+   ],
+   "code": true
+  },
+  {
+   "id": "lock-contention-signal",
+   "sev": "P3",
+   "re": "(?i)\\bfor\\s+update\\b(?!\\s+(?:skip|nowait))|isolation[\\w\\s:=.'\\\"(]*serializable",
+   "msg": "A row lock or serializable transaction. Check it is not held across a network call.",
+   "map": "measure: lock wait time (pg_locks)",
+   "ext": [
+    "py",
+    "js",
+    "ts",
+    "go",
+    "java",
+    "cs",
+    "rb",
+    "sql"
+   ],
+   "code": true
+  }
+ ]
+}
