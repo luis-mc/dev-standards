@@ -1,9 +1,9 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 13:00 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**dev-standards** · last update 02 Jan 2027, 13:01 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**15**</sub> |
+| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**1**</sub> | <sub>**3**</sub> | <sub>**16**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -75,18 +75,7 @@ gantt
 
 </details>
 
-## Built, not released (1)
-
-<details>
-<summary><sub>Show / hide</sub></summary>
-
-| Task | Work | Expected | Waiting on |
-|:--|:--|:--|:--|
-| <sub>`DL584`</sub> | <sub>Research CI speed and test quality checks for the audit skill</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
-
-</details>
-
-## Shipped in the last 48 hours (15)
+## Shipped in the last 48 hours (16)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -96,12 +85,13 @@ gantt
 | <sub>`DL580`</sub> | <sub>RELEASE-267: CI speed rules and a CI optimization audit skill</sub> | <sub>RELEASE-267</sub> | <sub>02 Jan 13:00</sub> |
 | <sub>`DL581`</sub> | <sub>CI speed guidance in delivery and new ci-optimization-audit skill</sub> | <sub>DL580</sub> | <sub>02 Jan 13:00</sub> |
 | <sub>`DL583`</sub> | <sub>Refocus the CI audit on run speed, duplicate tests and e2e browser reuse</sub> | <sub>DL580</sub> | <sub>02 Jan 13:00</sub> |
+| <sub>`DL584`</sub> | <sub>Research CI speed and test quality checks for the audit skill</sub> | <sub>DL580</sub> | <sub>02 Jan 13:00</sub> |
 | <sub>`DL588`</sub> | <sub>Script that collects CI timings and check evidence for the audit, no model</sub> | <sub>DL580</sub> | <sub>02 Jan 13:00</sub> |
 | <sub>`DL589`</sub> | <sub>Add second-pass findings to the audit skill and script</sub> | <sub>DL580</sub> | <sub>02 Jan 13:00</sub> |
+| <sub>`DL590`</sub> | <sub>Study: how each audit runs (model, script, mix) and the best design</sub> | <sub>—</sub> | <sub>02 Jan 13:00</sub> |
 | <sub>`DL591`</sub> | <sub>CI templates: drop cargo check, prebuilt sqlx-cli, restore-only pnpm cache</sub> | <sub>DL580</sub> | <sub>02 Jan 13:00</sub> |
 | <sub>`DL586`</sub> | <sub>RELEASE-268: Full Progress stays true (status from merges, no false Needs you)</sub> | <sub>RELEASE-268</sub> | <sub>02 Jan 11:48</sub> |
 | <sub>`DL587`</sub> | <sub>Auto Built/Live, no auto Needs you, lock guard, drift check, pointer page</sub> | <sub>DL586</sub> | <sub>02 Jan 11:48</sub> |
-| <sub>`DL590`</sub> | <sub>Study: how each audit runs (model, script, mix) and the best design</sub> | <sub>—</sub> | <sub>02 Jan 11:31</sub> |
 | <sub>`DL585`</sub> | <sub>Find why Full Progress goes stale, shows wrong releases and false Needs you</sub> | <sub>—</sub> | <sub>02 Jan 10:36</sub> |
 | <sub>`DL582`</sub> | <sub>Study a public Actions-savings skill for ideas for the CI audit</sub> | <sub>—</sub> | <sub>02 Jan 10:21</sub> |
 | <sub>`DL578`</sub> | <sub>RELEASE-266: late rows keep their status, never auto Needs you</sub> | <sub>RELEASE-266</sub> | <sub>02 Jan 09:56</sub> |
@@ -118,7 +108,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>6</sub> | <sub>2</sub> | <sub>573</sub> | <sub>597</sub> | <sub>98%</sub> |
+| <sub>delivery-speed</sub> | <sub>6</sub> | <sub>1</sub> | <sub>574</sub> | <sub>597</sub> | <sub>98%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
