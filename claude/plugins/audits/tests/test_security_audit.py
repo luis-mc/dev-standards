@@ -238,7 +238,7 @@ class ScannerTests(Base):
         cmd = calls[0]
         self.assertIn("--metrics=off", cmd)
         self.assertNotIn("auto", cmd)
-        self.assertTrue(any(c.endswith(".audit/semgrep") for c in cmd))
+        self.assertTrue(any(c.replace("\\", "/").endswith(".audit/semgrep") for c in cmd))
 
     def test_nothing_is_installed_and_no_trivy(self):
         calls = []
