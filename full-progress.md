@@ -1,13 +1,13 @@
 # Full Progress
 **dev-standards** · last update 02 Jan 2027, 15:16 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
-| Needs you | Running | Built | To do | Live in 24 h |
-|:-:|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**5**</sub> | <sub>**1**</sub> | <sub>**1**</sub> | <sub>**24**</sub> |
+| Needs you | Running | To do | Live in 24 h |
+|:-:|:-:|:-:|:-:|
+| <sub>**1**</sub> | <sub>**4**</sub> | <sub>**1**</sub> | <sub>**26**</sub> |
 
 ![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `DL606` Agent brief grants commit and push to its own branch in words
 
-## Releases in flight (2)
+## Releases in flight (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -17,10 +17,6 @@
 gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
-  section RELEASE-271
-  R271 ci :active, r271p0, 2027-01-02T15:10, 2027-01-02T15:30
-  R271 merge :r271p1, 2027-01-02T15:30, 2027-01-02T15:35
-  R271 Live :milestone, r271m, 2027-01-02T15:35, 0m
   section RELEASE-272
   R272 agents :r272p0, 2027-01-02T15:20, 2027-01-02T16:20
   R272 join :r272p1, 2027-01-02T16:20, 2027-01-02T16:35
@@ -28,36 +24,6 @@ gantt
   R272 merge :r272p3, 2027-01-02T16:55, 2027-01-02T17:05
   R272 Live :milestone, r272m, 2027-01-02T17:05, 0m
 ```
-
-### RELEASE-271 — Release: CI audit points to the dead-code audit
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~15:35**</sub> | <sub>[PR #406](https://github.com/luis-mc/dev-standards/pull/406)</sub> | <sub>PR in CI</sub> |
-
-**RELEASE-271 CI as of 15:16 UTC** · CI 4 workflows: 1 failed, 3 passed
-
-| CI workflow | State | Started | Time | Run |
-|:--|:--|:-:|--:|:-:|
-| <sub>Plugin smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>15:12 UTC</sub> | <sub>in 29s</sub> | <sub>[Plugin smoke run 53315722921 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/53315722921 "Plugin smoke run 53315722921 · push on main")</sub> |
-| <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>15:12 UTC</sub> | <sub>in 13s</sub> | <sub>[secret-scan run 53315722925 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/53315722925 "secret-scan run 53315722925 · push on main")</sub> |
-| <sub>spec-lint</sub> | <sub>![Needs you](https://img.shields.io/badge/failed-cf222e?style=flat-square)</sub> | <sub>15:12 UTC</sub> | <sub>in 16s</sub> | <sub>[spec-lint run 53315722932 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/53315722932 "spec-lint run 53315722932 · push on main")</sub> |
-| <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>15:12 UTC</sub> | <sub>in 15s</sub> | <sub>[Train cleanup run 53315722754 · pull request on DL600-integration](https://github.com/luis-mc/dev-standards/actions/runs/53315722754 "Train cleanup run 53315722754 · pull request on DL600-integration")</sub> |
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Ci</sub> | <sub>15:10</sub> | <sub>15:30</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>15:30</sub> | <sub>15:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-
-| Task | Status | Work | Expected | PR / CI |
-|:--|:--|:--|:--|:--|
-| <sub>`DL602`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>security-audit skill runs its script first (DL593 left the skill unchanged)</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
-| <sub>`DL601`</sub> | <sub>![Live](https://img.shields.io/badge/Live-1a7f37?style=flat-square)</sub> | <sub>CI audit skill: one line pointing to dead-code-audit</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
-
-</details>
 
 ### RELEASE-272 — Release: dead-code audit on large repos, delivery launch fixes
 
@@ -117,14 +83,16 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (24)
+## Shipped in the last 48 hours (26)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`DL600`</sub> | <sub>Release: CI audit points to the dead-code audit</sub> | <sub>RELEASE-271</sub> | <sub>02 Jan 15:16</sub> |
 | <sub>`DL601`</sub> | <sub>CI audit skill: one line pointing to dead-code-audit</sub> | <sub>DL600</sub> | <sub>02 Jan 15:16</sub> |
+| <sub>`DL602`</sub> | <sub>security-audit skill runs its script first (DL593 left the skill unchanged)</sub> | <sub>DL600</sub> | <sub>02 Jan 15:16</sub> |
 | <sub>`DL596`</sub> | <sub>Release: dead and unconnected code audit</sub> | <sub>RELEASE-270</sub> | <sub>02 Jan 15:01</sub> |
 | <sub>`DL597`</sub> | <sub>Code audit: unreached from shipped entry points, hidden lints, untested wiring</sub> | <sub>DL596</sub> | <sub>02 Jan 15:00</sub> |
 | <sub>`DL593`</sub> | <sub>Security audit: script collects, model judges, finds become rules</sub> | <sub>DL594</sub> | <sub>02 Jan 14:07</sub> |
@@ -158,7 +126,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>7</sub> | <sub>1</sub> | <sub>582</sub> | <sub>606</sub> | <sub>98%</sub> |
+| <sub>delivery-speed</sub> | <sub>6</sub> | <sub>0</sub> | <sub>584</sub> | <sub>606</sub> | <sub>99%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
