@@ -1,11 +1,33 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 15:02 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**dev-standards** · last update 02 Jan 2027, 15:08 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**1**</sub> | <sub>**1**</sub> | <sub>**23**</sub> |
+| <sub>**0**</sub> | <sub>**1**</sub> | <sub>**3**</sub> | <sub>**23**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
+
+## Releases in flight (1)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+### RELEASE-271 — Release: CI audit points to the dead-code audit
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>**—**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
+
+| Task | Status | Work | Expected | PR / CI |
+|:--|:--|:--|:--|:--|
+| <sub>`DL601`</sub> | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>CI audit skill: one line pointing to dead-code-audit</sub> | <sub>—</sub> | <sub>—</sub> |
+
+</details>
+
+</details>
 
 ## Running outside a release (1)
 
@@ -62,14 +84,14 @@
 
 </details>
 
-## All tasks by feature (1123)
+## All tasks by feature (1125)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>2</sub> | <sub>0</sub> | <sub>581</sub> | <sub>599</sub> | <sub>99%</sub> |
+| <sub>delivery-speed</sub> | <sub>4</sub> | <sub>0</sub> | <sub>581</sub> | <sub>601</sub> | <sub>99%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
