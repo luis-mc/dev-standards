@@ -1,61 +1,11 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 15:00 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**dev-standards** · last update 02 Jan 2027, 15:01 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
-| Needs you | Running | Built | Live in 24 h |
-|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**2**</sub> | <sub>**1**</sub> | <sub>**21**</sub> |
+| Needs you | Running | Live in 24 h |
+|:-:|:-:|:-:|
+| <sub>**0**</sub> | <sub>**1**</sub> | <sub>**23**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
-
-## Releases in flight (1)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'doneTaskBkgColor': '#DCEFE4', 'doneTaskBorderColor': '#17784A', 'activeTaskBkgColor': '#FBEBC8', 'activeTaskBorderColor': '#B26A00', 'taskBkgColor': '#DDE6FA', 'taskBorderColor': '#2D46C8', 'taskTextColor': '#141A23', 'taskTextDarkColor': '#141A23', 'taskTextOutsideColor': '#141A23', 'taskTextLightColor': '#141A23', 'todayLineColor': '#C0352B', 'gridColor': '#D5DAE1', 'sectionBkgColor': '#3D63DD', 'altSectionBkgColor': '#9A6BE8', 'sectionBkgColor2': '#3D63DD', 'fontSize': '12px'}, 'gantt': {'barHeight': 18, 'fontSize': 12, 'sectionFontSize': 12}}}%%
-gantt
-  dateFormat YYYY-MM-DDTHH:mm
-  axisFormat %H:%M
-  section RELEASE-270
-  R270 agents :done, r270p0, 2027-01-02T14:15, 2027-01-02T14:49
-  R270 ci :active, r270p1, 2027-01-02T14:52, 2027-01-02T15:12
-  R270 merge :r270p2, 2027-01-02T15:12, 2027-01-02T15:20
-  R270 Live :milestone, r270m, 2027-01-02T15:20, 0m
-```
-
-### RELEASE-270 — Release: dead and unconnected code audit
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~15:20**</sub> | <sub>[PR #405](https://github.com/luis-mc/dev-standards/pull/405)</sub> | <sub>PR in CI</sub> |
-
-**RELEASE-270 CI as of 14:59 UTC** · CI 5 workflows: 1 failed, 4 passed
-
-| CI workflow | State | Started | Time | Run |
-|:--|:--|:-:|--:|:-:|
-| <sub>Plugin smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:58 UTC</sub> | <sub>in 26s</sub> | <sub>[Plugin smoke run 53314013848 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/53314013848 "Plugin smoke run 53314013848 · push on main")</sub> |
-| <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:58 UTC</sub> | <sub>in 12s</sub> | <sub>[secret-scan run 53314013757 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/53314013757 "secret-scan run 53314013757 · push on main")</sub> |
-| <sub>spec-lint</sub> | <sub>![Needs you](https://img.shields.io/badge/failed-cf222e?style=flat-square)</sub> | <sub>14:58 UTC</sub> | <sub>in 14s</sub> | <sub>[spec-lint run 53314013711 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/53314013711 "spec-lint run 53314013711 · push on main")</sub> |
-| <sub>template-build</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:58 UTC</sub> | <sub>in 33s</sub> | <sub>[template-build run 53314013781 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/53314013781 "template-build run 53314013781 · push on main")</sub> |
-| <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:58 UTC</sub> | <sub>in 16s</sub> | <sub>[Train cleanup run 53314013489 · pull request on DL596-integration](https://github.com/luis-mc/dev-standards/actions/runs/53314013489 "Train cleanup run 53314013489 · pull request on DL596-integration")</sub> |
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>14:15</sub> | <sub>14:49</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>14:52</sub> | <sub>15:12</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>15:12</sub> | <sub>15:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-
-| Task | Status | Work | Expected | PR / CI |
-|:--|:--|:--|:--|:--|
-| <sub>`DL597`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Code audit: unreached from shipped entry points, hidden lints, untested wiring</sub> | <sub>02 Jan</sub> | <sub>CI 1 workflows: 1 passed</sub> |
-
-</details>
-
-</details>
 
 ## Running outside a release (1)
 
@@ -68,13 +18,15 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (21)
+## Shipped in the last 48 hours (23)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`DL596`</sub> | <sub>Release: dead and unconnected code audit</sub> | <sub>RELEASE-270</sub> | <sub>02 Jan 15:01</sub> |
+| <sub>`DL597`</sub> | <sub>Code audit: unreached from shipped entry points, hidden lints, untested wiring</sub> | <sub>DL596</sub> | <sub>02 Jan 15:00</sub> |
 | <sub>`DL593`</sub> | <sub>Security audit: script collects, model judges, finds become rules</sub> | <sub>DL594</sub> | <sub>02 Jan 14:07</sub> |
 | <sub>`DL594`</sub> | <sub>Release: range secret scan and mixed security audit</sub> | <sub>RELEASE-269</sub> | <sub>02 Jan 14:07</sub> |
 | <sub>`DL595`</sub> | <sub>CI audit script: unused builds, compile jobs with no cache, long steps per job</sub> | <sub>DL594</sub> | <sub>02 Jan 14:07</sub> |
@@ -106,7 +58,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>2</sub> | <sub>1</sub> | <sub>579</sub> | <sub>598</sub> | <sub>99%</sub> |
+| <sub>delivery-speed</sub> | <sub>1</sub> | <sub>0</sub> | <sub>581</sub> | <sub>598</sub> | <sub>99%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
