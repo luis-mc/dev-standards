@@ -12,7 +12,7 @@ class PaneWake(unittest.TestCase):
         self.assertIn("const WAKE_EVERY_MS = 300000", SRC)
         self.assertIn("void wakeCycle($)\n    $.clock.every(WAKE_EVERY_MS", SRC.replace("\r\n", "\n"))
         self.assertIn("'--once'", SRC)
-        self.assertIn("'--read-events', '--session'", SRC)
+        self.assertIn("'--read-events', '--pane', '--session'", SRC)
         self.assertIn("$.plugin.root", SRC)
 
     def test_busy_guard_and_python_fallback(self):

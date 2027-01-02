@@ -440,9 +440,10 @@ def main():
         parts += ['- ' + c for c in catch]
     wake = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'delivery_wake.py')
     sid = str(data.get('session_id') or 'default')
-    parts.append('Watch with no model: run `python3 "%s" --wake --session %s` with run_in_background now and after each '
-                 'wake; it prints events. Status: `--status`. No cron, loop or check-in turns. Publish Full Progress '
-                 'only when an event or the Stop hook says it changed.' % (wake, sid))
+    parts.append('Watch with no model: the plugin starts the wake itself (a background hook, restarted at each turn end), '
+                 'and news reaches you as a system reminder. Status: `--status`. No cron, loop or check-in turns. Publish '
+                 'Full Progress only when an event or the Stop hook says it changed. Only if a client never wakes you on '
+                 'news: run `python3 "%s" --wake --session %s` with run_in_background (fallback).' % (wake, sid))
     spawn_writer(root, cfg)
     try:
         H.C.load_tz(cfg.get('tz') or 'UTC')

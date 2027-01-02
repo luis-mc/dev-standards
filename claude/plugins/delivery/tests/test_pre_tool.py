@@ -102,7 +102,7 @@ class JoinBriefTests(unittest.TestCase):
 
     def test_join_detected_by_text(self):
         for text in ("Run join.py then pnpm check:branch", "Join RELEASE-101 and use --full"):
-            self.assertIn("DL-11", run(self.root, "Agent", {"prompt": text}), text)
+            self.assertIn("DL-11", run(self.root, "Agent", {"prompt": "```delivery\ntask: DV7\n```\n" + text}), text)
 
     def test_light_join_brief_not_denied_by_dl11(self):
         r = run(self.root, "Agent", {"prompt": "```delivery\nbranch: release/101\n```\nJoin: merge, typecheck, lint"})

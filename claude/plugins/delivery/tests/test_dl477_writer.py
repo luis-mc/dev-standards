@@ -251,19 +251,24 @@ class HookTextTest(unittest.TestCase):
         self.assertIn("--wake --session abc", ctx)
         self.assertIn("run_in_background", ctx)
 
-    def test_stop_blocks_on_a_stale_wake_heartbeat_only_with_a_live_writer(self):
-        self.assertNotIn("decision", self.hook("hook_stop.py", session_id="abc"))
+    def test_stop_never_blocks_on_a_stale_wake_heartbeat(self):
+        """DL-142: a missing wake is a note for the owner, not a Stop block; the wake hook starts it from code."""
         DW.write_json_atomic(self.root / ".delivery/state/writer.lock",
                              {"pid": os.getpid(), "at": DW.iso(DW.utcnow()), "version": ""})
         out = self.hook("hook_stop.py", session_id="abc")
-        self.assertEqual(out.get("decision"), "block")
-        self.assertIn("--wake --session abc", out["reason"])
-        hb = self.root / ".delivery/state/wake-heartbeat-abc"
-        hb.write_text("now")
-        self.assertNotIn("decision", self.hook("hook_stop.py", session_id="abc"))
-        old = time.time() - 120
-        os.utime(hb, (old, old))
-        self.assertEqual(self.hook("hook_stop.py", session_id="abc").get("decision"), "block")
+        self.assertNotIn("decision", out)
+        import hook_stop as S
+        self.assertIsNotNone(S.wake_missing(str(self.root), "abc", {}))
+        (self.root / ".delivery/state/wake-heartbeat-abc").write_text("now")
+        self.assertIsNone(S.wake_missing(str(self.root), "abc", {}))
+
+    def test_a_live_pane_module_means_no_wake_is_missing(self):
+        import hook_stop as S
+        DW.write_json_atomic(self.root / ".delivery/state/writer.lock",
+                             {"pid": os.getpid(), "at": DW.iso(DW.utcnow()), "version": ""})
+        self.assertIsNotNone(S.wake_missing(str(self.root), "abc", {}))
+        DW.touch_pane_marker(self.root, "abc")
+        self.assertIsNone(S.wake_missing(str(self.root), "abc", {}))
 
 
 if __name__ == "__main__":

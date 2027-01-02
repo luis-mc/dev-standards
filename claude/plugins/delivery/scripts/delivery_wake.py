@@ -1327,6 +1327,73 @@ def wake_loop(root, session, poll=WAKE_POLL_S, max_s=WAKE_MAX_S) -> int:
         time.sleep(poll)
 
 
+PANE_FRESH_S = 2 * 300 + 60      # the pane module checks every 300 s; two missed cycles and a minute of slack
+WAKE_HEARTBEAT_FRESH_S = 90
+
+
+def pane_marker(root, session) -> Path:
+    return state_dir(root) / ("wake-pane-%s" % safe_id(session))
+
+
+def touch_pane_marker(root, session):
+    try:
+        m = pane_marker(root, session)
+        m.parent.mkdir(parents=True, exist_ok=True)
+        m.write_text(iso(utcnow()) + "\n", encoding="utf-8")
+    except OSError:
+        pass
+
+
+def file_age_s(path):
+    try:
+        return time.time() - path.stat().st_mtime
+    except OSError:
+        return None
+
+
+def pane_alive(root, session) -> bool:
+    """DL-142: the pane module wakes this session itself (no model call); another waker would read the same events."""
+    age = file_age_s(pane_marker(root, session))
+    return age is not None and age <= PANE_FRESH_S
+
+
+def wake_heartbeat_fresh(root, session) -> bool:
+    age = file_age_s(state_dir(root) / ("wake-heartbeat-%s" % safe_id(session)))
+    return age is not None and age <= WAKE_HEARTBEAT_FRESH_S
+
+
+def wake_rewake(root, session, poll=WAKE_POLL_S, max_s=WAKE_MAX_S) -> int:
+    """DL-142: the wait for a hook with asyncRewake. Exit 0 with no output when the pane module wakes this session or
+    another wait of this session is live. Else the same wait as --wake; on news it prints the events to stderr and
+    exits 2, which is how Claude Code wakes the session (the hook starts again at the next turn end)."""
+    if pane_alive(root, session) or wake_heartbeat_fresh(root, session):
+        return 0
+    hb = state_dir(root) / ("wake-heartbeat-%s" % safe_id(session))
+    end = time.time() + max_s
+    while True:
+        try:
+            hb.parent.mkdir(parents=True, exist_ok=True)
+            hb.write_text(iso(utcnow()) + "\n", encoding="utf-8")
+        except OSError:
+            pass
+        if pane_alive(root, session):
+            return 0
+        evs = do_read_events(root, session)
+        if evs:
+            print("luismc-delivery wake:", file=sys.stderr)
+            for e in evs:
+                print(json.dumps(e, ensure_ascii=False), file=sys.stderr)
+            sys.stderr.flush()
+            try:
+                hb.unlink()      # the wait is over: the next turn end starts a new one at once
+            except OSError:
+                pass
+            return 2
+        if time.time() >= end:
+            return 0
+        time.sleep(poll)
+
+
 def writer_cycle(w, args) -> list:
     info = [] if args.no_takeover else w.takeover()
     news = w.tick()
@@ -1406,6 +1473,9 @@ def main(argv=None) -> int:
     ap.add_argument("--read-events", action="store_true", help="print this session's unread wake events")
     ap.add_argument("--catchup", action="store_true", help="print the last 10 wake events, set the session's mark")
     ap.add_argument("--wake", action="store_true", help="wait in the background until there are events to read")
+    ap.add_argument("--wake-rewake", action="store_true", help="--wake for an asyncRewake hook: news on stderr, exit 2")
+    ap.add_argument("--pane", action="store_true", help="with --read-events: the pane module reads, mark the session as woken by it")
+    ap.add_argument("--pane-mark", action="store_true", help="mark the session as woken by the pane module and exit")
     ap.add_argument("--session", help="the session id (for --read-events, --catchup, --wake)")
     ap.add_argument("--poll", type=float, default=WAKE_POLL_S, help=argparse.SUPPRESS)
     ap.add_argument("--max-s", type=float, default=WAKE_MAX_S, help=argparse.SUPPRESS)
@@ -1414,10 +1484,16 @@ def main(argv=None) -> int:
     if root is None:
         print("delivery_wake: no .delivery/ folder found", file=sys.stderr)
         return 2
-    if args.read_events or args.catchup or args.wake:
+    if args.read_events or args.catchup or args.wake or args.wake_rewake or args.pane_mark:
         if not args.session:
             print("delivery_wake: --session ID is required", file=sys.stderr)
             return 2
+        if args.pane or args.pane_mark:
+            touch_pane_marker(root, args.session)
+        if args.pane_mark:
+            return 0
+        if args.wake_rewake:
+            return wake_rewake(root, args.session, args.poll, args.max_s)
         if args.wake:
             return wake_loop(root, args.session, args.poll, args.max_s)
         print_events(do_catchup(root, args.session) if args.catchup else do_read_events(root, args.session))

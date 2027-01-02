@@ -10,6 +10,7 @@ from test_pre_tool import run, JOIN_BRIEF
 import hooklib as HL
 
 BLOCK = "```delivery\ntask: DV152\nbranch: DV152-x\n```\nDo it"
+TASK = "```delivery\ntask: DV152\n```\n"
 
 
 def cfg_with_markers(root):
@@ -24,7 +25,7 @@ class ReadOnlyAgents(unittest.TestCase):
         self.cfg = cfg_with_markers(self.root)
 
     def agent(self, **kw):
-        ti = {"prompt": "PC-bound: docs lookup tool. Look up how hooks load in the docs.", "model": "sonnet", "effort": "medium"}
+        ti = {"prompt": TASK + "PC-bound: docs lookup tool. Look up how hooks load in the docs.", "model": "sonnet", "effort": "medium"}
         ti.update(kw)
         return run(self.root, "Agent", ti, cfg=self.cfg)
 
@@ -44,7 +45,7 @@ class ReadOnlyAgents(unittest.TestCase):
         self.assertIn("DL-89", self.agent())
 
     def test_markers_still_checked_for_writers(self):
-        r = self.agent(subagent_type="general-purpose", prompt="PC-bound: x. no UI change. do it")
+        r = self.agent(subagent_type="general-purpose", prompt=TASK + "PC-bound: x. no UI change. do it")
         self.assertIn("DL-36", r)
 
 

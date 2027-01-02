@@ -52,7 +52,9 @@ DL40_STATE_REL = os.path.join('.delivery', 'state', 'dl40-denied.json')
 
 
 class Deny(Exception):
-    pass
+    def __init__(self, reason='', findings=None):
+        Exception.__init__(self, reason)
+        self.findings = findings or []
 
 
 def deny(reason):
@@ -823,28 +825,150 @@ def check_bundling(root, cfg, text, block, where):
          'add them to this brief, or launch again if they are truly parallel.' % (tid, area, ', '.join(others[:8])))
 
 
-def check_launch(cfg, ledger, data, where, root=None, notes=None):
+LAUNCH_DEFAULT_MODEL = 'sonnet'       # DL-37 default for a code agent; a launch that sets none gets it
+LAUNCH_DEFAULT_EFFORT = 'medium'
+DELIVERY_FENCE_RE = re.compile(r'(```delivery[ \t]*\r?\n)')
+
+
+def is_task_launch(root, ti, text, block, where):
+    """DL-140: the launch rules are for task launches. A launch is one when its prompt carries a ```delivery block
+    with a task or branch, or names a task of the record the way the recorder reads it (hook_post_tool.infer_task).
+    A lookup, a review or any other helper agent is not, and none of the rules below apply to it."""
+    if block.get('task') or block.get('branch'):
+        return True
+    try:
+        import hook_post_tool as PT
+        found = PT.infer_cloud_task(ti, root) if where == 'cloud' else PT.infer_task(text, root)
+    except Exception:  # noqa: BLE001 - fail open: an unreadable record means a launch is checked
+        return True
+    return bool(found.get('task'))
+
+
+def decoded(ti):
+    """The tool input with a JSON-string `body` opened, so the brief inside it reads as text (DL-140)."""
+    body = ti.get('body')
+    if isinstance(body, str):
+        try:
+            parsed = json.loads(body)
+        except ValueError:
+            return ti
+        if isinstance(parsed, (dict, list)):
+            return dict(ti, body=parsed)
+    return ti
+
+
+def _body_of(ti):
+    """(session_context dict or None, rebuild) for a cloud body that is a dict or a JSON string of one. `rebuild`
+    puts the changed dict back into a copy of the tool input."""
+    body = ti.get('body')
+    as_text = isinstance(body, str)
+    if as_text:
+        try:
+            body = json.loads(body)
+        except ValueError:
+            return None, None
+    if not isinstance(body, dict) or not isinstance(body.get('session_context'), dict):
+        return None, None
+
+    def rebuild(ctx):
+        new = dict(body, session_context=ctx)
+        return dict(ti, body=json.dumps(new) if as_text else new)
+    return body['session_context'], rebuild
+
+
+def repair_launch(ti, where, need_model, need_effort):
+    """DL-37 safe defaults through PreToolUse updatedInput: (new tool input or None, [what was filled]). Only
+    what code can decide is filled (Sonnet, medium); a launch whose input has no place for the field stays refused."""
+    filled = []
+    new = ti
+    if where == 'cloud':
+        ctx, rebuild = _body_of(ti)
+        if ctx is None:
+            return None, []
+        ctx = dict(ctx)
+        if need_model:
+            ctx['model'] = LAUNCH_DEFAULT_MODEL
+            filled.append('model %s' % LAUNCH_DEFAULT_MODEL)
+        if need_effort:
+            ctx['effort_level'] = LAUNCH_DEFAULT_EFFORT
+            filled.append('effort_level %s' % LAUNCH_DEFAULT_EFFORT)
+        return (rebuild(ctx), filled) if filled else (None, [])
+    new = dict(ti)
+    if need_model:
+        new['model'] = LAUNCH_DEFAULT_MODEL
+        filled.append('model %s' % LAUNCH_DEFAULT_MODEL)
+    prompt = new.get('prompt')
+    if need_effort and isinstance(prompt, str) and DELIVERY_FENCE_RE.search(prompt):
+        new['prompt'] = DELIVERY_FENCE_RE.sub(lambda m: m.group(1) + 'effort: %s\n' % LAUNCH_DEFAULT_EFFORT, prompt, 1)
+        filled.append('effort %s' % LAUNCH_DEFAULT_EFFORT)
+    return (new, filled) if filled else (None, [])
+
+
+def _collect(found, fn, *args):
+    """Run a check that denies by raising; keep its reason(s) instead of stopping."""
+    try:
+        fn(*args)
+    except Deny as d:
+        found.extend(d.findings or [str(d)])
+
+
+def launch_plan(cfg, ledger, data, where, root=None, notes=None, repair=False):
+    """DL-141: every fault of one launch at once. Returns (findings, updated_input, filled): the refusal reasons
+    (state rules first: caps, memory, file overlap, cloud or PC; then the brief), the tool input with safe defaults
+    filled when `repair` is set (or None), and what was filled. A fault that only the author can decide stays a
+    finding; a missing model or effort is filled, not refused."""
     ti = data.get('tool_input') or {}
+    found = []
     if where == 'cloud':
         action = str(ti.get('action') or '').lower()
         if action not in ('create', 'run') or not isinstance(ti.get('body') or ti.get('prompt'), (dict, str)):  # update, list, get, list_runs, get_run_log and a bare run of a stored trigger are not launches
-            return
-    if where == 'cloud' and action == 'create' and H.check_on(cfg, 'DL-93') and not cloud_create_connectors_ok(ti):
-        deny('DL-93 this create body would attach all of the account\'s connectors. Set "mcp_connections": [] and '
-             '"clear_mcp_connections": true in the body (or list the connectors the brief needs in mcp_connections), '
-             'then create the routine.')
-    text = brief_text(ti)
+            return [], None, []
+    view = decoded(ti)
+    text = brief_text(view)
     block = delivery_block(text)
+    # the API-body rules hold for every cloud create, task or not
+    if where == 'cloud' and action == 'create' and H.check_on(cfg, 'DL-93') and not cloud_create_connectors_ok(ti):
+        found.append('DL-93 this create body would attach all of the account\'s connectors. Set "mcp_connections": [] and '
+                     '"clear_mcp_connections": true in the body (or list the connectors the brief needs in mcp_connections), '
+                     'then create the routine.')
+    if (where == 'cloud' and action == 'create' and H.check_on(cfg, 'DL-139') and not cloud_create_has_sources(ti)
+            and (block.get('branch') or REPO_WORK_RE.search(text))):
+        found.append('DL-139 this create body has no session_context.sources, so the run has no repository checkout and '
+                     'cannot push (the server does not warn). Add "session_context": {"sources": [{"type": "git_repository", '
+                     '"url": "<repository url>"}]} to the body, then create the routine.')
+    if not is_task_launch(root, view, text, block, where):
+        return found, None, []
     readonly = where == 'local' and readonly_agent(ti)
-    if H.check_on(cfg, 'DL-11'):
-        check_join_brief(cfg, text, block)
-    if H.check_on(cfg, 'DL-30'):
-        check_eta_measured(ledger, text, where)
     cloud_running = len(H.running_agents(ledger, 'cloud'))
     local_running = len(H.running_agents(ledger, 'local'))
     caps = cfg['caps']
     cap_cloud, cap_local = int(caps.get('cloud', 50)), int(caps.get('local', 3))
     cap_total = int(caps.get('total', cap_cloud + cap_local))
+    # 1. state rules: no edit of the brief fixes them
+    if H.check_on(cfg, 'DL-38'):
+        if cloud_running + local_running >= cap_total:
+            found.append('DL-38 total cap reached (%d running of %d). Wait for one to finish.' % (cloud_running + local_running, cap_total))
+        elif where == 'cloud' and cloud_running >= cap_cloud:
+            found.append('DL-38 cloud cap reached (%d running of %d). Wait for one to finish or ask the owner to raise the cap '
+                         'in .delivery/config.json.' % (cloud_running, cap_cloud))
+        elif where == 'local':
+            if local_running >= cap_local:
+                found.append('DL-38 local cap reached (%d running of %d). Wait for one to finish.' % (local_running, cap_local))
+            else:
+                free = free_gb()
+                if free is not None and free <= float(cfg['min_free_gb']):
+                    found.append('DL-38 local agents need more than %s GB free memory (%.1f GB free). Use a cloud run or wait.'
+                                 % (cfg['min_free_gb'], free))
+    if H.check_on(cfg, 'DL-41') and block['owns']:
+        _collect(found, check_owns_overlap, ledger, block)
+    if where == 'local' and H.check_on(cfg, 'DL-39') and H.check_on(cfg, 'D4') and cloud_running < cap_cloud and not PC_BOUND_RE.search(text):
+        found.append('DL-39 run non-PC-bound work in the cloud (cloud running %d of %d). Launch it with RemoteTrigger, or add a '
+                     '"PC-bound: <reason>" line to this brief.' % (cloud_running, cap_cloud))
+    # 2. the brief
+    if H.check_on(cfg, 'DL-11'):
+        _collect(found, check_join_brief, cfg, text, block)
+    if H.check_on(cfg, 'DL-30'):
+        _collect(found, check_eta_measured, ledger, text, where)
     if notes is not None and H.check_on(cfg, 'DL-132'):
         note = branch_name_warning(cfg, block)
         if note:
@@ -853,23 +977,23 @@ def check_launch(cfg, ledger, data, where, root=None, notes=None):
         note = pc_bound_warning(text)
         if note:
             notes.append(note)
-    if where == 'local' and H.check_on(cfg, 'DL-39') and H.check_on(cfg, 'D4') and cloud_running < cap_cloud and not PC_BOUND_RE.search(text):
-        deny('DL-39 run non-PC-bound work in the cloud (cloud running %d of %d). Launch it with RemoteTrigger, or add a '
-             '"PC-bound: <reason>" line to this brief.' % (cloud_running, cap_cloud))
-    model = find_key(ti, 'model')
-    effort = find_key(ti, 'effort_level') if where == 'cloud' else (find_key(ti, 'effort') or block.get('effort'))
-    if not model and H.check_on(cfg, 'DL-37'):
-        deny('DL-37 set the model (Sonnet at medium for code agents; Opus at medium) on this %s launch.'
-             % ('RemoteTrigger session_context' if where == 'cloud' else 'Agent call'))
-    if not effort and H.check_on(cfg, 'DL-37'):
-        deny('DL-37 set %s on this launch (medium for code agents).'
-             % ('session_context.effort_level' if where == 'cloud'
-                else 'effort: an "effort: medium" line in the delivery block of the brief'))
-    if (where == 'cloud' and action == 'create' and H.check_on(cfg, 'DL-139') and not cloud_create_has_sources(ti)
-            and (block.get('branch') or REPO_WORK_RE.search(text))):
-        deny('DL-139 this create body has no session_context.sources, so the run has no repository checkout and '
-             'cannot push (the server does not warn). Add "session_context": {"sources": [{"type": "git_repository", '
-             '"url": "<repository url>"}]} to the body, then create the routine.')
+    model = find_key(view, 'model')
+    effort = find_key(view, 'effort_level') if where == 'cloud' else (find_key(view, 'effort') or block.get('effort'))
+    updated, filled = None, []
+    need_model = not model and H.check_on(cfg, 'DL-37')
+    need_effort = not effort and H.check_on(cfg, 'DL-37')
+    if (need_model or need_effort) and repair:
+        updated, filled = repair_launch(ti, where, need_model, need_effort)
+        if updated is not None:
+            need_model = need_model and not any(x.startswith('model') for x in filled)
+            need_effort = need_effort and not any(x.startswith('effort') for x in filled)
+    if need_model:
+        found.append('DL-37 set the model (Sonnet at medium for code agents; Opus at medium) on this %s launch.'
+                     % ('RemoteTrigger session_context' if where == 'cloud' else 'Agent call'))
+    if need_effort:
+        found.append('DL-37 set %s on this launch (medium for code agents).'
+                     % ('session_context.effort_level' if where == 'cloud'
+                        else 'effort: an "effort: medium" line in the delivery block of the brief'))
     # A marker is a string, or a list of strings of which any one satisfies it (DL-36: a project on the CI-gate
     # path accepts "CI is the gate" where another says "one affected gate").
     low = text.lower()
@@ -877,35 +1001,42 @@ def check_launch(cfg, ledger, data, where, root=None, notes=None):
                if not any(str(x).lower() in low for x in (m if isinstance(m, list) else [m]))]
     # DL-89: every cloud brief says the agent runs the e2e specs of the screens it changes (or that it changes no UI).
     if H.check_on(cfg, 'DL-89') and not readonly and not any(str(x).lower() in low for x in E2E_BRIEF_MARKER):
-        deny('DL-89 the brief must say the agent runs the e2e specs of the screens it changes before CODE DONE '
-             '("run the e2e specs of the screens you change"), or that it changes no UI ("no UI change"). '
-             'The template line is in references/agent-brief-template.md. Add it, then launch.')
+        found.append('DL-89 the brief must say the agent runs the e2e specs of the screens it changes before CODE DONE '
+                     '("run the e2e specs of the screens you change"), or that it changes no UI ("no UI change"). '
+                     'The template line is in references/agent-brief-template.md. Add it, then launch.')
     if missing and not readonly and H.check_on(cfg, 'DL-36'):
-        deny('DL-36 the brief lacks required markers: %s. Add them (config brief_markers), then launch.'
-             % '; '.join(missing))
-    if H.check_on(cfg, 'DL-38'):
-        if cloud_running + local_running >= cap_total:
-            deny('DL-38 total cap reached (%d running of %d). Wait for one to finish.' % (cloud_running + local_running, cap_total))
-        if where == 'cloud' and cloud_running >= cap_cloud:
-            deny('DL-38 cloud cap reached (%d running of %d). Wait for one to finish or ask the owner to raise the cap '
-                 'in .delivery/config.json.' % (cloud_running, cap_cloud))
-        if where == 'local':
-            if local_running >= cap_local:
-                deny('DL-38 local cap reached (%d running of %d). Wait for one to finish.' % (local_running, cap_local))
-            free = free_gb()
-            if free is not None and free <= float(cfg['min_free_gb']):
-                deny('DL-38 local agents need more than %s GB free memory (%.1f GB free). Use a cloud run or wait.'
-                     % (cfg['min_free_gb'], free))
+        found.append('DL-36 the brief lacks required markers: %s. Add them (config brief_markers), then launch.'
+                     % '; '.join(missing))
     if root and H.check_on(cfg, 'DL-40'):
-        check_bundling(root, cfg, text, block, where)
-    if H.check_on(cfg, 'DL-41') and block['owns']:
-        for a in H.running_agents(ledger):
-            for mine in block['owns']:
-                for theirs in a.get('owns') or []:
-                    info = overlap_info(mine, theirs) if isinstance(theirs, str) else None
-                    if info:
-                        deny('DL-41 files "%s" overlap "%s" owned by running agent %s (%s). Split by file ownership, wait for that agent to finish, or merge '
-                             'these tasks into that agent brief (SendMessage).' % (mine, theirs, a.get('task') or a.get('id'), info))
+        _collect(found, check_bundling, root, cfg, text, block, where)
+    if found:
+        return found, None, []           # a refused call is not changed
+    return found, updated, filled
+
+
+def check_owns_overlap(ledger, block):
+    for a in H.running_agents(ledger):
+        for mine in block['owns']:
+            for theirs in a.get('owns') or []:
+                info = overlap_info(mine, theirs) if isinstance(theirs, str) else None
+                if info:
+                    deny('DL-41 files "%s" overlap "%s" owned by running agent %s (%s). Split by file ownership, wait for that agent to finish, or merge '
+                         'these tasks into that agent brief (SendMessage).' % (mine, theirs, a.get('task') or a.get('id'), info))
+
+
+def refusal(findings):
+    """One message for every finding: the single reason as it is, several as a list."""
+    if len(findings) == 1:
+        return findings[0]
+    return ('%d launch rules refuse this call. Fix all of them, then launch once:\n' % len(findings)
+            + '\n'.join('- ' + f for f in findings))
+
+
+def check_launch(cfg, ledger, data, where, root=None, notes=None):
+    """Raise Deny with every finding of the launch (no repair: a missing model or effort is a finding)."""
+    found, _, _ = launch_plan(cfg, ledger, data, where, root, notes)
+    if found:
+        raise Deny(refusal(found), found)
 
 
 # --- AskUserQuestion -------------------------------------------------------------------------
@@ -1007,18 +1138,24 @@ def main():
             check_write(root, cfg, data)
         elif tool in ('Edit', 'MultiEdit'):
             check_workflow_fetch(root, cfg, data)
-        elif tool == 'Agent':
+        elif tool in ('Agent', 'RemoteTrigger'):
             notes = []
-            check_launch(cfg, ledger, data, 'local', root, notes)
-            if notes:
-                print(json.dumps({'systemMessage': 'luismc-delivery (warning, call allowed): ' + ' '.join(notes)}))
-        elif tool == 'RemoteTrigger':
-            notes = []
-            check_launch(cfg, ledger, data, 'cloud', root, notes)
-            note = check_postpone(ledger, data, at)
-            if note:
-                notes.append(note)
-            if notes:
+            where = 'local' if tool == 'Agent' else 'cloud'
+            found, updated, filled = launch_plan(cfg, ledger, data, where, root, notes, repair=True)
+            if tool == 'RemoteTrigger':
+                note = check_postpone(ledger, data, at)
+                if note:
+                    notes.append(note)
+            if found:
+                raise Deny(refusal(found), found)
+            if updated is not None:          # DL-141: safe defaults filled by code, the call goes on
+                out = {'hookEventName': 'PreToolUse', 'permissionDecision': 'allow',
+                       'permissionDecisionReason': 'luismc-delivery filled the launch defaults: ' + ', '.join(filled),
+                       'updatedInput': updated,
+                       'additionalContext': 'luismc-delivery filled for you: %s (DL-37). Set them yourself next time '
+                                            'if you want other values.' % ', '.join(filled)}
+                print(json.dumps({'hookSpecificOutput': out}))
+            elif notes:
                 print(json.dumps({'systemMessage': 'luismc-delivery (warning, call allowed): ' + ' '.join(notes)}))
         elif tool == 'AskUserQuestion':
             check_question(cfg, ledger, data, at)

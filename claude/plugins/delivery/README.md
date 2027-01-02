@@ -36,7 +36,7 @@ Then, in a project that has no `.delivery/` yet, run `/luismc-delivery:delivery-
 
 ## What it runs and sends
 
-Every hook does nothing in a project without `.delivery/`, except the design-edit guard: it acts in any project that has `docs/design-system/`.
+Every hook does nothing in a project without `.delivery/`, and starts no python there (`hooks/entry.sh` walks up for the folder with bash builtins, DL-140); except the design-edit guard: it acts in any project that has `docs/design-system/`.
 
 | Event | Script | What it does |
 |---|---|---|
@@ -47,6 +47,7 @@ Every hook does nothing in a project without `.delivery/`, except the design-edi
 | UserPromptSubmit | `hook_post_tool.py`, `hook_design_edit.py` | Marks questions answered and stamps the owner's prompt. Clears the design-edit count for the turn. |
 | Stop | `hook_stop.py`, `hook_design_edit.py` | Blocks the end of a turn while the ledger or the last reply breaks a rule, at most `enforcement.block_ceiling` times for the same findings. It may run `gh` read-only calls. |
 | SessionStart | `hook_session_start.py` | Adds a ledger summary and the question rules to the session. Lists merged pull requests with `gh pr list` (read-only). Starts the watcher in the background when no watcher has a fresh heartbeat, and stops a hung or older one by its recorded process ID. |
+| SessionStart, Stop (async, `asyncRewake`) | `hook_wake.py` | Starts the wait for wake news from code (DL-142). News arrives as a system reminder. Does nothing when the pane module wakes the session. |
 | SessionStart | `hook_cloud_setup.py` | In a cloud session only, runs the project's `scripts/delivery/cloud_setup.sh` when it exists. |
 
 Files it writes, all in the project unless noted:
