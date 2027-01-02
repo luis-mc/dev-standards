@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2027-01-02T09:45+00:00",
+  "updated": "2027-01-02T09:47+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -13507,24 +13507,24 @@
       "started": "2027-01-02T08:57+00:00",
       "pr": 401,
       "ci_runs": {
-        "fetched_at": "2027-01-02T09:45+00:00",
+        "fetched_at": "2027-01-02T09:47+00:00",
         "runs": [
           {
             "name": "secret-scan",
-            "state": "passed",
-            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53279444298",
-            "created": "2027-01-02T09:37:46Z",
-            "updated": "2027-01-02T09:38:08Z",
+            "state": "running",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53280425259",
+            "created": "2027-01-02T09:47:21Z",
+            "updated": "2027-01-02T09:47:43Z",
             "branch": "DL578-integration",
             "event": "pull_request",
             "kind": "pr"
           },
           {
             "name": "spec-lint",
-            "state": "failed",
-            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53279444358",
-            "created": "2027-01-02T09:37:46Z",
-            "updated": "2027-01-02T09:43:52Z",
+            "state": "queued",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53280425344",
+            "created": "2027-01-02T09:47:21Z",
+            "updated": "2027-01-02T09:47:32Z",
             "branch": "DL578-integration",
             "event": "pull_request",
             "kind": "pr"

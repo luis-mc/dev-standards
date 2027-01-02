@@ -424,7 +424,7 @@ def test_task_add(env):
     r = p.ok('task-add', '--owner', 'project', '--item', 'More', '--detail', 'd', '--expected', '15 Oct')
     assert r.out.strip() == 'DS2', r.out
     r = p.ok('task-add', '--owner', 'site', '--item', 'x', '--detail', 'd', '--expected', '15 Oct',
-             '--app', 'api', '--status', 'Needs you', '--json')
+             '--app', 'api', '--status', 'Needs you', '--reason', 'Owner must decide', '--json')
     assert r.json()['id'] == 'SI2' and p.task('SI2')['app'] == 'api' and p.task('SI2')['status'] == 'Needs you'
     assert len(p.reg()['tasks']) == n + 3
     ids = [t['id'] for t in p.reg()['tasks']]
@@ -848,7 +848,7 @@ def test_no_release_tasks_may_run_without_a_release(env):
          '--expected', '14 Oct', '--status', 'Running', '--no-release', 'a study, nothing to deliver')
     assert p.task('AR3')['no_release'] == 'a study, nothing to deliver' and 'rides' not in p.task('AR3')
     for status in ('Waiting', 'Needs you', 'To do', 'Running'):
-        p.ok('set-task-status', 'AR3', status, rides=False)
+        p.ok('set-task-status', 'AR3', status, *(['--reason', 'Owner decides'] if status == 'Needs you' else []), rides=False)
         assert p.task('AR3')['no_release'] == 'a study, nothing to deliver'
     fp = p.man()['full_progress_artifact']['file']
     page = p.show('docs/artifacts/' + fp)
@@ -955,7 +955,7 @@ def test_task_add_project_prefix_needed(env):
 def test_set_task_status(env):
     p = env.baseline()
     before = p.show('docs/artifacts/feature-artifacts.html')
-    r = p.ok('set-task-status', 'AR1', 'Needs you', '--detail', 'Waiting for the owner.',
+    r = p.ok('set-task-status', 'AR1', 'Needs you', '--reason', 'Owner must decide', '--detail', 'Waiting for the owner.',
              '--expected', '12 Oct', '--history', 'Needs a decision.')
     assert 'AR1' in r.out and 'Running -> Needs you' in r.out, r.out
     t = p.task('AR1')
@@ -2691,7 +2691,7 @@ def edit_decisions(p, decisions, name, key='artifacts', extra=None):
 def test_decisions_edit_content_renders_and_checks(env):
     p = env.baseline()
     d = edit_decisions(p, [d_dec(1), d_open(2, task='AR1')], 'dec1')
-    p.ok('set-task-status', 'AR1', 'Needs you', '--expected', '11 Oct')
+    p.ok('set-task-status', 'AR1', 'Needs you', '--reason', 'Owner must decide', '--expected', '11 Oct')
     r = p.ok('edit-content', 'artifacts', '--from', d)
     assert 'edit-content artifacts' in r.out
     saved = json.loads(p.show('docs/artifacts/content/artifacts/decisions.json'))
@@ -2809,10 +2809,10 @@ def test_check_warns_about_an_open_decision_without_a_needs_you_task(env):
     p.ok('edit-content', 'artifacts', '--from', d)
     assert 'its task AR1 is not in Needs you' in p.run('check').out
     # a task of another feature does not count
-    p.ok('set-task-status', 'SI1', 'Needs you', '--expected', '12 Oct')
+    p.ok('set-task-status', 'SI1', 'Needs you', '--reason', 'Owner must decide', '--expected', '12 Oct')
     assert 'its task AR1 is not in Needs you' in p.run('check').out
     # once the task waits on the owner, the warning goes
-    p.ok('set-task-status', 'AR1', 'Needs you', '--expected', '12 Oct')
+    p.ok('set-task-status', 'AR1', 'Needs you', '--reason', 'Owner must decide', '--expected', '12 Oct')
     r = p.run('check')
     assert r.code == 0 and r.out.strip() == 'record is clean', r.out
     assert p.run('check', '--json').json() == {'findings': [], 'notes': []}
@@ -3569,7 +3569,7 @@ def test_started_is_set_when_a_task_first_runs(env):
          '--no-release', 'late', env=AT)
     p.ok('set-task-status', 'SI3', 'Running', env=AT, rides=False)
     assert 'started' not in p.task('SI3')
-    p.ok('set-task-status', 'SI1', 'Needs you', env=AT)
+    p.ok('set-task-status', 'SI1', 'Needs you', '--reason', 'Owner must decide', env=AT)
     page = p.show('docs/artifacts/' + p.man()['full_progress_artifact']['file'])
     assert 'rt-other' in page and p.run('check', env=AT).code == 0, p.run('check', env=AT).all
 

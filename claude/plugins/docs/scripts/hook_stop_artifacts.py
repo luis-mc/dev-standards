@@ -398,7 +398,7 @@ def split_overdue_once(state_path, manifest, overdue):
     try:
         state = read_state(state_path)
         entry = state.get('overdue') if isinstance(state.get('overdue'), dict) else {}
-        warn_rows, move_rows = H.overdue_split([t for t, _w in overdue], manifest, move_after=H.OVERDUE_WAKE_MINUTES)
+        warn_rows, move_rows = H.overdue_split([t for t, _w in overdue], manifest, wake_after=H.OVERDUE_WAKE_MINUTES)
         live = {H.overdue_key(t) for t, _w in warn_rows + move_rows}
         warned = {k for k in entry.get('warned') or [] if k in live}
         moved = {k for k in entry.get('moved') or [] if k in live}
@@ -424,10 +424,10 @@ def split_overdue_once(state_path, manifest, overdue):
 def build_overdue_reason(script, overdue):
     py = 'python "%s"' % script
     rows = '; '.join(H.overdue_text(t) for t, _w in overdue)
-    return ('Open rows are more than %d minutes past their Expected time: %s. Move them to Needs you with one command '
-            '(%s overdue-sweep, which moves rows %d minutes past due), or set the real status or a new Expected (%s '
-            'set-task-status <ID> <status> --expected "DD Mon ~HH:MM" --basis ...), then publish Full Progress if pending lists it.'
-            % (H.OVERDUE_WAKE_MINUTES, rows, py, H.OVERDUE_MOVE_MINUTES, py))
+    return ('Open rows are more than %d minutes past their Expected time: %s. Late is not Needs you. Check the work, then set '
+            'the real status or a new Expected (%s set-task-status <ID> <status> --expected "DD Mon ~HH:MM" --basis ...). '
+            'Use "Needs you" only when the owner must act, with --reason "<what the owner must do>". Then publish Full Progress '
+            'if pending lists it.' % (H.OVERDUE_WAKE_MINUTES, rows, py))
 
 
 def build_background_reason(script):
@@ -501,7 +501,7 @@ def main():
         stale, overdue = [], []
     state_path = os.path.join(root, STATE_NAME)
     sid = str(data.get('session_id') or 'default')
-    overdue, overdue_told = split_overdue_once(state_path, manifest, overdue)      # DP7: warn once; DL-63 now blocks only to move
+    overdue, overdue_told = split_overdue_once(state_path, manifest, overdue)      # DP7: warn once; DL-63 blocks once for a row well past due
     try:
         plan = plan_untasked(root, manifest, sid)
     except Exception as exc:

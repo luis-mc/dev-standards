@@ -1354,6 +1354,15 @@ def rode_release(task: dict, by_id: dict):
     return target if target is not None and is_release(target) else None
 
 
+def is_late(task) -> bool:
+    """DL579: a Running or Waiting row whose Expected time has passed at the render time. Derived, never stored."""
+    if not isinstance(task, dict) or task.get('status') not in ('Running', 'Waiting') or RENDER_NOW is None:
+        return False
+    when = _expected_datetime(str(task.get('expected', '')), RENDER_NOW)
+    ref = RENDER_NOW.replace(tzinfo=None)
+    return when is not None and timedelta(0) < ref - when <= timedelta(days=42)
+
+
 def _row(task: dict, kind: str, feature_links: dict, by_id=None, release_line: bool = False) -> str:
     item = '<span class="task-id">%s</span>%s%s' % (
         esc(task['id']), _release_span(task) if is_release(task) else '', esc(shown_item(task)))
@@ -1367,6 +1376,10 @@ def _row(task: dict, kind: str, feature_links: dict, by_id=None, release_line: b
         item += '<span class="no-release-line">%s</span>' % esc(NO_RELEASE_LINE % no_release_reason(task))
     if task['status'] == 'Dropped':      # R5.49: why a dropped row was closed, in a muted line under the Item
         item += '<span class="dropped-line">%s</span>' % esc(dropped_line(task, by_id))
+    if task['status'] == 'Needs you' and _norm(task.get('needs_reason', '')):     # DL579: what the owner must do
+        item += '<span class="needs-line">%s</span>' % esc('needs you: ' + _norm(task['needs_reason']))
+    if is_late(task):                    # DL579: past Expected is marked, never a status
+        item += '<span class="late-line">late: Expected %s has passed</span>' % esc(task.get('expected'))
     if kind == 'full-progress' and task.get('status') not in ('Live', 'Dropped'):     # R5.41: a compact CI cell
         live = ci_runs_list(task, PR_LINKS_NOW, None, task.get('pr'))
         if live:
@@ -3356,7 +3369,7 @@ def check_html(html: str, key: str, manifest: dict, registry: dict, plugin_dir: 
             item_cell = cells[1] if len(cells) > 1 else None
             idnode = find(item_cell, 'span', 'task-id') if item_cell else None
             row['label'] = text_of(idnode) if idnode else ''
-            skipped = lambda n: has_class(n, 'task-id') or has_class(n, 'release-name') or has_class(n, 'release-line') or has_class(n, 'no-release-line') or has_class(n, 'dropped-line') or has_class(n, 'ci-live-cell')
+            skipped = lambda n: has_class(n, 'task-id') or has_class(n, 'release-name') or has_class(n, 'release-line') or has_class(n, 'no-release-line') or has_class(n, 'dropped-line') or has_class(n, 'needs-line') or has_class(n, 'late-line') or has_class(n, 'ci-live-cell')
             row['item'] = text_of(item_cell, skip=skipped) if item_cell else ''
             line = find(item_cell, 'span', 'release-line') if item_cell else None
             row['release_line'] = text_of(line) if line else ''

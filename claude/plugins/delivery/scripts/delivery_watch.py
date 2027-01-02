@@ -470,16 +470,17 @@ class Watcher:
             if self.dry:
                 self.out("dry-run: needs you %s: %s" % (task, reason))
             if a.get("task"):
-                self._set_needs_you(str(a["task"]))
+                self._set_needs_you(str(a["task"]), reason)
 
-    def _set_needs_you(self, task: str) -> None:
-        """Best effort: `project_artifacts.py set-task-status <task> "Needs you"` when the project has a record."""
+    def _set_needs_you(self, task: str, reason: str) -> None:
+        """Best effort: `project_artifacts.py set-task-status <task> "Needs you" --reason ...` when the project has a record."""
         if not any((self.root / rel).is_file() for rel in ("docs/project/registry.json",
                                                            "docs/artifacts/registry.json")):
             return
         script = L._record_script(self.root)
         if script is not None:
-            self.act([sys.executable, str(script), "set-task-status", task, "Needs you"])
+            self.act([sys.executable, str(script), "set-task-status", task, "Needs you",
+                      "--reason", "Agent ended: %s. Decide the next step." % reason[:120]])
 
     # -- branch signals (DL14, D20): how a finished agent row is closed without claude.ai --
     def _default_branch(self) -> str:

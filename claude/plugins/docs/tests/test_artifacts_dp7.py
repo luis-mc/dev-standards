@@ -59,16 +59,38 @@ def dp7_set_task_status_running_without_expected_takes_the_default():
 
 
 @case
-def dp7_overdue_sweep_moves_only_rows_over_ten_minutes_past_due():
+def dl579_overdue_sweep_only_reports_late_rows_and_changes_no_status():
     p = ENV.baseline()
     p.ok('set-task-status', 'AR1', 'Running', '--expected', '14 Oct ~08:00', '--rides', 'RELEASE-1', env=NOW)
     p.ok('set-task-status', 'SI1', 'Running', '--expected', '14 Oct ~09:55', '--rides', 'RELEASE-1', env=NOW)
     r = p.ok('overdue-sweep', env=NOW)
-    assert p.task('AR1')['status'] == 'Needs you', p.task('AR1')
-    assert p.task('SI1')['status'] == 'Running', p.task('SI1')
-    assert 'AR1' in r.all and 'SI1' not in r.all, r.all
-    again = p.run('overdue-sweep', env=NOW)
-    assert again.code == 0 and 'no row' in again.all, again.all
+    assert p.task('AR1')['status'] == 'Running' and p.task('SI1')['status'] == 'Running', p.task('AR1')
+    assert 'AR1' in r.all, r.all
+
+
+@case
+def dl579_needs_you_needs_a_reason_and_keeps_it():
+    p = ENV.baseline()
+    bad = p.run('set-task-status', 'AR1', 'Needs you', '--expected', '14 Oct', env=NOW)
+    assert bad.code != 0 and '--reason' in bad.all, bad.all
+    p.ok('set-task-status', 'AR1', 'Needs you', '--reason', 'Pick the login wording', '--expected', '14 Oct', env=NOW)
+    assert p.task('AR1')['needs_reason'] == 'Pick the login wording', p.task('AR1')
+    p.ok('set-task-status', 'AR1', 'Running', '--expected', '14 Oct ~11:00', env=NOW)
+    assert 'needs_reason' not in p.task('AR1'), p.task('AR1')
+
+
+@case
+def dl579_full_progress_marks_a_late_row_and_shows_the_needs_you_reason():
+    p = ENV.baseline()
+    p.ok('set-task-status', 'AR1', 'Running', '--expected', '14 Oct ~08:00', '--rides', 'RELEASE-1', env=NOW)
+    p.ok('set-task-status', 'SI1', 'Needs you', '--reason', 'Pick the login wording', '--expected', '14 Oct', env=NOW)
+    fp = p.man()['full_progress_artifact']['file']
+    page = p.show('docs/artifacts/' + fp)
+    row = page[page.index('<tr data-task="AR1">'):]
+    row = row[:row.index('</tr>')]
+    assert 'late-line' in row and 'status-running' in row.lower().replace('status-chip ', ''), row
+    row = page[page.index('<tr data-task="SI1">'):]
+    assert 'needs you: Pick the login wording' in row[:row.index('</tr>')], row[:400]
 
 
 def main():

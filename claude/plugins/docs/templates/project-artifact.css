@@ -839,7 +839,8 @@ details.status-fold > summary strong { min-width: 0; }
 a .release-name { color: var(--signal); }
 .release-line { display: block; font-size: .72rem; letter-spacing: .05em; color: var(--ink-muted); padding-top: .15em; }
 .release-line .release-name { margin-right: 0; }
-.dropped-line, .no-release-line { display: block; font-size: .72rem; letter-spacing: .05em; color: var(--ink-muted); padding-top: .15em; }
+.late-line { display: block; font-size: .72rem; letter-spacing: .05em; color: var(--failed); padding-top: .15em; }
+.dropped-line, .no-release-line, .needs-line { display: block; font-size: .72rem; letter-spacing: .05em; color: var(--ink-muted); padding-top: .15em; }
 details.status-fold.release-group > summary { color: var(--ink); }
 
 /* DS256, R5.57 and R5.58: the release tree (a PR carries its releases) */

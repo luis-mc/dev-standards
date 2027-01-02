@@ -158,8 +158,7 @@ def overdue_text(task):
 # DP7 (D2): the default Expected, in minutes after a task starts, by task type. Used when a task gets no --expected.
 DEFAULT_ETA_MINUTES = {'agent': 15, 'ci': 5, 'join': 10, 'test': 10, 'docs': 15, 'study': 20, 'release': 30, 'other': 30}
 OVERDUE_WAKE_MINUTES = 5     # DL565 (D461): a Running or Waiting row this long past due is told to the session once
-OVERDUE_MOVE_MINUTES = 10    # DL565 (D461): backstop, a row still this long past due moves to Needs you
-OVERDUE_NO_WARN = ('Needs you',)
+OVERDUE_NO_WARN = ('Needs you',)   # DL579: being late never changes a status; a late row is only reported
 
 
 def default_eta_minutes(kind):
@@ -174,22 +173,22 @@ def default_expected(manifest, kind=None, now=None):
     return '%02d %s ~%02d:%02d' % (when.day, MONTHS[when.month - 1], when.hour, when.minute)
 
 
-def overdue_split(tasks, manifest, now=None, move_after=None):
-    """DP7 (D2): (warn, move) from the overdue rows. A Needs you row is already with the owner and is left out.
-    `move` holds Running and Waiting rows more than `move_after` minutes past due (default OVERDUE_MOVE_MINUTES);
-    `warn` holds the rest."""
-    limit = OVERDUE_MOVE_MINUTES if move_after is None else move_after
+def overdue_split(tasks, manifest, now=None, wake_after=None):
+    """DP7 (D2), DL579: (warn, wake) from the overdue rows. A Needs you row is left out.
+    `wake` holds Running and Waiting rows more than `wake_after` minutes past due (default OVERDUE_WAKE_MINUTES);
+    `warn` holds the rest. Nothing here changes a status."""
+    limit = OVERDUE_WAKE_MINUTES if wake_after is None else wake_after
     ref = local_now(manifest, now)
-    warn, move = [], []
+    warn, wake = [], []
     for t, when in overdue_tasks(tasks, manifest, now):
         if t.get('status') in OVERDUE_NO_WARN:
             continue
         late = (ref - when).total_seconds() / 60.0
         if t.get('status') in ('Running', 'Waiting') and late > limit:
-            move.append((t, when))
+            wake.append((t, when))
         else:
             warn.append((t, when))
-    return warn, move
+    return warn, wake
 
 
 def overdue_key(task):
