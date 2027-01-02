@@ -1,9 +1,9 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 11:48 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**dev-standards** · last update 02 Jan 2027, 12:04 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**5**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**9**</sub> |
+| <sub>**0**</sub> | <sub>**7**</sub> | <sub>**1**</sub> | <sub>**3**</sub> | <sub>**9**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -41,12 +41,12 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`DL581`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI speed guidance in delivery and new ci-optimization-audit skill</sub> | <sub>02 Jan ~11:55</sub> | <sub>—</sub> |
+| <sub>`DL581`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI speed guidance in delivery and new ci-optimization-audit skill</sub> | <sub>02 Jan ~12:50</sub> | <sub>—</sub> |
+| <sub>`DL583`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Refocus the CI audit on run speed, duplicate tests and e2e browser reuse</sub> | <sub>02 Jan ~12:50</sub> | <sub>—</sub> |
+| <sub>`DL588`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Script that collects CI timings and check evidence for the audit, no model</sub> | <sub>02 Jan ~12:50</sub> | <sub>—</sub> |
 | <sub>`DL589`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Add second-pass findings to the audit skill and script</sub> | <sub>02 Jan ~12:50</sub> | <sub>—</sub> |
 | <sub>`DL591`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI templates: drop cargo check, prebuilt sqlx-cli, restore-only pnpm cache</sub> | <sub>02 Jan ~12:50</sub> | <sub>—</sub> |
-| <sub>`DL583`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Refocus the CI audit on run speed, duplicate tests and e2e browser reuse</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
 | <sub>`DL584`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Research CI speed and test quality checks for the audit skill</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
-| <sub>`DL588`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Script that collects CI timings and check evidence for the audit, no model</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
 
 </details>
 
@@ -105,7 +105,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>8</sub> | <sub>3</sub> | <sub>567</sub> | <sub>594</sub> | <sub>98%</sub> |
+| <sub>delivery-speed</sub> | <sub>10</sub> | <sub>1</sub> | <sub>567</sub> | <sub>594</sub> | <sub>98%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
