@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2027-01-02T16:30+00:00",
+  "updated": "2027-01-02T16:36+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -14376,7 +14376,7 @@
       "item": "Release: dead-code audit on large repos, delivery launch fixes",
       "detail": "Peer findings 02 Jan 2027.",
       "expected": "02 Jan ~17:10",
-      "changed": "2027-01-02T16:08+00:00",
+      "changed": "2027-01-02T16:36+00:00",
       "release": 272,
       "expected_basis": "join agent",
       "phases": [
@@ -14403,7 +14403,7 @@
       ],
       "started": "2027-01-02T15:16+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T16:29+00:00",
+        "fetched_at": "2027-01-02T16:35+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -14416,7 +14416,8 @@
             "kind": "branch"
           }
         ]
-      }
+      },
+      "pr": 407
     },
     {
       "id": "DL604",
@@ -14442,7 +14443,7 @@
       "rides": "DL603",
       "started": "2027-01-02T15:16+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T16:29+00:00",
+        "fetched_at": "2027-01-02T16:35+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -14471,12 +14472,11 @@
       "id": "DL606",
       "owner": "delivery-speed",
       "app": "delivery",
-      "status": "Running",
+      "status": "Built",
       "item": "Agent brief grants commit and push to its own branch in words",
       "detail": "Peer finding 5, 02 Jan 2027. Held: it changes what a permission check allows.",
-      "expected": "02 Jan ~16:40",
-      "changed": "2027-01-02T16:07+00:00",
-      "expected_basis": "join agent",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T16:36+00:00",
       "rides": "DL603",
       "started": "2027-01-02T16:07+00:00"
     },
@@ -14528,7 +14528,7 @@
       "rides": "DL603",
       "started": "2027-01-02T15:19+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T16:29+00:00",
+        "fetched_at": "2027-01-02T16:35+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -14569,12 +14569,11 @@
       "id": "DL610",
       "owner": "delivery-speed",
       "app": "audits",
-      "status": "Running",
+      "status": "Built",
       "item": "Dead-code audit: drop registry warnings; Rust test and interface attributes",
       "detail": "Peer findings 9-10, 02 Jan 2027. Added when DL604 pushes.",
-      "expected": "02 Jan ~16:40",
-      "changed": "2027-01-02T16:08+00:00",
-      "expected_basis": "join agent",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T16:36+00:00",
       "rides": "DL603",
       "started": "2027-01-02T16:08+00:00"
     },
@@ -14594,12 +14593,11 @@
       "id": "DL612",
       "owner": "delivery-speed",
       "app": "audits",
-      "status": "Running",
+      "status": "Built",
       "item": "Audit scripts crash on Windows on non-cp1252 text",
       "detail": "Review finding 02 Jan 2027: force UTF-8 output in audit_common.",
-      "expected": "02 Jan ~16:40",
-      "changed": "2027-01-02T16:07+00:00",
-      "expected_basis": "default ETA, other: 30 min",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T16:36+00:00",
       "rides": "DL603",
       "started": "2027-01-02T16:07+00:00"
     },
