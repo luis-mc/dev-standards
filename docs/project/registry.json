@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2027-01-02T15:18+00:00",
+  "updated": "2027-01-02T15:19+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -14441,6 +14441,67 @@
       "changed": "2027-01-02T15:18+00:00",
       "expected_basis": "default ETA, other: 30 min",
       "rides": "DL603"
+    },
+    {
+      "id": "DL607",
+      "owner": "delivery-speed",
+      "app": "audits",
+      "status": "Running",
+      "item": "Release: performance and compliance audits as script + model",
+      "detail": "Owner asked 02 Jan 2027.",
+      "expected": "02 Jan ~17:40",
+      "changed": "2027-01-02T15:19+00:00",
+      "release": 273,
+      "expected_basis": "one agent, after RELEASE-272",
+      "phases": [
+        {
+          "name": "agents",
+          "start": "2027-01-02T15:25+00:00",
+          "end": "2027-01-02T16:45+00:00"
+        },
+        {
+          "name": "join",
+          "start": "2027-01-02T16:45+00:00",
+          "end": "2027-01-02T17:10+00:00"
+        },
+        {
+          "name": "ci",
+          "start": "2027-01-02T17:10+00:00",
+          "end": "2027-01-02T17:30+00:00"
+        },
+        {
+          "name": "merge",
+          "start": "2027-01-02T17:30+00:00",
+          "end": "2027-01-02T17:40+00:00"
+        }
+      ],
+      "started": "2027-01-02T15:19+00:00"
+    },
+    {
+      "id": "DL608",
+      "owner": "delivery-speed",
+      "app": "audits",
+      "status": "Running",
+      "item": "Performance audit: script collects, model judges",
+      "detail": "Owner asked 02 Jan 2027.",
+      "expected": "02 Jan ~15:50",
+      "changed": "2027-01-02T15:19+00:00",
+      "expected_basis": "default ETA, other: 30 min",
+      "rides": "DL607",
+      "started": "2027-01-02T15:19+00:00"
+    },
+    {
+      "id": "DL609",
+      "owner": "delivery-speed",
+      "app": "audits",
+      "status": "Running",
+      "item": "Compliance audit: script collects evidence, model judges",
+      "detail": "Owner asked 02 Jan 2027.",
+      "expected": "02 Jan ~15:50",
+      "changed": "2027-01-02T15:19+00:00",
+      "expected_basis": "default ETA, other: 30 min",
+      "rides": "DL607",
+      "started": "2027-01-02T15:19+00:00"
     },
     {
       "id": "DP1",
