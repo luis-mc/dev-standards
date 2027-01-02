@@ -1,63 +1,16 @@
 # Full Progress
 **dev-standards** · last update 02 Jan 2027, 14:07 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
-| Needs you | Running | Built | To do | Live in 24 h |
-|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**2**</sub> | <sub>**1**</sub> | <sub>**2**</sub> | <sub>**19**</sub> |
+| Needs you | Running | To do | Live in 24 h |
+|:-:|:-:|:-:|:-:|
+| <sub>**0**</sub> | <sub>**1**</sub> | <sub>**2**</sub> | <sub>**21**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
-## Releases in flight (2)
+## Releases in flight (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
-
-```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'doneTaskBkgColor': '#DCEFE4', 'doneTaskBorderColor': '#17784A', 'activeTaskBkgColor': '#FBEBC8', 'activeTaskBorderColor': '#B26A00', 'taskBkgColor': '#DDE6FA', 'taskBorderColor': '#2D46C8', 'taskTextColor': '#141A23', 'taskTextDarkColor': '#141A23', 'taskTextOutsideColor': '#141A23', 'taskTextLightColor': '#141A23', 'todayLineColor': '#C0352B', 'gridColor': '#D5DAE1', 'sectionBkgColor': '#3D63DD', 'altSectionBkgColor': '#9A6BE8', 'sectionBkgColor2': '#3D63DD', 'fontSize': '12px'}, 'gantt': {'barHeight': 18, 'fontSize': 12, 'sectionFontSize': 12}}}%%
-gantt
-  dateFormat YYYY-MM-DDTHH:mm
-  axisFormat %H:%M
-  section RELEASE-269
-  R269 agents :done, r269p0, 2027-01-02T12:33, 2027-01-02T13:25
-  R269 join :done, r269p1, 2027-01-02T13:28, 2027-01-02T13:55
-  R269 ci :active, r269p2, 2027-01-02T13:55, 2027-01-02T14:15
-  R269 merge :r269p3, 2027-01-02T14:15, 2027-01-02T14:20
-  R269 Live :milestone, r269m, 2027-01-02T14:20, 0m
-```
-
-### RELEASE-269 — Release: range secret scan and mixed security audit
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~14:20**</sub> | <sub>[PR #404](https://github.com/luis-mc/dev-standards/pull/404)</sub> | <sub>PR in CI</sub> |
-
-**RELEASE-269 CI as of 14:06 UTC** · CI 4 workflows: 1 failed, 3 passed
-
-| CI workflow | State | Started | Time | Run |
-|:--|:--|:-:|--:|:-:|
-| <sub>Plugin smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:00 UTC</sub> | <sub>in 25s</sub> | <sub>[Plugin smoke run 53307456530 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/53307456530 "Plugin smoke run 53307456530 · push on main")</sub> |
-| <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:00 UTC</sub> | <sub>in 13s</sub> | <sub>[secret-scan run 53307456443 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/53307456443 "secret-scan run 53307456443 · push on main")</sub> |
-| <sub>spec-lint</sub> | <sub>![Needs you](https://img.shields.io/badge/failed-cf222e?style=flat-square)</sub> | <sub>14:00 UTC</sub> | <sub>in 16s</sub> | <sub>[spec-lint run 53307456444 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/53307456444 "spec-lint run 53307456444 · push on main")</sub> |
-| <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:00 UTC</sub> | <sub>in 23s</sub> | <sub>[Train cleanup run 53307455868 · pull request on DL594-integration](https://github.com/luis-mc/dev-standards/actions/runs/53307455868 "Train cleanup run 53307455868 · pull request on DL594-integration")</sub> |
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>12:33</sub> | <sub>13:25</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>13:28</sub> | <sub>13:55</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>13:55</sub> | <sub>14:15</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>14:15</sub> | <sub>14:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-
-| Task | Status | Work | Expected | PR / CI |
-|:--|:--|:--|:--|:--|
-| <sub>`DL598`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI audit: report unit tests that launch a browser; add the test rule</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
-| <sub>`DL592`</sub> | <sub>![Live](https://img.shields.io/badge/Live-1a7f37?style=flat-square)</sub> | <sub>Secret scan: new commits per push, full history nightly and on config change</sub> | <sub>02 Jan</sub> | <sub>CI 1 workflows: 1 passed</sub> |
-| <sub>`DL593`</sub> | <sub>![Live](https://img.shields.io/badge/Live-1a7f37?style=flat-square)</sub> | <sub>Security audit: script collects, model judges, finds become rules</sub> | <sub>02 Jan</sub> | <sub>CI 1 workflows: 1 passed</sub> |
-| <sub>`DL595`</sub> | <sub>![Live](https://img.shields.io/badge/Live-1a7f37?style=flat-square)</sub> | <sub>CI audit script: unused builds, compile jobs with no cache, long steps per job</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
-
-</details>
 
 ### RELEASE-270 — Release: dead and unconnected code audit
 
@@ -87,7 +40,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (19)
+## Shipped in the last 48 hours (21)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -95,7 +48,9 @@ gantt
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
 | <sub>`DL593`</sub> | <sub>Security audit: script collects, model judges, finds become rules</sub> | <sub>DL594</sub> | <sub>02 Jan 14:07</sub> |
+| <sub>`DL594`</sub> | <sub>Release: range secret scan and mixed security audit</sub> | <sub>RELEASE-269</sub> | <sub>02 Jan 14:07</sub> |
 | <sub>`DL595`</sub> | <sub>CI audit script: unused builds, compile jobs with no cache, long steps per job</sub> | <sub>DL594</sub> | <sub>02 Jan 14:07</sub> |
+| <sub>`DL598`</sub> | <sub>CI audit: report unit tests that launch a browser; add the test rule</sub> | <sub>DL594</sub> | <sub>02 Jan 14:07</sub> |
 | <sub>`DL592`</sub> | <sub>Secret scan: new commits per push, full history nightly and on config change</sub> | <sub>DL594</sub> | <sub>02 Jan 14:06</sub> |
 | <sub>`DL580`</sub> | <sub>RELEASE-267: CI speed rules and a CI optimization audit skill</sub> | <sub>RELEASE-267</sub> | <sub>02 Jan 13:00</sub> |
 | <sub>`DL581`</sub> | <sub>CI speed guidance in delivery and new ci-optimization-audit skill</sub> | <sub>DL580</sub> | <sub>02 Jan 13:00</sub> |
@@ -123,7 +78,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>4</sub> | <sub>1</sub> | <sub>577</sub> | <sub>598</sub> | <sub>99%</sub> |
+| <sub>delivery-speed</sub> | <sub>3</sub> | <sub>0</sub> | <sub>579</sub> | <sub>598</sub> | <sub>99%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
