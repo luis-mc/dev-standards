@@ -17,11 +17,13 @@ and lists the slowest tests with seconds.
 Measuring (step 0, `gh api` only): wall time, job sum, longest `needs` chain and
 queue time per workflow, for pull-request runs, default-branch runs and
 failed or re-run runs, kept apart; slowest jobs and steps; runs duplicated per
-head sha; reruns; cache list and sizes.
+head sha (a run with every job skipped is not a duplicate); reruns; cache list and sizes;
+steps over 60 s per job, with the same step name in other jobs.
 Detecting (files only, no gh needed): the rule part of the checks (triggers,
 concurrency, matrices, repeated commands, build flags, worker settings, loops,
 networkidle, fixed sleeps, trace and video, tools compiled in CI, per-test database
-setup, retries, skips, .only). Test code is read with comments and string literals
+setup, retries, skips, .only; per job: a build nothing uses, a workspace-wide build in a
+test job, a compile step with no build cache, cache copies without one shared key). Test code is read with comments and string literals
 blanked; fixture folders are skipped and template or example folders are listed apart.
 
 Read-only. No network except `gh api`. No fix is applied. Anything that could not
@@ -73,6 +75,8 @@ FIXED_SEV = {
     "skipped-tests": "P2", "reruns": "P1", "failed-then-passed": "P1", "uneven-shards": "P2",
     "shard-builds": "P2", "eslint-cache-metadata": "P3", "fixed-file-times": "P2",
     "queue-dominates": "P2", "fixed-sleep": "P2",
+    "build-unused": "P1", "workspace-build-in-test-job": "P2", "compile-job-no-cache": "P1",
+    "cache-key-not-shared": "P2", "all-jobs-skipped-runs": "P3",
     # a double compile is never P1, measured or not
     "check-then-clippy": "P2", "test-after-build-no-no-build": "P2", "build-flags-differ": "P2",
     "rustflags-differ": "P2",
@@ -81,6 +85,10 @@ SEV_CAP = {"check-then-clippy": "P2", "test-after-build-no-no-build": "P2", "bui
            "rustflags-differ": "P2"}
 # Declared (not measured) wait time of fixed sleeps: seconds to severity.
 SLEEP_SEV = ((60.0, "P1"), (5.0, "P2"))
+LONG_STEP_S = 60.0          # a step whose median is above this is listed per job
+LONG_STEP_ROWS = 12         # rows of the long-step list in the text report
+SKIP_CHECK_CALLS = 8        # most gh calls spent on finding runs whose every job was skipped
+SKIP_STEPS = {"Set up job", "Complete job"}
 FIXTURE_DIR = re.compile(r"(^|/)(fixtures?|__fixtures__|testdata|snapshots|__snapshots__|__mocks__|mocks)/", re.I)
 TEMPLATE_DIR = re.compile(r"(^|/)(templates?|examples?|samples?|scaffolds?|boilerplates?|starters?|skeletons?|assets)/", re.I)
 TOOLING_DIR = re.compile(r"(^|/)(scripts?|tools?|tooling|\.github|\.husky|\.claude|eslint[-_]?rules?|lint)/", re.I)
@@ -596,6 +604,7 @@ class Measure:
         self.step_times: dict[tuple, list] = defaultdict(list)
         self.job_times: dict[tuple, list] = defaultdict(list)
         self.rows = {"pr": [], "default": [], "failed_or_rerun": []}
+        self.run_jobs: dict[int, list] = {}
         self.slow_jobs, self.slow_steps = [], []
         self.chain_jobs: dict[str, set] = {}
         self.shard_gain: dict[str, list] = defaultdict(list)
@@ -680,6 +689,7 @@ class Measure:
         for run, d in pairs:
             if d is None:
                 continue
+            self.run_jobs[run["id"]] = d.get("jobs", [])
             row = self._row(label, run, d.get("jobs", []), workflows)
             if row:
                 rows.append(row)
@@ -814,17 +824,18 @@ class Findings:
         self.items: list[dict] = []
         self.m = measure
         self.allowed_sleeps = 0
+        self.notes: list[str] = []
 
-    def add(self, check, rule, where, text, seconds=None, critical=None, declared=None, wf_path=None):
+    def add(self, check, rule, where, text, seconds=None, critical=None, declared=None, wf_path=None, decision=None):
         self.items.append({"check": check, "rule": rule, "where": where, "seconds": seconds, "declared_s": declared,
-                           "critical": critical, "text": text, "_wf": wf_path})
+                           "critical": critical, "text": text, "_wf": wf_path, "decision": decision})
 
-    def step(self, check, rule, text, file=None, line=None, wf=None, job=None, step=None):
+    def step(self, check, rule, text, file=None, line=None, wf=None, job=None, step=None, decision=None):
         sec = crit = None
         if wf is not None and self.m is not None and step is not None:
             sec = self.m.step_seconds(wf.path, job, step)
             crit = self.m.critical(wf.path, job)
-        self.add(check, rule, f"{file}:{line}", text, sec, crit, wf_path=wf.path if wf else None)
+        self.add(check, rule, f"{file}:{line}", text, sec, crit, wf_path=wf.path if wf else None, decision=decision)
 
 
 def severity(f, m):
@@ -934,6 +945,7 @@ def run_checks(repo: Repo, m: Measure | None):
 
     _cmd_checks(F, cmds, wfs, m)
     _dup_cmds(F, wfs, m)
+    _job_checks(F, repo, m)
     _file_checks(F, repo)
     return F
 
@@ -1060,6 +1072,215 @@ def _dup_cmds(F, wfs, m):
                 F.add(1, "same-command-in-two-jobs", f"{wf.path}:{ln}",
                       f"`{norm[:70]}` runs in {len(jobs)} jobs ({', '.join(sorted(jobs))}): same tree, same work unless the matrix differs.",
                       sec, m.critical(wf.path, job) if m else None, wf_path=wf.path)
+
+
+# --------------------------------------------------------------------------- per-job build checks (DL595)
+# Checks 2 and 5, per job and not per workflow: a build that nothing later in the job uses, a
+# workspace-wide build in a test job, a compile step with no build cache, cache copies that
+# could share one key. A finding carries `decision`: "rule" when the rule settles it, "judgment"
+# when it needs a person or the model. Nothing here states a saving: seconds come from run data.
+
+LINT_JOB = re.compile(r"(^|[^a-z])(lint|linter|typecheck|type-check|type_check|types|tsc|audit|format|fmt|clippy|static|verify|deny|spell|docs?)([^a-z]|$)", re.I)
+TEST_CMD = re.compile(r"\b(cargo(\s+\+\S+)?\s+(test|nextest)|(npm|pnpm|yarn|bun)\s+(run\s+)?(test|e2e)\b|vitest|jest|playwright\s+test|pytest|go\s+test|dotnet\s+test)\b")
+JS_PM = r"(?:npm|pnpm|yarn|bun)"
+# what a finished build is for: a later command that runs, ships or saves its output
+SHIP_CMD = re.compile(r"\b(docker\s+(build|buildx|compose)|publish|deploy|release|upload|aws\s+s3|rsync|scp|gh\s+release|npm\s+pack|cargo\s+package)\b|"
+                      r"(^|[\s/=])(\./)?(target/(debug|release)|dist|build/(out|release))/")
+CONSUMERS = {
+    "cargo": re.compile(r"^cargo(\s+\+\S+)?\s+(test|nextest|run|bench|llvm-cov|tarpaulin|install\s+--path)\b"),
+    "go": re.compile(r"^go\s+(test|run|install)\b"),
+    "dotnet": re.compile(r"^dotnet\s+(test|run|pack|publish|vstest)\b"),
+    "js": re.compile(r"\b(playwright|cypress|wdio|e2e|start|serve|preview|storybook|lighthouse|size-limit|pack|publish|deploy)\b"),
+}
+BUILD_PATH = {"cargo": r"(^|[\s/])target(/|\s|$)|sccache", "go": r"go-build|GOCACHE|\.cache/go|go/pkg"}
+CACHE_USES = re.compile(r"^(actions/cache(/restore)?|Swatinem/rust-cache|mozilla-actions/sccache-action|useblacksmith/rust-cache|"
+                        r"buildjet/cache|runs-on/cache|WarpBuilds/cache)@", re.I)
+
+
+def build_info(cmd, js_scripts, cargo_ws):
+    """(family, workspace_wide, release) of a build command, else None."""
+    m_ = re.match(r"^cargo(?:\s+\+\S+)?\s+build\b", cmd)
+    if m_:
+        named = re.search(r"\s(-p|--package|--bin|--example|--lib)\b", cmd)
+        return "cargo", bool(re.search(r"--workspace|--all\b", cmd) or (cargo_ws and not named)), "--release" in cmd
+    if re.match(r"^go\s+build\b", cmd):
+        return "go", "./..." in cmd, False
+    if re.match(r"^dotnet\s+(build|publish)\b", cmd):
+        return "dotnet", bool(re.search(r"\.slnx?\b", cmd)), False
+    m_ = re.match(rf"^(?:npx\s+)?(?:{JS_PM}\s+(?:run\s+)?(?:-r\s+|--recursive\s+)?build(?::\S+)?|turbo\s+(?:run\s+)?build|nx\s+run-many\b.*)(.*)$", cmd)
+    if m_:
+        filtered = re.search(r"--filter|\s-F\s|--scope|--projects|-w\s+\S|--workspace[= ]\S|-p\s+\S", cmd)
+        wide = bool(re.search(r"\s-r\b|--recursive|--workspaces|turbo|nx\s+run-many", cmd))
+        script = re.match(rf"^{JS_PM}\s+(?:run\s+)?build\b", cmd) and js_scripts.get("build", "")
+        if script and re.search(r"turbo\s+(run\s+)?build|\s-r\s|pnpm\s+-r|--workspaces|lerna\s+run|nx\s+run-many", script):
+            wide = True
+        return "js", wide and not filtered, False
+    return None
+
+
+def _js_scripts(repo):
+    p = repo.root / "package.json"
+    if p in repo.files:
+        try:
+            sc = json.loads(repo.text(p)).get("scripts", {})
+            return {k: v for k, v in sc.items() if isinstance(v, str)}
+        except Exception:
+            pass
+    return {}
+
+
+def _consumes(fam, build_release, cmd, js_scripts):
+    if SHIP_CMD.search(cmd):
+        return True
+    if fam == "cargo" and CONSUMERS["cargo"].match(cmd):
+        return ("--release" in cmd) == build_release or bool(re.match(r"^cargo(\s+\+\S+)?\s+(run|install)", cmd))
+    if fam in ("go", "dotnet") and CONSUMERS[fam].match(cmd):
+        return True
+    if fam == "js":
+        if CONSUMERS["js"].search(cmd):
+            return True
+        m_ = re.match(rf"^{JS_PM}\s+(?:run\s+)?([\w:.-]+)", cmd)
+        if m_ and m_.group(1) != "build":  # one level: what the named script runs
+            body = js_scripts.get(m_.group(1), "")
+            return bool(CONSUMERS["js"].search(body) or SHIP_CMD.search(body))
+    return False
+
+
+def _saves_output(step):
+    """A step that uploads or saves build output: upload-artifact, a docker build, a cache save of a build folder."""
+    u = step["uses"]
+    if re.match(r"actions/upload-artifact@|docker/build-push-action@|actions/cache/save@", u):
+        return True
+    return bool(re.match(r"actions/cache@", u) and re.search(r"(^|[\s/])(target|dist|build|out)(/|\s|$)", str(step["with"].get("path", "")) + " "))
+
+
+def _job_cmds(job):
+    out = []
+    for si, step in enumerate(job["steps"]):
+        cmds = step_cmds(step)
+        out += [(si, step, ln, c) for ln, c in cmds]
+    return out
+
+
+def _setup_builders(repo):
+    """Files whose test setup builds programs itself (so a build step before the tests is redundant)."""
+    rx = re.compile(r"CARGO_BIN_EXE|assert_cmd|escargot|cargo_bin\(|Command::new\(\s*\"cargo\"|exec\.Command\(\s*\"go\"\s*,\s*\"build\"|webServer\s*:[^}]*command\s*:[^,}]*(build|cargo\s+run|dotnet\s+run)")
+    out = []
+    for p in repo.files:
+        r = rel(repo.root, p)
+        if FIXTURE_DIR.search(r) or TEMPLATE_DIR.search(r) or _lang_ext(p) not in {".rs", ".go", ".js", ".ts"}:
+            continue
+        if is_test_file(r, lambda: repo.text(p)) or re.search(r"(playwright|vitest|jest)\.config\.[cm]?[jt]s$|global-?setup", r):
+            if rx.search(scrub(repo.text(p), _lang_ext(p), keep=None)):
+                out.append(r)
+    return sorted(out)[:3]
+
+
+def _cache_steps(repo, job):
+    """Cache steps of a job as (step, kind, path text, key, shared_key). A local composite action is read one level."""
+    out = []
+    for step in job["steps"]:
+        u, w = step["uses"], step["with"]
+        if CACHE_USES.match(u):
+            kind = "rust-cache" if re.search(r"rust-cache", u, re.I) else "sccache" if re.search(r"sccache", u, re.I) else "cache"
+            out.append((step, kind, str(w.get("path", "")) if kind == "cache" else "", str(w.get("key", "")), w.get("shared-key")))
+        elif re.match(r"actions/setup-go@", u) and str(w.get("cache", "true")).lower() != "false":
+            out.append((step, "go-setup", "go-build", "", None))
+        elif u.startswith("./"):
+            act = repo.root / u[2:].rstrip("/") / "action.yml"
+            for cand in (act, act.with_suffix(".yaml")):
+                if cand in repo.files and re.search(r"(actions/cache(/restore)?|rust-cache|sccache-action)@", repo.text(cand)):
+                    out.append((step, "composite", "", "", None))
+                    break
+    return out
+
+
+def _has_build_cache(fam, caches):
+    for _, kind, path, _, _ in caches:
+        if kind in ("composite",) or (fam == "cargo" and kind in ("rust-cache", "sccache")) or (fam == "go" and kind == "go-setup"):
+            return True
+        if kind == "cache" and fam in BUILD_PATH and re.search(BUILD_PATH[fam], path + " "):
+            return True
+    return False
+
+
+def _job_checks(F, repo, m):
+    js_scripts = _js_scripts(repo)
+    ct = repo.root / "Cargo.toml"
+    cargo_ws = ct in repo.files and "[workspace]" in repo.text(ct)
+    builders = _setup_builders(repo)
+    groups = defaultdict(list)   # signature of what a cargo job builds -> jobs
+    for wf in repo.workflows:
+        if not wf.ok:
+            continue
+        for job in wf.jobs:
+            if job["id"] == "(composite)":
+                continue
+            if job["m"].get("uses"):
+                F.notes.append(f"check 2 and 5: job {job['id']} in {wf.path} calls a reusable workflow: its steps were not read")
+                continue
+            cmds = _job_cmds(job)
+            caches = _cache_steps(repo, job)
+            lintish = bool(LINT_JOB.search(job["id"]) or LINT_JOB.search(job["name"]))
+            is_test = any(TEST_CMD.search(c) for _, _, _, c in cmds)
+            for k, (si, step, ln, c) in enumerate(cmds):
+                info = build_info(c, js_scripts, cargo_ws)
+                if not info:
+                    continue
+                fam, wide, rel_ = info
+                if any(_consumes(fam, rel_, c2, js_scripts) for _, _, _, c2 in cmds[k + 1:]) or \
+                        any(_saves_output(s) for s in job["steps"][si + 1:]):
+                    if wide and is_test and fam in ("cargo", "js", "go"):
+                        why = f"test setup builds programs itself ({', '.join(builders)})" if builders else None
+                        F.step(5, "workspace-build-in-test-job",
+                               f"`{c[:60]}` builds the whole workspace in a test job. " +
+                               (f"{why.capitalize()}: the build may be redundant. Decided by rule." if why else
+                                f"Which programs the tests need is not decided by rule: advise a build by named package ({ {'cargo': '`-p`', 'js': '`--filter`', 'go': 'package paths'}[fam] }) or none.")
+                               , file=wf.path, line=ln, wf=wf, job=job, step=step, decision="rule" if why else "judgment")
+                    continue
+                firm = lintish and not caches
+                F.step(5, "build-unused",
+                       f"`{c[:60]}` in job {job['id']}: no later step of the job runs, ships or saves its output." +
+                       (" Decided by rule." if firm else " Not decided by rule: a build-only job may be a compile check, and a cache save may warm other jobs."),
+                       file=wf.path, line=ln, wf=wf, job=job, step=step, decision="rule" if firm else "judgment")
+            # check 2: a compile step with no build cache, per job
+            fams = []
+            for si, step, ln, c in cmds:
+                fam = "cargo" if COMPILE_RX.match(c) and c.startswith("cargo") else "go" if COMPILE_RX.match(c) and c.startswith("go") else None
+                if fam and fam not in fams:
+                    fams.append(fam)
+            for fam in fams:
+                first = next((x for x in cmds if COMPILE_RX.match(x[3]) and x[3].startswith(fam)), None)
+                if first and not _has_build_cache(fam, caches):
+                    other = ""
+                    if fam == "cargo" and any(re.search(r"setup-node|setup-python|setup-go|setup-dotnet", s["uses"]) or re.search(r"\b(npm|pnpm|yarn|pytest|go)\b", s["run"]) for s in job["steps"]):
+                        other = " The job also runs another language: a test job that compiles Rust is the usual miss."
+                    advice = "restore one with `Swatinem/rust-cache` (set `shared-key`)" if fam == "cargo" else "keep `actions/setup-go` cache on, or restore `GOCACHE`"
+                    F.step(2, "compile-job-no-cache",
+                           f"job {job['id']} compiles ({fam}: `{first[3][:50]}`) and restores no build cache: {advice}.{other} A cache saved for a pull request does not seed from a branch with none: the first run stays cold. Decided by rule.",
+                           file=wf.path, line=first[2], wf=wf, job=job, step=first[1], decision="rule")
+            # signature for the shared-key check
+            rc = [x for x in caches if x[1] in ("rust-cache", "cache") and (x[1] == "rust-cache" or re.search(BUILD_PATH["cargo"], x[2] + " "))]
+            cargo = [(c, ln, st) for _, st, ln, c in cmds if re.match(r"^cargo(\s+\+\S+)?\s+(build|test|check|clippy|nextest)", c)]
+            if rc and cargo:
+                classes = frozenset("check" if re.match(r"^cargo(\s+\+\S+)?\s+(check|clippy)", c) else "build" for c, _, _ in cargo)
+                flags = tuple(sorted({f for c, _, _ in cargo for f in _flag_set(c)}))
+                jenv = job["m"].get("env")
+                rf = str(jenv.get("RUSTFLAGS", "")) if isinstance(jenv, dict) else ""
+                sig = (classes, flags, str(job["m"].get("runs-on", "")), rf)
+                step, kind, _, key, shared = rc[0]
+                ident = str(shared) if kind == "rust-cache" and shared else (key if kind == "cache" else "")
+                groups[sig].append((wf, job, step, ident or None))
+    for sig, js in sorted(groups.items(), key=lambda kv: str(kv[0])):
+        if len(js) < 2:
+            continue
+        idents = {i for _, _, _, i in js}
+        if len(idents) > 1 or None in idents:
+            wf, job, step, _ = js[-1]
+            names = ", ".join(f"{w.path}:{j['id']}" for w, j, _, _ in js[:4])
+            F.step(2, "cache-key-not-shared",
+                   f"{len(js)} jobs build the same thing ({names}) with cache keys that differ or have no `shared-key`: each job saves its own copy and the copies fill the 10 GB default limit. Use one shared key (rust-cache `shared-key`). Same flags and RUSTFLAGS are not proof the output is the same: not decided by rule. A cache saved for a pull request does not seed from a branch with none: the first run stays cold.",
+                   file=wf.path, line=step["line"], wf=wf, job=job, step=step, decision="judgment")
 
 
 def _is_monorepo(repo):
@@ -1238,6 +1459,27 @@ def measure_findings(F: Findings, m: Measure):
         if r.get("event") in ("schedule", "workflow_dispatch", "repository_dispatch") or r.get("conclusion") in ("cancelled", "skipped"):
             continue
         groups[(r.get("name") or r.get("path"), r.get("head_sha"))].append(r)
+    # a run whose every job was skipped (a label gate) is not a duplicate run: find them first
+    cand = sorted({x["id"] for rs in groups.values() if len(rs) > 1 for x in rs if "id" in x})
+    todo = [i for i in cand if i not in m.run_jobs][:SKIP_CHECK_CALLS]
+    reqs = [(f"repos/{m.slug}/actions/runs/{i}/jobs?per_page=100", f"jobs of run {i} (skipped check)") for i in todo]
+    for i, d in zip(todo, m.get_many(reqs)):
+        if d is not None:
+            m.run_jobs[i] = d.get("jobs", [])
+    left = [i for i in cand if i not in m.run_jobs]
+    if left:
+        m.missing.append(f"skipped-job check: {len(left)} duplicate candidate run(s) not checked")
+    all_skipped = {i for i, js in m.run_jobs.items() if js and all(j.get("conclusion") == "skipped" for j in js)}
+    skipped_runs = defaultdict(list)
+    for key, rs in groups.items():
+        for x in rs:
+            if x.get("id") in all_skipped:
+                skipped_runs[key[0]].append(x["id"])
+    groups = {k: [x for x in rs if x.get("id") not in all_skipped] for k, rs in groups.items()}
+    for name, ids in sorted(skipped_runs.items(), key=lambda kv: str(kv[0])):
+        F.add(1, "all-jobs-skipped-runs", f"workflow {name}, e.g. run {min(ids)}",
+              f"{len(ids)} run(s) had every job skipped (for example a label gate). They are harmless: no job ran. They look like extra CI runs, but they are not duplicates and are not counted as such. Decided by rule.",
+              decision="rule")
     per_wf = defaultdict(list)
     for (name, sha), rs in sorted(groups.items(), key=lambda kv: (str(kv[0][0]), str(kv[0][1]))):
         if len(rs) > 1:
@@ -1401,10 +1643,42 @@ def ranked(items, m):
             continue
         seen.add(key)
         it.pop("_wf", None)
+        if it.get("decision") is None:
+            it.pop("decision", None)
         (apart if TEMPLATE_DIR.search(it["where"].split(":")[0]) else ranked_).append(it)
     for n, it in enumerate(ranked_, 1):
         it["rank"] = n
     return ranked_, apart
+
+
+def long_steps(m: Measure):
+    """Per job, the steps with a median over LONG_STEP_S, and where else the same step name runs.
+    Matrix children of one job count as one job (the slowest median). Measured only."""
+    per, where = defaultdict(dict), defaultdict(dict)
+    plain = {(p, re.sub(r"\s*\(.*\)$", "", jn)) for (p, jn, _) in m.step_times if " / " not in jn}
+    by_name = defaultdict(set)
+    for p, j in plain:
+        by_name[j].add(p)
+    for (path, jn, sn), vals in sorted(m.step_times.items()):
+        if sn in SKIP_STEPS or not sn:
+            continue
+        md = med(vals)
+        if md is None:
+            continue
+        job = re.sub(r"\s*\(.*\)$", "", jn.split(" / ")[-1])
+        if " / " in jn and len(by_name.get(job, ())) == 1:   # a reusable workflow called from another file: the same job
+            path = next(iter(by_name[job]))
+        where[sn][(path, job)] = max(md, where[sn].get((path, job), 0.0))
+        if md > LONG_STEP_S:
+            per[(path, job)][sn] = max(md, per[(path, job)].get(sn, 0.0))
+    rows = []
+    for (path, job), steps in per.items():
+        items = [{"step": sn[:60], "s": round(sec, 1),
+                  "also_in": [{"workflow": p, "job": j, "s": round(v, 1)} for (p, j), v in sorted(where[sn].items()) if (p, j) != (path, job)]}
+                 for sn, sec in sorted(steps.items(), key=lambda kv: (-kv[1], kv[0]))]
+        rows.append({"workflow": path, "job": job, "steps": items})
+    rows.sort(key=lambda r: (-r["steps"][0]["s"], r["workflow"], r["job"]))
+    return rows
 
 
 def build_report(repo: Repo, m: Measure | None, F: Findings, notes: list[str], slug, reports):
@@ -1417,7 +1691,7 @@ def build_report(repo: Repo, m: Measure | None, F: Findings, notes: list[str], s
     rep = {"schema": SCHEMA, "repo": slug, "gh_used": bool(m and m.calls), "api_calls": m.calls if m else 0,
            "workflows_read": len([w for w in repo.workflows if w.ok]),
            "workflows_unparsed": sorted(w.path for w in repo.workflows if not w.ok),
-           "not_collected": sorted(set(notes + (m.missing if m else []))),
+           "not_collected": sorted(set(notes + F.notes + (m.missing if m else []))),
            "fixtures_skipped": repo.skipped_fixtures,
            "fixed_sleeps": {"files": len(sleeps), "declared_s": round(sum(f["declared_s"] or 0 for f in sleeps), 1),
                            "allowed": F.allowed_sleeps},
@@ -1432,6 +1706,7 @@ def build_report(repo: Repo, m: Measure | None, F: Findings, notes: list[str], s
                                            for s, w, j, r, lb in sorted(m.slow_jobs, key=lambda t: (-t[0], t[1], t[2]))[:8]],
                           "slowest_steps": [{"s": round(s, 1), "workflow": w, "job": j, "step": st[:60], "run": r, "sample": lb}
                                             for s, w, j, st, r, lb in sorted(m.slow_steps, key=lambda t: (-t[0], t[1], t[2], t[3]))[:8]]}
+        rep["long_steps"] = {"over_s": LONG_STEP_S, "jobs": long_steps(m)}
         if m.caches:
             cs = m.caches.get("actions_caches", []) or []
             rep["caches"] = {"total_count": m.caches.get("total_count"), "listed": len(cs),
@@ -1469,6 +1744,25 @@ def markdown(rep, top):
             L_ += ["", "## Slowest jobs and steps"]
             L_ += [f"- job {x['s']:.0f}s {x['workflow']} / {x['job']} (run {x['run']}, {x['sample']})" for x in ms["slowest_jobs"][:4]]
             L_ += [f"- step {x['s']:.0f}s {x['job']} / {x['step']} (run {x['run']})" for x in ms["slowest_steps"][:5]]
+    ls = (rep.get("measure") and rep.get("long_steps")) or None
+    if ls:
+        L_ += ["", f"## Steps over {ls['over_s']:g} s per job (median of the sampled runs; matrix children merged)"]
+        if not ls["jobs"]:
+            L_.append("- none")
+        n = 0
+        for j in ls["jobs"]:
+            for st in j["steps"]:
+                if n >= LONG_STEP_ROWS:
+                    break
+                n += 1
+                also = st["also_in"]
+                rep_ = f"; same step also in {len(also)} job(s): " + ", ".join(f"{a['job']} {a['s']:.0f}s" for a in also[:3]) if also else ""
+                L_.append(f"- {st['s']:.0f}s {j['job']} / {st['step']}{rep_}")
+        hidden = sum(len(j["steps"]) for j in ls["jobs"]) - n
+        if hidden > 0:
+            L_.append(f"- ... {hidden} more in the JSON")
+        if ls["jobs"]:
+            L_.append("- Not decided by rule. For each step ask: needed, cached, duplicated?")
     ch = rep.get("caches")
     if ch:
         L_ += ["", f"## Caches: {ch['total_count']} total, {ch['listed']} listed, {ch['listed_bytes'] / 1024 ** 2:.0f} MB"]
@@ -1486,7 +1780,8 @@ def markdown(rep, top):
     for f in rep["findings"][:top]:
         sec = f"{f['seconds']:.0f}s" if f["seconds"] is not None else (f"decl {f['declared_s']:g}s" if f["declared_s"] is not None else "-")
         crit = {True: " [critical path]", False: " [off critical path]", None: ""}[f["critical"]]
-        L_.append(f"{f['rank']}. {f['severity']} c{f['check']} {f['where']} | {sec} | {f['text']}{crit}")
+        tag = f" [{f['decision']}]" if f.get("decision") else ""
+        L_.append(f"{f['rank']}. {f['severity']} c{f['check']} {f['where']} | {sec} | {f['text']}{crit}{tag}")
     rest = len(rep["findings"]) - top
     if rest > 0 or rep["findings_dropped"]:
         L_.append(f"... {max(rest, 0) + rep['findings_dropped']} more in the JSON")
@@ -1494,7 +1789,7 @@ def markdown(rep, top):
     if ta["count"]:
         L_ += ["", f"## Template or example folders (listed apart, not ranked): {ta['count']}"]
         L_ += [f"- {k}: {v}" for k, v in list(ta["by_rule"].items())[:8]]
-    L_ += ["", "Check 8 (tests that add no proof) needs judgment: no rule covers it."]
+    L_ += ["", "[judgment] marks a finding the rules cannot decide: the model or a person decides. Check 8 (tests that add no proof) needs judgment: no rule covers it."]
     if len(L_) > MD_MAX_LINES:
         L_ = L_[:MD_MAX_LINES - 1] + ["... output cut at the line limit; see the JSON"]
     return "\n".join(L_)
