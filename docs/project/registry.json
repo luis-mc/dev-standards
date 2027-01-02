@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2027-01-02T16:08+00:00",
+  "updated": "2027-01-02T16:19+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -14427,7 +14427,7 @@
       "rides": "DL603",
       "started": "2027-01-02T15:16+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T16:06+00:00",
+        "fetched_at": "2027-01-02T16:18+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -14469,13 +14469,12 @@
       "id": "DL607",
       "owner": "delivery-speed",
       "app": "audits",
-      "status": "Running",
+      "status": "Dropped",
       "item": "Release: performance and compliance audits as script + model",
       "detail": "Owner asked 02 Jan 2027.",
-      "expected": "02 Jan ~17:40",
-      "changed": "2027-01-02T15:19+00:00",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T16:08+00:00",
       "release": 273,
-      "expected_basis": "one agent, after RELEASE-272",
       "phases": [
         {
           "name": "agents",
@@ -14498,7 +14497,9 @@
           "end": "2027-01-02T17:40+00:00"
         }
       ],
-      "started": "2027-01-02T15:19+00:00"
+      "started": "2027-01-02T15:19+00:00",
+      "dropped_into": "DL603",
+      "dropped_reason": "Joined into RELEASE-272"
     },
     {
       "id": "DL608",
@@ -14512,7 +14513,7 @@
       "rides": "DL603",
       "started": "2027-01-02T15:19+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T16:06+00:00",
+        "fetched_at": "2027-01-02T16:18+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -14566,12 +14567,11 @@
       "id": "DL611",
       "owner": "delivery-speed",
       "app": "delivery",
-      "status": "Running",
+      "status": "Live",
       "item": "Deep expert review of all plugins; report page",
       "detail": "Owner asked 02 Jan 2027: architecture, performance, token cost, determinism, product quality. Fable agents.",
-      "expected": "02 Jan ~16:10",
-      "changed": "2027-01-02T15:49+00:00",
-      "expected_basis": "default ETA, study: 20 min",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T16:19+00:00",
       "no_release": "review report only",
       "started": "2027-01-02T15:49+00:00"
     },
