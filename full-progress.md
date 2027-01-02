@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 16:19 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**dev-standards** · last update 02 Jan 2027, 16:23 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | Live in 24 h |
 |:-:|:-:|:-:|:-:|
@@ -33,6 +33,12 @@ gantt
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~17:10**</sub> | <sub>own run (not opened yet)</sub> | <sub>join agent</sub> |
+
+**RELEASE-272 CI as of 16:23 UTC** · CI 1 workflows: 1 running
+
+| CI workflow | State | Started | Time | Run |
+|:--|:--|:-:|--:|:-:|
+| <sub>spec-lint</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>16:19 UTC</sub> | <sub>elapsed 3m 12s</sub> | <sub>[spec-lint run 53323713383 · workflow dispatch on DL603-integration](https://github.com/luis-mc/dev-standards/actions/runs/53323713383 "spec-lint run 53323713383 · workflow dispatch on DL603-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
