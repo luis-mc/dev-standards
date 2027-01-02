@@ -9,6 +9,7 @@ untouched; an error in the hook allows the call (fail open).
 
 Checks: DL-139 (cloud create has sources), DL-97 (no cancel of a red release run), DL-94 (workflow tool downloads), DL-11 (no branch gate on a join), DL-05 06 07 20 23 36 37 38 41 42 53 55 73 74 75, D4 (PC-bound), Q-3, Q-4.
 """
+import collections.abc
 import fnmatch
 import json
 import os
@@ -49,6 +50,28 @@ def is_cmd(seg, key):
 
 
 DL40_STATE_REL = os.path.join('.delivery', 'state', 'dl40-denied.json')
+
+
+class LazyLedger(collections.abc.Mapping):
+    """DL-145: the ledger, read on first use. An Edit, a Write and most shell calls never touch it."""
+
+    def __init__(self, root):
+        self.root = root
+        self._d = None
+
+    def _load(self):
+        if self._d is None:
+            self._d = H.load_ledger(self.root)
+        return self._d
+
+    def __getitem__(self, k):
+        return self._load()[k]
+
+    def __iter__(self):
+        return iter(self._load())
+
+    def __len__(self):
+        return len(self._load())
 
 
 class Deny(Exception):
@@ -173,7 +196,7 @@ def check_merge(root, seg, ledger, cfg=None):
                 except ValueError:
                     pass
             deny('DL-06 PR %s is not linked to a train in the ledger, so no CI result can be recorded for it. '
-                 'Link it, then watch its head: python <plugin>/scripts/delivery_ledger.py link --pr %s --sha %s '
+                 'Link it, then watch its head: python delivery_ledger.py link --pr %s --sha %s '
                  '--branch %s ; then ci_watch.py %s ; then merge.'
                  % (n, n, head or '<head sha>', branch, head or '<head sha>'))
         deny('DL-06 no ledger CI success for the current head of PR %s. Run ci_watch.py for the head commit '
@@ -757,13 +780,12 @@ def check_eta_measured(ledger, text, where):
          % (total, est['n'], where, est['median'], est['p75']))
 
 
-def pc_bound_warning(text):
-    """DL-127: a note when a `PC-bound:` line names no PC-bound step; None when it does or there is no line."""
-    m = PC_BOUND_LINE_RE.search(text)
-    if not m or PC_STEP_RE.search(m.group(1)):
+def pc_bound_warning(reason):
+    """DL-127: a note when a PC-bound reason names no PC-bound step; None when it does or there is no reason."""
+    if not reason or PC_STEP_RE.search(reason):
         return None
-    return ('DL-127 the "PC-bound:" reason "%s" names no PC-bound step (a build, test, install, runner, browser or '
-            'hardware step). If nothing needs this PC, launch it in the cloud with RemoteTrigger.' % m.group(1).strip()[:80])
+    return ('DL-127 the PC-bound reason "%s" names no PC-bound step (a build, test, install, runner, browser or '
+            'hardware step). If nothing needs this PC, launch it in the cloud with RemoteTrigger.' % reason.strip()[:80])
 
 
 TASK_BRANCH_RE = re.compile(r'^[A-Z]{2,5}\d+-')
@@ -803,24 +825,32 @@ def dl40_siblings(root, text, block):
     return (tid, area, others) if others else None
 
 
+def mark_bundling_told(root, where, tid, others):
+    """Remember that the DL-40 question was put for this task and sibling list. True when it was new and is now
+    remembered; False when it was asked before, or when it cannot be remembered (never deny twice-unpassable)."""
+    fp = H.fingerprint([where, tid] + others)
+    path = os.path.join(root, DL40_STATE_REL)
+    seen = H.read_json(path)
+    seen = seen if isinstance(seen, list) else []
+    if fp in seen:
+        return False
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, 'w', encoding='utf-8') as f:
+            json.dump(seen[-199:] + [fp], f)
+    except OSError:
+        return False
+    return True
+
+
 def check_bundling(root, cfg, text, block, where):
     """DL-126 (DS270): deny a launch once when it names a task and another open task of the same area exists."""
     sib = dl40_siblings(root, text, block)
     if not sib:
         return
     tid, area, others = sib
-    fp = H.fingerprint([where, tid] + others)
-    path = os.path.join(root, DL40_STATE_REL)
-    seen = H.read_json(path)
-    seen = seen if isinstance(seen, list) else []
-    if fp in seen:
+    if not mark_bundling_told(root, where, tid, others):
         return
-    try:
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, 'w', encoding='utf-8') as f:
-            json.dump(seen[-199:] + [fp], f)
-    except OSError:
-        return              # cannot remember the denial, so never deny twice-unpassable
     deny('DL-40 %s shares the area "%s" with open tasks: %s. One agent and one branch carry every open task of an area: '
          'add them to this brief, or launch again if they are truly parallel.' % (tid, area, ', '.join(others[:8])))
 
@@ -904,6 +934,30 @@ def repair_launch(ti, where, need_model, need_effort):
     return (new, filled) if filled else (None, [])
 
 
+NO_FIELD_VALUES = ('', 'none', 'no', 'false', 'n/a', '-', 'null')
+
+
+def field_value(block, name):
+    """DL-144: the value of a typed `delivery` block field, without a trailing ` # comment`; '' when unset or 'none'."""
+    v = re.split(r'\s+#', str(block.get(name) or ''), maxsplit=1)[0].strip().strip('\'"')
+    return '' if v.lower() in NO_FIELD_VALUES else v
+
+
+def pc_bound_reason(text, block):
+    """The PC-bound reason of a brief: the `pc_bound:` field of the delivery block, else a `PC-bound:` line (DL-39)."""
+    v = field_value(block, 'pc_bound')
+    if v:
+        return v
+    m = PC_BOUND_LINE_RE.search(text)
+    return m.group(1).strip() if m else ''
+
+
+def ui_declared(block):
+    """DL-89: the `ui:` field of the delivery block says `none` (no UI change) or names the screens whose e2e specs run."""
+    v = re.split(r'\s+#', str(block.get('ui') or ''), maxsplit=1)[0].strip().strip('\'"')
+    return bool(v)
+
+
 def _collect(found, fn, *args):
     """Run a check that denies by raising; keep its reason(s) instead of stopping."""
     try:
@@ -961,7 +1015,7 @@ def launch_plan(cfg, ledger, data, where, root=None, notes=None, repair=False):
                                  % (cfg['min_free_gb'], free))
     if H.check_on(cfg, 'DL-41') and block['owns']:
         _collect(found, check_owns_overlap, ledger, block)
-    if where == 'local' and H.check_on(cfg, 'DL-39') and H.check_on(cfg, 'D4') and cloud_running < cap_cloud and not PC_BOUND_RE.search(text):
+    if where == 'local' and H.check_on(cfg, 'DL-39') and H.check_on(cfg, 'D4') and cloud_running < cap_cloud and not pc_bound_reason(text, block):
         found.append('DL-39 run non-PC-bound work in the cloud (cloud running %d of %d). Launch it with RemoteTrigger, or add a '
                      '"PC-bound: <reason>" line to this brief.' % (cloud_running, cap_cloud))
     # 2. the brief
@@ -973,8 +1027,8 @@ def launch_plan(cfg, ledger, data, where, root=None, notes=None, repair=False):
         note = branch_name_warning(cfg, block)
         if note:
             notes.append(note)
-    if where == 'local' and notes is not None and H.check_on(cfg, 'DL-127') and PC_BOUND_RE.search(text):
-        note = pc_bound_warning(text)
+    if where == 'local' and notes is not None and H.check_on(cfg, 'DL-127') and pc_bound_reason(text, block):
+        note = pc_bound_warning(pc_bound_reason(text, block))
         if note:
             notes.append(note)
     model = find_key(view, 'model')
@@ -1000,10 +1054,11 @@ def launch_plan(cfg, ledger, data, where, root=None, notes=None, repair=False):
     missing = [' / '.join(m) if isinstance(m, list) else m for m in cfg['brief_markers']
                if not any(str(x).lower() in low for x in (m if isinstance(m, list) else [m]))]
     # DL-89: every cloud brief says the agent runs the e2e specs of the screens it changes (or that it changes no UI).
-    if H.check_on(cfg, 'DL-89') and not readonly and not any(str(x).lower() in low for x in E2E_BRIEF_MARKER):
-        found.append('DL-89 the brief must say the agent runs the e2e specs of the screens it changes before CODE DONE '
-                     '("run the e2e specs of the screens you change"), or that it changes no UI ("no UI change"). '
-                     'The template line is in references/agent-brief-template.md. Add it, then launch.')
+    if (H.check_on(cfg, 'DL-89') and not readonly and not ui_declared(block)
+            and not any(str(x).lower() in low for x in E2E_BRIEF_MARKER)):
+        found.append('DL-89 the delivery block says nothing about UI. Add "ui: none" (no UI change) or "ui: <screens>" '
+                     '(the agent runs the e2e specs of those screens before CODE DONE). The launch-plan command prints '
+                     'a ready block: delivery_launch_plan.py --task <ID>. The template is references/agent-brief-template.md.')
     if missing and not readonly and H.check_on(cfg, 'DL-36'):
         found.append('DL-36 the brief lacks required markers: %s. Add them (config brief_markers), then launch.'
                      % '; '.join(missing))
@@ -1120,13 +1175,12 @@ def main():
         return 0
     data = H.read_input()
     root = H.find_root(data)
-    ledger0 = H.load_ledger(root) if root else None
     if not root:
         return 0
     cfg = H.load_config(root)
     global CMDS
     CMDS = AC.for_config(cfg)
-    ledger = ledger0
+    ledger = LazyLedger(root)
     at = H.now()
     tool = data.get('tool_name')
     denied = False
@@ -1162,15 +1216,17 @@ def main():
             if H.check_on(cfg, 'Q-5'):
                 check_trickle(cfg, ledger, data, at)
     except Deny as d:
-        if H.C.enforcement(cfg)['mode'] == 'warn':      # enforcement.mode warn: say it, let the call through
-            H.log_block(root, cfg, 'pre-tool:warn', str(d), force=True,
-                       sid=data.get('session_id'))   # R5.70: counted by delivery_report.py
-            print(json.dumps({'systemMessage': 'luismc-delivery (warn mode, call allowed): ' + str(d)}))
+        size = len(json.dumps(data.get('tool_input') or {}))      # what a repeat of this call sends again
+        sid = data.get('session_id')
+        warn_mode = H.C.enforcement(cfg)['mode'] == 'warn'
+        for f in (d.findings or [str(d)]):                       # DL-143: one line per rule, always
+            H.log_block(root, cfg, 'pre-tool:warn' if warn_mode else 'pre-tool', f, force=True, sid=sid, size=size)
+        text = H.full_paths(str(d))
+        if warn_mode:          # enforcement.mode warn: say it, let the call through
+            print(json.dumps({'systemMessage': 'luismc-delivery (warn mode, call allowed): ' + text}))
         else:
-            denied = True
-            H.log_block(root, cfg, 'pre-tool', str(d))
             print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'permissionDecision': 'deny',
-                                                     'permissionDecisionReason': str(d)}}))
+                                                     'permissionDecisionReason': text}}))
     return 0
 
 

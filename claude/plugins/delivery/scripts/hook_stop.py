@@ -831,8 +831,8 @@ def main():
                           'Still open: %s' % (enf['block_ceiling'], '; '.join(m for _, m in found))}))
         return 0
     for _, m in found:
-        H.log_block(root, cfg, 'stop', m)
-    reason = 'Delivery checks failed. Fix these in this turn:\n' + '\n'.join('- ' + m for _, m in found)
+        H.log_block(root, cfg, 'stop', m, sid=data.get('session_id'), size=len(m))       # DL-143: always logged
+    reason = H.full_paths('Delivery checks failed. Fix these in this turn:\n' + '\n'.join('- ' + m for _, m in found))
     print(json.dumps(dict(notice, decision='block', reason=reason)))
     return 0
 

@@ -475,7 +475,7 @@ def main():
     rules = rules_text()
     if rules:
         parts.append('luismc-delivery: rules for work in this project (DELIVERYSPEC D8)\n\n' + rules)
-    out = {'hookSpecificOutput': {'hookEventName': 'SessionStart', 'additionalContext': '\n'.join(parts)}}
+    out = {'hookSpecificOutput': {'hookEventName': 'SessionStart', 'additionalContext': H.full_paths('\n'.join(parts))}}
     print(json.dumps(out))
     return 0
 

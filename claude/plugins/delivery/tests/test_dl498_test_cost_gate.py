@@ -123,7 +123,10 @@ class Hook(Base):
 
     def test_hook_registered(self):
         hooks = json.loads((PLUGIN / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"]["PostToolUse"]
-        self.assertTrue(any("hook_test_cost.py" in h["command"] for e in hooks for h in e["hooks"]))
+        self.assertTrue(any("hook_dispatch.py post_tool" in h["command"] for e in hooks for h in e["hooks"]))   # DL-145
+        src = (PLUGIN / "scripts" / "hook_dispatch.py").read_text(encoding="utf-8")
+        self.assertIn("('hook_test_cost', EDIT_TOOLS)", src)
+        self.assertTrue(any("Write" in e["matcher"] and "Edit" in e["matcher"] for e in hooks))
 
 
 class GateWiring(Base):

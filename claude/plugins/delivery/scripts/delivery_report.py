@@ -7,12 +7,16 @@ those lines per rule and prints "would have blocked N times".
 
   delivery_report.py [--root DIR] [--since ISO] [--json] [--write]
 
+It also reports the refusals (DL-143): the hooks always log each refusal and Stop block to blocks.log, and the report
+lists refusals per rule, repeats in one session, the tokens a repeat sent again and the rules that never fired.
+
 --write also writes .delivery/warn-report.json, which Full Progress reads for its one summary line.
 Exit 0 always. Standard library only; it never edits the ledger or the log.
 """
 import argparse
 import json
 import os
+import re
 import sys
 from datetime import datetime, timezone
 
@@ -66,9 +70,71 @@ def count(root, since=None):
     return {'rules': rules, 'total': sum(rules.values()), 'first': first, 'last': last}
 
 
+def known_rules():
+    """The rule ids the launch, Stop and other hooks can refuse with: the quoted DL, Q and D ids of their sources."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    ids = set()
+    for name in ('hook_pre_tool.py', 'hook_stop.py'):
+        try:
+            with open(os.path.join(here, name), encoding='utf-8') as f:
+                ids.update(re.findall(r"'((?:DL-\d+|Q-\d+|D4))[':]", f.read()))
+        except OSError:
+            pass
+    return ids
+
+
+def _rule_key(r):
+    m = re.match(r'([A-Za-z]+)-?(\d+)', r)
+    return (m.group(1), int(m.group(2))) if m else (r, 0)
+
+
+def refusals(root, since=None):
+    """DL-143: what the hooks refused (blocks.log lines of the hooks `pre-tool` and `stop`, not the warn lines):
+    per rule, how many refusals were a repeat in the same session, the tokens a repeat sent again (the refused
+    input's characters / 4, counted once per refusal), and the known rules that never fired."""
+    rules, events, first_seen, repeats, tokens = {}, 0, set(), 0, 0
+    prev, group = None, set()
+    try:
+        with open(os.path.join(root, LOG_REL), encoding='utf-8', errors='replace') as f:
+            rows = f.read().splitlines()
+    except OSError:
+        rows = []
+    for line in rows:
+        p = line.split('\t')
+        if len(p) < 3 or p[1] not in ('pre-tool', 'stop') or (since and p[0] < since):
+            continue
+        rules[p[2]] = rules.get(p[2], 0) + 1
+        sid = p[4] if len(p) >= 5 else ''
+        size = int(p[5]) if len(p) >= 6 and p[5].isdigit() else 0
+        key = (p[0], p[1], sid, size)
+        if key == prev and p[2] not in group:
+            group.add(p[2])                # another rule of the same refusal
+            continue
+        prev, group = key, {p[2]}
+        events += 1
+        if sid and (p[1], sid) in first_seen:
+            repeats += 1
+            tokens += size // 4
+        first_seen.add((p[1], sid))
+    return {'total': events, 'lines': sum(rules.values()), 'rules': rules, 'repeats': repeats,
+            'tokens_resent': tokens, 'never_fired': sorted(known_rules() - set(rules), key=_rule_key)}
+
+
+def refusal_lines(rep):
+    r = rep.get('refusals') or {}
+    out = ['Refusals: %d (%d rule hits); %d repeated in the same session, about %d tokens sent again.'
+           % (r.get('total', 0), r.get('lines', 0), r.get('repeats', 0), r.get('tokens_resent', 0))]
+    for rule, n in sorted((r.get('rules') or {}).items(), key=lambda kv: (-kv[1], kv[0])):
+        out.append('  %s: refused %d time%s' % (rule, n, '' if n == 1 else 's'))
+    nf = r.get('never_fired') or []
+    if nf:
+        out.append('Never fired (%d): %s' % (len(nf), ', '.join(nf)))
+    return out
+
+
 def build(root, since=None):
     c = count(root, since)
-    return {'schema': SCHEMA, 'mode': mode_of(root), 'total': c['total'], 'rules': c['rules'],
+    return {'refusals': refusals(root, since), 'schema': SCHEMA, 'mode': mode_of(root), 'total': c['total'], 'rules': c['rules'],
             'first': c['first'], 'last': c['last'],
             'generated_at': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}
 
@@ -115,7 +181,7 @@ def main(argv=None):
             os.replace(tmp, os.path.join(root, REPORT_REL))
         except OSError as exc:
             print('warn-report.json not written (%s)' % exc, file=sys.stderr)
-    print(json.dumps(rep) if a.json else '\n'.join(lines(rep)))
+    print(json.dumps(rep) if a.json else '\n'.join(lines(rep) + refusal_lines(rep)))
     return 0
 
 

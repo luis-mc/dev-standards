@@ -83,6 +83,20 @@ def pid_alive(pid):
     return True
 
 
+PLUGIN_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Plugin files a rule text names by their short name. A session runs in the project, where a short name finds nothing.
+PLUGIN_FILE_RE = re.compile(r'(?<![\w/\\.<>-])((?:references/[\w.-]+\.md)|(?:delivery_(?:ledger|watch|doctor|wake|progress|eta|report|launch_plan)\.py))')
+
+
+def full_paths(text):
+    """DL-146: the absolute path of each plugin file a rule text names (`delivery_ledger.py`, `references/x.md`)."""
+    def one(m):
+        name = m.group(1)
+        rel = name if name.startswith('references/') else os.path.join('scripts', name)
+        return os.path.join(PLUGIN_ROOT, rel)
+    return PLUGIN_FILE_RE.sub(one, text) if isinstance(text, str) else text
+
+
 def hooks_off():
     return os.environ.get('CLAUDE_DELIVERY_HOOKS', 'on').strip().lower() in DISABLE_VALUES
 
@@ -309,7 +323,7 @@ def stale_hint(train):
     """For a train with no release number: its ledger id and the command that closes a stale entry (DL414)."""
     if train.get('release_no') is not None:
         return ''
-    return (' (ledger id %s; if it is dead, close it: python claude/plugins/delivery/scripts/delivery_ledger.py '
+    return (' (ledger id %s; if it is dead, close it: python delivery_ledger.py '
             'close %s --reason "stale")' % (train.get('id'), train.get('id')))
 
 
@@ -571,22 +585,44 @@ def fingerprint(keys):
     return hashlib.sha256(json.dumps(sorted(keys)).encode('utf-8')).hexdigest()[:16]
 
 
+_STATE_SEEN = {}      # state file -> the JSON text last read or written by this process
+
+
 def read_state(root):
-    s = read_json(os.path.join(root, STATE_REL))
-    return s if isinstance(s, dict) else {}
+    path = os.path.join(root, STATE_REL)
+    s = read_json(path)
+    s = s if isinstance(s, dict) else {}
+    _STATE_SEEN[path] = json.dumps(s, sort_keys=True)
+    return s
+
+
+SHARED_STATE_SLOTS = ('notes',)      # keys that are not a session id: the size cap never drops them
 
 
 def write_state(root, state):
+    """DL-143: one atomic write of the hook state. Unchanged content is not written. The temp file name carries the
+    pid, so two hooks never share one. The size cap drops the oldest session key, never a shared slot."""
     path = os.path.join(root, STATE_REL)
     while len(state) > MAX_SESSIONS:
-        state.pop(next(iter(state)))
+        victim = next((k for k in state if k not in SHARED_STATE_SLOTS), None)
+        if victim is None:
+            break
+        state.pop(victim)
+    text = json.dumps(state, sort_keys=True)
+    if _STATE_SEEN.get(path) == text:
+        return
+    tmp = '%s.%d.tmp' % (path, os.getpid())
     try:
-        tmp = path + '.tmp'
         with open(tmp, 'w', encoding='utf-8') as f:
             json.dump(state, f)
         os.replace(tmp, path)
+        _STATE_SEEN[path] = text
     except OSError as exc:
         warn('state not written (%s)' % exc)
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
 
 
 def rule_id(message):
@@ -595,17 +631,19 @@ def rule_id(message):
     return m.group(1) if m else 'other'
 
 
-def log_block(root, cfg, hook, message, force=False, sid=None):
-    """enforcement.log_every_block: append `time<TAB>hook<TAB>rule<TAB>message` to .delivery/blocks.log (for the
-    owner's review). `force` logs whatever the setting says (warn mode, R5.70). `sid` adds a fifth column, the session,
-    so the warn report counts a rule once per session (DP17). Never raises."""
+def log_block(root, cfg, hook, message, force=False, sid=None, size=None):
+    """Append `time<TAB>hook<TAB>rule<TAB>message[<TAB>session<TAB>chars]` to .delivery/blocks.log. A refusal or a
+    Stop block is always logged (DL-143); `force` logs a warn-mode line too (R5.70). `sid` adds the session, so the
+    warn report counts a rule once per session (DP17); `size` is the characters of the refused input, which the
+    report turns into the tokens a repeat costs. Never raises."""
     if not force and not C.enforcement(cfg)['log_every_block']:
-        return
-    line = '\t'.join([now().strftime('%Y-%m-%dT%H:%M:%SZ'), hook, rule_id(message),
-                      ' '.join(str(message).split())] + ([str(sid)] if sid else []))
+        force = True
+    cols = [now().strftime('%Y-%m-%dT%H:%M:%SZ'), hook, rule_id(message), ' '.join(str(message).split())]
+    if sid or size is not None:
+        cols += [str(sid or ''), str(int(size or 0))] if size is not None else [str(sid)]
     try:
         with open(os.path.join(root, BLOCK_LOG_REL), 'a', encoding='utf-8') as f:
-            f.write(line + '\n')
+            f.write('\t'.join(cols) + '\n')
     except OSError as exc:
         warn('blocks.log not written (%s)' % exc)
 
