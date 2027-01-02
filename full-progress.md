@@ -1,13 +1,13 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 11:47 UTC · generated from `docs/project/registry.json` by luismc-docs 2.51.0
+**dev-standards** · last update 02 Jan 2027, 11:48 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**6**</sub> | <sub>**4**</sub> | <sub>**3**</sub> | <sub>**7**</sub> |
+| <sub>**0**</sub> | <sub>**5**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**9**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
-## Releases in flight (3)
+## Releases in flight (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -22,11 +22,6 @@ gantt
   R267 ci :r267p1, 2027-01-02T12:55, 2027-01-02T13:35
   R267 merge :r267p2, 2027-01-02T13:35, 2027-01-02T13:45
   R267 Live :milestone, r267m, 2027-01-02T13:45, 0m
-  section RELEASE-268
-  R268 agents :active, r268p0, 2027-01-02T11:20, 2027-01-02T11:50
-  R268 ci :r268p1, 2027-01-02T11:50, 2027-01-02T12:30
-  R268 merge :r268p2, 2027-01-02T12:30, 2027-01-02T12:40
-  R268 Live :milestone, r268m, 2027-01-02T12:40, 0m
 ```
 
 ### RELEASE-267 — CI speed rules and a CI optimization audit skill
@@ -52,36 +47,6 @@ gantt
 | <sub>`DL583`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Refocus the CI audit on run speed, duplicate tests and e2e browser reuse</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
 | <sub>`DL584`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Research CI speed and test quality checks for the audit skill</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
 | <sub>`DL588`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Script that collects CI timings and check evidence for the audit, no model</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
-
-</details>
-
-### RELEASE-268 — Full Progress stays true (status from merges, no false Needs you)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~12:40**</sub> | <sub>[PR #402](https://github.com/luis-mc/dev-standards/pull/402)</sub> | <sub>PR 402 in CI</sub> |
-
-**RELEASE-268 CI as of 11:47 UTC** · CI 4 workflows: 1 running, 3 passed
-
-| CI workflow | State | Started | Time | Run |
-|:--|:--|:-:|--:|:-:|
-| <sub>Plugin smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>11:44 UTC</sub> | <sub>in 35s</sub> | <sub>[Plugin smoke run 53292662829 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/53292662829 "Plugin smoke run 53292662829 · push on main")</sub> |
-| <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>11:44 UTC</sub> | <sub>in 18s</sub> | <sub>[secret-scan run 53292662820 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/53292662820 "secret-scan run 53292662820 · push on main")</sub> |
-| <sub>spec-lint</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>11:44 UTC</sub> | <sub>elapsed 2m 34s</sub> | <sub>[spec-lint run 53292662917 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/53292662917 "spec-lint run 53292662917 · push on main")</sub> |
-| <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>11:44 UTC</sub> | <sub>in 15s</sub> | <sub>[Train cleanup run 53292662819 · pull request on DL586-integration](https://github.com/luis-mc/dev-standards/actions/runs/53292662819 "Train cleanup run 53292662819 · pull request on DL586-integration")</sub> |
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>11:20</sub> | <sub>11:50</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>11:50</sub> | <sub>12:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>12:30</sub> | <sub>12:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-
-| Task | Status | Work | Expected | PR / CI |
-|:--|:--|:--|:--|:--|
-| <sub>`DL587`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Auto Built/Live, no auto Needs you, lock guard, drift check, pointer page</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
 
 </details>
 
@@ -114,13 +79,15 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (7)
+## Shipped in the last 48 hours (9)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`DL586`</sub> | <sub>RELEASE-268: Full Progress stays true (status from merges, no false Needs you)</sub> | <sub>RELEASE-268</sub> | <sub>02 Jan 11:48</sub> |
+| <sub>`DL587`</sub> | <sub>Auto Built/Live, no auto Needs you, lock guard, drift check, pointer page</sub> | <sub>DL586</sub> | <sub>02 Jan 11:48</sub> |
 | <sub>`DL590`</sub> | <sub>Study: how each audit runs (model, script, mix) and the best design</sub> | <sub>—</sub> | <sub>02 Jan 11:31</sub> |
 | <sub>`DL585`</sub> | <sub>Find why Full Progress goes stale, shows wrong releases and false Needs you</sub> | <sub>—</sub> | <sub>02 Jan 10:36</sub> |
 | <sub>`DL582`</sub> | <sub>Study a public Actions-savings skill for ideas for the CI audit</sub> | <sub>—</sub> | <sub>02 Jan 10:21</sub> |
@@ -138,7 +105,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>9</sub> | <sub>4</sub> | <sub>565</sub> | <sub>594</sub> | <sub>97%</sub> |
+| <sub>delivery-speed</sub> | <sub>8</sub> | <sub>3</sub> | <sub>567</sub> | <sub>594</sub> | <sub>98%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
