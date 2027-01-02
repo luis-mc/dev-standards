@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2027-01-02T15:16+00:00",
+  "updated": "2027-01-02T15:18+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -14247,11 +14247,14 @@
       "id": "DL599",
       "owner": "delivery-speed",
       "app": "delivery",
-      "status": "To do",
+      "status": "Running",
       "item": "Cloud agent create: require repo source; brief covers update, session list, id",
       "detail": "Peer finding 02 Jan 2027: no sources = no push and no warning (add to launch check); update replaces job_config; persist_session false hides runs; session id is in last_run. Connectors already covered by DL-93.",
-      "expected": "",
-      "changed": "2027-01-02T15:02+00:00"
+      "expected": "02 Jan ~15:50",
+      "changed": "2027-01-02T15:17+00:00",
+      "expected_basis": "default ETA, other: 30 min",
+      "rides": "DL603",
+      "started": "2027-01-02T15:17+00:00"
     },
     {
       "id": "DL600",
@@ -14431,13 +14434,13 @@
       "id": "DL606",
       "owner": "delivery-speed",
       "app": "delivery",
-      "status": "Needs you",
+      "status": "Waiting",
       "item": "Agent brief grants commit and push to its own branch in words",
       "detail": "Peer finding 5, 02 Jan 2027. Held: it changes what a permission check allows.",
       "expected": "02 Jan ~15:50",
-      "changed": "2027-01-02T15:16+00:00",
+      "changed": "2027-01-02T15:18+00:00",
       "expected_basis": "default ETA, other: 30 min",
-      "needs_reason": "Owner decides: brief wording that grants commit and push so cloud auto mode allows it"
+      "rides": "DL603"
     },
     {
       "id": "DP1",

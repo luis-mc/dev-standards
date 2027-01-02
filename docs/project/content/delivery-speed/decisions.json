@@ -10765,6 +10765,30 @@
    "chosen": "Own release after 269",
    "decided": "2027-01-02",
    "owner_words": "Own release after 269 (Recommended)"
+  },
+  {
+   "id": "D476",
+   "question": "Should the agent brief state that the agent may commit and push its own branch?",
+   "options": [
+    {
+     "label": "Own branch only",
+     "summary": "never main, no force push"
+    },
+    {
+     "label": "Also before checks pass",
+     "summary": "allows work in progress pushes"
+    },
+    {
+     "label": "Do not add",
+     "summary": "blocked agent reports back"
+    }
+   ],
+   "asked": "2027-01-02",
+   "status": "decided",
+   "task": "DL606",
+   "chosen": "Own branch only",
+   "decided": "2027-01-02",
+   "owner_words": "Own branch only (Recommended)"
   }
  ]
 }

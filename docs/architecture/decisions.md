@@ -449,6 +449,7 @@ Feature decisions come from each feature's `decisions.json` (and the Decisions t
 | delivery-speed | D473 | Rebuild the security, performance and compliance audits as script plus model? | Security first | decided | 2027-01-02 |
 | delivery-speed | D474 | Scan only new commits per push, full history nightly and on config change? | Accept | decided | 2027-01-02 |
 | delivery-speed | D475 | Where should the dead and unconnected code checks go? | Own release after 269 | decided | 2027-01-02 |
+| delivery-speed | D476 | Should the agent brief state that the agent may commit and push its own branch? | Own branch only | decided | 2027-01-02 |
 | delivery-speed | D48 | Shared CI design: approve as is, or add to it? | Approve with an addition | decided | 2026-11-04 |
 | delivery-speed | D49 | Old commits in the public repository still hold personal and other-project names. What to do with history? | Flatten all history | decided | 2026-11-04 |
 | delivery-speed | D5 | Point 5: no online runner for a job’s labels before the ready PR opens? | Warn, don’t block | decided | 2026-10-11 |
