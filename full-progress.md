@@ -1,9 +1,9 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 10:19 UTC · generated from `docs/project/registry.json` by luismc-docs 2.51.0
+**dev-standards** · last update 02 Jan 2027, 10:21 UTC · generated from `docs/project/registry.json` by luismc-docs 2.51.0
 
 | Needs you | Running | Live in 24 h |
 |:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**4**</sub> |
+| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**5**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -18,7 +18,7 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-267
-  R267 agents :r267p0, 2027-01-02T10:22, 2027-01-02T11:20
+  R267 agents :active, r267p0, 2027-01-02T10:22, 2027-01-02T11:20
   R267 ci :r267p1, 2027-01-02T11:20, 2027-01-02T12:00
   R267 merge :r267p2, 2027-01-02T12:00, 2027-01-02T12:10
   R267 Live :milestone, r267m, 2027-01-02T12:10, 0m
@@ -35,7 +35,7 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>10:22</sub> | <sub>11:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>10:22</sub> | <sub>11:20</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>11:20</sub> | <sub>12:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>12:00</sub> | <sub>12:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
@@ -58,13 +58,14 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (4)
+## Shipped in the last 48 hours (5)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`DL582`</sub> | <sub>Study a public Actions-savings skill for ideas for the CI audit</sub> | <sub>—</sub> | <sub>02 Jan 10:21</sub> |
 | <sub>`DL578`</sub> | <sub>RELEASE-266: late rows keep their status, never auto Needs you</sub> | <sub>RELEASE-266</sub> | <sub>02 Jan 09:56</sub> |
 | <sub>`DL579`</sub> | <sub>Overdue sweep marks rows late; Needs you only with an owner reason</sub> | <sub>DL578</sub> | <sub>02 Jan 09:56</sub> |
 | <sub>`DL576`</sub> | <sub>RELEASE-265: DL-18 not applicable for repos with no production deploy</sub> | <sub>RELEASE-265</sub> | <sub>02 Jan 09:06</sub> |
@@ -72,14 +73,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1105)
+## All tasks by feature (1106)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>3</sub> | <sub>0</sub> | <sub>562</sub> | <sub>581</sub> | <sub>99%</sub> |
+| <sub>delivery-speed</sub> | <sub>3</sub> | <sub>0</sub> | <sub>563</sub> | <sub>582</sub> | <sub>99%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
