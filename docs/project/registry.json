@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2027-01-02T17:00+00:00",
+  "updated": "2027-01-02T17:11+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -14247,11 +14247,11 @@
       "id": "DL599",
       "owner": "delivery-speed",
       "app": "delivery",
-      "status": "Built",
+      "status": "Live",
       "item": "Cloud agent create: require repo source; brief covers update, session list, id",
       "detail": "Peer finding 02 Jan 2027: no sources = no push and no warning (add to launch check); update replaces job_config; persist_session false hides runs; session id is in last_run. Connectors already covered by DL-93.",
       "expected": "02 Jan",
-      "changed": "2027-01-02T16:07+00:00",
+      "changed": "2027-01-02T17:10+00:00",
       "rides": "DL603",
       "started": "2027-01-02T15:17+00:00"
     },
@@ -14372,13 +14372,12 @@
       "id": "DL603",
       "owner": "delivery-speed",
       "app": "delivery",
-      "status": "Running",
+      "status": "Live",
       "item": "Release: dead-code audit on large repos, delivery launch fixes",
       "detail": "Peer findings 02 Jan 2027.",
-      "expected": "02 Jan ~17:10",
-      "changed": "2027-01-02T16:36+00:00",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T17:10+00:00",
       "release": 272,
-      "expected_basis": "join agent",
       "phases": [
         {
           "name": "agents",
@@ -14403,37 +14402,67 @@
       ],
       "started": "2027-01-02T15:16+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T16:57+00:00",
+        "fetched_at": "2027-01-02T17:08+00:00",
         "runs": [
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53328434292",
+            "created": "2027-01-02T16:59:04Z",
+            "updated": "2027-01-02T16:59:21Z",
+            "branch": "DL603-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
           {
             "name": "spec-lint",
             "state": "passed",
-            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53323713383",
-            "created": "2027-01-02T16:19:48Z",
-            "updated": "2027-01-02T16:26:04Z",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53328434377",
+            "created": "2027-01-02T16:59:04Z",
+            "updated": "2027-01-02T17:07:23Z",
             "branch": "DL603-integration",
-            "event": "workflow_dispatch",
+            "event": "pull_request",
             "kind": "pr"
+          },
+          {
+            "name": "Train cleanup",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53329524535",
+            "created": "2027-01-02T17:07:46Z",
+            "updated": "2027-01-02T17:08:07Z",
+            "branch": "DL603-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "Plugin smoke",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53329525146",
+            "created": "2027-01-02T17:07:46Z",
+            "updated": "2027-01-02T17:08:18Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
+          },
+          {
+            "name": "spec-lint",
+            "state": "failed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53329525192",
+            "created": "2027-01-02T17:07:46Z",
+            "updated": "2027-01-02T17:08:19Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
           },
           {
             "name": "secret-scan",
-            "state": "failed",
-            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53325749117",
-            "created": "2027-01-02T16:36:21Z",
-            "updated": "2027-01-02T16:36:33Z",
-            "branch": "DL603-integration",
-            "event": "pull_request",
-            "kind": "pr"
-          },
-          {
-            "name": "spec-lint",
             "state": "passed",
-            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53325749030",
-            "created": "2027-01-02T16:36:21Z",
-            "updated": "2027-01-02T16:44:41Z",
-            "branch": "DL603-integration",
-            "event": "pull_request",
-            "kind": "pr"
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53329525234",
+            "created": "2027-01-02T17:07:46Z",
+            "updated": "2027-01-02T17:08:05Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
           }
         ]
       },
@@ -14443,11 +14472,11 @@
       "id": "DL604",
       "owner": "delivery-speed",
       "app": "audits",
-      "status": "Built",
+      "status": "Live",
       "item": "Dead-code audit: recursion crash, file cap, tool lookup, exclude .delivery",
       "detail": "Peer findings 1-4, 02 Jan 2027.",
       "expected": "02 Jan",
-      "changed": "2027-01-02T15:34+00:00",
+      "changed": "2027-01-02T17:10+00:00",
       "rides": "DL603",
       "started": "2027-01-02T15:16+00:00"
     },
@@ -14455,15 +14484,15 @@
       "id": "DL605",
       "owner": "delivery-speed",
       "app": "delivery",
-      "status": "Built",
+      "status": "Live",
       "item": "Launch checks: read-only agents exempt, check:branch mention, agent-eta, sources",
       "detail": "Peer findings 6-8 and DL599, 02 Jan 2027.",
       "expected": "02 Jan",
-      "changed": "2027-01-02T16:07+00:00",
+      "changed": "2027-01-02T17:10+00:00",
       "rides": "DL603",
       "started": "2027-01-02T15:16+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T16:57+00:00",
+        "fetched_at": "2027-01-02T17:08+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -14492,11 +14521,11 @@
       "id": "DL606",
       "owner": "delivery-speed",
       "app": "delivery",
-      "status": "Built",
+      "status": "Live",
       "item": "Agent brief grants commit and push to its own branch in words",
       "detail": "Peer finding 5, 02 Jan 2027. Held: it changes what a permission check allows.",
       "expected": "02 Jan",
-      "changed": "2027-01-02T16:36+00:00",
+      "changed": "2027-01-02T17:10+00:00",
       "rides": "DL603",
       "started": "2027-01-02T16:07+00:00"
     },
@@ -14540,15 +14569,15 @@
       "id": "DL608",
       "owner": "delivery-speed",
       "app": "audits",
-      "status": "Built",
+      "status": "Live",
       "item": "Performance audit: script collects, model judges",
       "detail": "Owner asked 02 Jan 2027.",
       "expected": "02 Jan",
-      "changed": "2027-01-02T16:07+00:00",
+      "changed": "2027-01-02T17:10+00:00",
       "rides": "DL603",
       "started": "2027-01-02T15:19+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T16:57+00:00",
+        "fetched_at": "2027-01-02T17:08+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -14577,11 +14606,11 @@
       "id": "DL609",
       "owner": "delivery-speed",
       "app": "audits",
-      "status": "Built",
+      "status": "Live",
       "item": "Compliance audit: script collects evidence, model judges",
       "detail": "Owner asked 02 Jan 2027.",
       "expected": "02 Jan",
-      "changed": "2027-01-02T16:07+00:00",
+      "changed": "2027-01-02T17:10+00:00",
       "rides": "DL603",
       "started": "2027-01-02T15:19+00:00"
     },
@@ -14589,11 +14618,11 @@
       "id": "DL610",
       "owner": "delivery-speed",
       "app": "audits",
-      "status": "Built",
+      "status": "Live",
       "item": "Dead-code audit: drop registry warnings; Rust test and interface attributes",
       "detail": "Peer findings 9-10, 02 Jan 2027. Added when DL604 pushes.",
       "expected": "02 Jan",
-      "changed": "2027-01-02T16:36+00:00",
+      "changed": "2027-01-02T17:10+00:00",
       "rides": "DL603",
       "started": "2027-01-02T16:08+00:00"
     },
@@ -14613,11 +14642,11 @@
       "id": "DL612",
       "owner": "delivery-speed",
       "app": "audits",
-      "status": "Built",
+      "status": "Live",
       "item": "Audit scripts crash on Windows on non-cp1252 text",
       "detail": "Review finding 02 Jan 2027: force UTF-8 output in audit_common.",
       "expected": "02 Jan",
-      "changed": "2027-01-02T16:36+00:00",
+      "changed": "2027-01-02T17:10+00:00",
       "rides": "DL603",
       "started": "2027-01-02T16:07+00:00"
     },
@@ -14704,7 +14733,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T16:57+00:00",
+        "fetched_at": "2027-01-02T17:11+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -14718,10 +14747,10 @@
           },
           {
             "name": "spec-lint",
-            "state": "running",
+            "state": "passed",
             "url": "https://github.com/luis-mc/dev-standards/actions/runs/53327901682",
             "created": "2027-01-02T16:54:26Z",
-            "updated": "2027-01-02T16:54:48Z",
+            "updated": "2027-01-02T16:59:41Z",
             "branch": "DL615-hooks",
             "event": "workflow_dispatch",
             "kind": "branch"
@@ -14740,7 +14769,32 @@
       "changed": "2027-01-02T16:29+00:00",
       "expected_basis": "cloud agent, after its first part",
       "rides": "DL613",
-      "started": "2027-01-02T16:29+00:00"
+      "started": "2027-01-02T16:29+00:00",
+      "ci_runs": {
+        "fetched_at": "2027-01-02T17:11+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "queued",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53329329742",
+            "created": "2027-01-02T17:06:12Z",
+            "updated": "2027-01-02T17:08:27Z",
+            "branch": "DL616-hooks",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "running",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53329475259",
+            "created": "2027-01-02T17:07:22Z",
+            "updated": "2027-01-02T17:10:54Z",
+            "branch": "DL616-hooks",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DL617",
@@ -14755,7 +14809,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T16:57+00:00",
+        "fetched_at": "2027-01-02T17:11+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -14779,10 +14833,10 @@
           },
           {
             "name": "spec-lint",
-            "state": "running",
+            "state": "failed",
             "url": "https://github.com/luis-mc/dev-standards/actions/runs/53326551398",
             "created": "2027-01-02T16:43:03Z",
-            "updated": "2027-01-02T16:54:06Z",
+            "updated": "2027-01-02T16:58:31Z",
             "branch": "DL617-watch",
             "event": "workflow_dispatch",
             "kind": "branch"
@@ -14802,7 +14856,17 @@
             "state": "queued",
             "url": "https://github.com/luis-mc/dev-standards/actions/runs/53327674798",
             "created": "2027-01-02T16:52:30Z",
-            "updated": "2027-01-02T16:52:32Z",
+            "updated": "2027-01-02T17:08:23Z",
+            "branch": "DL617-watch",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "running",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53329496645",
+            "created": "2027-01-02T17:07:32Z",
+            "updated": "2027-01-02T17:08:05Z",
             "branch": "DL617-watch",
             "event": "workflow_dispatch",
             "kind": "branch"
@@ -14836,7 +14900,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T16:57+00:00",
+        "fetched_at": "2027-01-02T17:11+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -14862,7 +14926,42 @@
       "changed": "2027-01-02T16:29+00:00",
       "expected_basis": "cloud agent, after its first part",
       "rides": "DL613",
-      "started": "2027-01-02T16:29+00:00"
+      "started": "2027-01-02T16:29+00:00",
+      "ci_runs": {
+        "fetched_at": "2027-01-02T17:11+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "cancelled",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53328303510",
+            "created": "2027-01-02T16:57:55Z",
+            "updated": "2027-01-02T17:08:25Z",
+            "branch": "DL620-events",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "queued",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53328868420",
+            "created": "2027-01-02T17:02:27Z",
+            "updated": "2027-01-02T17:08:25Z",
+            "branch": "DL620-events",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "running",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53329336076",
+            "created": "2027-01-02T17:06:15Z",
+            "updated": "2027-01-02T17:10:42Z",
+            "branch": "DL620-events",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DL621",
@@ -14877,7 +14976,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T16:57+00:00",
+        "fetched_at": "2027-01-02T17:11+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -14905,14 +15004,14 @@
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T16:57+00:00",
+        "fetched_at": "2027-01-02T17:11+00:00",
         "runs": [
           {
             "name": "spec-lint",
-            "state": "running",
+            "state": "passed",
             "url": "https://github.com/luis-mc/dev-standards/actions/runs/53328038235",
             "created": "2027-01-02T16:55:35Z",
-            "updated": "2027-01-02T16:56:06Z",
+            "updated": "2027-01-02T17:00:56Z",
             "branch": "DL622-merge",
             "event": "workflow_dispatch",
             "kind": "branch"
@@ -14933,7 +15032,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T16:57+00:00",
+        "fetched_at": "2027-01-02T17:11+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -14961,7 +15060,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T16:57+00:00",
+        "fetched_at": "2027-01-02T17:11+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -14989,7 +15088,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T16:57+00:00",
+        "fetched_at": "2027-01-02T17:11+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15027,7 +15126,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T16:57+00:00",
+        "fetched_at": "2027-01-02T17:11+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15055,7 +15154,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T16:57+00:00",
+        "fetched_at": "2027-01-02T17:11+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15113,7 +15212,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T16:57+00:00",
+        "fetched_at": "2027-01-02T17:11+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15127,10 +15226,30 @@
           },
           {
             "name": "spec-lint",
-            "state": "queued",
+            "state": "cancelled",
             "url": "https://github.com/luis-mc/dev-standards/actions/runs/53328234106",
             "created": "2027-01-02T16:57:18Z",
-            "updated": "2027-01-02T16:57:33Z",
+            "updated": "2027-01-02T17:08:24Z",
+            "branch": "DL628-offer",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "queued",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53328791590",
+            "created": "2027-01-02T17:01:49Z",
+            "updated": "2027-01-02T17:08:24Z",
+            "branch": "DL628-offer",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "running",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53329284936",
+            "created": "2027-01-02T17:05:50Z",
+            "updated": "2027-01-02T17:10:14Z",
             "branch": "DL628-offer",
             "event": "workflow_dispatch",
             "kind": "branch"
@@ -15151,7 +15270,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T16:57+00:00",
+        "fetched_at": "2027-01-02T17:11+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15165,10 +15284,10 @@
           },
           {
             "name": "spec-lint",
-            "state": "running",
+            "state": "passed",
             "url": "https://github.com/luis-mc/dev-standards/actions/runs/53326356320",
             "created": "2027-01-02T16:41:24Z",
-            "updated": "2027-01-02T16:57:32Z",
+            "updated": "2027-01-02T16:59:41Z",
             "branch": "DL629-setup",
             "event": "workflow_dispatch",
             "kind": "branch"
@@ -15189,7 +15308,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T16:57+00:00",
+        "fetched_at": "2027-01-02T17:11+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15203,10 +15322,10 @@
           },
           {
             "name": "spec-lint",
-            "state": "running",
+            "state": "passed",
             "url": "https://github.com/luis-mc/dev-standards/actions/runs/53326857150",
             "created": "2027-01-02T16:45:37Z",
-            "updated": "2027-01-02T16:55:45Z",
+            "updated": "2027-01-02T17:00:07Z",
             "branch": "DL630-windows",
             "event": "workflow_dispatch",
             "kind": "branch"
@@ -15227,7 +15346,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T16:57+00:00",
+        "fetched_at": "2027-01-02T17:11+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15249,9 +15368,9 @@
       "status": "Waiting",
       "item": "Rerun the plugin review after wave 3",
       "detail": "Owner 02 Jan 2027: same Fable review prompt again once DL614 is live; new web page with old and new scores.",
-      "expected": "02 Jan ~17:00",
-      "changed": "2027-01-02T16:26+00:00",
-      "expected_basis": "default ETA, other: 30 min",
+      "expected": "03 Jan ~02:00",
+      "changed": "2027-01-02T17:09+00:00",
+      "expected_basis": "after the review release is live",
       "no_release": "review report only"
     },
     {
