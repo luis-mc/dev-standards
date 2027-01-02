@@ -1,9 +1,9 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 15:44 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**dev-standards** · last update 02 Jan 2027, 15:49 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**7**</sub> | <sub>**1**</sub> | <sub>**2**</sub> | <sub>**26**</sub> |
+| <sub>**0**</sub> | <sub>**8**</sub> | <sub>**1**</sub> | <sub>**2**</sub> | <sub>**26**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -82,7 +82,7 @@ gantt
 
 </details>
 
-## Running outside a release (1)
+## Running outside a release (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -90,6 +90,7 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`DL562`</sub> | <sub>Watch delivery events for this session (wake watcher)</sub> | <sub>09 Jan ~23:59</sub> | <sub>runs until the session ends; owner chose a week-ahead Expected</sub> |
+| <sub>`DL611`</sub> | <sub>Deep expert review of all plugins; report page</sub> | <sub>02 Jan ~16:10</sub> | <sub>default ETA, study: 20 min</sub> |
 
 </details>
 
@@ -129,14 +130,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1134)
+## All tasks by feature (1135)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>9</sub> | <sub>1</sub> | <sub>584</sub> | <sub>610</sub> | <sub>98%</sub> |
+| <sub>delivery-speed</sub> | <sub>10</sub> | <sub>1</sub> | <sub>584</sub> | <sub>611</sub> | <sub>98%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
