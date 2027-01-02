@@ -94,7 +94,8 @@ RULE_NAME = 'project-artifacts.md'
 STALE_RULE_REL = '.claude/rules/project-artifacts.md'     # the copy 1.0.0 `init` made (R10.6)
 PUBLISH_REL = os.path.join('.claude', 'artifacts-publish')      # the publish copy of Full Progress (R5.31)
 GITIGNORE_LINES = ['.claude/artifacts-queue.json', '.claude/artifacts-stop-state.json', '.claude/artifacts-publish/',
-                   '.claude/artifacts-local.json', '.claude/artifacts-record.lock', '.claude/worktrees/']
+                   '.claude/artifacts-local.json', '.claude/artifacts-record.lock', '.claude/artifacts-record.lock-failed',
+                   '.claude/worktrees/']
 
 
 # --------------------------------------------------------------------------
@@ -333,8 +334,22 @@ def git_out(cwd, *a):
     return r.stdout.strip() if r.returncode == 0 else None
 
 
+def main_checkout(top):
+    """DL587: the main checkout of a linked git worktree at `top`, else None. A linked worktree has its own copy
+    of the record; a write there would read an old record, reuse task IDs and land in the wrong copy."""
+    common = git_out(top, 'rev-parse', '--path-format=absolute', '--git-common-dir')
+    own = git_out(top, 'rev-parse', '--path-format=absolute', '--git-dir')
+    if not common or not own or os.path.normpath(common) == os.path.normpath(own):
+        return None
+    main = os.path.dirname(os.path.normpath(common))
+    if os.path.basename(os.path.normpath(common)) != '.git' or not os.path.isdir(main):
+        return None
+    return main.replace('\\', '/') if os.name == 'nt' else main
+
+
 def session_root(start=None):
-    """The top of the working tree (R4.13). Inside an old record worktree it leads back to the checkout."""
+    """The top of the working tree (R4.13). Inside an old record worktree it leads back to the checkout. Inside a
+    linked git worktree it leads to the main checkout, whose record is the one record (R4.41)."""
     top = artifact_queue.repo_root(start)
     if not top:
         return None
@@ -342,6 +357,14 @@ def session_root(start=None):
     tail = '/.claude/worktrees/artifacts-record'
     if norm.endswith(tail):
         return norm[:-len(tail)]
+    main = main_checkout(top)
+    if main and os.path.normpath(main) != os.path.normpath(top):
+        if (Path(main) / '.claude').exists() or (Path(main) / '.git').exists():
+            if not getattr(session_root, 'told', False):
+                session_root.told = True
+                print('luismc-docs: %s is a linked git worktree; the record is the main checkout\'s (%s), '
+                      'so this command reads and writes that one (R4.41)' % (top, main), file=sys.stderr)
+            return main
     return top
 
 
@@ -400,13 +423,55 @@ def make_ctx(args, branch=None):
 
 
 LOCK_REL = os.path.join('.claude', 'artifacts-record.lock')       # outside docs/artifacts/, a git-ignored path (R4.17)
+LOCK_FAIL_REL = os.path.join('.claude', 'artifacts-record.lock-failed')       # DL587: the last write the lock refused (R4.42)
+LOCK_WAIT_S = 60
+LOCK_STALE_S = 300
+
+
+def pid_alive(pid):
+    """True when process `pid` exists (or cannot be told); False only when it is known to be gone."""
+    if not isinstance(pid, int) or pid <= 0:
+        return True
+    if os.name == 'nt':
+        return True
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except OSError:
+        return True
+    return True
+
+
+def lock_holder(p):
+    """(pid or None, age in seconds or None) of the lock file `p`."""
+    try:
+        age = time.time() - p.stat().st_mtime
+    except OSError:
+        return None, None
+    try:
+        pid = int(p.read_text(encoding='utf-8').strip() or 0) or None
+    except (OSError, ValueError):
+        pid = None
+    return pid, age
+
+
+def note_lock_failure(ctx, message):
+    """R4.42: a lock that could not be taken is never silent: the message goes to stderr and to a git-ignored
+    marker file that the end-of-turn drift check reads, so a write made in a background loop is seen later."""
+    print('luismc-docs: RECORD WRITE FAILED: ' + message, file=sys.stderr, flush=True)
+    try:
+        write_text(ctx.root / LOCK_FAIL_REL, json.dumps({'at': current_instant().isoformat(timespec='seconds'),
+                                                         'message': message}) + '\n')
+    except Exception:           # the message above is already out
+        pass
 
 
 @contextlib.contextmanager
 def locked(ctx):
     p = ctx.root / LOCK_REL
     p.parent.mkdir(parents=True, exist_ok=True)
-    deadline = time.time() + 60
+    deadline = time.time() + LOCK_WAIT_S
     while True:
         try:
             fd = os.open(str(p), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
@@ -414,15 +479,23 @@ def locked(ctx):
             os.close(fd)
             break
         except FileExistsError:
+            pid, age = lock_holder(p)
             try:
-                if time.time() - p.stat().st_mtime > 300:
-                    p.unlink()
+                if age is not None and (age > LOCK_STALE_S or not pid_alive(pid)):
+                    p.unlink()              # a holder that is gone, or too old to be working, never blocks
                     continue
             except OSError:
                 pass
             if time.time() > deadline:
-                raise Fail(1, 'the record is locked by another invocation (%s)' % p)
+                msg = ('the record is locked by another invocation (%s, held by pid %s for %s s); nothing was written; '
+                       'run the command again' % (p, pid or 'unknown', int(age) if age is not None else '?'))
+                note_lock_failure(ctx, msg)
+                raise Fail(1, msg)
             time.sleep(0.2)
+    try:
+        (ctx.root / LOCK_FAIL_REL).unlink()        # a write that got the lock clears the last failure
+    except OSError:
+        pass
     try:
         yield
     finally:
@@ -1072,7 +1145,7 @@ def validate_structure(rec):
             f('R4.3', 'manifest.json', '%s: published_sha256 is not a SHA-256' % label)
         if h and not url:
             f('R4.3', 'manifest.json', '%s: published_sha256 is set but url is empty' % label)
-        for fld in ('published_at',) if kind == 'full-progress' else ('updated',):    # R4.30
+        for fld in ('published_at', 'pointer_published_at') if kind == 'full-progress' else ('updated',):    # R4.30
             v = e.get(fld)
             if v is not None and (not isinstance(v, str) or (v != '' and (
                     not R.ISO_OFFSET_RE.match(v) or parse_iso(v) is None))):
@@ -1391,7 +1464,6 @@ def run_change(ctx, apply, new_ok=False):
         try:
             result = apply(rec) or {}
             result = finish_change(ctx, rec, result)
-            result['publish_copy'] = refresh_publish_copy(ctx)       # R9.12
             note = remove_stale_rule(ctx)
             if note:
                 result.setdefault('notes', []).append(note)
@@ -1404,9 +1476,12 @@ def run_change(ctx, apply, new_ok=False):
         result['changed'] = snapshot(ctx) != before
         if H is not None and result['changed'] and result.get('command') != 'mark-published':
             H.stamp_settle(ctx.root, 'write', current_instant())       # R9.13
-        if result['changed']:
-            refresh_docs_index(ctx, result)                            # DL452
-        return result
+    # R4.42: the lock is free here. The publish copy (a render and a git call) and the docs index build (a
+    # render of generated files) are not part of the record write, so they never hold other writers back.
+    result['publish_copy'] = refresh_publish_copy(ctx)                 # R9.12
+    if result['changed']:
+        refresh_docs_index(ctx, result)                                # DL452
+    return result
 
 
 INDEX_STALE_NOTE = 'run docs_index.py build: '
@@ -2582,6 +2657,83 @@ def clean_item(text):
     return text
 
 
+def status_change(rec, ctx, args, status, new_item, basis, waits_on):
+    """DL587: the change one set-task-status makes to `rec`; the batch command makes it once per task."""
+    task = next((t for t in rec.tasks() if t.get('id') == args.id), None)
+    if task is None:
+        raise Fail(1, 'unknown task ID "%s"' % args.id)
+    if retired_entry(rec.manifest, task.get('owner')) is not None:
+        raise Fail(1, '%s belongs to retired feature "%s" (R4.36); its tasks are history and do not change'
+                   % (args.id, task.get('owner')))
+    now = rec.now()
+    prev = task['status']
+    old_item = task['item']
+    task['status'] = status
+    task['changed'] = now.iso
+    if new_item is not None:
+        task['item'] = new_item
+    if args.detail is not None:
+        task['detail'] = args.detail
+    if args.expected is not None:
+        task['expected'] = args.expected
+    elif status in ('Live', 'Built', 'Dropped'):
+        task['expected'] = now.date          # R6.8
+    if status in ('Running', 'Waiting') and not str(task.get('expected', '')).strip() and H is not None:
+        task['expected'] = H.default_expected(rec.manifest, getattr(args, 'task_type', None), now.dt)     # DP7 (D2)
+        if not basis and not task.get('expected_basis'):
+            task['expected_basis'] = default_eta_basis(getattr(args, 'task_type', None))
+    if status in ('Running', 'Waiting') and not str(task.get('expected', '')).strip():
+        raise Fail(1, '%s: a %s row needs an Expected (R6.6); add --expected "DD Mon ~HH:MM"' % (args.id, status))
+    if status not in OPEN_STATUSES:
+        task.pop('expected_basis', None)     # R6.10: only an open row has an estimate to base
+        if basis:
+            warn('--basis ignored: a %s row has no estimate to base' % status)
+    elif basis is not None:
+        if basis:
+            task['expected_basis'] = basis
+        else:
+            task.pop('expected_basis', None)
+    if status not in ('Waiting', 'On hold'):
+        task.pop('waits_on', None)           # R5.34a: only a waiting row waits on someone
+        if waits_on:
+            warn('--waits-on ignored: a %s row does not wait' % status)
+    elif waits_on is not None:
+        if waits_on:
+            task['waits_on'] = waits_on
+        else:
+            task.pop('waits_on', None)
+    by_id = {t.get('id'): t for t in rec.tasks()}
+    apply_release_fields(task, by_id, args, now.dt, ctx.root, expected_given=args.expected is not None)
+    apply_phase_rule(task, by_id, args, status)
+    apply_started(task, args, now.dt, prev)
+    owner = task['owner']
+    if owner != 'project':
+        rec.render_keys[owner] = 'new'
+        changes = []
+        if new_item is not None and new_item != old_item:
+            changes.append('%s item changed from "%s" to "%s"' % (args.id, old_item, new_item))
+        if status == 'Dropped' and prev != 'Dropped':
+            changes.append(R.dropped_line(task, {t.get('id'): t for t in rec.tasks()}))
+        if args.history:
+            changes.append(args.history)
+        if changes:
+            hp = rec.dir / 'content' / owner / 'history.json'
+            try:
+                hist = json.loads(hp.read_text(encoding='utf-8')) if hp.is_file() else []
+            except ValueError:
+                raise Fail(1, 'content/%s/history.json is not valid JSON' % owner)
+            for change in reversed(changes):
+                hist.insert(0, {'date': now.text, 'change': change})
+            write_text(hp, dump_json(hist))
+            rec.invalidate()
+    elif args.history or new_item is not None:
+        warn('%s is a project task; project tasks have no History, nothing recorded there' % args.id)
+    rec.render_keys[FP_NAME] = 'new'
+    rec.message = ctx.rel + ': %s %s' % (args.id, status)
+    return {'command': 'set-task-status', 'id': args.id, 'status': status, 'previous': prev,
+            'expected': task['expected'], 'expected_basis': task.get('expected_basis', '')}
+
+
 def cmd_set_task_status(args):
     refuse_replacement_char(item=args.item, detail=args.detail, expected=args.expected, basis=args.basis,
                             history=args.history, reason=args.reason, into=args.into, no_release=args.no_release,
@@ -2596,79 +2748,7 @@ def cmd_set_task_status(args):
     ctx = make_ctx(args)
 
     def apply(rec):
-        task = next((t for t in rec.tasks() if t.get('id') == args.id), None)
-        if task is None:
-            raise Fail(1, 'unknown task ID "%s"' % args.id)
-        if retired_entry(rec.manifest, task.get('owner')) is not None:
-            raise Fail(1, '%s belongs to retired feature "%s" (R4.36); its tasks are history and do not change'
-                       % (args.id, task.get('owner')))
-        now = rec.now()
-        prev = task['status']
-        old_item = task['item']
-        task['status'] = status
-        task['changed'] = now.iso
-        if new_item is not None:
-            task['item'] = new_item
-        if args.detail is not None:
-            task['detail'] = args.detail
-        if args.expected is not None:
-            task['expected'] = args.expected
-        elif status in ('Live', 'Built', 'Dropped'):
-            task['expected'] = now.date          # R6.8
-        if status in ('Running', 'Waiting') and not str(task.get('expected', '')).strip() and H is not None:
-            task['expected'] = H.default_expected(rec.manifest, getattr(args, 'task_type', None), now.dt)     # DP7 (D2)
-            if not basis and not task.get('expected_basis'):
-                task['expected_basis'] = default_eta_basis(getattr(args, 'task_type', None))
-        if status in ('Running', 'Waiting') and not str(task.get('expected', '')).strip():
-            raise Fail(1, '%s: a %s row needs an Expected (R6.6); add --expected "DD Mon ~HH:MM"' % (args.id, status))
-        if status not in OPEN_STATUSES:
-            task.pop('expected_basis', None)     # R6.10: only an open row has an estimate to base
-            if basis:
-                warn('--basis ignored: a %s row has no estimate to base' % status)
-        elif basis is not None:
-            if basis:
-                task['expected_basis'] = basis
-            else:
-                task.pop('expected_basis', None)
-        if status not in ('Waiting', 'On hold'):
-            task.pop('waits_on', None)           # R5.34a: only a waiting row waits on someone
-            if waits_on:
-                warn('--waits-on ignored: a %s row does not wait' % status)
-        elif waits_on is not None:
-            if waits_on:
-                task['waits_on'] = waits_on
-            else:
-                task.pop('waits_on', None)
-        by_id = {t.get('id'): t for t in rec.tasks()}
-        apply_release_fields(task, by_id, args, now.dt, ctx.root, expected_given=args.expected is not None)
-        apply_phase_rule(task, by_id, args, status)
-        apply_started(task, args, now.dt, prev)
-        owner = task['owner']
-        if owner != 'project':
-            rec.render_keys[owner] = 'new'
-            changes = []
-            if new_item is not None and new_item != old_item:
-                changes.append('%s item changed from "%s" to "%s"' % (args.id, old_item, new_item))
-            if status == 'Dropped' and prev != 'Dropped':
-                changes.append(R.dropped_line(task, {t.get('id'): t for t in rec.tasks()}))
-            if args.history:
-                changes.append(args.history)
-            if changes:
-                hp = rec.dir / 'content' / owner / 'history.json'
-                try:
-                    hist = json.loads(hp.read_text(encoding='utf-8')) if hp.is_file() else []
-                except ValueError:
-                    raise Fail(1, 'content/%s/history.json is not valid JSON' % owner)
-                for change in reversed(changes):
-                    hist.insert(0, {'date': now.text, 'change': change})
-                write_text(hp, dump_json(hist))
-                rec.invalidate()
-        elif args.history or new_item is not None:
-            warn('%s is a project task; project tasks have no History, nothing recorded there' % args.id)
-        rec.render_keys[FP_NAME] = 'new'
-        rec.message = ctx.rel + ': %s %s' % (args.id, status)
-        return {'command': 'set-task-status', 'id': args.id, 'status': status, 'previous': prev,
-                'expected': task['expected'], 'expected_basis': task.get('expected_basis', '')}
+        return status_change(rec, ctx, args, status, new_item, basis, waits_on)
 
     res = run_change(ctx, apply)
     removed = 0
@@ -2679,6 +2759,78 @@ def cmd_set_task_status(args):
     res['removed_events'] = removed
     emit(args, res, '%s %s -> %s (%s)' % (res['id'], res['previous'], res['status'], short(res)))
     return 0
+
+
+STATUS_RANK = {'Built': 1, 'Live': 2}       # DL587: every other status (open ones) ranks 0; Dropped is never touched
+
+
+def batch_items(text):
+    """The list of {id, status} a set-task-statuses input holds (a JSON list, or {"tasks": [...]})."""
+    try:
+        data = json.loads(text)
+    except ValueError as e:
+        raise Fail(1, 'set-task-statuses: the input is not JSON (%s)' % e)
+    if isinstance(data, dict):
+        data = data.get('tasks')
+    if not isinstance(data, list) or not data:
+        raise Fail(1, 'set-task-statuses: give a non-empty JSON list of {"id": "...", "status": "Built|Live"}')
+    items = []
+    for x in data:
+        if not isinstance(x, dict) or not isinstance(x.get('id'), str) or x.get('status') not in STATUS_RANK:
+            raise Fail(1, 'set-task-statuses: each item is {"id": "<task>", "status": "Built" or "Live"}; got %r' % (x,))
+        items.append((x['id'], x['status'], str(x.get('reason') or '')))
+    return items
+
+
+def cmd_set_task_statuses(args):
+    """DL587 (R4.43): set many tasks Built or Live in ONE locked write, for the delivery watcher. Never moves a
+    row backwards: a task already at or past the status is skipped, so a second run changes nothing. An unknown
+    task or one of a retired feature is reported and the others are still written; the exit code is then 1."""
+    text = sys.stdin.read() if args.file == '-' else Path(args.file).read_text(encoding='utf-8')
+    items = batch_items(text)
+    ctx = make_ctx(args)
+    report = []
+    parser = build_parser()
+
+    def apply(rec):
+        report.clear()
+        for tid, status, _why in items:
+            task = next((t for t in rec.tasks() if isinstance(t, dict) and t.get('id') == tid), None)
+            if task is None:
+                report.append({'id': tid, 'result': 'unknown'})
+                continue
+            prev = task.get('status')
+            if prev == 'Dropped' or STATUS_RANK.get(prev, 0) >= STATUS_RANK[status]:
+                report.append({'id': tid, 'result': 'skipped', 'status': prev})
+                continue
+            one = parser.parse_args(['set-task-status', tid, status])
+            keep = json.loads(json.dumps(task))
+            try:
+                status_change(rec, ctx, one, status, None, None, None)
+            except Fail as fl:
+                task.clear()
+                task.update(keep)
+                report.append({'id': tid, 'result': 'refused', 'reason': fl.msg})
+                continue
+            if prev == 'Needs you':
+                task.pop('needs_reason', None)
+            report.append({'id': tid, 'result': 'set', 'status': status, 'previous': prev})
+        if not any(r['result'] == 'set' for r in report):
+            rec.noop = True
+            return {'command': 'set-task-statuses'}
+        rec.message = ctx.rel + ': %d task statuses' % sum(1 for r in report if r['result'] == 'set')
+        return {'command': 'set-task-statuses'}
+
+    res = run_change(ctx, apply)
+    res['tasks'] = list(report)
+    bad = [r for r in report if r['result'] in ('unknown', 'refused')]
+    lines = ['%s %s' % (r['id'], r['result'] + (' -> %s' % r['status'] if r['result'] == 'set' else
+                                                  (': ' + r['reason'] if r.get('reason') else ''))) for r in report]
+    emit(args, res, lines + [short(res)])
+    if bad:
+        print('set-task-statuses: %d of %d tasks not written (%s)' % (len(bad), len(report), ', '.join(r['id'] for r in bad)),
+              file=sys.stderr)
+    return 1 if bad else 0
 
 
 def content_files(d):
@@ -3017,8 +3169,21 @@ def refresh_ci_runs(ctx, adapter=None):
     if CL is None or CL.skipped():
         return 0
     try:
+        # R4.42: the host is asked with no lock held, on a copy of the tasks; the lock only covers writing the result
+        fetched = {}
+        if (ctx.record_dir / 'manifest.json').is_file():
+            rec0 = Record.load(ctx.record_dir)
+            copy = [dict(t) for t in rec0.tasks() if isinstance(t, dict)]
+            before = {t.get('id'): t.get('ci_runs') for t in copy}
+            CL.refresh(copy, adapter, rec0.now().iso)
+            fetched = {t['id']: t['ci_runs'] for t in copy if t.get('ci_runs') != before.get(t.get('id'))}
+
         def apply(rec):
-            n = CL.refresh(rec.tasks(), adapter, rec.now().iso)
+            n = 0
+            for t in rec.tasks():
+                if isinstance(t, dict) and t.get('id') in fetched and t.get('ci_runs') != fetched[t['id']]:
+                    t['ci_runs'] = fetched[t['id']]
+                    n += 1
             if not n:
                 rec.noop = True
                 return {'command': 'ci-refresh'}
@@ -3248,6 +3413,12 @@ def cmd_mark_published(args):
         if rec.kind(key) != 'full-progress':
             raise Fail(1, '%s is a feature artifact: feature artifacts are standalone files in the repository (%s) '
                           'and are never published; only the full-progress artifact is (R9.5)' % (key, e.get('file', '')))
+        if progress_enabled(rec.manifest):        # R9.15: the pointer page was published; never listed again
+            e['url'] = url
+            e['pointer_published_at'] = rec.now().iso
+            e.pop('deferred_until', None)
+            rec.message = ctx.rel + ': published the pointer page for %s' % key
+            return {'command': 'mark-published', 'key': key, 'url': url, 'pointer': True}
         old = read_html(rec.dir / e['file'])
         st = existing_stamp(old)
         if old is None or st is None:
@@ -3967,6 +4138,34 @@ def merged_queue(events, manifest):
     return out
 
 
+POINTER_NAME = 'full-progress-pointer.html'
+
+
+def pointer_url(ctx, rec):
+    """DL587 (R9.15): where the progress branch can be read: its page on the host, else just the branch name."""
+    cfg = progress_settings(rec.manifest, ctx.root)
+    slug = repo_slug(ctx.root)
+    return ('https://github.com/%s/tree/%s' % (slug, cfg['branch']) if slug else ''), cfg['branch']
+
+
+def pointer_html(ctx, rec):
+    """DL587 (R9.15): the short page that replaces the old claude.ai Full Progress page when the progress branch is on."""
+    import html as _html
+    url, branch = pointer_url(ctx, rec)
+    name = _html.escape(str(rec.manifest.get('project') or ctx.root.name))
+    link = ('<a href="%s">%s</a>' % (_html.escape(url, quote=True), _html.escape(url))) if url else \
+        'the <code>%s</code> branch of the repository' % _html.escape(branch)
+    return ('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>%s: Full Progress has moved</title></head>\n'
+            '<body><h1>%s: Full Progress has moved</h1>\n'
+            '<p>This page is no longer updated. The current Full Progress is on the <code>%s</code> branch: %s.</p>\n'
+            '</body></html>\n' % (name, name, _html.escape(branch), link))
+
+
+def pointer_due(rec, e):
+    """R9.15: true when the old claude.ai page exists (a URL or a published hash) and the pointer was not published yet."""
+    return bool(e.get('url') or e.get('published_sha256')) and not e.get('pointer_published_at')
+
+
 def cmd_pending(args):
     """Lists Full Progress when its committed render changed since the last publish, and queued events.
     A feature artifact is never listed (R9.5)."""
@@ -3983,7 +4182,16 @@ def cmd_pending(args):
     arts, deferred, settling = [], [], []
     if rec is not None:
         for key, kind, e in rec.artifacts():
-            if kind != 'full-progress' or progress_enabled(rec.manifest):      # artifacts R5.45: the progress branch replaces the claude.ai publish
+            if kind == 'full-progress' and progress_enabled(rec.manifest):
+                if pointer_due(rec, e):          # R9.15: the old page goes stale, so it gets one pointer page, once
+                    dest = ctx.root / PUBLISH_REL / POINTER_NAME
+                    write_text(dest, pointer_html(ctx, rec))
+                    arts.append({'key': key, 'kind': kind, 'title': e.get('title', ''), 'file': POINTER_NAME, 'pointer': True,
+                                 'path': str(dest), 'url': e.get('url', ''),
+                                 'reason': 'the progress branch replaces this page: publish this short pointer page once, '
+                                           'then run mark-published %s --url <url>' % key})
+                continue
+            if kind != 'full-progress':
                 continue
             p = rec.dir / str(e.get('file', ''))
             copy_path = None
@@ -4433,6 +4641,11 @@ def build_parser():
     s.add_argument('--type', dest='task_type', choices=sorted(H.DEFAULT_ETA_MINUTES) if H is not None else None,
                    help='task type for the default Expected when --expected is not given: agent 15 min, ci 5, join 10, test 10, docs 15, study 20, release 30, other 30 (DP7)')
     s.set_defaults(func=cmd_set_task_status)
+
+    s = sub.add_parser('set-task-statuses', parents=[w],
+                       help='set many tasks Built or Live in one locked write; never moves a row back; idempotent (R4.43)')
+    s.add_argument('--file', required=True, help='JSON list of {"id", "status"} (Built or Live); - reads standard input')
+    s.set_defaults(func=cmd_set_task_statuses)
 
     s = sub.add_parser('overdue-sweep', parents=[w], help='list Running and Waiting rows past Expected; changes nothing (DL579)')
     s.set_defaults(func=cmd_overdue_sweep)

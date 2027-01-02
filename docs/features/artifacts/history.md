@@ -4,6 +4,7 @@ The oldest rows of the Versions table of [spec.md](spec.md), newest first. The r
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.29.0 | 2026-12-08 | RELEASE-229 | R5.20: set-task-status --release none removes a release number; --merge-into merges a release into another and moves its riders. | DL465 |
 | 0.28.2 | 2026-11-29 | RELEASE-218 | Rows that restated ARTIFACTSPEC now cite its ID and hold no rule text (D359, D382). The rules only this spec stated moved into ARTIFACTSPEC. | DS342 |
 | 0.28.1 | 2026-11-29 | RELEASE-217 | The CI runs example chip reads Runner pool (D367); rows that restate ARTIFACTSPEC cite it and hold no rule text (D359). | DS338 |
 | 0.28.0 | 2026-11-29 | RELEASE-216 | ARTIFACTSPEC R5.67: repository-wide decisions live in content/project/decisions.json, written by export-content and edit-content project; decision IDs are one series across the record (D358). | DS333 |
