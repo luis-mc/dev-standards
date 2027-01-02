@@ -1,11 +1,11 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 15:17 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**dev-standards** · last update 02 Jan 2027, 15:18 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
-| Needs you | Running | Live in 24 h |
-|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**5**</sub> | <sub>**26**</sub> |
+| Needs you | Running | Waiting | Live in 24 h |
+|:-:|:-:|:-:|:-:|
+| <sub>**0**</sub> | <sub>**5**</sub> | <sub>**1**</sub> | <sub>**26**</sub> |
 
-![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `DL606` Agent brief grants commit and push to its own branch in words
+![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
 ## Releases in flight (1)
 
@@ -46,19 +46,9 @@ gantt
 | <sub>`DL599`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Cloud agent create: require repo source; brief covers update, session list, id</sub> | <sub>02 Jan ~15:50</sub> | <sub>—</sub> |
 | <sub>`DL604`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Dead-code audit: recursion crash, file cap, tool lookup, exclude .delivery</sub> | <sub>02 Jan ~15:50</sub> | <sub>—</sub> |
 | <sub>`DL605`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Launch checks: read-only agents exempt, check:branch mention, agent-eta, sources</sub> | <sub>02 Jan ~15:50</sub> | <sub>—</sub> |
+| <sub>`DL606`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Agent brief grants commit and push to its own branch in words</sub> | <sub>02 Jan ~15:50</sub> | <sub>—</sub> |
 
 </details>
-
-</details>
-
-## Needs you (1)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Task | Work | Expected | Waiting on |
-|:--|:--|:--|:--|
-| <sub>`DL606`</sub> | <sub>Agent brief grants commit and push to its own branch in words</sub> | <sub>02 Jan ~15:50</sub> | <sub>Owner decides: brief wording that grants commit and push so cloud auto mode allows it</sub> |
 
 </details>
 
