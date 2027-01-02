@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 12:45 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**dev-standards** · last update 02 Jan 2027, 12:48 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -38,12 +38,12 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~13:20**</sub> | <sub>[PR #403](https://github.com/luis-mc/dev-standards/pull/403)</sub> | <sub>PR 403 in CI</sub> |
 
-**RELEASE-267 CI as of 12:45 UTC** · CI 3 workflows: 1 failed, 1 running, 1 passed
+**RELEASE-267 CI as of 12:48 UTC** · CI 3 workflows: 1 failed, 1 running, 1 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
 | <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>12:44 UTC</sub> | <sub>in 22s</sub> | <sub>[secret-scan run 53299110417 · pull request on DL580-integration](https://github.com/luis-mc/dev-standards/actions/runs/53299110417 "secret-scan run 53299110417 · pull request on DL580-integration")</sub> |
-| <sub>spec-lint</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>12:44 UTC</sub> | <sub>elapsed 49s</sub> | <sub>[spec-lint run 53299110441 · pull request on DL580-integration](https://github.com/luis-mc/dev-standards/actions/runs/53299110441 "spec-lint run 53299110441 · pull request on DL580-integration")</sub> |
+| <sub>spec-lint</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>12:44 UTC</sub> | <sub>elapsed 3m 49s</sub> | <sub>[spec-lint run 53299110441 · pull request on DL580-integration](https://github.com/luis-mc/dev-standards/actions/runs/53299110441 "spec-lint run 53299110441 · pull request on DL580-integration")</sub> |
 | <sub>template-build</sub> | <sub>![Needs you](https://img.shields.io/badge/failed-cf222e?style=flat-square)</sub> | <sub>12:44 UTC</sub> | <sub>in 1m 15s</sub> | <sub>[template-build run 53299110338 · pull request on DL580-integration](https://github.com/luis-mc/dev-standards/actions/runs/53299110338 "template-build run 53299110338 · pull request on DL580-integration")</sub> |
 
 | Phase | Start | End | State |
