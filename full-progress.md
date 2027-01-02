@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 16:30 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**dev-standards** · last update 02 Jan 2027, 16:35 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -24,7 +24,7 @@ gantt
   R272 merge :r272p3, 2027-01-02T17:05, 2027-01-02T17:10
   R272 Live :milestone, r272m, 2027-01-02T17:10, 0m
   section RELEASE-274
-  R274 agents :r274p0, 2027-01-02T16:34, 2027-01-02T19:00
+  R274 agents :active, r274p0, 2027-01-02T16:34, 2027-01-02T19:00
   R274 join :r274p1, 2027-01-02T19:00, 2027-01-02T20:30
   R274 ci :r274p2, 2027-01-02T20:30, 2027-01-02T21:00
   R274 merge :r274p3, 2027-01-02T21:00, 2027-01-02T21:15
@@ -40,7 +40,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~17:10**</sub> | <sub>own run (not opened yet)</sub> | <sub>join agent</sub> |
 
-**RELEASE-272 CI as of 16:30 UTC** · CI 1 workflows: 1 passed
+**RELEASE-272 CI as of 16:35 UTC** · CI 1 workflows: 1 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -77,7 +77,7 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>16:34</sub> | <sub>19:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>16:34</sub> | <sub>19:00</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>19:00</sub> | <sub>20:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>20:30</sub> | <sub>21:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>21:00</sub> | <sub>21:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
