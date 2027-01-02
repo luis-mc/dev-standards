@@ -64,7 +64,7 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`DL562`</sub> | <sub>Watch delivery events for this session (wake watcher)</sub> | <sub>09 Jan ~23:59</sub> | <sub>runs until the session ends; owner chose a week-ahead Expected</sub> |
-| <sub>`DL611`</sub> | <sub>Deep expert review of all plugins; report page</sub> | <sub>02 Jan ~16:10</sub> | <sub>default ETA, study: 20 min</sub> |
+| <sub>`DL611`</sub> | <sub>Deep expert review of all plugins; report page</sub> | <sub>02 Jan ~16:35</sub> | <sub>all reports in; writing the page</sub> |
 
 </details>
 
