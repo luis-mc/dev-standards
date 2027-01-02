@@ -1,9 +1,9 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 16:29 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**dev-standards** · last update 02 Jan 2027, 16:30 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**15**</sub> | <sub>**5**</sub> | <sub>**9**</sub> | <sub>**27**</sub> |
+| <sub>**0**</sub> | <sub>**23**</sub> | <sub>**5**</sub> | <sub>**1**</sub> | <sub>**27**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -40,7 +40,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~17:10**</sub> | <sub>own run (not opened yet)</sub> | <sub>join agent</sub> |
 
-**RELEASE-272 CI as of 16:26 UTC** · CI 1 workflows: 1 passed
+**RELEASE-272 CI as of 16:29 UTC** · CI 1 workflows: 1 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -84,15 +84,23 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`DL615`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Cheap hook entry, one full refusal, wake started from code</sub> | <sub>02 Jan ~17:45</sub> | <sub>—</sub> |
+| <sub>`DL615`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Cheap hook entry, one full refusal, wake started from code</sub> | <sub>02 Jan ~18:00</sub> | <sub>—</sub> |
 | <sub>`DL616`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>One dispatcher, async recorders, refusal report, typed launch, pre-flight</sub> | <sub>02 Jan ~19:00</sub> | <sub>—</sub> |
-| <sub>`DL617`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Quiet wakes, default estimates extended by code, CI templates fixed</sub> | <sub>02 Jan ~17:45</sub> | <sub>—</sub> |
-| <sub>`DL619`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Docs hooks: early exit, cheap launcher, one stop check</sub> | <sub>02 Jan ~17:45</sub> | <sub>—</sub> |
-| <sub>`DL621`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Record status change under 1 s</sub> | <sub>02 Jan ~17:45</sub> | <sub>—</sub> |
-| <sub>`DL623`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Docs checks: line endings, capped output, README claims</sub> | <sub>02 Jan ~17:45</sub> | <sub>—</sub> |
+| <sub>`DL617`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Quiet wakes, default estimates extended by code, CI templates fixed</sub> | <sub>02 Jan ~18:00</sub> | <sub>—</sub> |
+| <sub>`DL618`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Cost per task, test tamper check, merge mode by risk</sub> | <sub>02 Jan ~19:00</sub> | <sub>—</sub> |
+| <sub>`DL619`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Docs hooks: early exit, cheap launcher, one stop check</sub> | <sub>02 Jan ~18:00</sub> | <sub>—</sub> |
+| <sub>`DL620`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Code applies merge and CI events without a model turn</sub> | <sub>02 Jan ~19:00</sub> | <sub>—</sub> |
+| <sub>`DL621`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Record status change under 1 s</sub> | <sub>02 Jan ~18:00</sub> | <sub>—</sub> |
+| <sub>`DL622`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Record that merges cleanly across branches</sub> | <sub>02 Jan ~19:00</sub> | <sub>—</sub> |
+| <sub>`DL623`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Docs checks: line endings, capped output, README claims</sub> | <sub>02 Jan ~18:00</sub> | <sub>—</sub> |
+| <sub>`DL624`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Print a requirement, test links, context budget, major-change approval</sub> | <sub>02 Jan ~19:00</sub> | <sub>—</sub> |
 | <sub>`DL625`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Audits: tracked files only, no false top findings, valid front matter</sub> | <sub>02 Jan ~17:45</sub> | <sub>—</sub> |
+| <sub>`DL626`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Agent-tool audit, CI gates with SARIF, more rules, tool installer</sub> | <sub>02 Jan ~19:00</sub> | <sub>—</sub> |
 | <sub>`DL627`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Status line, pre-commit and shipped CI files made fast</sub> | <sub>02 Jan ~17:45</sub> | <sub>—</sub> |
+| <sub>`DL628`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Update offer only on real change, hardened preset</sub> | <sub>02 Jan ~19:00</sub> | <sub>—</sub> |
+| <sub>`DL629`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Scripted claude-setup, one start command, scaffolder, doctor</sub> | <sub>02 Jan ~19:00</sub> | <sub>—</sub> |
 | <sub>`DL630`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Hooks tested on Windows in CI</sub> | <sub>02 Jan ~17:45</sub> | <sub>—</sub> |
+| <sub>`DL631`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Skill evals harness, release tags and pinning, cleanups</sub> | <sub>02 Jan ~19:00</sub> | <sub>—</sub> |
 
 </details>
 
@@ -109,21 +117,13 @@ gantt
 
 </details>
 
-## Waiting and on hold (9)
+## Waiting and on hold (1)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`DL618`</sub> | <sub>Cost per task, test tamper check, merge mode by risk</sub> | <sub>02 Jan ~17:00</sub> | <sub>default ETA, other: 30 min</sub> |
-| <sub>`DL620`</sub> | <sub>Code applies merge and CI events without a model turn</sub> | <sub>02 Jan ~17:00</sub> | <sub>default ETA, other: 30 min</sub> |
-| <sub>`DL622`</sub> | <sub>Record that merges cleanly across branches</sub> | <sub>02 Jan ~17:00</sub> | <sub>default ETA, other: 30 min</sub> |
-| <sub>`DL624`</sub> | <sub>Print a requirement, test links, context budget, major-change approval</sub> | <sub>02 Jan ~17:00</sub> | <sub>default ETA, other: 30 min</sub> |
-| <sub>`DL626`</sub> | <sub>Agent-tool audit, CI gates with SARIF, more rules, tool installer</sub> | <sub>02 Jan ~17:00</sub> | <sub>default ETA, other: 30 min</sub> |
-| <sub>`DL628`</sub> | <sub>Update offer only on real change, hardened preset</sub> | <sub>02 Jan ~17:00</sub> | <sub>default ETA, other: 30 min</sub> |
-| <sub>`DL629`</sub> | <sub>Scripted claude-setup, one start command, scaffolder, doctor</sub> | <sub>02 Jan ~17:00</sub> | <sub>default ETA, other: 30 min</sub> |
-| <sub>`DL631`</sub> | <sub>Skill evals harness, release tags and pinning, cleanups</sub> | <sub>02 Jan ~17:00</sub> | <sub>default ETA, other: 30 min</sub> |
 | <sub>`DL632`</sub> | <sub>Rerun the plugin review after wave 3</sub> | <sub>02 Jan ~17:00</sub> | <sub>default ETA, other: 30 min</sub> |
 
 </details>
