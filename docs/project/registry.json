@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2027-01-02T09:47+00:00",
+  "updated": "2027-01-02T09:56+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -13480,12 +13480,11 @@
       "id": "DL578",
       "owner": "delivery-speed",
       "app": "docs",
-      "status": "Running",
+      "status": "Live",
       "item": "RELEASE-266: late rows keep their status, never auto Needs you",
       "detail": "Request from the ci-runners-shared-pool session, 02 Jan 2027.",
-      "expected": "02 Jan ~10:30",
-      "changed": "2027-01-02T09:38+00:00",
-      "expected_basis": "one agent ~40 min, CI ~40 min; waits on RELEASE-265",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T09:56+00:00",
       "release": 266,
       "phases": [
         {
@@ -13507,24 +13506,24 @@
       "started": "2027-01-02T08:57+00:00",
       "pr": 401,
       "ci_runs": {
-        "fetched_at": "2027-01-02T09:47+00:00",
+        "fetched_at": "2027-01-02T09:55+00:00",
         "runs": [
           {
             "name": "secret-scan",
-            "state": "running",
-            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53280425259",
-            "created": "2027-01-02T09:47:21Z",
-            "updated": "2027-01-02T09:47:43Z",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53280556964",
+            "created": "2027-01-02T09:48:39Z",
+            "updated": "2027-01-02T09:49:11Z",
             "branch": "DL578-integration",
             "event": "pull_request",
             "kind": "pr"
           },
           {
             "name": "spec-lint",
-            "state": "queued",
-            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53280425344",
-            "created": "2027-01-02T09:47:21Z",
-            "updated": "2027-01-02T09:47:32Z",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53280556998",
+            "created": "2027-01-02T09:48:39Z",
+            "updated": "2027-01-02T09:55:01Z",
             "branch": "DL578-integration",
             "event": "pull_request",
             "kind": "pr"
@@ -13536,11 +13535,11 @@
       "id": "DL579",
       "owner": "delivery-speed",
       "app": "docs",
-      "status": "Built",
+      "status": "Live",
       "item": "Overdue sweep marks rows late; Needs you only with an owner reason",
       "detail": "Cloud agent started 09:04. Sweep keeps status and shows late; Needs you needs a reason.",
       "expected": "02 Jan",
-      "changed": "2027-01-02T09:38+00:00",
+      "changed": "2027-01-02T09:56+00:00",
       "rides": "DL578",
       "started": "2027-01-02T08:57+00:00"
     },
