@@ -22,9 +22,26 @@ import { configDefaults, defineConfig } from 'vitest/config';
  */
 const nestedCheckouts = ['**/.claude/worktrees/**', '**/.worktrees/**'];
 
+/**
+ * In CI the run also writes a JUnit report, so `ci_audit.py --reports
+ * test-results` can list the slowest tests. Locally the default reporter is
+ * enough.
+ */
+const reporters = process.env.CI ? ['default', 'junit'] : ['default'];
+
+/**
+ * Integration files share one database per run, so they run one file at a time
+ * unless the project gives every worker its own database (name it after
+ * `VITEST_POOL_ID`) and sets INTEGRATION_DB_PER_WORKER=1. Then the files run in
+ * parallel.
+ */
+const integrationInParallel = process.env.INTEGRATION_DB_PER_WORKER === '1';
+
 export default defineConfig({
   test: {
     passWithNoTests: false,
+    reporters,
+    outputFile: { junit: 'test-results/vitest-junit.xml' },
     projects: [
       {
         // §11.1 server unit tests: all of core, plus service-package logic.
@@ -87,8 +104,8 @@ export default defineConfig({
           environment: 'node',
           passWithNoTests: false,
           // Migrations and fixtures share one database per run; parallel files
-          // would race on the schema.
-          fileParallelism: false,
+          // would race on the schema. See `integrationInParallel` above.
+          fileParallelism: integrationInParallel,
           hookTimeout: 60_000,
         },
       },

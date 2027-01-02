@@ -20,8 +20,15 @@ on:
     branches: [{{DEFAULT_BRANCH}}]
 permissions:
   contents: read
+# A new push to a pull request cancels the older run. A push to the default
+# branch never cancels another run.
+concurrency:
+  group: dev-standards-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   checks:
+    # A stuck job fails after 15 minutes and not after the 6 hour default.
+    timeout-minutes: 15
     # The runner comes from repository variables; with none set it is ubuntu-latest.
     runs-on: ${{ fromJSON(vars.RUNNER_LINUX || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
     env:

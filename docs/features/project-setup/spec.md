@@ -121,6 +121,8 @@ The hook reads only the current turn from the end of the transcript, in 1 MiB bl
 
 **R5.30** — With `Another service` as the CI service, `claude-setup` writes no workflow. It points the owner to `references/ci-checks.md`, a list of the checks any CI must run, in tool-free words, and offers `delivery_ci_install.py install --service other` for the neutral scripts (DL524).
 
+**R5.31** — The shipped `statusline.sh` reads its input once and starts no process to parse it: one bash regex per field, no `grep`, `sed` or `head` pipeline. A render takes under 300 ms. The shipped `pre-commit` hook scans the staged set in one pass: one `git grep --cached` for conflict markers and one for secret shapes, each followed by one filter pass, whatever the number of staged files (100 files take a few seconds, not half a minute). The hook's output names each match as `path:line:text`. The shipped `dev-standards.yml` (concurrency group that cancels only pull request runs, job timeout) and the `vitest.config.ts` and `playwright.config.ts` assets (JUnit report when `CI` is set; integration files run one at a time unless `INTEGRATION_DB_PER_WORKER=1`) give no finding when `luismc-audits` `ci_audit.py` runs on them. (DL627)
+
 ## 6. Non-functional requirements
 
 **R6.1** — `claude-setup` asks which target before reading or writing, and applies one batch after one confirmation.

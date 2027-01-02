@@ -44,7 +44,10 @@ const only = process.env.E2E_QUARANTINE === 'only';
 
 export default defineConfig({
   testDir: './tests',
-  reporter: 'line',
+  // In CI a JUnit report is written too, for `ci_audit.py --reports test-results`.
+  reporter: process.env.CI
+    ? [['line'], ['junit', { outputFile: 'test-results/playwright-junit.xml' }]]
+    : 'line',
   // §11.3: a flaky spec is quarantined and fixed, never retried until green.
   // Retries stay 0 for the gating specs; do not raise this to make CI pass.
   retries: 0,

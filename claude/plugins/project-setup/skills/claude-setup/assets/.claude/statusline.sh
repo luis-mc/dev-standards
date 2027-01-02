@@ -15,26 +15,48 @@
 # present in the input JSON is silently omitted so the line never breaks.
 #
 # No jq dependency: jq is not guaranteed to be on PATH (e.g. plain git-bash
-# on Windows), so JSON fields are pulled with grep/sed instead. Each field is
+# on Windows), so JSON fields are pulled with bash's own regex matching. It starts
+# no subprocess for them: each process costs about 30 ms on Windows. Each field is
 # matched by scoping to its enclosing "name": {...} block first, so sibling
 # blocks that reuse a field name (e.g. used_percentage in both
 # context_window and rate_limits.*) don't collide.
 
-input=$(cat | tr -d '\n')
+# Read stdin once, without a subprocess, and drop the newlines.
+input=$(</dev/stdin)
+input=${input//$'\n'/}
+input=${input//$'\r'/}
 
-# Allows one level of nested {..} (e.g. context_window.current_usage) so the
-# scan doesn't stop at the nested object's closing brace and truncate the
-# outer block before fields like used_percentage are reached.
+# Every helper sets a variable (REPLY) and starts no process: a render used to
+# start about 60 (grep, head, sed per field), which cost 1.9 s on Windows.
+# get_block NAME: the text of the first "NAME": {...} block in the input,
+# allowing one level of nested {..} (e.g. context_window.current_usage).
 get_block() {
-  printf '%s' "$input" | grep -oE "\"$1\"[[:space:]]*:[[:space:]]*\{[^{}]*(\{[^{}]*\}[^{}]*)*\}" | head -1
+  REPLY=""
+  local re="\"$1\"[[:space:]]*:[[:space:]]*(\{[^{}]*(\{[^{}]*\}[^{}]*)*\})"
+  if [[ $input =~ $re ]]; then REPLY=${BASH_REMATCH[1]}; fi
 }
 
+# get_num TEXT NAME: the first number for "NAME" in TEXT.
 get_num() {
-  printf '%s' "$1" | grep -oE "\"$2\"[[:space:]]*:[[:space:]]*[0-9]+(\.[0-9]+)?" | head -1 | sed -E 's/.*:[[:space:]]*//'
+  REPLY=""
+  local re="\"$2\"[[:space:]]*:[[:space:]]*([0-9]+(\.[0-9]+)?)"
+  if [[ $1 =~ $re ]]; then REPLY=${BASH_REMATCH[1]}; fi
 }
 
+# get_str TEXT NAME: the first string value for "NAME" in TEXT.
 get_str() {
-  printf '%s' "$1" | grep -oE "\"$2\"[[:space:]]*:[[:space:]]*\"[^\"]*\"" | head -1 | sed -E 's/^"'"$2"'"[[:space:]]*:[[:space:]]*"//; s/"$//'
+  REPLY=""
+  local re="\"$2\"[[:space:]]*:[[:space:]]*\"([^\"]*)\""
+  if [[ $1 =~ $re ]]; then REPLY=${BASH_REMATCH[1]}; fi
+}
+
+# round_pct VALUE: VALUE rounded to a whole number, in pure bash (no printf fork).
+round_pct() {
+  local v=$1 whole=${1%%.*} frac=""
+  [[ $v == *.* ]] && frac=${v#*.}
+  REPLY=$((10#${whole:-0}))
+  [[ -n $frac && ${frac:0:1} -ge 5 ]] && REPLY=$((REPLY + 1))
+  return 0
 }
 
 # --- ANSI color helpers -----------------------------------------------------
@@ -52,29 +74,29 @@ SEP="${DIM} | ${RESET}"
 segments=()
 
 # --- 1. Model name -----------------------------------------------------------
-model_block=$(get_block "model")
-model_name=$(get_str "$model_block" "display_name")
+get_block "model"; get_str "$REPLY" "display_name"
+model_name=$REPLY
 if [ -n "$model_name" ]; then
   segments+=("${CYAN}${model_name}${RESET}")
 fi
 
 # --- 2. Context window usage % (+ token count) -------------------------------
-ctx_block=$(get_block "context_window")
-ctx_used=$(get_num "$ctx_block" "used_percentage")
+get_block "context_window"; ctx_block=$REPLY
+get_num "$ctx_block" "used_percentage"; ctx_used=$REPLY
 # total_input_tokens is the session's cumulative count, not the current context.
 # Use current_usage (input + cache creation + cache read) when it is present,
 # else used_percentage times the window size.
-cur_block=$(get_block "current_usage")
+get_block "current_usage"; cur_block=$REPLY
 ctx_tokens=""
 if [ -n "$cur_block" ]; then
-  cu_in=$(get_num "$cur_block" "input_tokens")
-  cu_cc=$(get_num "$cur_block" "cache_creation_input_tokens")
-  cu_cr=$(get_num "$cur_block" "cache_read_input_tokens")
+  get_num "$cur_block" "input_tokens"; cu_in=$REPLY
+  get_num "$cur_block" "cache_creation_input_tokens"; cu_cc=$REPLY
+  get_num "$cur_block" "cache_read_input_tokens"; cu_cr=$REPLY
   if [ -n "$cu_in$cu_cc$cu_cr" ]; then
     ctx_tokens=$(( ${cu_in:-0} + ${cu_cc:-0} + ${cu_cr:-0} ))
   fi
 fi
-ctx_size=$(get_num "$ctx_block" "context_window_size")
+get_num "$ctx_block" "context_window_size"; ctx_size=$REPLY
 if [ -n "$ctx_used" ]; then
   ctx_color="$GREEN"
   ctx_int=${ctx_used%%.*}
@@ -83,10 +105,10 @@ if [ -n "$ctx_used" ]; then
   elif [ "$ctx_int" -ge 50 ] 2>/dev/null; then
     ctx_color="$YELLOW"
   fi
-  ctx_fmt=$(printf '%.0f' "$ctx_used" 2>/dev/null)
+  round_pct "$ctx_used"; ctx_fmt=$REPLY
   ctx_seg="Ctx ${ctx_fmt}%"
   if [ -z "$ctx_tokens" ] && [ -n "$ctx_size" ]; then
-    ctx_tokens=$(awk -v p="$ctx_used" -v s="${ctx_size%%.*}" 'BEGIN { printf "%d", p * s / 100 }')
+    ctx_tokens=$(( ctx_int * ${ctx_size%%.*} / 100 ))
   fi
   if [ -n "$ctx_tokens" ] && [ -n "$ctx_size" ]; then
     ctx_seg="${ctx_seg} ($((${ctx_tokens%%.*} / 1000))k/$((${ctx_size%%.*} / 1000))k)"
@@ -95,62 +117,62 @@ if [ -n "$ctx_used" ]; then
 fi
 
 # --- 3. Rate-limit usage (5h / 7d) ------------------------------------------
-five_block=$(get_block "five_hour")
-week_block=$(get_block "seven_day")
-five_pct=$(get_num "$five_block" "used_percentage")
-week_pct=$(get_num "$week_block" "used_percentage")
+get_block "five_hour"; get_num "$REPLY" "used_percentage"; five_pct=$REPLY
+get_block "seven_day"; get_num "$REPLY" "used_percentage"; week_pct=$REPLY
 
+# rl_color PCT: sets REPLY to the color for that percentage.
 rl_color() {
   local pct_int=${1%%.*}
   if [ "$pct_int" -ge 80 ] 2>/dev/null; then
-    printf '%s' "$RED"
+    REPLY=$RED
   elif [ "$pct_int" -ge 50 ] 2>/dev/null; then
-    printf '%s' "$YELLOW"
+    REPLY=$YELLOW
   else
-    printf '%s' "$MAGENTA"
+    REPLY=$MAGENTA
   fi
 }
 
-rl_parts=()
+rl_joined=""
 if [ -n "$five_pct" ]; then
-  five_fmt=$(printf '%.0f' "$five_pct" 2>/dev/null)
-  rl_parts+=("$(rl_color "$five_pct")5h ${five_fmt}%${RESET}")
+  round_pct "$five_pct"; five_fmt=$REPLY
+  rl_color "$five_pct"
+  rl_joined="${REPLY}5h ${five_fmt}%${RESET}"
 fi
 if [ -n "$week_pct" ]; then
-  week_fmt=$(printf '%.0f' "$week_pct" 2>/dev/null)
-  rl_parts+=("$(rl_color "$week_pct")7d ${week_fmt}%${RESET}")
+  round_pct "$week_pct"; week_fmt=$REPLY
+  rl_color "$week_pct"
+  [ -n "$rl_joined" ] && rl_joined="${rl_joined}${DIM}/${RESET}"
+  rl_joined="${rl_joined}${REPLY}7d ${week_fmt}%${RESET}"
 fi
-if [ "${#rl_parts[@]}" -gt 0 ]; then
-  rl_joined=""
-  for i in "${!rl_parts[@]}"; do
-    if [ "$i" -eq 0 ]; then
-      rl_joined="${rl_parts[$i]}"
-    else
-      rl_joined="${rl_joined}${DIM}/${RESET}${rl_parts[$i]}"
-    fi
-  done
+if [ -n "$rl_joined" ]; then
   segments+=("$rl_joined")
 fi
 
 # --- 4. Output style ----------------------------------------------------------
-style_block=$(get_block "output_style")
-output_style=$(get_str "$style_block" "name")
+get_block "output_style"; get_str "$REPLY" "name"
+output_style=$REPLY
 if [ -n "$output_style" ]; then
   segments+=("${BLUE}${output_style}${RESET}")
 fi
 
 # --- 5. Delivery watcher's last check ---------------------------------------
-wake_dir="${CLAUDE_PROJECT_DIR:-$(pwd)}"
+wake_dir="${CLAUDE_PROJECT_DIR:-$PWD}"
 wake_file="$wake_dir/.delivery/state/wake-status.txt"
 # The 50-character summary delivery_wake.py writes beside the full line (the Watcher pane shows the full one).
 wake_short="$wake_dir/.delivery/state/wake-status-short.txt"
 [ -f "$wake_short" ] && wake_file="$wake_short"
 if [ -f "$wake_file" ]; then
-  wake_line=$(head -1 "$wake_file" | cut -c1-60)
-  wake_age=$(( $(date +%s) - $(date -r "$wake_file" +%s 2>/dev/null || echo 0) ))
+  wake_line=""
+  IFS= read -r wake_line < "$wake_file" || true
+  wake_line=${wake_line%$'\r'}
+  wake_line=${wake_line:0:60}
+  # One `date` call for the file's age; `printf %T` gives "now" with no process.
+  wake_mtime=$(date -r "$wake_file" +%s 2>/dev/null || echo 0)
+  printf -v wake_now '%(%s)T' -1
+  wake_age=$(( wake_now - wake_mtime ))
   if [ "$wake_age" -gt 900 ]; then
     segments+=("${RED}watcher stopped $((wake_age / 60))m ago${RESET}")
-  elif printf '%s' "$wake_line" | grep -q ' news'; then
+  elif [[ $wake_line == *' news'* ]]; then
     segments+=("${YELLOW}${wake_line}${RESET}")
   else
     segments+=("${GREEN}${wake_line}${RESET}")
