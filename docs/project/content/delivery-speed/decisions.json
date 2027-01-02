@@ -10741,6 +10741,30 @@
    "chosen": "Accept",
    "decided": "2027-01-02",
    "owner_words": "Accept (Recommended)"
+  },
+  {
+   "id": "D475",
+   "question": "Where should the dead and unconnected code checks go?",
+   "options": [
+    {
+     "label": "Own release after 269",
+     "summary": "script finds unreached code, model judges"
+    },
+    {
+     "label": "Add to RELEASE-269",
+     "summary": "bigger release"
+    },
+    {
+     "label": "Not now",
+     "summary": "record only"
+    }
+   ],
+   "asked": "2027-01-02",
+   "status": "decided",
+   "task": "DL597",
+   "chosen": "Own release after 269",
+   "decided": "2027-01-02",
+   "owner_words": "Own release after 269 (Recommended)"
   }
  ]
 }

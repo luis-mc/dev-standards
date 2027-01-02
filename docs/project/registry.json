@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2027-01-02T11:48+00:00",
+  "updated": "2027-01-02T12:45+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -13550,39 +13550,74 @@
       "status": "Running",
       "item": "RELEASE-267: CI speed rules and a CI optimization audit skill",
       "detail": "Request relayed by another session on 02 Jan 2027.",
-      "expected": "02 Jan ~13:45",
-      "changed": "2027-01-02T11:38+00:00",
-      "expected_basis": "follow-up agent, then CI",
+      "expected": "02 Jan ~13:20",
+      "changed": "2027-01-02T12:44+00:00",
+      "expected_basis": "PR 403 in CI",
       "release": 267,
       "phases": [
         {
           "name": "agents",
           "start": "2027-01-02T10:22+00:00",
-          "end": "2027-01-02T12:50+00:00"
+          "end": "2027-01-02T12:45+00:00"
         },
         {
           "name": "ci",
-          "start": "2027-01-02T12:55+00:00",
-          "end": "2027-01-02T13:35+00:00"
+          "start": "2027-01-02T12:45+00:00",
+          "end": "2027-01-02T13:10+00:00"
         },
         {
           "name": "merge",
-          "start": "2027-01-02T13:35+00:00",
-          "end": "2027-01-02T13:45+00:00"
+          "start": "2027-01-02T13:10+00:00",
+          "end": "2027-01-02T13:20+00:00"
         }
       ],
-      "started": "2027-01-02T10:19+00:00"
+      "started": "2027-01-02T10:19+00:00",
+      "pr": 403,
+      "ci_runs": {
+        "fetched_at": "2027-01-02T12:44+00:00",
+        "runs": [
+          {
+            "name": "template-build",
+            "state": "running",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53299110338",
+            "created": "2027-01-02T12:44:11Z",
+            "updated": "2027-01-02T12:44:16Z",
+            "branch": "DL580-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53299110417",
+            "created": "2027-01-02T12:44:11Z",
+            "updated": "2027-01-02T12:44:33Z",
+            "branch": "DL580-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "spec-lint",
+            "state": "running",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53299110441",
+            "created": "2027-01-02T12:44:11Z",
+            "updated": "2027-01-02T12:45:00Z",
+            "branch": "DL580-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          }
+        ]
+      }
     },
     {
       "id": "DL581",
       "owner": "delivery-speed",
       "app": "audits",
-      "status": "Running",
+      "status": "Built",
       "item": "CI speed guidance in delivery and new ci-optimization-audit skill",
       "detail": "Test cuts, compile vs test timing, hosted-runner caches, job placement and timeouts; read-only ranked audit.",
-      "expected": "02 Jan ~11:55",
-      "changed": "2027-01-02T11:06+00:00",
-      "expected_basis": "one test to verify; finished with DL583",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T12:44+00:00",
       "rides": "DL580",
       "started": "2027-01-02T10:19+00:00"
     },
@@ -13606,7 +13641,7 @@
       "item": "Refocus the CI audit on run speed, duplicate tests and e2e browser reuse",
       "detail": "Owner 02 Jan 2027: no runner-cost checks. Duplicated tests and test runs, e2e speed, browser launch and reuse.",
       "expected": "02 Jan",
-      "changed": "2027-01-02T11:31+00:00",
+      "changed": "2027-01-02T12:44+00:00",
       "rides": "DL580",
       "started": "2027-01-02T11:06+00:00"
     },
@@ -13749,7 +13784,7 @@
       "item": "Script that collects CI timings and check evidence for the audit, no model",
       "detail": "Owner 02 Jan 2027: low or no agent tokens, deterministic and fast.",
       "expected": "02 Jan",
-      "changed": "2027-01-02T11:36+00:00",
+      "changed": "2027-01-02T12:44+00:00",
       "rides": "DL580",
       "started": "2027-01-02T11:07+00:00"
     },
@@ -13757,14 +13792,38 @@
       "id": "DL589",
       "owner": "delivery-speed",
       "app": "audits",
-      "status": "Running",
+      "status": "Built",
       "item": "Add second-pass findings to the audit skill and script",
       "detail": "Per-test timing, slow-test patterns, same screens loaded twice, fake clocks, measured times only. Starts when DL583 and DL588 push.",
-      "expected": "02 Jan ~12:50",
-      "changed": "2027-01-02T11:38+00:00",
-      "expected_basis": "one cloud agent, ~50 min",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T12:44+00:00",
       "rides": "DL580",
-      "started": "2027-01-02T11:38+00:00"
+      "started": "2027-01-02T11:38+00:00",
+      "ci_runs": {
+        "fetched_at": "2027-01-02T12:44+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "failed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53295584960",
+            "created": "2027-01-02T12:11:54Z",
+            "updated": "2027-01-02T12:17:26Z",
+            "branch": "DL589-audit-fixes",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53296292091",
+            "created": "2027-01-02T12:18:16Z",
+            "updated": "2027-01-02T12:26:44Z",
+            "branch": "DL589-audit-fixes",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DL590",
@@ -13782,12 +13841,11 @@
       "id": "DL591",
       "owner": "delivery-speed",
       "app": "delivery",
-      "status": "Running",
+      "status": "Built",
       "item": "CI templates: drop cargo check, prebuilt sqlx-cli, restore-only pnpm cache",
       "detail": "Owner decision 02 Jan 2027.",
-      "expected": "02 Jan ~12:50",
-      "changed": "2027-01-02T11:39+00:00",
-      "expected_basis": "one cloud agent with DL589",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T12:44+00:00",
       "rides": "DL580",
       "started": "2027-01-02T11:39+00:00"
     },
@@ -13795,34 +13853,105 @@
       "id": "DL592",
       "owner": "delivery-speed",
       "app": "delivery",
-      "status": "To do",
+      "status": "Running",
       "item": "Secret scan: new commits per push, full history nightly and on config change",
       "detail": "Owner decision 02 Jan 2027.",
-      "expected": "",
-      "changed": "2027-01-02T11:39+00:00",
-      "rides": "DL594"
+      "expected": "02 Jan ~13:20",
+      "changed": "2027-01-02T12:27+00:00",
+      "rides": "DL594",
+      "expected_basis": "cloud agent, ~45 min",
+      "started": "2027-01-02T12:27+00:00"
     },
     {
       "id": "DL593",
       "owner": "delivery-speed",
       "app": "audits",
-      "status": "To do",
+      "status": "Running",
       "item": "Security audit: script collects, model judges, finds become rules",
       "detail": "Owner decision 02 Jan 2027.",
-      "expected": "",
-      "changed": "2027-01-02T11:39+00:00",
-      "rides": "DL594"
+      "expected": "02 Jan ~13:45",
+      "changed": "2027-01-02T12:27+00:00",
+      "rides": "DL594",
+      "expected_basis": "cloud agent, ~70 min",
+      "started": "2027-01-02T12:27+00:00",
+      "ci_runs": {
+        "fetched_at": "2027-01-02T12:44+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "running",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53298949818",
+            "created": "2027-01-02T12:42:38Z",
+            "updated": "2027-01-02T12:44:53Z",
+            "branch": "DL593-security-audit-mix",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DL594",
       "owner": "delivery-speed",
       "app": "delivery",
-      "status": "To do",
+      "status": "Running",
       "item": "Release: range secret scan and mixed security audit",
       "detail": "Owner decision 02 Jan 2027.",
+      "expected": "02 Jan ~14:45",
+      "changed": "2027-01-02T12:26+00:00",
+      "release": 269,
+      "expected_basis": "two agents; merges after RELEASE-267",
+      "phases": [
+        {
+          "name": "agents",
+          "start": "2027-01-02T12:33+00:00",
+          "end": "2027-01-02T13:45+00:00"
+        },
+        {
+          "name": "ci",
+          "start": "2027-01-02T13:55+00:00",
+          "end": "2027-01-02T14:35+00:00"
+        },
+        {
+          "name": "merge",
+          "start": "2027-01-02T14:35+00:00",
+          "end": "2027-01-02T14:45+00:00"
+        }
+      ],
+      "started": "2027-01-02T12:26+00:00"
+    },
+    {
+      "id": "DL595",
+      "owner": "delivery-speed",
+      "app": "audits",
+      "status": "To do",
+      "item": "CI audit script: unused builds, compile jobs with no cache, long steps per job",
+      "detail": "Relayed peer findings 1-6 and 8, 02 Jan 2027. Starts after RELEASE-267 merges. Item 7 is DL592.",
       "expected": "",
-      "changed": "2027-01-02T11:39+00:00",
-      "release": 269
+      "changed": "2027-01-02T12:35+00:00",
+      "rides": "DL594"
+    },
+    {
+      "id": "DL596",
+      "owner": "delivery-speed",
+      "app": "audits",
+      "status": "To do",
+      "item": "Release: dead and unconnected code audit",
+      "detail": "Relayed peer findings 9-11; owner chose own release, 02 Jan 2027.",
+      "expected": "",
+      "changed": "2027-01-02T12:43+00:00",
+      "release": 270
+    },
+    {
+      "id": "DL597",
+      "owner": "delivery-speed",
+      "app": "audits",
+      "status": "To do",
+      "item": "Code audit: unreached from shipped entry points, hidden lints, untested wiring",
+      "detail": "Relayed peer findings 9-11; owner chose own release, 02 Jan 2027.",
+      "expected": "",
+      "changed": "2027-01-02T12:43+00:00",
+      "rides": "DL596"
     },
     {
       "id": "DP1",
