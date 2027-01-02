@@ -3,7 +3,7 @@
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**1**</sub> | <sub>**2**</sub> | <sub>**16**</sub> |
+| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**2**</sub> | <sub>**2**</sub> | <sub>**16**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -41,8 +41,8 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`DL592`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Secret scan: new commits per push, full history nightly and on config change</sub> | <sub>02 Jan ~13:20</sub> | <sub>CI 1 workflows: 1 running</sub> |
 | <sub>`DL595`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI audit script: unused builds, compile jobs with no cache, long steps per job</sub> | <sub>02 Jan ~13:50</sub> | <sub>—</sub> |
+| <sub>`DL592`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Secret scan: new commits per push, full history nightly and on config change</sub> | <sub>02 Jan</sub> | <sub>CI 1 workflows: 1 running</sub> |
 | <sub>`DL593`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Security audit: script collects, model judges, finds become rules</sub> | <sub>02 Jan</sub> | <sub>CI 1 workflows: 1 passed</sub> |
 
 </details>
@@ -108,7 +108,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>6</sub> | <sub>1</sub> | <sub>574</sub> | <sub>597</sub> | <sub>98%</sub> |
+| <sub>delivery-speed</sub> | <sub>5</sub> | <sub>2</sub> | <sub>574</sub> | <sub>597</sub> | <sub>98%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
