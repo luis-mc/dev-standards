@@ -1,9 +1,9 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 15:01 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**dev-standards** · last update 02 Jan 2027, 15:02 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
-| Needs you | Running | Live in 24 h |
-|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**1**</sub> | <sub>**23**</sub> |
+| Needs you | Running | To do | Live in 24 h |
+|:-:|:-:|:-:|:-:|
+| <sub>**0**</sub> | <sub>**1**</sub> | <sub>**1**</sub> | <sub>**23**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -15,6 +15,17 @@
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`DL562`</sub> | <sub>Watch delivery events for this session (wake watcher)</sub> | <sub>09 Jan ~23:59</sub> | <sub>runs until the session ends; owner chose a week-ahead Expected</sub> |
+
+</details>
+
+## To do (1)
+
+<details>
+<summary><sub>Show / hide</sub></summary>
+
+| Task | Work | Expected | Waiting on |
+|:--|:--|:--|:--|
+| <sub>`DL599`</sub> | <sub>Cloud agent create: require repo source; brief covers update, session list, id</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
 
@@ -51,14 +62,14 @@
 
 </details>
 
-## All tasks by feature (1122)
+## All tasks by feature (1123)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>1</sub> | <sub>0</sub> | <sub>581</sub> | <sub>598</sub> | <sub>99%</sub> |
+| <sub>delivery-speed</sub> | <sub>2</sub> | <sub>0</sub> | <sub>581</sub> | <sub>599</sub> | <sub>99%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
