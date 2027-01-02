@@ -575,6 +575,17 @@ def rec_agent(led, data, cfg, now, where="local", root=None) -> None:
     if ident is None:
         m = re.search(r"\b(trig_\w+|agent[_-]?id[:= ]+\w+|cse_\w+)", text)
         ident = m.group(1) if m else None
+    extra_ids = []
+    if where == "cloud":
+        # DL605: the row answers to the routine id (trig_) even when the response also carries another id first
+        # (a top-level id, a session id, or a nested trigger.id). Every other id of the launch is linked to it.
+        found = list(dict.fromkeys(re.findall(r"\b(?:trig|cse)_\w+", text)))
+        trig = next((i for i in found if i.startswith("trig_")), None)
+        if trig:
+            if ident and ident != trig:
+                extra_ids.append(ident)
+            ident = trig
+        extra_ids += [i for i in found if i != ident and i not in extra_ids]
     if where == "cloud":
         # DL96: a run (cse_...) of a launch we already know is the same agent: link the id, add no second row
         known = [i for i in set(re.findall(r"\b(?:trig|cse)_\w+", text)) | {ident, inp.get("trigger_id")}
@@ -623,6 +634,8 @@ def rec_agent(led, data, cfg, now, where="local", root=None) -> None:
     if not row["task"]:   # DL156: the ledger refuses a row without a task; note it instead of losing the whole write
         L.add_event(led, "agent.no_task", str(ident or inp.get("description") or ""), "hook_post_tool", now)
         return
+    for i in extra_ids:
+        L.link_run_id(row, i)
     led["agents"].append(row)
     L.add_event(led, "agent.%s" % row["state"], str(row["task"] or ident or ""), "hook_post_tool", now)
 

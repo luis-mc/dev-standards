@@ -7,7 +7,7 @@ rule, with a one-line reason that names the DL id and the fix, as
 Reads the ledger and .delivery/config.json read-only. A project without .delivery/ is
 untouched; an error in the hook allows the call (fail open).
 
-Checks: DL-97 (no cancel of a red release run), DL-94 (workflow tool downloads), DL-11 (no branch gate on a join), DL-05 06 07 20 23 36 37 38 41 42 53 55 73 74 75, D4 (PC-bound), Q-3, Q-4.
+Checks: DL-139 (cloud create has sources), DL-97 (no cancel of a red release run), DL-94 (workflow tool downloads), DL-11 (no branch gate on a join), DL-05 06 07 20 23 36 37 38 41 42 53 55 73 74 75, D4 (PC-bound), Q-3, Q-4.
 """
 import fnmatch
 import json
@@ -546,6 +546,40 @@ def cloud_create_connectors_ok(ti):
     return any(k == 'mcp_connections' and isinstance(v, list) and v for k, v in pairs)
 
 
+# DL605: agent types whose tools cannot write a file. Their brief needs no DL-36 markers and no DL-89 e2e line.
+READONLY_AGENT_TYPES = ('claude-code-guide', 'explore', 'plan')
+WRITE_TOOLS = ('edit', 'write', 'multiedit', 'notebookedit', 'bash', 'powershell', '*')
+
+
+def readonly_agent(ti):
+    """True for a local Agent call that cannot write files: a read-only subagent_type, or an explicit tools list
+    with no write-capable tool (a missing list means all tools, so it is not read-only)."""
+    kind = str(ti.get('subagent_type') or '').strip().lower()
+    if kind in READONLY_AGENT_TYPES:
+        return True
+    tools = ti.get('tools')
+    if isinstance(tools, str):
+        tools = [t for t in re.split(r'[\s,]+', tools) if t]
+    if isinstance(tools, list) and tools and all(isinstance(t, str) for t in tools):
+        return not any(t.strip().lower() in WRITE_TOOLS for t in tools)
+    return False
+
+
+def cloud_create_has_sources(ti):
+    """DL-139: True when a cloud create body carries session_context.sources with at least one entry."""
+    body = ti.get('body')
+    if isinstance(body, str):
+        try:
+            body = json.loads(body)
+        except ValueError:
+            return False
+    for k, v in walk(body if isinstance(body, (dict, list)) else {}):
+        if k == 'session_context' and isinstance(v, dict) and isinstance(v.get('sources'), list) and v['sources']:
+            return True
+    return False
+
+
+REPO_WORK_RE = re.compile(r'\b(?:git push|push(?:ed|es)?\b|commit|branch|pull request)\b', re.I)
 E2E_BRIEF_MARKER = ('e2e specs', 'no ui change')   # DL-89: any one in the brief satisfies the check
 
 
@@ -657,11 +691,28 @@ def free_gb():
     return None
 
 
+NEGATION_RE = re.compile(r"\b(?:do not|don't|dont|never|must not|mustn't|should not|shall not|no need to|without|"
+                         r"not to|not allowed|forbidden|skip|avoid|instead of)\b|\bnot\s+(?:run|use|call|start|invoke)\b",
+                         re.I)
+SENTENCE_SPLIT_RE = re.compile(r'[.!?;]+(?=\s|$)|\n+')
+
+
+def brief_asks_gate(text):
+    """DL-11: the first mention of the branch gate that is not inside a prohibition, or None. A sentence that
+    says do not / never / without ... is a prohibition; a sentence without one that names the gate asks for it."""
+    for sentence in SENTENCE_SPLIT_RE.split(text):
+        m = BRIEF_GATE_RE.search(sentence)
+        if m and not NEGATION_RE.search(sentence):
+            return m
+    return None
+
+
 def check_join_brief(cfg, text, block):
-    """DL-11: a join brief never names the branch gate. A join brief is one whose delivery block branch is a
-    release/integration branch, or whose text mentions join.py, has a line starting 'Join', or says 'join RELEASE-'."""
+    """DL-11: a join brief never asks to run the branch gate. A join brief is one whose delivery block branch is a
+    release/integration branch, or whose text mentions join.py, has a line starting 'Join', or says 'join RELEASE-'.
+    A sentence that forbids the gate may name it (DL605)."""
     is_join = H.is_release_branch(cfg, (block.get('branch') or '').strip()) or bool(JOIN_LINE_RE.search(text))
-    named = BRIEF_GATE_RE.search(text) if is_join else None
+    named = brief_asks_gate(text) if is_join else None
     if named:
         deny('DL-11 a join is light, so this join brief must not name the branch gate (found "%s"). Brief the light '
              'steps instead: merge, resolve conflicts, fold spec notes, typecheck + lint of touched packages, fast '
@@ -784,6 +835,12 @@ def check_launch(cfg, ledger, data, where, root=None, notes=None):
              'then create the routine.')
     text = brief_text(ti)
     block = delivery_block(text)
+    readonly = where == 'local' and readonly_agent(ti)
+    if (where == 'cloud' and action == 'create' and H.check_on(cfg, 'DL-139') and not cloud_create_has_sources(ti)
+            and (block.get('branch') or REPO_WORK_RE.search(text))):
+        deny('DL-139 this create body has no session_context.sources, so the run has no repository checkout and '
+             'cannot push (the server does not warn). Add "session_context": {"sources": [{"type": "git_repository", '
+             '"url": "<repository url>"}]} to the body, then create the routine.')
     if H.check_on(cfg, 'DL-11'):
         check_join_brief(cfg, text, block)
     if H.check_on(cfg, 'DL-30'):
@@ -819,11 +876,11 @@ def check_launch(cfg, ledger, data, where, root=None, notes=None):
     missing = [' / '.join(m) if isinstance(m, list) else m for m in cfg['brief_markers']
                if not any(str(x).lower() in low for x in (m if isinstance(m, list) else [m]))]
     # DL-89: every cloud brief says the agent runs the e2e specs of the screens it changes (or that it changes no UI).
-    if H.check_on(cfg, 'DL-89') and not any(str(x).lower() in low for x in E2E_BRIEF_MARKER):
+    if H.check_on(cfg, 'DL-89') and not readonly and not any(str(x).lower() in low for x in E2E_BRIEF_MARKER):
         deny('DL-89 the brief must say the agent runs the e2e specs of the screens it changes before CODE DONE '
              '("run the e2e specs of the screens you change"), or that it changes no UI ("no UI change"). '
              'The template line is in references/agent-brief-template.md. Add it, then launch.')
-    if missing and H.check_on(cfg, 'DL-36'):
+    if missing and not readonly and H.check_on(cfg, 'DL-36'):
         deny('DL-36 the brief lacks required markers: %s. Add them (config brief_markers), then launch.'
              % '; '.join(missing))
     if H.check_on(cfg, 'DL-38'):
