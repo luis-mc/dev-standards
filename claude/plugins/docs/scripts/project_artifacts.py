@@ -34,6 +34,7 @@ PLUGIN_DIR = HERE.parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
+import record_merge as RM  # noqa: E402
 import gen_badge as GB  # noqa: E402
 import pr_links as PRL  # noqa: E402
 
@@ -4661,6 +4662,125 @@ def cmd_move_record(args):
     return 0
 
 
+MERGE_DRIVER = 'luismc-record'
+ATTR_MARK = '# luismc-docs record merge (DL622)'
+
+
+def merge_attribute_lines(rel):
+    rel = rel.replace('\\', '/').strip('/')
+    return ['%s/registry.json merge=%s' % (rel, MERGE_DRIVER), '%s/manifest.json merge=%s' % (rel, MERGE_DRIVER),
+            '%s/full-progress-*.html merge=%s' % (rel, MERGE_DRIVER), '%s/feature-*.html merge=%s' % (rel, MERGE_DRIVER),
+            '%s/content/*/history.json merge=%s' % (rel, MERGE_DRIVER)]
+
+
+def cmd_record_merge(args):
+    """DL622: merge the record files of two branches by meaning. With three files it is the git merge driver: the
+    result is written over OURS (or --output). With --resolve it merges the record files a `git merge` left
+    unmerged in the working tree. Nothing is staged or committed."""
+    if args.resolve:
+        return resolve_record_merge(args)
+    if not (args.base and args.ours and args.theirs):
+        raise Fail(1, 'give BASE OURS THEIRS (the three files git passes to a merge driver), or --resolve')
+    name = args.name or args.ours
+
+    def text(path):
+        try:
+            with open(path, 'rb') as fh:
+                return fh.read().decode('utf-8-sig').replace('\r\n', '\n')
+        except OSError:
+            return None
+    try:
+        merged, notes = RM.merge_texts(name, text(args.base), text(args.ours), text(args.theirs))
+    except RM.MergeError as ex:
+        raise Fail(1, '%s: %s' % (name, ex))
+    dest = args.output or args.ours
+    with open(dest, 'wb') as fh:
+        fh.write(merged.replace('\r\n', '\n').encode('utf-8'))
+    for n in notes:
+        print('record-merge: ' + n, file=sys.stderr)
+    return 0
+
+
+def _git_bytes(root, *a):
+    try:
+        r = subprocess.run(['git', '-c', 'core.quotepath=off'] + list(a), cwd=str(root), capture_output=True)
+    except OSError as e:
+        raise Fail(2, 'git is not available: %s' % e)
+    return r
+
+
+def resolve_record_merge(args):
+    ctx = make_ctx(args)
+    r = git(ctx.root, 'ls-files', '-u', '-z', '--', ctx.rel)
+    stages = {}
+    for entry in (r.stdout or '').split('\0'):
+        meta, _, path = entry.partition('\t')
+        parts = meta.split()
+        if len(parts) == 3 and path:
+            stages.setdefault(path, {})[int(parts[2])] = True
+    done, notes, left = [], [], []
+    for path in sorted(stages):
+        if RM.kind_of(path) is None:
+            left.append(path)
+            continue
+
+        def blob(n):
+            if n not in stages[path]:
+                return None
+            out = _git_bytes(ctx.root, 'show', ':%d:%s' % (n, path))
+            return out.stdout.decode('utf-8-sig').replace('\r\n', '\n') if out.returncode == 0 else None
+        try:
+            merged, more = RM.merge_texts(path, blob(1), blob(2), blob(3))
+        except RM.MergeError as ex:
+            raise Fail(1, '%s: %s' % (path, ex))
+        write_text(ctx.root / path, merged)
+        done.append(path)
+        notes += [n for n in more if not n.endswith('render again to bring the page up to date')]
+    res = {'command': 'record-merge', 'merged': done, 'left': left, 'notes': notes}
+    lines = ['record-merge: merged %s' % (', '.join(done) if done else 'nothing (no unmerged record file)')]
+    if done:
+        lines.append('next: run render, then `git add %s`' % ' '.join(done))
+    for path in left:
+        lines.append('record-merge: %s is not a file this merge knows; merge it by hand' % path)
+    emit(args, res, lines)
+    return 0
+
+
+def cmd_install_merge_driver(args):
+    """DL622: register the record merge driver in this clone: `.gitattributes` lines for the record folder (commit
+    them to share the setting) and the driver's command in .git/config (local, never committed). Only this explicit
+    command does it; with --remove it takes both out again."""
+    ctx = make_ctx(args)
+    attrs = ctx.root / '.gitattributes'
+    lines = merge_attribute_lines(ctx.rel)
+    text = attrs.read_text(encoding='utf-8') if attrs.is_file() else ''
+    kept = [ln for ln in text.splitlines() if ln not in lines and ln != ATTR_MARK]
+    if args.remove:
+        new = kept
+    else:
+        new = kept + ([''] if kept and kept[-1] != '' else []) + [ATTR_MARK] + lines
+    body = '\n'.join(new).rstrip('\n') + '\n' if new else ''
+    if body != text:
+        if body:
+            attrs.write_bytes(body.encode('utf-8'))
+        else:
+            attrs.unlink()
+    def config(*a):
+        return subprocess.run(['git', 'config', '--local'] + list(a), cwd=str(ctx.root), capture_output=True, text=True)
+    if args.remove:
+        config('--remove-section', 'merge.%s' % MERGE_DRIVER)
+    else:
+        me = str(Path(__file__).resolve()).replace('\\', '/')
+        py = str(Path(sys.executable).as_posix()) if sys.executable else 'python3'
+        config('merge.%s.name' % MERGE_DRIVER, 'luismc-docs record merge')
+        r = config('merge.%s.driver' % MERGE_DRIVER, '"%s" "%s" record-merge %%O %%A %%B --name %%P' % (py, me))
+        if r.returncode != 0:
+            raise Fail(2, 'git config failed: %s' % (r.stderr or r.stdout).strip())
+    msg = ('merge driver %s for %s/ (.gitattributes and .git/config)' % ('removed' if args.remove else 'installed', ctx.rel))
+    emit(args, {'command': 'install-merge-driver', 'removed': bool(args.remove), 'attributes': lines}, msg)
+    return 0
+
+
 def cmd_path(args):
     ctx, _rec = load_for_read(args)
     emit(args, {'record_dir': str(ctx.record_dir), 'worktree': str(ctx.record_dir)}, str(ctx.record_dir))
@@ -4881,6 +5001,23 @@ def build_parser():
     s.add_argument('--apply', action='store_true', help='write (or merge into) the spec; without it only the plan and, for an existing spec, a diff are printed')
     s.add_argument('--yes', action='store_true', help='same as --apply')
     s.set_defaults(func=cmd_promote_to_spec)
+
+    s = sub.add_parser('record-merge', parents=[j],
+                       help='merge the record files of two branches by meaning (DL622): the git merge driver with '
+                            'BASE OURS THEIRS, or --resolve for files a merge left unmerged; never stages or commits')
+    s.add_argument('base', nargs='?', help='the common ancestor version (git %%O)')
+    s.add_argument('ours', nargs='?', help='our version; the result is written here (git %%A)')
+    s.add_argument('theirs', nargs='?', help='their version (git %%B)')
+    s.add_argument('--name', help='the file\'s path in the repository (git %%P); says which kind of record file it is')
+    s.add_argument('--output', help='write the result here instead of over OURS')
+    s.add_argument('--resolve', action='store_true', help='merge the unmerged record files of the working tree')
+    s.set_defaults(func=cmd_record_merge)
+
+    s = sub.add_parser('install-merge-driver', parents=[j],
+                       help='register the record merge driver in this clone (.gitattributes and .git/config); '
+                            'nothing installs it unless you run this')
+    s.add_argument('--remove', action='store_true', help='take the driver and its attribute lines out again')
+    s.set_defaults(func=cmd_install_merge_driver)
 
     s = sub.add_parser('path', parents=[j], help='print the record folder, <root>/<record_dir>')
     s.set_defaults(func=cmd_path)
