@@ -1,9 +1,9 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 17:49 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**dev-standards** · last update 02 Jan 2027, 17:53 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**7**</sub> | <sub>**17**</sub> | <sub>**1**</sub> | <sub>**36**</sub> |
+| <sub>**0**</sub> | <sub>**7**</sub> | <sub>**17**</sub> | <sub>**3**</sub> | <sub>**36**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -19,7 +19,7 @@ gantt
   axisFormat %H:%M
   section RELEASE-274
   R274 agents :done, r274p0, 2027-01-02T16:34, 2027-01-02T17:45
-  R274 join :r274p1, 2027-01-02T17:50, 2027-01-02T19:15
+  R274 join :active, r274p1, 2027-01-02T17:50, 2027-01-02T19:15
   R274 ci :r274p2, 2027-01-02T19:15, 2027-01-02T19:45
   R274 merge :r274p3, 2027-01-02T19:45, 2027-01-02T20:00
   R274 Live :milestone, r274m, 2027-01-02T20:00, 0m
@@ -37,7 +37,7 @@ gantt
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
 | <sub>Agents</sub> | <sub>16:34</sub> | <sub>17:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>17:50</sub> | <sub>19:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>17:50</sub> | <sub>19:15</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>19:15</sub> | <sub>19:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>19:45</sub> | <sub>20:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
@@ -81,7 +81,7 @@ gantt
 
 </details>
 
-## Waiting and on hold (1)
+## Waiting and on hold (3)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -89,6 +89,8 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`DL632`</sub> | <sub>Rerun the plugin review after wave 3</sub> | <sub>03 Jan ~02:00</sub> | <sub>after the review release is live</sub> |
+| <sub>`DL638`</sub> | <sub>Research workflow layout; advisory check for too many runs and slow jobs</sub> | <sub>02 Jan ~18:25</sub> | <sub>default ETA, other: 30 min</sub> |
+| <sub>`DL639`</sub> | <sub>Tree-match guard in CI templates: main skips runs the PR already passed</sub> | <sub>02 Jan ~18:25</sub> | <sub>default ETA, other: 30 min</sub> |
 
 </details>
 
@@ -138,14 +140,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1161)
+## All tasks by feature (1163)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>8</sub> | <sub>17</sub> | <sub>594</sub> | <sub>637</sub> | <sub>96%</sub> |
+| <sub>delivery-speed</sub> | <sub>10</sub> | <sub>17</sub> | <sub>594</sub> | <sub>639</sub> | <sub>95%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
