@@ -3,7 +3,7 @@
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**5**</sub> | <sub>**5**</sub> | <sub>**6**</sub> | <sub>**27**</sub> |
+| <sub>**0**</sub> | <sub>**5**</sub> | <sub>**5**</sub> | <sub>**10**</sub> | <sub>**27**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -73,7 +73,7 @@ gantt
 
 </details>
 
-## Waiting and on hold (6)
+## Waiting and on hold (10)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -86,6 +86,10 @@ gantt
 | <sub>`DL622`</sub> | <sub>Record that merges cleanly across branches</sub> | <sub>02 Jan ~17:00</sub> | <sub>default ETA, other: 30 min</sub> |
 | <sub>`DL624`</sub> | <sub>Print a requirement, test links, context budget, major-change approval</sub> | <sub>02 Jan ~17:00</sub> | <sub>default ETA, other: 30 min</sub> |
 | <sub>`DL626`</sub> | <sub>Agent-tool audit, CI gates with SARIF, more rules, tool installer</sub> | <sub>02 Jan ~17:00</sub> | <sub>default ETA, other: 30 min</sub> |
+| <sub>`DL628`</sub> | <sub>Update offer only on real change, hardened preset</sub> | <sub>02 Jan ~17:00</sub> | <sub>default ETA, other: 30 min</sub> |
+| <sub>`DL629`</sub> | <sub>Scripted claude-setup, one start command, scaffolder, doctor</sub> | <sub>02 Jan ~17:00</sub> | <sub>default ETA, other: 30 min</sub> |
+| <sub>`DL631`</sub> | <sub>Skill evals harness, release tags and pinning, cleanups</sub> | <sub>02 Jan ~17:00</sub> | <sub>default ETA, other: 30 min</sub> |
+| <sub>`DL632`</sub> | <sub>Rerun the plugin review after wave 3</sub> | <sub>02 Jan ~17:00</sub> | <sub>default ETA, other: 30 min</sub> |
 
 </details>
 
@@ -126,14 +130,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1142)
+## All tasks by feature (1146)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>11</sub> | <sub>5</sub> | <sub>585</sub> | <sub>618</sub> | <sub>97%</sub> |
+| <sub>delivery-speed</sub> | <sub>15</sub> | <sub>5</sub> | <sub>585</sub> | <sub>622</sub> | <sub>96%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
