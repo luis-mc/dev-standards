@@ -2,6 +2,7 @@
 """Dead and unconnected code audit collector (DL597).
 
     python3 dead_code_audit.py [scan] [--root DIR] [--no-tools] [--no-build] [--limit N]
+                               [--max-files N]
                                [--json FILE|-] [--timeout S]
     python3 dead_code_audit.py baseline --id ID[,ID] --status confirmed|dismissed --reason TEXT --yes
 
@@ -718,13 +719,13 @@ def find_roots(proj):
         b = data.get("bin")
         entries += [b] if isinstance(b, str) else list(b.values()) if isinstance(b, dict) else []
 
-        def walk(x):
+        stack = [data.get("exports")]  # a work list: a manifest may nest deeply
+        while stack:
+            x = stack.pop()
             if isinstance(x, str):
                 entries.append(x)
             elif isinstance(x, dict):
-                for v in x.values():
-                    walk(v)
-        walk(data.get("exports"))
+                stack.extend(reversed(list(x.values())))
         files_found = []
         for e in entries:
             files_found += resolve_paths(proj, e, d)
@@ -867,6 +868,11 @@ class Reach:
                 self.stems.setdefault((src.lang, alias), []).append(rel)
         self.mod_cache = {}
         self.todo = []
+        self.work, self.draining = [], False
+        self.children = {}
+        for s in proj.sym_list:
+            if s.parent is not None:
+                self.children.setdefault(s.parent.idx, []).append(s)
         self.by_dir = {}
         for rel, src in proj.srcs.items():
             if src.lang == "go":
@@ -881,36 +887,60 @@ class Reach:
             self.mod_cache[rel] = toks
         return self.mod_cache[rel]
 
+    # The walk uses a work list, not recursion: a call chain thousands deep must not hit the
+    # interpreter's recursion limit. The public methods push work, then run it to the end.
     def make_live(self, rel):
-        files = self.by_dir.get(self.p.srcs[rel].dir, [rel]) if self.p.srcs[rel].lang == "go" else [rel]
-        for f in files:
-            if f not in self.live and not self.p.srcs[f].test:
-                self.live.add(f)
-                self.add_tokens(self.module_tokens(f), self.p.srcs[f].lang)
+        self.work.append(("file", rel, None))
+        self._drain()
 
     def add_tokens(self, toks, lang):
-        names = self.names[lang]
-        for t in toks:
-            if t in names:
-                continue
-            names.add(t)
-            for s in self.p.by_name.get((lang, t), ()):
-                self.reach(s)
-            for rel in self.stems.get((lang, t), ()):
-                self.make_live(rel)
+        self.work.append(("toks", toks, lang))
+        self._drain()
 
     def reach(self, s):
-        if s.idx in self.syms:
+        self.work.append(("sym", s, None))
+        self._drain()
+
+    def _drain(self):
+        if self.draining:
             return
-        self.syms.add(s.idx)
-        src = self.p.srcs[s.file]
-        if not src.test:
-            self.make_live(s.file)
-        if s.tokens is None:
-            s.tokens = own_tokens(src, s)
-        self.add_tokens(s.tokens, src.lang)
-        for c in (x for x in src.syms if x.parent is s and (x.kind == "impl" or x.virtual or s.inherits)):
-            self.reach(c)
+        self.draining = True
+        work, srcs = self.work, self.p.srcs
+        try:
+            while work:
+                kind, a, b = work.pop()
+                if kind == "sym":
+                    s = a
+                    if s.idx in self.syms:
+                        continue
+                    self.syms.add(s.idx)
+                    src = srcs[s.file]
+                    if not src.test:
+                        work.append(("file", s.file, None))
+                    if s.tokens is None:
+                        s.tokens = own_tokens(src, s)
+                    work.append(("toks", s.tokens, src.lang))
+                    for c in self.children.get(s.idx, ()):
+                        if c.kind == "impl" or c.virtual or s.inherits:
+                            work.append(("sym", c, None))
+                elif kind == "file":
+                    lang = srcs[a].lang
+                    for f in (self.by_dir.get(srcs[a].dir, [a]) if lang == "go" else [a]):
+                        if f not in self.live and not srcs[f].test:
+                            self.live.add(f)
+                            work.append(("toks", self.module_tokens(f), srcs[f].lang))
+                else:
+                    names, lang = self.names[b], b
+                    for t in a:
+                        if t in names:
+                            continue
+                        names.add(t)
+                        for s in self.p.by_name.get((lang, t), ()):
+                            work.append(("sym", s, None))
+                        for rel in self.stems.get((lang, t), ()):
+                            work.append(("file", rel, None))
+        finally:
+            self.draining = False
 
     def seed_roots(self):
         for rel in sorted(self.p.root_files):
@@ -1059,6 +1089,8 @@ def blanket_findings(proj, files):
 
 # ---------- candidates and findings ----------
 
+CAP_WHY = "file cap hit: a use in a skipped file is not seen"
+
 RULE_TEXT = {
     "dead-symbol": "Nothing reachable from a shipped entry point uses this name, and no test uses it.",
     "tested-only": "Only tests use it. No production caller: the tests pass but the code ships unused.",
@@ -1134,6 +1166,7 @@ def build_candidates(proj, prod, both, test_tokens):
 def merge_tools(proj, cands, tool_hits, test_tokens, ran, both):
     """tool_hits: {tool: [entry]}. ran: {lang: {tool: confirms(sym)}}."""
     have = {(c["file"], c["name"]): k for k, c in cands.items() if c["kind"] != "file"}
+    unconn = {c["file"] for c in cands.values() if c["rule"] == "unconnected-file"}
     by_fn = {}
     for s in proj.sym_list:
         by_fn.setdefault((s.file, s.name), s)
@@ -1147,7 +1180,8 @@ def merge_tools(proj, cands, tool_hits, test_tokens, ran, both):
                 k = ("unconnected-file", f, "file", "")
                 if k in cands:
                     cands[k]["src"].add(tool)
-                elif not any(c["file"] == f and c["rule"] == "unconnected-file" for c in cands.values()):
+                elif f not in unconn:
+                    unconn.add(f)
                     why = suspect_reasons(proj, f, "", None)
                     if proj.srcs.get(f) is not None and proj.srcs[f].main_guard:
                         why.append("it has a main guard: it may be run by hand")
@@ -1159,7 +1193,7 @@ def merge_tools(proj, cands, tool_hits, test_tokens, ran, both):
             if (f, n) in have:
                 cands[have[(f, n)]]["src"].add(tool)
                 continue
-            if any(c["file"] == f and c["rule"] == "unconnected-file" for c in cands.values()):
+            if f in unconn:
                 continue
             s = by_fn.get((f, n))
             if s is not None and (s.root or s.virtual or (s.parent is not None and s.parent.inherits)):
@@ -1369,11 +1403,10 @@ def tool_family(name):
     return name.split(" (")[0].split()[0]
 
 
-def collect(root, *, no_tools=False, no_build=False, timeout=120, runner=ac.run_cmd, which=None):
-    import shutil
-    which = which or shutil.which
+def collect(root, *, no_tools=False, no_build=False, timeout=120, runner=ac.run_cmd, which=None, max_files=None):
+    which = which or ac.find_tool
     t0 = time.time()
-    files, skipped = ac.walk_files(root)
+    files, skipped = ac.walk_files(root, max_files)
     proj = Project(root, files)
     roots = find_roots(proj)
     prod, both, test_tokens = reach_all(proj)
@@ -1398,6 +1431,10 @@ def collect(root, *, no_tools=False, no_build=False, timeout=120, runner=ac.run_
         if fam in hits or any(tool_family(s["name"]) == fam and s["state"] == "ran" for s in statuses):
             ran.setdefault(lang, {})[fam] = fn
     cands = merge_tools(proj, cands, hits, test_tokens, ran, both)
+    if skipped["limit"]:
+        # Names are judged by use anywhere. A name used only in a skipped file looks dead, so nothing is `likely`.
+        for c in cands.values():
+            c["why"].insert(0, CAP_WHY)
     findings = ac.dedupe(to_findings(cands) + blanket_findings(proj, files))
     entries, base_problems = ac.load_baseline(root, AUDIT)
     shown, known, stale = ac.apply_baseline(findings, entries)
@@ -1431,12 +1468,20 @@ def not_checked(proj, statuses, skipped):
                    "is live, and they are not judged.")
     if skipped["big"] or skipped["limit"]:
         out.append(f"{skipped['big']} big and {skipped['limit']} over-limit file(s) skipped.")
+    if skipped["limit"]:
+        out.insert(0, f"FILE CAP HIT: {skipped['limit']} file(s) were not read. Every finding is `suspected`.")
     return out
 
 
 def render(res, limit=LIMIT):
     ep = res["entry_points"]
-    out = [f"# dead code audit: {res['root']}",
+    out = [f"# dead code audit: {res['root']}"]
+    lim = res["skipped"]["limit"]
+    if lim:
+        out.append(f"!! FILE CAP HIT: {lim} file(s) were NOT read ({res['files']} were). A name used only in a skipped "
+                   "file looks dead, so EVERY finding below is `suspected` and none is `likely`. Do not delete on this "
+                   "result. Raise the cap with --max-files N, or scan a sub-folder with --root.")
+    out += [
            f"files {res['files']}; stacks: {', '.join(res['stacks']) or 'none'}; entry points: "
            + ", ".join(f"{k} {v}" for k, v in ep.items() if v) +
            " (tests are never entry points)",
@@ -1512,6 +1557,8 @@ def main(argv=None, runner=ac.run_cmd, which=None):
     s.add_argument("--no-tools", action="store_true", help="rules only")
     s.add_argument("--no-build", action="store_true", help="skip tools that run project code (cargo, knip, deadcode)")
     s.add_argument("--limit", type=int, default=LIMIT)
+    s.add_argument("--max-files", type=int, default=None, help=f"most files to read (default {ac.MAX_FILES}); "
+                   "over it, every finding is `suspected` and the report says so")
     s.add_argument("--json", help="write the full result here; '-' prints it instead of the text")
     s.add_argument("--timeout", type=int, default=120)
     b = sub.add_parser("baseline")
@@ -1529,7 +1576,8 @@ def main(argv=None, runner=ac.run_cmd, which=None):
         p.print_help()
         return 0
     root = Path(a.root).resolve()
-    res = collect(root, no_tools=a.no_tools, no_build=a.no_build, timeout=a.timeout, runner=runner, which=which)
+    res = collect(root, no_tools=a.no_tools, no_build=a.no_build, timeout=a.timeout, runner=runner, which=which,
+                  max_files=a.max_files)
     if a.json == "-":
         sys.stdout.write(json.dumps(res, indent=1, sort_keys=True) + "\n")
         return 0

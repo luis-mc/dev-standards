@@ -374,6 +374,25 @@ class DiscoverTests(Base):
         self.assertLessEqual(a["bytes"], 150_000)
 
 
+class FileCapTests(Base):
+    def test_cap_hit_is_said_at_the_top(self):
+        res = run_collect(self.root, max_files=3)
+        self.assertGreater(res["skipped"]["limit"], 0)
+        text = sa.render(res)
+        self.assertIn("PARTIAL SCAN", text.splitlines()[1])
+        self.assertIn("--max-files", text)
+
+    def test_no_cap_no_banner(self):
+        self.assertNotIn("PARTIAL SCAN", sa.render(run_collect(self.root)))
+
+    def test_delivery_folder_is_skipped(self):
+        d = self.root / ".delivery" / "ci-install-base"
+        d.mkdir(parents=True)
+        (d / "x.js").write_text("eval(req.query.x)\n")
+        files, _ = ac.walk_files(self.root)
+        self.assertFalse([f for f in files if f.startswith(".delivery")])
+
+
 class NoNetworkTests(Base):
     def test_the_scripts_open_no_connection(self):
         for name in ("security_audit.py", "audit_common.py"):
