@@ -17,6 +17,31 @@ RULE = """luismc-docs (DOCSPEC): docs live in docs/ by reader question; start at
 - Before finishing run docs_check.py. Scripts: ${CLAUDE_PLUGIN_ROOT}/scripts/."""
 
 
+SHORT = ("luismc-docs (DOCSPEC): start at docs/README.md. The docs rules are in AGENTS.md. "
+         "Scripts: ${CLAUDE_PLUGIN_ROOT}/scripts/.")
+UX = " UI change: check docs/design-system/ux-rules.md CORE-1 to CORE-7."
+MARKERS = ("docs_check.py", "(DOCSPEC)")
+
+
+def agents_has_docs_rules(root) -> bool:
+    """DL619: True when the project's AGENTS.md or CLAUDE.md already holds the docs section (templates/AGENTS.md),
+    so the session needs no second copy of it."""
+    for name in ("AGENTS.md", "CLAUDE.md"):
+        try:
+            text = (Path(root) / name).read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        if all(m in text for m in MARKERS):
+            return True
+    return False
+
+
+def rule_for(root) -> str:
+    if not agents_has_docs_rules(root):
+        return RULE
+    return SHORT + (UX if (Path(root) / "docs" / "design-system").is_dir() else "")
+
+
 def main() -> int:
     try:
         try:
@@ -27,7 +52,7 @@ def main() -> int:
         root = D.repo_root()
         if not D.has_config(root):
             return 0
-        text = RULE.replace("${CLAUDE_PLUGIN_ROOT}", str(Path(__file__).resolve().parent.parent))
+        text = rule_for(root).replace("${CLAUDE_PLUGIN_ROOT}", str(Path(__file__).resolve().parent.parent))
         try:
             import design_system as DS
             line = DS.refresh_draft_gallery(root)

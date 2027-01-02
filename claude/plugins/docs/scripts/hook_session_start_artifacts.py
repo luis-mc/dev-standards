@@ -25,12 +25,13 @@ import json
 import os
 import subprocess
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import forge  # noqa: E402
 
-from hook_post_tool_use import (RULE_HEADING, RULE_PATH, TASK_ID_RE, command_for, context_text, record_rel_of,  # noqa: E402,F401
+from hook_post_tool_use import (RULE_HEADING, RULE_PATH, TASK_ID_RE, adopted_root, command_for, context_text, record_rel_of,  # noqa: E402,F401
                                 hook_root, hooks_off, load_manifest, mark_delivered,
                                 merged_status_of, origin_record_file, parse_json, read_input,
                                 rule_text, run, script_path, warn)
@@ -57,8 +58,62 @@ def load_registry(root, branch):
     return parse_json(text, 'registry.json')
 
 
+GH_CACHE_NAME = os.path.join('.claude', 'artifacts-gh-cache.json')
+GH_CACHE_SECONDS = 600      # DL619: a resume, clear or compact within 10 minutes reuses the last list
+GH_CACHE_ENV = 'CLAUDE_ARTIFACTS_GH_CACHE_SECONDS'
+
+
+def gh_cache_seconds():
+    """Seconds a cached pull request list stays valid. The test seam (CLAUDE_ARTIFACTS_GH) is never cached unless
+    CLAUDE_ARTIFACTS_GH_CACHE_SECONDS says so; 0 turns the cache off."""
+    raw = os.environ.get(GH_CACHE_ENV)
+    if raw is None:
+        return 0 if os.environ.get('CLAUDE_ARTIFACTS_GH') else GH_CACHE_SECONDS
+    try:
+        return max(0, int(raw))
+    except ValueError:
+        return 0
+
+
+def read_gh_cache(root):
+    seconds = gh_cache_seconds()
+    if seconds <= 0:
+        return None
+    try:
+        with open(os.path.join(root, GH_CACHE_NAME), encoding='utf-8') as f:
+            data = json.load(f)
+        age = time.time() - float(data['at'])
+        if 0 <= age <= seconds and data.get('prog') == gh_command() and isinstance(data.get('prs'), list):
+            return data['prs']
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return None
+
+
+def write_gh_cache(root, prs):
+    if gh_cache_seconds() <= 0:
+        return
+    path = os.path.join(root, GH_CACHE_NAME)
+    tmp = '%s.%d.tmp' % (path, os.getpid())
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(tmp, 'w', encoding='utf-8') as f:
+            json.dump({'at': time.time(), 'prog': gh_command(), 'prs': prs}, f)
+        os.replace(tmp, path)
+    except OSError:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+
+
 def list_pull_requests(root, adapter=None):
-    """(prs, None) or (None, reason it was skipped). `adapter` has forge.prs_all (tests pass a fake)."""
+    """(prs, None) or (None, reason it was skipped). `adapter` has forge.prs_all (tests pass a fake). DL619: the
+    real call is cached for GH_CACHE_SECONDS in .claude/artifacts-gh-cache.json; a failure is never cached."""
+    if adapter is None:
+        cached = read_gh_cache(root)
+        if cached is not None:
+            return cached, None
     adapter = adapter or forge
     try:
         prs = adapter.prs_all(200, cwd=root, timeout=GH_TIMEOUT, prog=gh_command())
@@ -68,8 +123,11 @@ def list_pull_requests(root, adapter=None):
         return None, 'gh printed output that is not JSON'
     except (OSError, subprocess.SubprocessError):
         return None, 'gh is not installed or did not answer'
-    return [{'number': p.get('number'), 'headRefName': p.get('head_ref'), 'state': p.get('state'), 'mergedAt': p.get('merged_at')}
-            for p in prs], None
+    listed = [{'number': p.get('number'), 'headRefName': p.get('head_ref'), 'state': p.get('state'), 'mergedAt': p.get('merged_at')}
+              for p in prs]
+    if adapter is forge:
+        write_gh_cache(root, listed)
+    return listed, None
 
 
 def outcomes_by_task(prs):
@@ -172,8 +230,19 @@ def catch_up(root, manifest):
     return messages
 
 
+def old_worktree_present(root):
+    """DL619: True when the retired record worktree may exist, judged by files only (the folder, the settings
+    file or the environment variable)."""
+    from artifact_queue import LOCAL_NAME, WORKTREE_ENV, default_worktree
+    return bool(os.environ.get(WORKTREE_ENV)) or os.path.isdir(default_worktree(root)) \
+        or os.path.isfile(os.path.join(root, LOCAL_NAME))
+
+
 def migrate_note(root):
-    """Run `migrate` (AR50): the one-line note it prints when it copied the old record worktree, else ''."""
+    """Run `migrate` (AR50): the one-line note it prints when it copied the old record worktree, else ''.
+    DL619: no child process unless the old worktree may exist."""
+    if not old_worktree_present(root):
+        return ''
     r = run(command_for(script_path()) + ['migrate'], root, MIGRATE_TIMEOUT)
     if r is None:
         warn('migrate could not run')
@@ -188,7 +257,7 @@ def main():
     if hooks_off():
         return 0
     data = read_input()
-    root = hook_root(data)
+    root = adopted_root(data)       # DL619: a file-only test before any git call or child process
     if not root:
         return 0
     try:

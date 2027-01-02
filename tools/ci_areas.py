@@ -174,7 +174,7 @@ RULES: list[tuple[str, frozenset[str]]] = [
     # the artifacts files that live in the docs plugin (DS219), before the docs rules below
     (r"claude/plugins/docs/hooks/hooks\.json", frozenset({"docs", "artifacts"})),
     (r"claude/plugins/docs/scripts/(hook_session_start_artifacts|artifact_[a-z]+|project_artifacts|render_artifacts|publish_hourly"
-     r"|hook_post_tool_use|hook_stop_artifacts|hook_user_prompt_submit)\.py", frozenset({"artifacts"})),
+     r"|hook_post_tool_use|hook_stop_artifacts|hook_user_prompt_submit|hook_dispatch|hook_adopt)\.py", frozenset({"artifacts"})),
     (r"claude/plugins/docs/(design|templates/(feature-artifact|full-progress-artifact|project-artifact))[^/]*(/.*)?",
      frozenset({"artifacts"})),
     # the artifacts tests (DS307 moved them from tools/ into the docs plugin's tests/)

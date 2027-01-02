@@ -147,7 +147,7 @@ def hooks_json_keeps_a_block_exit_code():
         for g in groups:
             for h in g['hooks']:
                 c = h['command']
-                assert '||' not in c and c.startswith('if command -v python3'), c
+                assert '||' not in c and c.startswith('if hash python3') and 'exec python3' in c, c
 
 
 def main():

@@ -39,7 +39,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from hook_post_tool_use import (STATE_NAME, command_for, hook_root, hooks_off,  # noqa: E402
+from hook_post_tool_use import (STATE_NAME, adopted_root, command_for, hook_root, hooks_off,  # noqa: E402
                                 load_manifest, merged_status_of, migration_reasons_now, origin_record_file,
                                 parse_json, read_input, read_state, record_rel_of, run, script_path, warn,
                                 worktree_dir, write_state)
@@ -80,9 +80,10 @@ def run_pending_in_process(root):
         return None
 
 
-def pending_items(root, script):
+def pending_items(root, script, extra=None):
     """(artifacts, queue, retired, deferred) from `pending --json`; None when it cannot be read. Retired pages never
-    change pending's exit code, so they are read from its output at exit 0 as well (R8.13)."""
+    change pending's exit code, so they are read from its output at exit 0 as well (R8.13). DL619: when `extra` is a
+    dict, `extra['settling']` gets the settling entries of the same read, so `pending` runs once per Stop."""
     own = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'project_artifacts.py')
     r = None
     if os.path.abspath(script) == own:       # F4: one interpreter start less than a child process
@@ -102,6 +103,8 @@ def pending_items(root, script):
         queue = [e for e in data.get('queue', []) if isinstance(e, dict)]
         retired = [e for e in data.get('retired', []) if isinstance(e, dict) and e.get('url')]
         deferred = [e for e in data.get('deferred', []) if isinstance(e, dict)]
+        if extra is not None:
+            extra['settling'] = [e for e in data.get('settling', []) if isinstance(e, dict)]
     except (ValueError, AttributeError, TypeError):
         if rc == 0:
             return [], [], [], []
@@ -116,7 +119,8 @@ SETTLE_NOTE = 'Full Progress changes are settling; publish once after the last c
 def settling_items(root, script):
     """R9.13 (AR72): the Full Progress entries `pending --json` held back because the record changed, or Full
     Progress was published, inside the settle window. [] when none or unreadable. Runs pending a second time
-    only when the first read found nothing to ask for."""
+    only when the first read found nothing to ask for. DL619: the Stop hook no longer calls it; it takes the
+    settling entries from its one read (pending_items `extra`)."""
     r = run(command_for(script) + ['pending', '--json'], root, PENDING_TIMEOUT)
     if r is None:
         return []
@@ -470,14 +474,15 @@ def main():
         return 0
     os.environ['CLAUDE_ARTIFACTS_TURN_END'] = '1'   # R9.13: the turn is ending; only the previous publish holds it
     data = read_input()
-    root = hook_root(data)
+    root = adopted_root(data)       # DL619: a file-only test before any git call
     if not root:
         return 0
     manifest = load_manifest(root)
     if manifest is None:
         return 0
     script = script_path()
-    found = pending_items(root, script)
+    once = {}       # DL619: the settling entries of the one `pending` read
+    found = pending_items(root, script, once)
     # pending unreadable: fail open on artifacts, but the queue file is still a fact
     artifacts, queue, retired, deferred = found if found is not None else ([], [], [], [])
     try:
@@ -548,7 +553,7 @@ def main():
             del state[sid]
             write_state(state_path, state)
         try:
-            settling = settling_items(root, script) if found is not None else []
+            settling = once.get('settling', []) if found is not None else []
         except Exception as exc:
             warn('settle check skipped (%s: %s)' % (type(exc).__name__, exc))
             settling = []
