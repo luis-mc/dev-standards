@@ -36,8 +36,8 @@ What it catches, for any project with a .delivery/ folder:
   CI         every workflow run on the head of an open, non-draft pull request finished: green or red, once
              per head.
   overdue    a Running or Waiting task 5 minutes past its Expected wakes the session once per Expected value (DL565).
-             A new Expected re-arms it. A task still 10 minutes past its Expected moves to Needs you by the
-             record's `overdue-sweep` (no model). The check reads the record in-process, at most once a minute.
+             A new Expected re-arms it. Being late never changes a status (DL579). The check reads the record
+             in-process, at most once a minute.
   --status   prints the whole status in one line and exits: the last check line and whether Full Progress is pending.
   events     ledger events of the kinds in `wake.kinds` (default: agent.needs_you, agent.stalled, agent.lost,
              agent.head_mismatch, train.green, train.red, train.merged, merge.failed, push.failed,
@@ -85,7 +85,6 @@ DEFAULT_QUIET_MIN = 20
 OVERDUE_EVERY_MIN = 10          # DL460: how often a failed progress refresh is retried
 OVERDUE_CHECK_SEC = 60          # DL565: the overdue check runs at most this often
 OVERDUE_WAKE_MIN = 5            # DL565: a task this long past its Expected wakes the session
-OVERDUE_MOVE_MIN = 10           # DL565: a task this long past its Expected moves to Needs you
 PROGRESS_RETRY_S = 60           # DL566: after a failed progress-branch push, retry no sooner than this (a new fingerprint retries at once)
 PROGRESS_POLL_S = 10            # DL566: the writer checks the record this often between ticks, so a change reaches the progress branch in ~30 s
 CI_REFRESH_EVERY_MIN = 5        # DL541: refresh the record's CI runs this often while a stored run is queued or running
@@ -588,7 +587,7 @@ class Wake:
         return self._hourly
 
     def overdue_rows(self):
-        """DL565: (wake rows, move rows) of Running and Waiting tasks past due, read in-process. ([], []) when unreadable."""
+        """DL565: the Running and Waiting tasks 5 minutes past due, read in-process. [] when unreadable."""
         docs = load_json(self.root / "docs" / "docs.json", {})
         rec = docs.get("record_dir") if isinstance(docs, dict) else None
         base = self.root / (rec or "docs/project")
@@ -597,50 +596,38 @@ class Wake:
         tasks = reg.get("tasks") if isinstance(reg, dict) else None
         hourly = self.overdue_hourly()
         if hourly is None or not isinstance(tasks, list) or not isinstance(man, dict):
-            return [], []
+            return []
         try:
             ref = hourly.local_now(man, self.now())
-            wake, move = [], []
+            wake = []
             for t, when in hourly.overdue_tasks(tasks, man, self.now()):
                 if t.get("status") not in ("Running", "Waiting"):
                     continue
                 late = (ref - when).total_seconds() / 60.0
-                if late >= OVERDUE_MOVE_MIN:
-                    move.append(t)
                 if late >= OVERDUE_WAKE_MIN:
                     wake.append(t)
-            return wake, move
+            return wake
         except Exception:   # noqa: BLE001
-            return [], []
+            return []
 
     def overdue_sweep(self):
-        """DL565 (D461): wake once per task and Expected value at Expected plus 5 minutes; at plus 10 minutes run the
-        record's `overdue-sweep` as a backstop. Checked at most once a minute, in-process; the sweep subprocess runs only
-        when a task is due to move."""
+        """DL565 (D461), DL579: wake once per task and Expected value at Expected plus 5 minutes. It never changes a
+        status. Checked at most once a minute, in-process."""
         last = parse_iso(self.state.get("overdue_check"))
         if last and (self.now() - last).total_seconds() < OVERDUE_CHECK_SEC:
             return []
         self.state["overdue_check"] = iso(self.now())
-        wake, move = self.overdue_rows()
+        wake = self.overdue_rows()
         news = []
         live = set()
         for t in wake:
             key = "%s|%s" % (t.get("id"), t.get("expected"))
             live.add(key)
-            if t in move:
-                continue                          # the backstop moves it this tick
             if self.told("overdue:" + str(t.get("id")), key):
                 news.append(
-                    "OVERDUE %s expected %s: set a new Expected (cloud agent: read its run log; local agent: ask it; "
-                    "owner: ask the owner), then set-task-status %s <status> --expected ... --basis ..."
+                    "OVERDUE %s expected %s: late is not Needs you. Set the real status or a new Expected (cloud agent: read its "
+                    "run log; local agent: ask it), then set-task-status %s <status> --expected ... --basis ..."
                     % (t.get("id"), t.get("expected"), t.get("id")))
-        if move:
-            script = self.record_script()
-            if script is not None and (self.root / "docs" / "project").is_dir():
-                rc, out = self.sh.run([sys.executable, str(script), "overdue-sweep"], cwd=str(self.root), timeout=60)
-                moved = re.search(r"overdue-sweep (.+)$", out.strip().splitlines()[-1] if out.strip() else "")
-                if rc == 0 and moved and moved.group(1).strip() != "nothing":
-                    news.append("OVERDUE moved to Needs you: %s" % moved.group(1).strip()[:200])
         return news
 
     def record_fingerprint(self):

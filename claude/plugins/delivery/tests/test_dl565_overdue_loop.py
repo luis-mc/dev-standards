@@ -1,4 +1,4 @@
-"""DL565 (D461): an overdue task wakes the session at Expected + 5 minutes, once per Expected value."""
+"""DL565 (D461), DL579: an overdue task wakes the session at Expected + 5 minutes, once per Expected value. It never changes a status."""
 import json
 import shutil
 import sys
@@ -56,11 +56,11 @@ class OverdueLoop(unittest.TestCase):
         self.at(5)
         news = self.w.overdue_sweep()
         self.assertEqual(len(news), 1)
-        self.assertTrue(news[0].startswith("OVERDUE DL1 expected 17 Dec ~12:00: set a new Expected"))
+        self.assertTrue(news[0].startswith("OVERDUE DL1 expected 17 Dec ~12:00: late is not Needs you"))
         self.assertIn("set-task-status DL1 <status> --expected ... --basis ...", news[0])
         self.at(6)
         self.assertEqual(self.w.overdue_sweep(), [])          # once per Expected value
-        self.assertEqual(self.sh.calls, [])                   # no subprocess before the backstop
+        self.assertEqual(self.sh.calls, [])                   # no subprocess at all
         self.set_expected("17 Dec ~12:30")
         self.at(36)
         self.assertEqual(len(self.w.overdue_sweep()), 1)       # the new Expected re-armed it
@@ -72,16 +72,18 @@ class OverdueLoop(unittest.TestCase):
         self.set_expected("17 Dec ~11:00")
         self.assertEqual(self.w.overdue_sweep(), [])
 
-    def test_backstop_moves_at_ten_minutes(self):
+    def test_still_late_at_ten_minutes_runs_no_sweep_and_moves_nothing(self):
         self.set_expected("17 Dec ~12:00")
+        self.at(5)
+        self.w.overdue_sweep()
         self.at(10)
-        self.assertEqual(self.w.overdue_sweep(), ["OVERDUE moved to Needs you: DL1"])
-        self.assertEqual(len(self.sh.calls), 1)
+        self.assertEqual(self.w.overdue_sweep(), [])
+        self.assertEqual(self.sh.calls, [])
 
-    def test_move_threshold_is_ten(self):
+    def test_wake_threshold_is_five(self):
         sys.path.insert(0, str(ROOT / "claude" / "plugins" / "docs" / "scripts"))
         import artifact_hourly as H
-        self.assertEqual(H.OVERDUE_MOVE_MINUTES, 10)
+        self.assertFalse(hasattr(H, 'OVERDUE_MOVE_MINUTES'))
         self.assertEqual(H.OVERDUE_WAKE_MINUTES, 5)
 
 

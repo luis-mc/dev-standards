@@ -1767,6 +1767,7 @@ def cmd_feature_new(args):
 
 
 DROPPED_REASON_MAX = 80      # R5.49: longest `dropped_reason`
+NEEDS_REASON_MAX = 160       # DL579: longest `needs_reason`
 PHASE_NAMES = ('agents', 'join', 'ci', 'fix', 'merge', 'install')       # R5.40, R5.50 (install: merge, tag and self-update)
 REPEAT_PHASES = ('ci', 'fix')      # R5.40: a red CI and its fix round may come again; the others once
 _PHASE_NUM_RE = re.compile(r'^([a-z]+?)([2-9]|[1-9]\d+)$')
@@ -2185,12 +2186,29 @@ def resolve_rides(text, by_id):
     raise Fail(1, '%s: no release has that number' % text)
 
 
+def apply_needs_reason(task, into, reason):
+    """DL579: "Needs you" is set only with --reason, what the owner must do. Returns nothing; raises Fail without it."""
+    if into is not None:
+        raise Fail(1, '--into goes with the status Dropped')
+    task.pop('dropped_into', None)
+    task.pop('dropped_reason', None)
+    text = ' '.join((reason if reason is not None else task.get('needs_reason') or '').split())
+    if not text:
+        raise Fail(1, '%s: "Needs you" needs --reason "<what the owner must do>"; a late row is not Needs you' % task.get('id'))
+    if len(text) > NEEDS_REASON_MAX:
+        raise Fail(1, '--reason is %d characters; at most %d' % (len(text), NEEDS_REASON_MAX))
+    task['needs_reason'] = text
+
+
 def apply_dropped_fields(task, by_id, args):
     """R5.49: set the dropped fields from --into/--reason when the task is Dropped, remove them otherwise."""
     into, reason = getattr(args, 'into', None), getattr(args, 'reason', None)
+    if task.get('status') == 'Needs you':
+        return apply_needs_reason(task, into, reason)
+    task.pop('needs_reason', None)
     if task.get('status') != 'Dropped':
         if into is not None or reason is not None:
-            raise Fail(1, '--into and --reason say why a task is Dropped; they go with the status Dropped')
+            raise Fail(1, '--into and --reason say why a task is Dropped; they go with the status Dropped (--reason also goes with Needs you)')
         task.pop('dropped_into', None)
         task.pop('dropped_reason', None)
         return
@@ -2340,31 +2358,15 @@ def default_eta_basis(kind):
 
 
 def cmd_overdue_sweep(args):
-    """DP7 (D2): a Running or Waiting row more than 10 minutes past its Expected moves to Needs you."""
-    ctx = make_ctx(args)
-
-    def apply(rec):
-        if H is None:
-            raise Fail(1, 'artifact_hourly.py is missing; nothing swept')
-        now = rec.now()
-        _warn, move = H.overdue_split(rec.tasks(), rec.manifest, now.dt)
-        moved = []
-        for t, _when in move:
-            t['status'] = 'Needs you'
-            t['changed'] = now.iso
-            t.pop('waits_on', None)
-            moved.append(t['id'])
-            if t.get('owner') not in (None, 'project'):
-                rec.render_keys[t['owner']] = 'new'
-        if moved:
-            rec.render_keys[FP_NAME] = 'new'
-        rec.message = ctx.rel + ': overdue-sweep ' + (' '.join(moved) or 'nothing')
-        return {'command': 'overdue-sweep', 'moved': moved}
-
-    res = run_change(ctx, apply)
-    emit(args, res, ' '.join(res['moved']))
+    """DL579: report the open rows past their Expected. It changes no status and writes nothing."""
+    ctx, rec = load_for_read(args)
+    if H is None:
+        raise Fail(1, 'artifact_hourly.py is missing; nothing checked')
+    late = [t['id'] for t, _when in H.overdue_tasks(rec.tasks(), rec.manifest)
+            if t.get('status') in ('Running', 'Waiting')]
+    emit(args, {'command': 'overdue-sweep', 'late': late}, ' '.join(late))
     if not args.json_out:
-        print('project_artifacts: %s moved to Needs you' % (', '.join(res['moved']) or 'no row'), file=sys.stderr)
+        print('project_artifacts: %s past Expected (no status changed)' % (', '.join(late) or 'no row'), file=sys.stderr)
     return 0
 
 
@@ -3131,7 +3133,7 @@ def cmd_render(args):
 
 
 FINGERPRINT_TASK_FIELDS = ('id', 'owner', 'status', 'item', 'expected', 'release', 'rides', 'phases', 'risk', 'no_release', 'no_phases',
-                           'waits_on', 'started', 'dropped_into', 'dropped_reason', 'pr', 'release_start', 'release_waits_on')
+                           'waits_on', 'started', 'dropped_into', 'dropped_reason', 'needs_reason', 'pr', 'release_start', 'release_waits_on')
 
 
 def publish_fingerprint(rec):
@@ -4380,6 +4382,7 @@ def build_parser():
     s.add_argument('--basis', help='what sets the estimate, at most 80 characters (open statuses only)')
     s.add_argument('--app')
     s.add_argument('--status', default='To do')
+    s.add_argument('--reason', help='with Needs you: what the owner must do, at most 160 characters, required (DL579)')
     s.add_argument('--prefix')
     s.add_argument('--id', metavar='ID', help='take this reserved ID when it is free and follows the prefix rule; '
                    'refused when a row holds it (see next-id)')
@@ -4426,12 +4429,12 @@ def build_parser():
     s.add_argument('--started', metavar='"DD Mon ~HH:MM"|HH:MM', help='when work on the task began, in the project time zone; it is where an open task\'s bar starts on the timeline and must be before Expected; "" clears it (R5.48)')
     s.add_argument('--merge-into', metavar='ID', help='this release was merged into another: its number goes, its riders move to that release (task ID or RELEASE-n) and it rides it itself (DL465)')
     s.add_argument('--into', metavar='ID', help='with Dropped: the task that took the work, its task ID or RELEASE-n; required for a release (R5.49)')
-    s.add_argument('--reason', help='with Dropped: why, at most 80 characters; needed when --into is not given (R5.49)')
+    s.add_argument('--reason', help='with Dropped: why, at most 80 characters; needed when --into is not given (R5.49). With Needs you: what the owner must do, at most 160 characters, required (DL579)')
     s.add_argument('--type', dest='task_type', choices=sorted(H.DEFAULT_ETA_MINUTES) if H is not None else None,
                    help='task type for the default Expected when --expected is not given: agent 15 min, ci 5, join 10, test 10, docs 15, study 20, release 30, other 30 (DP7)')
     s.set_defaults(func=cmd_set_task_status)
 
-    s = sub.add_parser('overdue-sweep', parents=[w], help='move Running and Waiting rows over 10 minutes past Expected to Needs you (DP7)')
+    s = sub.add_parser('overdue-sweep', parents=[w], help='list Running and Waiting rows past Expected; changes nothing (DL579)')
     s.set_defaults(func=cmd_overdue_sweep)
 
     s = sub.add_parser('export-content', parents=[j], help="copy an artifact's content files out of the record")

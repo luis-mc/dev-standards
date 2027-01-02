@@ -146,7 +146,8 @@ class NeedsYouTests(unittest.TestCase):
         _, _, _, sh = go(row(state="done", result="not-ready", done_at=ago(5), head_sha=SHA), registry=True)
         calls = [c for c in sh.calls if "set-task-status" in c]
         self.assertEqual(len(calls), 1)
-        self.assertEqual(calls[0][-3:], ["set-task-status", "DL9", "Needs you"])
+        self.assertEqual(calls[0][-5:-2], ["set-task-status", "DL9", "Needs you"])
+        self.assertEqual(calls[0][-2], "--reason")        # DL579: Needs you always carries a reason
 
     def test_no_task_status_without_record(self):
         _, _, _, sh = go(row(state="done", result="not-ready", done_at=ago(5), head_sha=SHA))

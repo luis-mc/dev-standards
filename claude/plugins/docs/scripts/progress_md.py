@@ -213,7 +213,8 @@ def build(reg, repo=None, now=None, name=None, open_decisions=0):
         if rows:
             open_section(f"{title} ({len(rows)})", title in ("Needs you", "Running outside a release"))
             table(std_head, [[f"`{x['id']}`", cell(x["item"]), cell(expected_of(x)),
-                              cell(x.get("expected_basis"))] for x in rows])
+                              cell(x.get("needs_reason") if title == "Needs you" and x.get("needs_reason")
+                                   else x.get("expected_basis"))] for x in rows])
             close_section()
 
     cut = (now - dt.timedelta(days=2)).strftime("%Y-%m-%dT%H:%M")

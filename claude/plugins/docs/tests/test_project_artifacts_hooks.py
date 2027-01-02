@@ -1610,15 +1610,15 @@ def stop_warns_once_on_open_rows_past_their_expected_time():
 
 
 @test
-def stop_blocks_once_to_move_a_row_over_five_minutes_past_due_and_leaves_needs_you_alone():
-    # DP7 (D2), DL565: 6 minutes past due, a Running row blocks once, naming overdue-sweep; a Needs you row is never named
+def stop_blocks_once_for_a_row_over_five_minutes_past_due_and_never_recommends_a_move():
+    # DP7 (D2), DL565: 6 minutes past due, a Running row blocks once, asking for a real status or a new Expected; a Needs you row is never named
     rows = [{'id': 'AR37', 'status': 'Running', 'expected': '14 Oct ~09:00'},
             {'id': 'AR38', 'status': 'Needs you', 'expected': '14 Oct ~09:00'}]
     work = published_repo(rows)
     env = at(work, '2026-10-14T09:06:00+01:00')
     res = parse_stop(stop(work, env)[1])
     assert res.get('decision') == 'block', res
-    assert 'AR37' in res['reason'] and 'AR38' not in res['reason'] and 'overdue-sweep' in res['reason'], res
+    assert 'AR37' in res['reason'] and 'AR38' not in res['reason'] and 'overdue-sweep' not in res['reason'] and 'new Expected' in res['reason'], res
     again = parse_stop(stop(work, env, session='s2')[1])
     assert again.get('decision') is None and 'AR37' not in json.dumps(again), again
     # at exactly 5 minutes it is still only a warning

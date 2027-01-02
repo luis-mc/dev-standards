@@ -1518,7 +1518,7 @@ These are the task statuses. A decision has its own decision status (R5.16), and
 | Live | Released or in production. |
 | Built | Finished, not released yet (it may be merged). |
 | Running | Being worked on now. |
-| Needs you | Waits on the owner. |
+| Needs you | Cannot go on without an owner action; set only with `--reason` (R8.19). A late row is not Needs you. |
 | Waiting | Waits on something else: CI, a dependency, a time. |
 | To do | Planned, not started. |
 | On hold | Paused by decision. |
@@ -1698,7 +1698,7 @@ they do nothing (R4.17).
 | `worktree` | Deprecated alias of `path` (R4.24). |
 | `path` | Prints the record folder, `<root>/<record_dir>` (R4.37). |
 | `pr-links [--provider P] [--repo R] [--host H] [--template T]` | Sets where pull requests live, so Full Progress links them. With no options it reads `git config --get remote.origin.url` (R5.66). |
-| `overdue-sweep` | Moves Running and Waiting rows more than 10 minutes past their Expected to Needs you (R8.19). |
+| `overdue-sweep` | Lists Running and Waiting rows past their Expected. It changes no status (R8.19). |
 | `mark-deferred KEY --until ISO [--local DIR] [--no-open]` | Records that claude.ai refused the publish for its daily limit; `pending` stops asking until then (R9.7). |
 | `decisions-migrate --feature KEY [--fill-from-title] [--dry-run]` | Fills empty option summaries of a feature's decisions (R5.14). |
 | `migrate` | Copies the old record worktree's `docs/artifacts/` into the working tree when it is newer, and prints the one-line note only when it copies; otherwise prints nothing. Idempotent; exit 0 (R4.24). |
@@ -1948,14 +1948,17 @@ delivery watcher, merges are caught up at session start (R8.5).
   For a past-due row the hook first warns: it prints a `systemMessage`
   naming each row and the fix, and does not block. It tells again only when the
   row gets a new Expected. A Running or Waiting row more than 5 minutes past
-  due blocks the stop once, naming `overdue-sweep` (which moves a row 10 minutes
-  past due to Needs you) and the `set-task-status ... --expected` command. The
-  delivery watcher wakes the session once per Expected value at 5 minutes past
-  due, and runs `overdue-sweep` itself at 10 minutes (DL565). A Needs you row is not
+  due blocks the stop once. It asks for the real status or a new Expected
+  (`set-task-status ... --expected`) and never recommends a status-changing
+  sweep (DL579). The delivery watcher wakes the session once per Expected value
+  at 5 minutes past due and changes no status (DL565, DL579). A Needs you row is not
   named. The R8.4 ceiling applies. Verified by
   `test_check_flags_open_rows_past_their_expected_time`,
   `stop_warns_once_on_open_rows_past_their_expected_time` and
-  `stop_blocks_once_to_move_a_row_over_five_minutes_past_due_and_leaves_needs_you_alone`.
+  `stop_blocks_once_for_a_row_over_five_minutes_past_due_and_never_recommends_a_move`,
+  `dl579_overdue_sweep_only_reports_late_rows_and_changes_no_status`,
+  `dl579_needs_you_needs_a_reason_and_keeps_it` and
+  `dl579_full_progress_marks_a_late_row_and_shows_the_needs_you_reason`.
 
 ### 8.7 Turn-start hook (UserPromptSubmit) and plan rows
 
