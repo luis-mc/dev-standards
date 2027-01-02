@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2027-01-02T15:02+00:00",
+  "updated": "2027-01-02T15:11+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -14252,6 +14252,55 @@
       "detail": "Peer finding 02 Jan 2027: no sources = no push and no warning (add to launch check); update replaces job_config; persist_session false hides runs; session id is in last_run. Connectors already covered by DL-93.",
       "expected": "",
       "changed": "2027-01-02T15:02+00:00"
+    },
+    {
+      "id": "DL600",
+      "owner": "delivery-speed",
+      "app": "delivery",
+      "status": "Running",
+      "item": "Release: CI audit points to the dead-code audit",
+      "detail": "Owner asked 02 Jan 2027.",
+      "expected": "02 Jan ~15:35",
+      "changed": "2027-01-02T15:11+00:00",
+      "release": 271,
+      "pr": 406,
+      "expected_basis": "PR in CI",
+      "phases": [
+        {
+          "name": "ci",
+          "start": "2027-01-02T15:10+00:00",
+          "end": "2027-01-02T15:30+00:00"
+        },
+        {
+          "name": "merge",
+          "start": "2027-01-02T15:30+00:00",
+          "end": "2027-01-02T15:35+00:00"
+        }
+      ],
+      "started": "2027-01-02T15:11+00:00"
+    },
+    {
+      "id": "DL601",
+      "owner": "delivery-speed",
+      "app": "audits",
+      "status": "Built",
+      "item": "CI audit skill: one line pointing to dead-code-audit",
+      "detail": "Owner asked 02 Jan 2027.",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T15:11+00:00",
+      "rides": "DL600"
+    },
+    {
+      "id": "DL602",
+      "owner": "delivery-speed",
+      "app": "audits",
+      "status": "Built",
+      "item": "security-audit skill runs its script first (DL593 left the skill unchanged)",
+      "detail": "Found 02 Jan 2027 answering the owner. Add a test: every audit script is called by its skill.",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T15:11+00:00",
+      "rides": "DL600",
+      "started": "2027-01-02T15:09+00:00"
     },
     {
       "id": "DP1",
