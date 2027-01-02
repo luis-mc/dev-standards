@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 17:03 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**dev-standards** · last update 02 Jan 2027, 17:09 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -20,8 +20,8 @@ gantt
   section RELEASE-272
   R272 agents :done, r272p0, 2027-01-02T15:20, 2027-01-02T16:07
   R272 join :done, r272p1, 2027-01-02T16:10, 2027-01-02T16:45
-  R272 ci :active, r272p2, 2027-01-02T16:45, 2027-01-02T17:05
-  R272 merge :r272p3, 2027-01-02T17:05, 2027-01-02T17:10
+  R272 ci :done, r272p2, 2027-01-02T16:45, 2027-01-02T17:05
+  R272 merge :active, r272p3, 2027-01-02T17:05, 2027-01-02T17:10
   R272 Live :milestone, r272m, 2027-01-02T17:10, 0m
   section RELEASE-274
   R274 agents :active, r274p0, 2027-01-02T16:34, 2027-01-02T19:00
@@ -40,19 +40,21 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~17:10**</sub> | <sub>[PR #407](https://github.com/luis-mc/dev-standards/pull/407)</sub> | <sub>join agent</sub> |
 
-**RELEASE-272 CI as of 17:03 UTC** · CI 2 workflows: 1 running, 1 passed
+**RELEASE-272 CI as of 17:08 UTC** · CI 4 workflows: 1 failed, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>16:59 UTC</sub> | <sub>in 17s</sub> | <sub>[secret-scan run 53328434292 · pull request on DL603-integration](https://github.com/luis-mc/dev-standards/actions/runs/53328434292 "secret-scan run 53328434292 · pull request on DL603-integration")</sub> |
-| <sub>spec-lint</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>16:59 UTC</sub> | <sub>elapsed 3m 56s</sub> | <sub>[spec-lint run 53328434377 · pull request on DL603-integration](https://github.com/luis-mc/dev-standards/actions/runs/53328434377 "spec-lint run 53328434377 · pull request on DL603-integration")</sub> |
+| <sub>Plugin smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>17:07 UTC</sub> | <sub>in 32s</sub> | <sub>[Plugin smoke run 53329525146 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/53329525146 "Plugin smoke run 53329525146 · push on main")</sub> |
+| <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>17:07 UTC</sub> | <sub>in 19s</sub> | <sub>[secret-scan run 53329525234 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/53329525234 "secret-scan run 53329525234 · push on main")</sub> |
+| <sub>spec-lint</sub> | <sub>![Needs you](https://img.shields.io/badge/failed-cf222e?style=flat-square)</sub> | <sub>17:07 UTC</sub> | <sub>in 33s</sub> | <sub>[spec-lint run 53329525192 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/53329525192 "spec-lint run 53329525192 · push on main")</sub> |
+| <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>17:07 UTC</sub> | <sub>in 21s</sub> | <sub>[Train cleanup run 53329524535 · pull request on DL603-integration](https://github.com/luis-mc/dev-standards/actions/runs/53329524535 "Train cleanup run 53329524535 · pull request on DL603-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
 | <sub>Agents</sub> | <sub>15:20</sub> | <sub>16:07</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>16:10</sub> | <sub>16:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>16:45</sub> | <sub>17:05</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>17:05</sub> | <sub>17:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>16:45</sub> | <sub>17:05</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>17:05</sub> | <sub>17:10</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -86,8 +88,8 @@ gantt
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`DL615`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Cheap hook entry, one full refusal, wake started from code</sub> | <sub>02 Jan ~18:00</sub> | <sub>CI 1 workflows: 1 passed</sub> |
-| <sub>`DL616`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>One dispatcher, async recorders, refusal report, typed launch, pre-flight</sub> | <sub>02 Jan ~19:00</sub> | <sub>—</sub> |
-| <sub>`DL617`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Quiet wakes, default estimates extended by code, CI templates fixed</sub> | <sub>02 Jan ~18:00</sub> | <sub>CI 1 workflows: 1 cancelled</sub> |
+| <sub>`DL616`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>One dispatcher, async recorders, refusal report, typed launch, pre-flight</sub> | <sub>02 Jan ~19:00</sub> | <sub>CI 1 workflows: 1 running</sub> |
+| <sub>`DL617`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Quiet wakes, default estimates extended by code, CI templates fixed</sub> | <sub>02 Jan ~18:00</sub> | <sub>CI 1 workflows: 1 running</sub> |
 | <sub>`DL618`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Cost per task, test tamper check, merge mode by risk</sub> | <sub>02 Jan ~19:00</sub> | <sub>—</sub> |
 | <sub>`DL619`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Docs hooks: early exit, cheap launcher, one stop check</sub> | <sub>02 Jan ~18:00</sub> | <sub>CI 1 workflows: 1 passed</sub> |
 | <sub>`DL620`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Code applies merge and CI events without a model turn</sub> | <sub>02 Jan ~19:00</sub> | <sub>CI 1 workflows: 1 running</sub> |
@@ -98,7 +100,7 @@ gantt
 | <sub>`DL625`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Audits: tracked files only, no false top findings, valid front matter</sub> | <sub>02 Jan ~18:00</sub> | <sub>CI 1 workflows: 1 passed</sub> |
 | <sub>`DL626`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Agent-tool audit, CI gates with SARIF, more rules, tool installer</sub> | <sub>02 Jan ~19:00</sub> | <sub>CI 1 workflows: 1 passed</sub> |
 | <sub>`DL627`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Status line, pre-commit and shipped CI files made fast</sub> | <sub>02 Jan ~18:00</sub> | <sub>CI 1 workflows: 1 passed</sub> |
-| <sub>`DL628`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Update offer only on real change, hardened preset</sub> | <sub>02 Jan ~19:00</sub> | <sub>CI 1 workflows: 1 cancelled</sub> |
+| <sub>`DL628`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Update offer only on real change, hardened preset</sub> | <sub>02 Jan ~19:00</sub> | <sub>CI 1 workflows: 1 running</sub> |
 | <sub>`DL629`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Scripted claude-setup, one start command, scaffolder, doctor</sub> | <sub>02 Jan ~19:00</sub> | <sub>CI 1 workflows: 1 passed</sub> |
 | <sub>`DL630`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Hooks tested on Windows in CI</sub> | <sub>02 Jan ~18:00</sub> | <sub>CI 1 workflows: 1 passed</sub> |
 | <sub>`DL631`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Skill evals harness, release tags and pinning, cleanups</sub> | <sub>02 Jan ~19:00</sub> | <sub>CI 1 workflows: 1 passed</sub> |
