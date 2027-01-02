@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 09:00 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
+**dev-standards** · last update 02 Jan 2027, 09:01 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
 
 | Needs you | Running |
 |:-:|:-:|
@@ -22,7 +22,7 @@ gantt
   R265 merge :r265p1, 2027-01-02T09:35, 2027-01-02T09:45
   R265 Live :milestone, r265m, 2027-01-02T09:45, 0m
   section RELEASE-266
-  R266 agents :r266p0, 2027-01-02T09:04, 2027-01-02T09:40
+  R266 agents :active, r266p0, 2027-01-02T09:04, 2027-01-02T09:40
   R266 join :r266p1, 2027-01-02T09:40, 2027-01-02T09:50
   R266 ci :r266p2, 2027-01-02T09:50, 2027-01-02T10:30
   R266 merge :r266p3, 2027-01-02T10:30, 2027-01-02T10:40
@@ -36,7 +36,7 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~09:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>PR 400 CI rerun after docs fix, then watcher merge and fold</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~09:45**</sub> | <sub>[PR #400](https://github.com/luis-mc/dev-standards/pull/400)</sub> | <sub>PR 400 CI rerun after docs fix, then watcher merge and fold</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
@@ -60,7 +60,7 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>09:04</sub> | <sub>09:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>09:04</sub> | <sub>09:40</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>09:40</sub> | <sub>09:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>09:50</sub> | <sub>10:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>10:30</sub> | <sub>10:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
