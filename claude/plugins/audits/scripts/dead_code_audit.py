@@ -40,6 +40,7 @@ import audit_common as ac  # noqa: E402
 
 AUDIT = "dead-code"
 LIMIT = 40
+TEMPLATE_DIRS = {"templates", "template", "assets", "examples", "samples", "skeleton", "scaffold"}
 LANG_BY_EXT = {"go": "go", "rs": "rust", "cs": "dotnet", "py": "py", "ts": "ts", "tsx": "ts", "js": "ts",
                "jsx": "ts", "mjs": "ts", "cjs": "ts", "mts": "ts", "cts": "ts"}
 LANG_NAMES = {"go": "Go", "rust": "Rust", "dotnet": ".NET", "ts": "TypeScript", "py": "Python"}
@@ -73,11 +74,12 @@ DYNAMIC = {  # signs of dynamic use in a file; a symbol in such a file is `suspe
     "dotnet": re.compile(r"\btypeof\(|\.GetType\(|Activator\.|Assembly\.|MethodInfo|JsonSerializer|\.Invoke\("),
     "ts": re.compile(r"\brequire\(\s*[^\"'`\s)]|\bimport\(\s*[^\"'`\s)]|\beval\(|\bReflect\.|\w\[[A-Za-z_]\w*\]\(|"
                      r"\b(?:window|globalThis)\["),
-    "py": re.compile(r"\b(?:get|set)attr\(\s*[^,()]+,\s*[^\"'\s]|importlib|__import__|entry_points|pkgutil|\beval\(|"
-                     r"\bexec\(|globals\(\)\[|\bpickle\b"),
+    "py": re.compile(r"\b(?:get|set)attr\(\s*[^,()]+,\s*[^\"'\s]|import_module\(\s*[^\"'\s]|__import__\(\s*[^\"'\s]|"
+                     r"entry_points|pkgutil|\beval\(|\bexec\(|globals\(\)\[|\bpickle\b"),
 }
-DISCOVERY = re.compile(r"importlib|pkgutil\.iter_modules|__import__|glob\([^)]*\.py|Assembly\.Load|libloading|"
-                       r"plugin\.Open|readdirSync|Directory\.GetFiles|require\(\s*[^\"'`\s)]")
+DISCOVERY_LIST = re.compile(r"iter_modules|\bglob\(|listdir\(|scandir\(|readdirSync|readdir\(|GetFiles\(|rglob\(")
+DISCOVERY_LOAD = re.compile(r"import_module\(\s*[^\"'\s]|__import__\(\s*[^\"'\s]|Assembly\.Load|"
+                            r"libloading|plugin\.Open|require\(\s*[^\"'`\s)]|import\(\s*[^\"'`\s)]")
 BENIGN_ATTR = {
     "rust": re.compile(r"#\[(?:derive\((?![^)]*(?:Serialize|Deserialize|Parser|Args|FromRow|Subcommand))|allow|warn|"
                        r"deny|inline|must_use|doc|cfg|deprecated|repr|non_exhaustive|track_caller|cold)"),
@@ -212,7 +214,7 @@ def strip_text(text, lang):
 
 class Sym:
     __slots__ = ("name", "kind", "file", "line", "start", "end", "exported", "attrs", "parent", "reportable",
-                 "root", "api", "unseen", "convention", "test", "tokens", "idx", "virtual", "recv")
+                 "root", "api", "unseen", "convention", "test", "tokens", "idx", "virtual", "recv", "inherits")
 
     def __init__(self, **kw):
         for k in self.__slots__:
@@ -344,6 +346,8 @@ def find_symbols(src):
             s.reportable = not s.virtual
             if m.group(1):
                 s.kind = "method" if kind == "function" else "class"
+            bases = re.match(r"\s*class\s+\w+\s*\(([^)]*)\)", ln)
+            s.inherits = bool(bases and bases.group(1).strip() not in ("", "object"))
     elif lang == "go":
         for i, ln in enumerate(lines):
             m = GO_FUNC.match(ln)
@@ -401,6 +405,7 @@ def find_symbols(src):
                 s = add(i, m.group(2), "type", "public" in ln.split(m.group(1))[0])
                 s.end = match_end(code, s.start, lang)
                 s.recv = ln
+                s.inherits = bool(re.search(r"\b\w+\s*(?:<[^>]*>)?\s*:\s*\w", ln[ln.find(m.group(2)):]))
                 continue
             if CS_SKIP.match(ln):
                 continue
@@ -419,6 +424,7 @@ def find_symbols(src):
                 if m:
                     s = add(i, m.group(ngrp), kind, bool(m.group(1)) or "export default" in ln)
                     s.end = match_end(code, s.start, lang)
+                    s.inherits = kind == "class" and bool(re.search(r"\bextends\b", ln))
                     break
     # parents: innermost enclosing symbol
     syms = [s for s in syms if s.end is not None]
@@ -550,7 +556,8 @@ class Project:
                 for lg in LANG_NAMES:
                     self.str_tokens.setdefault(lg, set()).update(TOK.findall(m.group(1)))
         self.dyn_files = {rel: bool(DYNAMIC[src.lang].search(src.raw)) for rel, src in self.srcs.items()}
-        self.discovery_dirs = {src.dir for src in self.srcs.values() if DISCOVERY.search(src.raw)}
+        self.discovery_dirs = {src.dir for src in self.srcs.values() if not src.test
+                               and DISCOVERY_LIST.search(src.code) and DISCOVERY_LOAD.search(src.raw)}
         self.dyn_count = {}
         for rel, v in self.dyn_files.items():
             if v:
@@ -814,11 +821,23 @@ def find_roots(proj):
         for s in src.syms:
             if s.convention and not s.root:
                 s.root = "convention"
+    for f in [x for x in root_files if root_files[x] != "template"]:
+        if proj.srcs[f].lang == "ts":  # a module a host loads: the host calls its exports
+            for s in proj.srcs[f].syms:
+                if s.exported and not s.root:
+                    s.root = "manifest"
     for f, why in root_files.items():
         counts[why if why in counts else "manifest"] += 1
     for s in proj.sym_list:
-        if s.root:
+        if s.root and s.root != "template":
             counts[s.root if s.root in counts else "manifest"] += 1
+    for rel, src in proj.srcs.items():
+        if not src.test and TEMPLATE_DIRS.intersection(rel.split("/")[:-1]):
+            root_files.setdefault(rel, "template")
+            for s in src.syms:
+                s.root = s.root or "template"
+            counts["template"] = counts.get("template", 0) + 1
+    proj.template_files = counts.get("template", 0)
     proj.root_files = root_files
     return counts
 
@@ -892,7 +911,7 @@ class Reach:
         if s.tokens is None:
             s.tokens = own_tokens(src, s)
         self.add_tokens(s.tokens, src.lang)
-        for c in (x for x in src.syms if x.parent is s and (x.kind == "impl" or x.virtual)):
+        for c in (x for x in src.syms if x.parent is s and (x.kind == "impl" or x.virtual or s.inherits)):
             self.reach(c)
 
     def seed_roots(self):
@@ -1137,7 +1156,7 @@ def merge_tools(proj, cands, tool_hits, test_tokens, ran, both):
                     cands[k] = {"rule": "unconnected-file", "file": f, "line": 1, "kind": "file", "name": f.rsplit("/", 1)[-1],
                                 "cls": "unconnected", "why": why, "src": {tool}, "n": 0}
                 continue
-            if f in proj.srcs and proj.srcs[f].test:
+            if f in proj.srcs and proj.srcs[f].test or proj.root_files.get(f) == "template":
                 continue
             if (f, n) in have:
                 cands[have[(f, n)]]["src"].add(tool)
@@ -1145,7 +1164,7 @@ def merge_tools(proj, cands, tool_hits, test_tokens, ran, both):
             if any(c["file"] == f and c["rule"] == "unconnected-file" for c in cands.values()):
                 continue
             s = by_fn.get((f, n))
-            if s is not None and (s.root or s.virtual):
+            if s is not None and (s.root or s.virtual or (s.parent is not None and s.parent.inherits)):
                 continue
             lg = proj.srcs[f].lang if f in proj.srcs else ""
             cls = "tested-only" if n in test_tokens.get(lg, ()) else "dead-symbol"
@@ -1262,9 +1281,11 @@ def pinned(run, which, need, vargs, rx, ok, label, extra=None):
 
 
 def top_dirs(dirs, is_ws):
-    """Manifest dirs, minus those inside a workspace root that covers them. At most 6."""
+    """Manifest dirs, minus template folders and those inside a workspace root that covers them. At most 6."""
     out = []
     for d in sorted(dirs, key=lambda d: (d.count("/"), d)):
+        if TEMPLATE_DIRS.intersection(d.split("/")):
+            continue
         if any((o == "" or d.startswith(o + "/")) and is_ws(o) for o in out):
             continue
         out.append(d)
@@ -1401,11 +1422,14 @@ def not_checked(proj, statuses, skipped):
         if lang == "dotnet":
             out.append(".NET: rules only. No tool adapter: Roslyn analyzers need a build.")
         elif tool not in ran:
-            out.append(f"{LANG_NAMES[lang]}: rules only ({tool} did not run, see tools).")
+            out.append(f"{LANG_NAMES[lang]}: rules only (no {tool} result, see tools).")
     if "Rust" in [LANG_NAMES[x] for x in proj.langs]:
         out.append("Rust: rustc cannot see unused `pub` items of a library crate, so `cargo check` finds only private items.")
     if proj.generated:
         out.append(f"{proj.generated} generated file(s) skipped.")
+    if proj.template_files:
+        out.append(f"{proj.template_files} file(s) in template or asset folders are treated as shipped: what they call "
+                   "is live, and they are not judged.")
     if skipped["big"] or skipped["limit"]:
         out.append(f"{skipped['big']} big and {skipped['limit']} over-limit file(s) skipped.")
     return out
@@ -1438,20 +1462,44 @@ def render(res, limit=LIMIT):
                    + ", ".join(f"{k} {v}" for k, v in sorted(classes.items())) + ")")
     else:
         out.append("## findings: none new or changed by the rules and the tools that ran")
-    lines, shown = ac.render_findings(fs, limit)
+    grouped = group_for_render(fs)
+    lines, shown = ac.render_findings(grouped, limit)
     out.extend(lines)
-    if shown < len(fs):
-        rest = fs[shown:]
+    if shown < len(grouped):
+        rest = [f for g in grouped[shown:] for f in g.get("members", [g])]
         by = {}
         for f in rest:
             by[f["rule"]] = by.get(f["rule"], 0) + 1
         out.append(f"... {len(rest)} more not shown (lowest severity last): "
                    + ", ".join(f"{k} {v}" for k, v in sorted(by.items())) + ". Full list: --json FILE")
-    legend = {f["rule"]: f["msg"] for f in fs[:shown] if f["msg"]}
+    legend = {f["rule"]: f["msg"] for g in grouped[:shown] for f in g.get("members", [g]) if f["msg"]}
     if legend:
         out.append("## rule legend")
         out.extend(f"- {k}: {v}" for k, v in sorted(legend.items()))
     return "\n".join(out) + "\n"
+
+
+def group_for_render(fs, min_group=4):
+    """Many `suspected` findings of one rule in one file print as one line. The JSON keeps every finding."""
+    by = {}
+    for f in fs:
+        if f.get("conf") == "suspected" and f["rule"] != "blanket-allow":
+            by.setdefault((f["rule"], f["file"], f["sev"]), []).append(f)
+    out, done = [], set()
+    for f in fs:
+        key = (f["rule"], f["file"], f["sev"])
+        if f.get("conf") == "suspected" and len(by.get(key, ())) >= min_group:
+            if key in done:
+                continue
+            done.add(key)
+            mem = by[key]
+            names = [m["snippet"].split(" [")[0].split(" ", 2)[-1] for m in mem]
+            more = f" (+{len(names) - 6} more)" if len(names) > 6 else ""
+            out.append(dict(mem[0], line=0, n=1, tag="grouped", members=mem,
+                            snippet=f"{len(mem)} suspected, same file: {', '.join(names[:6])}{more}. Each ID is in the JSON."))
+        else:
+            out.append(f)
+    return out
 
 
 def main(argv=None, runner=ac.run_cmd, which=None):
