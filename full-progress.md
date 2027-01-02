@@ -1,13 +1,13 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 15:18 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**dev-standards** · last update 02 Jan 2027, 15:19 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**5**</sub> | <sub>**1**</sub> | <sub>**26**</sub> |
+| <sub>**0**</sub> | <sub>**8**</sub> | <sub>**1**</sub> | <sub>**26**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
-## Releases in flight (1)
+## Releases in flight (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -23,6 +23,12 @@ gantt
   R272 ci :r272p2, 2027-01-02T16:35, 2027-01-02T16:55
   R272 merge :r272p3, 2027-01-02T16:55, 2027-01-02T17:05
   R272 Live :milestone, r272m, 2027-01-02T17:05, 0m
+  section RELEASE-273
+  R273 agents :r273p0, 2027-01-02T15:25, 2027-01-02T16:45
+  R273 join :r273p1, 2027-01-02T16:45, 2027-01-02T17:10
+  R273 ci :r273p2, 2027-01-02T17:10, 2027-01-02T17:30
+  R273 merge :r273p3, 2027-01-02T17:30, 2027-01-02T17:40
+  R273 Live :milestone, r273m, 2027-01-02T17:40, 0m
 ```
 
 ### RELEASE-272 — Release: dead-code audit on large repos, delivery launch fixes
@@ -47,6 +53,29 @@ gantt
 | <sub>`DL604`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Dead-code audit: recursion crash, file cap, tool lookup, exclude .delivery</sub> | <sub>02 Jan ~15:50</sub> | <sub>—</sub> |
 | <sub>`DL605`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Launch checks: read-only agents exempt, check:branch mention, agent-eta, sources</sub> | <sub>02 Jan ~15:50</sub> | <sub>—</sub> |
 | <sub>`DL606`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Agent brief grants commit and push to its own branch in words</sub> | <sub>02 Jan ~15:50</sub> | <sub>—</sub> |
+
+</details>
+
+### RELEASE-273 — Release: performance and compliance audits as script + model
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~17:40**</sub> | <sub>own run (not opened yet)</sub> | <sub>one agent, after RELEASE-272</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Agents</sub> | <sub>15:25</sub> | <sub>16:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>16:45</sub> | <sub>17:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>17:10</sub> | <sub>17:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>17:30</sub> | <sub>17:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+
+| Task | Status | Work | Expected | PR / CI |
+|:--|:--|:--|:--|:--|
+| <sub>`DL608`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Performance audit: script collects, model judges</sub> | <sub>02 Jan ~15:50</sub> | <sub>—</sub> |
+| <sub>`DL609`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Compliance audit: script collects evidence, model judges</sub> | <sub>02 Jan ~15:50</sub> | <sub>—</sub> |
 
 </details>
 
@@ -99,14 +128,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1130)
+## All tasks by feature (1133)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>6</sub> | <sub>0</sub> | <sub>584</sub> | <sub>606</sub> | <sub>99%</sub> |
+| <sub>delivery-speed</sub> | <sub>9</sub> | <sub>0</sub> | <sub>584</sub> | <sub>609</sub> | <sub>98%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
