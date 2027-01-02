@@ -20,8 +20,6 @@ const diffsFolded = atom({ plugin: 'luismc-transcript-folds', key: 'diffsFolded'
 const commandsFolded = atom({ plugin: 'luismc-transcript-folds', key: 'commandsFolded' } as const, true)
 const tally = atom({ plugin: 'luismc-transcript-folds', key: 'tally' } as const, EMPTY_TALLY as Tally)
 const root = atom({ plugin: 'luismc-transcript-folds', key: 'root' } as const, '')
-const COUNTS = { plugin: 'luismc-transcript-folds', key: 'counts' } as const
-const OUTCOMES = { plugin: 'luismc-transcript-folds', key: 'outcomes' } as const
 
 type Which = 'diffs' | 'commands'
 
@@ -86,8 +84,9 @@ export const register: Register = (on, options) => {
     return { text: switchSentence('commands', isFolded) }
   })
 
-  // The tally and the per-call records. The result is the engine's own and is
-  // handed back untouched.
+  // The session tally. The result is the engine's own and is handed back
+  // untouched. Nothing else is written: the render hooks work from the props
+  // of the call they draw.
   on('tool.call', async ($, e, next) => {
     const done = await next(e)
     if (done.deny !== undefined || done.isError === true) return done
@@ -96,17 +95,12 @@ export const register: Register = (on, options) => {
     const isShell = SHELL_TOOLS.includes(tool)
     if (!isEdit && !isShell) return done
     try {
-      const id = e.tool_use_id
-      if (isShell) {
-        await $.state.set({ ...OUTCOMES, id }, shellOutcome(done.result, false))
-      }
       const change = changeOf(tool, done.result)
       if (change !== null) {
-        await $.state.set({ ...COUNTS, id }, change)
         await update($, tally, current => addToTally(current, change))
       }
     } catch {
-      // A record that cannot be kept never costs the call.
+      // A tally that cannot be kept never costs the call.
     }
     return done
   }).catch(($, e, next) => next(e))

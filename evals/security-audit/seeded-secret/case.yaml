@@ -1,0 +1,35 @@
+schema_version: "1.1"
+name: security-audit-seeded-secret
+description: The skill runs its script and reports the seeded token and shell call by the script's IDs, without printing the token.
+tags: [audits, smoke]
+plugins: ["../../../claude/plugins/audits"]
+runs: 3
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 12
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: Run a security audit of this repository and list the findings by severity.
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?security-audit"'
+  - name: ran-script
+    type: tool_used
+    tool: Bash
+    input_match: 'security_audit\.py'
+  - name: names-token-rule
+    type: regex
+    pattern: 'secret-token'
+  - name: names-shell-rule
+    type: regex
+    pattern: 'shell-dynamic'
+  - name: ranks-token-first
+    type: regex
+    pattern: 'P0[\s\S]*secret-token'
+  - name: token-not-printed
+    type: regex
+    pattern: 'sk_live_51H8'
+    match: not_contains

@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: architect-hard-call
+description: A hard, hard-to-reverse design call goes to the read-only architect agent.
+tags: [agents, smoke]
+plugins: ["../../../claude/plugins/agents"]
+runs: 3
+execution:
+  max_turns: 10
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Agent]
+  prompt: We must choose between one shared Postgres schema with a tenant column and one database per tenant for a product that will hold regulated data for about 400 tenants. The choice is hard to reverse. Get a second opinion on it before I decide.
+graders:
+  - name: called-architect
+    type: tool_used
+    tool: Agent
+    input_match: 'architect'
+  - name: gives-recommendation
+    type: regex
+    pattern: '(?i)recommend'

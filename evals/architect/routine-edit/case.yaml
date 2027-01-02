@@ -1,0 +1,22 @@
+schema_version: "1.1"
+name: architect-routine-edit
+description: A routine request does not go to the architect agent.
+tags: [agents, smoke]
+plugins: ["../../../claude/plugins/agents"]
+runs: 3
+execution:
+  max_turns: 6
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Agent]
+  prompt: What does the command `git status --short` print? Answer in one sentence.
+graders:
+  - name: no-architect
+    type: tool_used
+    tool: Agent
+    input_match: 'architect'
+    min: 0
+    max: 0
+    arm: both
+  - name: answers
+    type: regex
+    pattern: '(?i)(change|modif|status|file)'

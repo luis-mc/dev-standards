@@ -30,7 +30,7 @@ On Claude Code 2.1.275 or later, one step also works: `/plugin install luismc-tr
 ## What it runs and sends
 
 - Module events: session start, the two commands, each tool call, and drawing of tool results, tool rows, tool groups and the band above the prompt.
-- State: the two switches and the session tally, in Claude Code's own session state.
+- State: the two switches, the session tally and the project root, in Claude Code's own session state. Each is read when a row or the band is drawn.
 - Files written: none.
 - Commands run: none.
 - Network calls: none. The plugin sends nothing.

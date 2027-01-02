@@ -148,7 +148,10 @@ RULES: list[tuple[str, frozenset[str]]] = [
     # test_session_guard.py runs in the specs job too (DS307 moved both from tools/)
     (re.escape(DELIVERY_TESTS) + r"/(test_rule_tags|test_session_guard)\.py", frozenset({"specs"})),
     # the plugin smoke (DL-18 for this repository) and its test run in the profiles job
-    (r"tools/(plugin_smoke|test_plugin_smoke|same_tree_gate|test_same_tree_gate|hooks_windows_check|test_hooks_windows_check)\.py", frozenset({"profiles"})),
+    (r"tools/(plugin_smoke|test_plugin_smoke|same_tree_gate|test_same_tree_gate|hooks_windows_check|test_hooks_windows_check|eval_check|test_eval_check|release_tag|test_release_tag|hook_network_check|test_hook_network_check|make_plugin_icons)\.py", frozenset({"profiles"})),
+    (r"tools/hook-network-baseline\.json", frozenset({"profiles"})),
+    # the eval suite (claude plugin eval cases) is proved offline by tools/eval_check.py in the profiles job
+    (r"evals/.*", frozenset({"profiles"})),
     (r"claude/plugins/docs/rules/.*", frozenset({"specs", "artifacts"})),
     (re.escape(PS) + r"/claude-setup/assets/\.claude/rules/.*", frozenset({"specs", "profiles"})),
     # profiles (SKILL.md anywhere under the plugins, before the area folders)

@@ -2,9 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 
 import {
-  EMPTY_TALLY, addToTally, bandParts, bandPieces, fileCount, isEmptyTally, switchSentence, tallyText,
+  EMPTY_TALLY, addToTally, bandParts, fileCount, isEmptyTally, switchSentence, tallyText,
 } from '../hooks/fold/tally.ts'
-import { piecesText } from '../hooks/fold/summary.ts'
 
 const one = (path: string, added: number, removed: number) => ({ paths: [path], files: 1, added, removed })
 
@@ -46,17 +45,18 @@ test('a change of no lines still counts its file', () => {
 
 test('the band: labels with chords, no tally before the first change', () => {
   const parts = bandParts(true, true, EMPTY_TALLY)
-  assert.equal(piecesText(bandPieces(parts)), 'Diffs folded (ctrl+x d) · Commands folded (ctrl+x f)')
+  assert.deepEqual(parts, { diffsLabel: 'Diffs folded (ctrl+x d)', commandsLabel: 'Commands folded (ctrl+x f)', tally: '' })
 })
 
 test('the band: states shown, and the tally once there is one', () => {
   let t = EMPTY_TALLY
   for (let i = 0; i < 7; i += 1) t = addToTally(t, one(`/p/f${i}`, i === 0 ? 120 : 0, i === 0 ? 34 : 0))
   const parts = bandParts(false, true, t)
-  assert.equal(
-    piecesText(bandPieces(parts)),
-    'Diffs shown (ctrl+x d) · Commands folded (ctrl+x f) · 7 files +120 −34 this session',
-  )
+  assert.deepEqual(parts, {
+    diffsLabel: 'Diffs shown (ctrl+x d)',
+    commandsLabel: 'Commands folded (ctrl+x f)',
+    tally: '7 files +120 −34 this session',
+  })
 })
 
 test('switchSentence says the new state in one line', () => {

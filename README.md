@@ -31,6 +31,12 @@ claude plugin install luismc-docs@dev-standards --scope project
 
 Use the same line for each plugin in the table. A machine that registered the marketplace under another name uses that name after the `@`.
 
+Pin to a release. The hooks of these plugins run with your rights, so a pin keeps a later change from reaching you unseen:
+
+- Pin: `/plugin marketplace add luis-mc/dev-standards#release-<n>`. Every release gets a tag `release-<n>`, and each changed plugin also gets `<plugin>-v<version>`. List them on the repository's tags page.
+- Move the pin: remove the marketplace, add it again with the newer tag, then run `/plugin marketplace update`. An unpinned marketplace follows `main`.
+- See what changed: open `https://github.com/luis-mc/dev-standards/compare/release-<old>...release-<new>`. The hook scripts are under `claude/plugins/*/scripts/`.
+
 Already have a plugin installed at user scope? Uninstall it with `claude plugin uninstall <name>@dev-standards --scope user`. Then install it with `--scope project` inside each project.
 
 Claude Code tracks plugins by name, so a renamed plugin needs a clean install: `claude plugin uninstall <old-name>`, then install it again.
@@ -38,11 +44,11 @@ Claude Code tracks plugins by name, so a renamed plugin needs a clean install: `
 ## Requirements
 
 - Claude Code.
-- Python 3.11 or newer, for the plugins with hooks or scripts (delivery, docs, project-setup).
+- Python 3.11 or newer, for the plugins with hooks or scripts (audits, delivery, docs, project-setup).
 - git, and gh signed in, where a plugin uses them. Each plugin README lists what it needs.
 - Git Bash on Windows, because the hooks run through bash.
 
-agents, audits and transcript-folds need nothing beyond Claude Code.
+agents and transcript-folds need nothing beyond Claude Code.
 
 ## Licence
 

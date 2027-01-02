@@ -1,0 +1,35 @@
+{
+  "comment": "Findings of tools/hook_network_check.py that existed when the check was added. Each is code of a plugin this check does not own. Remove an entry when its code is fixed; the check fails on a stale one. Never add an entry for new code.",
+  "allow": [
+    {
+      "file": "delivery/scripts/ci_runs.py",
+      "what": "runs network program git ls-remote",
+      "reason": "Reached through a module the hook imports. A git remote read of the repository's own origin (ledger, CI or watcher code); the hook call path that reaches it is not proved."
+    },
+    {
+      "file": "delivery/scripts/ci_runs.py",
+      "what": "runs network program git fetch",
+      "reason": "Reached through a module the hook imports. A git remote read of the repository's own origin (ledger, CI or watcher code); the hook call path that reaches it is not proved."
+    },
+    {
+      "file": "delivery/scripts/delivery_ledger.py",
+      "what": "runs network program git ls-remote",
+      "reason": "Reached through a module the hook imports. A git remote read of the repository's own origin (ledger, CI or watcher code); the hook call path that reaches it is not proved."
+    },
+    {
+      "file": "delivery/scripts/delivery_watch.py",
+      "what": "runs network program git fetch",
+      "reason": "Reached through a module the hook imports. A git remote read of the repository's own origin (ledger, CI or watcher code); the hook call path that reaches it is not proved."
+    },
+    {
+      "file": "docs/scripts/docs_index.py",
+      "what": "imports network module urllib.request",
+      "reason": "Reached through a module the hook imports. It downloads the pinned mermaid bundle; docs_index.py fetch-mermaid is a command the user runs, not a hook step."
+    },
+    {
+      "file": "docs/scripts/docs_index.py",
+      "what": "calls urlopen",
+      "reason": "Reached through a module the hook imports. It downloads the pinned mermaid bundle; docs_index.py fetch-mermaid is a command the user runs, not a hook step."
+    }
+  ]
+}
