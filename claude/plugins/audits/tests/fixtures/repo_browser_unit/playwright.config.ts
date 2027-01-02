@@ -1,1 +1,1 @@
-export default defineConfig({ testDir: './e2e' });
+export default defineConfig({ testDir: './browser' });

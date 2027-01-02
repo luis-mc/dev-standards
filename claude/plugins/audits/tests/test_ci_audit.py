@@ -514,8 +514,8 @@ class BrowserInUnitTest(unittest.TestCase):
         self.assertEqual(self.hits["src/launch.test.ts"]["where"], "src/launch.test.ts:1")
         self.assertIn("src/pup.test.js", self.hits)
 
-    def test_e2e_directory_of_the_browser_runner_is_not_reported(self):
-        self.assertNotIn("e2e/home.spec.ts", self.hits)
+    def test_test_directory_of_the_browser_runner_is_not_reported(self):
+        self.assertNotIn("browser/home.spec.ts", self.hits)
 
     def test_comment_and_string_are_not_a_use(self):
         self.assertNotIn("src/pure.test.ts", self.hits)
