@@ -34,7 +34,7 @@ class Workflows(unittest.TestCase):
 
     def test_cache_only_on_hosted(self):
         for text in (CI, PKG):
-            for m in re.finditer(r"- uses: \./\.github/actions/ci-cache\n(.*)\n", text):
+            for m in re.finditer(r"- uses: Swatinem/rust-cache@\S+.*\n(.*)\n", text):
                 self.assertIn("runner.environment == 'github-hosted'", m.group(1))
 
     def test_cancel_expression_copied(self):

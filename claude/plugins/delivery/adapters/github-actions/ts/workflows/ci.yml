@@ -337,13 +337,6 @@ jobs:
             turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
             turbo-${{ runner.os }}-
 
-      # DL581: hosted runners only. Lint and typecheck caches per job, and no shared-PC limits.
-      - uses: ./.github/actions/ci-cache
-        if: ${{ runner.environment == 'github-hosted' }}
-        with:
-          kind: node
-          job: verify
-
       - name: Format check
         run: pnpm prettier --check .
 
@@ -482,13 +475,6 @@ jobs:
           restore-keys: |
             turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
             turbo-${{ runner.os }}-
-
-      # DL581: hosted runners only. Lint and typecheck caches per job, and no shared-PC limits.
-      - uses: ./.github/actions/ci-cache
-        if: ${{ runner.environment == 'github-hosted' }}
-        with:
-          kind: node
-          job: integration
 
       - name: Migrate (seed through the migration chain)
         run: pnpm turbo migrate
