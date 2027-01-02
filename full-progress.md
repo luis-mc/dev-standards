@@ -127,7 +127,7 @@ gantt
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`DL632`</sub> | <sub>Rerun the plugin review after wave 3</sub> | <sub>02 Jan ~17:00</sub> | <sub>default ETA, other: 30 min</sub> |
+| <sub>`DL632`</sub> | <sub>Rerun the plugin review after wave 3</sub> | <sub>03 Jan ~02:00</sub> | <sub>after the review release is live</sub> |
 | <sub>`DL633`</sub> | <sub>Review gaps: tenth agent after the nine, before the join</sub> | <sub>02 Jan ~17:10</sub> | <sub>default ETA, other: 30 min</sub> |
 | <sub>`DL634`</sub> | <sub>agent-done ready should move the task row to Built; overdue row says so</sub> | <sub>02 Jan ~17:30</sub> | <sub>default ETA, other: 30 min</sub> |
 | <sub>`DL635`</sub> | <sub>QUIET wake counts no-push minutes from the wrong time</sub> | <sub>02 Jan ~17:30</sub> | <sub>default ETA, other: 30 min</sub> |
