@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2027-01-02T13:22+00:00",
+  "updated": "2027-01-02T14:07+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -13907,15 +13907,15 @@
       "id": "DL592",
       "owner": "delivery-speed",
       "app": "delivery",
-      "status": "Built",
+      "status": "Live",
       "item": "Secret scan: new commits per push, full history nightly and on config change",
       "detail": "Owner decision 02 Jan 2027.",
       "expected": "02 Jan",
-      "changed": "2027-01-02T13:05+00:00",
+      "changed": "2027-01-02T14:06+00:00",
       "rides": "DL594",
       "started": "2027-01-02T12:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T13:21+00:00",
+        "fetched_at": "2027-01-02T14:06+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -13934,15 +13934,15 @@
       "id": "DL593",
       "owner": "delivery-speed",
       "app": "audits",
-      "status": "Built",
+      "status": "Live",
       "item": "Security audit: script collects, model judges, finds become rules",
       "detail": "Owner decision 02 Jan 2027.",
       "expected": "02 Jan",
-      "changed": "2027-01-02T12:49+00:00",
+      "changed": "2027-01-02T14:07+00:00",
       "rides": "DL594",
       "started": "2027-01-02T12:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T13:21+00:00",
+        "fetched_at": "2027-01-02T14:06+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -13961,13 +13961,12 @@
       "id": "DL594",
       "owner": "delivery-speed",
       "app": "delivery",
-      "status": "Running",
+      "status": "Live",
       "item": "Release: range secret scan and mixed security audit",
       "detail": "Owner decision 02 Jan 2027.",
-      "expected": "02 Jan ~14:30",
-      "changed": "2027-01-02T13:22+00:00",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T14:07+00:00",
       "release": 269,
-      "expected_basis": "join agent running",
       "phases": [
         {
           "name": "agents",
@@ -13977,30 +13976,106 @@
         {
           "name": "join",
           "start": "2027-01-02T13:28+00:00",
-          "end": "2027-01-02T14:00+00:00"
+          "end": "2027-01-02T13:55+00:00"
         },
         {
           "name": "ci",
-          "start": "2027-01-02T14:00+00:00",
-          "end": "2027-01-02T14:20+00:00"
+          "start": "2027-01-02T13:55+00:00",
+          "end": "2027-01-02T14:15+00:00"
         },
         {
           "name": "merge",
-          "start": "2027-01-02T14:20+00:00",
-          "end": "2027-01-02T14:30+00:00"
+          "start": "2027-01-02T14:15+00:00",
+          "end": "2027-01-02T14:20+00:00"
         }
       ],
-      "started": "2027-01-02T12:26+00:00"
+      "started": "2027-01-02T12:26+00:00",
+      "ci_runs": {
+        "fetched_at": "2027-01-02T14:06+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53305167058",
+            "created": "2027-01-02T13:40:00Z",
+            "updated": "2027-01-02T13:47:25Z",
+            "branch": "DL594-integration",
+            "event": "workflow_dispatch",
+            "kind": "pr"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53306853663",
+            "created": "2027-01-02T13:55:27Z",
+            "updated": "2027-01-02T13:55:43Z",
+            "branch": "DL594-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53306854299",
+            "created": "2027-01-02T13:55:28Z",
+            "updated": "2027-01-02T14:00:41Z",
+            "branch": "DL594-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "Train cleanup",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53307455868",
+            "created": "2027-01-02T14:00:57Z",
+            "updated": "2027-01-02T14:01:20Z",
+            "branch": "DL594-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "spec-lint",
+            "state": "failed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53307456444",
+            "created": "2027-01-02T14:00:57Z",
+            "updated": "2027-01-02T14:01:13Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
+          },
+          {
+            "name": "secret-scan",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53307456443",
+            "created": "2027-01-02T14:00:57Z",
+            "updated": "2027-01-02T14:01:10Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
+          },
+          {
+            "name": "Plugin smoke",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53307456530",
+            "created": "2027-01-02T14:00:57Z",
+            "updated": "2027-01-02T14:01:22Z",
+            "branch": "main",
+            "event": "push",
+            "kind": "merge"
+          }
+        ]
+      },
+      "pr": 404
     },
     {
       "id": "DL595",
       "owner": "delivery-speed",
       "app": "audits",
-      "status": "Built",
+      "status": "Live",
       "item": "CI audit script: unused builds, compile jobs with no cache, long steps per job",
       "detail": "Relayed peer findings 1-6 and 8, 02 Jan 2027. Starts after RELEASE-267 merges. Item 7 is DL592.",
       "expected": "02 Jan",
-      "changed": "2027-01-02T13:22+00:00",
+      "changed": "2027-01-02T14:07+00:00",
       "rides": "DL594",
       "started": "2027-01-02T13:01+00:00"
     },
@@ -14030,12 +14105,11 @@
       "id": "DL598",
       "owner": "delivery-speed",
       "app": "audits",
-      "status": "Running",
+      "status": "Live",
       "item": "CI audit: report unit tests that launch a browser; add the test rule",
       "detail": "Relayed peer finding 02 Jan 2027. Starts when DL595 pushes.",
-      "expected": "02 Jan ~14:00",
-      "changed": "2027-01-02T13:22+00:00",
-      "expected_basis": "join agent, ~25 min",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T14:07+00:00",
       "rides": "DL594",
       "started": "2027-01-02T13:22+00:00"
     },
