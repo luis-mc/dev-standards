@@ -1,5 +1,5 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 15:20 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**dev-standards** · last update 02 Jan 2027, 15:33 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|
@@ -24,7 +24,7 @@ gantt
   R272 merge :r272p3, 2027-01-02T16:55, 2027-01-02T17:05
   R272 Live :milestone, r272m, 2027-01-02T17:05, 0m
   section RELEASE-273
-  R273 agents :r273p0, 2027-01-02T15:25, 2027-01-02T16:45
+  R273 agents :active, r273p0, 2027-01-02T15:25, 2027-01-02T16:45
   R273 join :r273p1, 2027-01-02T16:45, 2027-01-02T17:10
   R273 ci :r273p2, 2027-01-02T17:10, 2027-01-02T17:30
   R273 merge :r273p3, 2027-01-02T17:30, 2027-01-02T17:40
@@ -51,7 +51,7 @@ gantt
 |:--|:--|:--|:--|:--|
 | <sub>`DL599`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Cloud agent create: require repo source; brief covers update, session list, id</sub> | <sub>02 Jan ~15:50</sub> | <sub>—</sub> |
 | <sub>`DL604`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Dead-code audit: recursion crash, file cap, tool lookup, exclude .delivery</sub> | <sub>02 Jan ~15:50</sub> | <sub>—</sub> |
-| <sub>`DL605`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Launch checks: read-only agents exempt, check:branch mention, agent-eta, sources</sub> | <sub>02 Jan ~15:50</sub> | <sub>—</sub> |
+| <sub>`DL605`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Launch checks: read-only agents exempt, check:branch mention, agent-eta, sources</sub> | <sub>02 Jan ~15:50</sub> | <sub>CI 1 workflows: 1 running</sub> |
 | <sub>`DL606`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Agent brief grants commit and push to its own branch in words</sub> | <sub>02 Jan ~15:50</sub> | <sub>—</sub> |
 | <sub>`DL610`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Dead-code audit: drop registry warnings; Rust test and interface attributes</sub> | <sub>02 Jan ~15:50</sub> | <sub>—</sub> |
 
@@ -68,7 +68,7 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>15:25</sub> | <sub>16:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>15:25</sub> | <sub>16:45</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>16:45</sub> | <sub>17:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>17:10</sub> | <sub>17:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>17:30</sub> | <sub>17:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
