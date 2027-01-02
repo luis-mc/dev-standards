@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2027-01-02T16:37+00:00",
+  "updated": "2027-01-02T17:00+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -14403,7 +14403,7 @@
       ],
       "started": "2027-01-02T15:16+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T16:35+00:00",
+        "fetched_at": "2027-01-02T16:57+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -14413,7 +14413,27 @@
             "updated": "2027-01-02T16:26:04Z",
             "branch": "DL603-integration",
             "event": "workflow_dispatch",
-            "kind": "branch"
+            "kind": "pr"
+          },
+          {
+            "name": "secret-scan",
+            "state": "failed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53325749117",
+            "created": "2027-01-02T16:36:21Z",
+            "updated": "2027-01-02T16:36:33Z",
+            "branch": "DL603-integration",
+            "event": "pull_request",
+            "kind": "pr"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53325749030",
+            "created": "2027-01-02T16:36:21Z",
+            "updated": "2027-01-02T16:44:41Z",
+            "branch": "DL603-integration",
+            "event": "pull_request",
+            "kind": "pr"
           }
         ]
       },
@@ -14443,7 +14463,7 @@
       "rides": "DL603",
       "started": "2027-01-02T15:16+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T16:35+00:00",
+        "fetched_at": "2027-01-02T16:57+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -14528,7 +14548,7 @@
       "rides": "DL603",
       "started": "2027-01-02T15:19+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T16:35+00:00",
+        "fetched_at": "2027-01-02T16:57+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -14682,7 +14702,32 @@
       "changed": "2027-01-02T16:29+00:00",
       "expected_basis": "cloud agent, first part",
       "rides": "DL613",
-      "started": "2027-01-02T16:27+00:00"
+      "started": "2027-01-02T16:27+00:00",
+      "ci_runs": {
+        "fetched_at": "2027-01-02T16:57+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "failed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53326763577",
+            "created": "2027-01-02T16:44:52Z",
+            "updated": "2027-01-02T16:52:30Z",
+            "branch": "DL615-hooks",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "running",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53327901682",
+            "created": "2027-01-02T16:54:26Z",
+            "updated": "2027-01-02T16:54:48Z",
+            "branch": "DL615-hooks",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DL616",
@@ -14708,7 +14753,62 @@
       "changed": "2027-01-02T16:29+00:00",
       "expected_basis": "cloud agent, first part",
       "rides": "DL613",
-      "started": "2027-01-02T16:27+00:00"
+      "started": "2027-01-02T16:27+00:00",
+      "ci_runs": {
+        "fetched_at": "2027-01-02T16:57+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "cancelled",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53326089436",
+            "created": "2027-01-02T16:39:15Z",
+            "updated": "2027-01-02T16:44:54Z",
+            "branch": "DL617-watch",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "cancelled",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53326182989",
+            "created": "2027-01-02T16:40:02Z",
+            "updated": "2027-01-02T16:45:04Z",
+            "branch": "DL617-watch",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "running",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53326551398",
+            "created": "2027-01-02T16:43:03Z",
+            "updated": "2027-01-02T16:54:06Z",
+            "branch": "DL617-watch",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "failed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53326657714",
+            "created": "2027-01-02T16:43:58Z",
+            "updated": "2027-01-02T16:49:43Z",
+            "branch": "DL617-watch",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "queued",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53327674798",
+            "created": "2027-01-02T16:52:30Z",
+            "updated": "2027-01-02T16:52:32Z",
+            "branch": "DL617-watch",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DL618",
@@ -14734,7 +14834,22 @@
       "changed": "2027-01-02T16:29+00:00",
       "expected_basis": "cloud agent, first part",
       "rides": "DL613",
-      "started": "2027-01-02T16:27+00:00"
+      "started": "2027-01-02T16:27+00:00",
+      "ci_runs": {
+        "fetched_at": "2027-01-02T16:57+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53326855880",
+            "created": "2027-01-02T16:45:36Z",
+            "updated": "2027-01-02T16:56:25Z",
+            "branch": "DL619-hooks",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DL620",
@@ -14760,7 +14875,22 @@
       "changed": "2027-01-02T16:29+00:00",
       "expected_basis": "cloud agent, first part",
       "rides": "DL613",
-      "started": "2027-01-02T16:27+00:00"
+      "started": "2027-01-02T16:27+00:00",
+      "ci_runs": {
+        "fetched_at": "2027-01-02T16:57+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53327145511",
+            "created": "2027-01-02T16:48:05Z",
+            "updated": "2027-01-02T16:54:36Z",
+            "branch": "DL621-speed",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DL622",
@@ -14773,7 +14903,22 @@
       "changed": "2027-01-02T16:29+00:00",
       "expected_basis": "cloud agent, after its first part",
       "rides": "DL613",
-      "started": "2027-01-02T16:29+00:00"
+      "started": "2027-01-02T16:29+00:00",
+      "ci_runs": {
+        "fetched_at": "2027-01-02T16:57+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "running",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53328038235",
+            "created": "2027-01-02T16:55:35Z",
+            "updated": "2027-01-02T16:56:06Z",
+            "branch": "DL622-merge",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DL623",
@@ -14786,7 +14931,22 @@
       "changed": "2027-01-02T16:30+00:00",
       "expected_basis": "cloud agent, first part",
       "rides": "DL613",
-      "started": "2027-01-02T16:27+00:00"
+      "started": "2027-01-02T16:27+00:00",
+      "ci_runs": {
+        "fetched_at": "2027-01-02T16:57+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53326481281",
+            "created": "2027-01-02T16:42:27Z",
+            "updated": "2027-01-02T16:56:05Z",
+            "branch": "DL623-checks",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DL624",
@@ -14799,7 +14959,22 @@
       "changed": "2027-01-02T16:29+00:00",
       "expected_basis": "cloud agent, after its first part",
       "rides": "DL613",
-      "started": "2027-01-02T16:29+00:00"
+      "started": "2027-01-02T16:29+00:00",
+      "ci_runs": {
+        "fetched_at": "2027-01-02T16:57+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53327171941",
+            "created": "2027-01-02T16:48:18Z",
+            "updated": "2027-01-02T16:57:15Z",
+            "branch": "DL624-reqs",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DL625",
@@ -14812,7 +14987,32 @@
       "changed": "2027-01-02T16:30+00:00",
       "expected_basis": "cloud agent, first part",
       "rides": "DL613",
-      "started": "2027-01-02T16:27+00:00"
+      "started": "2027-01-02T16:27+00:00",
+      "ci_runs": {
+        "fetched_at": "2027-01-02T16:57+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53325887612",
+            "created": "2027-01-02T16:37:31Z",
+            "updated": "2027-01-02T16:50:29Z",
+            "branch": "DL625-audits",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53326953879",
+            "created": "2027-01-02T16:46:26Z",
+            "updated": "2027-01-02T16:56:51Z",
+            "branch": "DL625-audits",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DL626",
@@ -14825,7 +15025,22 @@
       "changed": "2027-01-02T16:29+00:00",
       "expected_basis": "cloud agent, after its first part",
       "rides": "DL613",
-      "started": "2027-01-02T16:29+00:00"
+      "started": "2027-01-02T16:29+00:00",
+      "ci_runs": {
+        "fetched_at": "2027-01-02T16:57+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53326946522",
+            "created": "2027-01-02T16:46:22Z",
+            "updated": "2027-01-02T16:56:01Z",
+            "branch": "DL626-audits",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DL627",
@@ -14838,7 +15053,52 @@
       "changed": "2027-01-02T16:30+00:00",
       "expected_basis": "cloud agent, first part",
       "rides": "DL613",
-      "started": "2027-01-02T16:27+00:00"
+      "started": "2027-01-02T16:27+00:00",
+      "ci_runs": {
+        "fetched_at": "2027-01-02T16:57+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53325961906",
+            "created": "2027-01-02T16:38:09Z",
+            "updated": "2027-01-02T16:50:25Z",
+            "branch": "DL627-speed",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "cancelled",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53326199415",
+            "created": "2027-01-02T16:40:09Z",
+            "updated": "2027-01-02T16:45:00Z",
+            "branch": "DL627-speed",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "cancelled",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53326554579",
+            "created": "2027-01-02T16:43:05Z",
+            "updated": "2027-01-02T16:46:06Z",
+            "branch": "DL627-speed",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53326910935",
+            "created": "2027-01-02T16:46:04Z",
+            "updated": "2027-01-02T16:56:55Z",
+            "branch": "DL627-speed",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DL628",
@@ -14851,7 +15111,32 @@
       "changed": "2027-01-02T16:29+00:00",
       "expected_basis": "cloud agent, after its first part",
       "rides": "DL613",
-      "started": "2027-01-02T16:29+00:00"
+      "started": "2027-01-02T16:29+00:00",
+      "ci_runs": {
+        "fetched_at": "2027-01-02T16:57+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53326269178",
+            "created": "2027-01-02T16:40:42Z",
+            "updated": "2027-01-02T16:54:29Z",
+            "branch": "DL628-offer",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "queued",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53328234106",
+            "created": "2027-01-02T16:57:18Z",
+            "updated": "2027-01-02T16:57:33Z",
+            "branch": "DL628-offer",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DL629",
@@ -14864,7 +15149,32 @@
       "changed": "2027-01-02T16:29+00:00",
       "expected_basis": "cloud agent, after its first part",
       "rides": "DL613",
-      "started": "2027-01-02T16:29+00:00"
+      "started": "2027-01-02T16:29+00:00",
+      "ci_runs": {
+        "fetched_at": "2027-01-02T16:57+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53326138972",
+            "created": "2027-01-02T16:39:40Z",
+            "updated": "2027-01-02T16:53:30Z",
+            "branch": "DL629-setup",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "running",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53326356320",
+            "created": "2027-01-02T16:41:24Z",
+            "updated": "2027-01-02T16:57:32Z",
+            "branch": "DL629-setup",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DL630",
@@ -14877,7 +15187,32 @@
       "changed": "2027-01-02T16:30+00:00",
       "expected_basis": "cloud agent, first part",
       "rides": "DL613",
-      "started": "2027-01-02T16:27+00:00"
+      "started": "2027-01-02T16:27+00:00",
+      "ci_runs": {
+        "fetched_at": "2027-01-02T16:57+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53325720883",
+            "created": "2027-01-02T16:36:07Z",
+            "updated": "2027-01-02T16:55:01Z",
+            "branch": "DL630-windows",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "running",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53326857150",
+            "created": "2027-01-02T16:45:37Z",
+            "updated": "2027-01-02T16:55:45Z",
+            "branch": "DL630-windows",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DL631",
@@ -14890,7 +15225,22 @@
       "changed": "2027-01-02T16:29+00:00",
       "expected_basis": "cloud agent, after its first part",
       "rides": "DL613",
-      "started": "2027-01-02T16:29+00:00"
+      "started": "2027-01-02T16:29+00:00",
+      "ci_runs": {
+        "fetched_at": "2027-01-02T16:57+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53326854360",
+            "created": "2027-01-02T16:45:35Z",
+            "updated": "2027-01-02T16:56:05Z",
+            "branch": "DL631-suite",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DL632",
@@ -14913,6 +15263,28 @@
       "detail": "Findings 5,6,14,28,33,47,51 of the DL611 page, plus cost on Full Progress and evals for every skill. Rides DL613.",
       "expected": "02 Jan ~17:10",
       "changed": "2027-01-02T16:37+00:00",
+      "expected_basis": "default ETA, other: 30 min"
+    },
+    {
+      "id": "DL634",
+      "owner": "delivery-speed",
+      "app": "delivery",
+      "status": "Waiting",
+      "item": "agent-done ready should move the task row to Built; overdue row says so",
+      "detail": "Peer finding 11, 02 Jan 2027. Done by the DL633 agent.",
+      "expected": "02 Jan ~17:30",
+      "changed": "2027-01-02T17:00+00:00",
+      "expected_basis": "default ETA, other: 30 min"
+    },
+    {
+      "id": "DL635",
+      "owner": "delivery-speed",
+      "app": "delivery",
+      "status": "Waiting",
+      "item": "QUIET wake counts no-push minutes from the wrong time",
+      "detail": "Peer finding 12, 02 Jan 2027: 58 min reported 87 s after a push. Done by the DL633 agent.",
+      "expected": "02 Jan ~17:30",
+      "changed": "2027-01-02T17:00+00:00",
       "expected_basis": "default ETA, other: 30 min"
     },
     {
