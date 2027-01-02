@@ -740,7 +740,11 @@ class RepoOnlyAndRustEntryTests(unittest.TestCase):
 
     def test_a_plain_impl_is_still_judged(self):
         got = self.project("struct Svc;\nimpl Svc {\n    fn ping(&self) { not_an_entry(); }\n}\nfn not_an_entry() {}\n")
-        self.assertIn("not_an_entry", {k[2] for k in got})
+        # DL626: the only caller of `not_an_entry` is the dead `ping`, so it is listed under that root
+        ping = [v for k, v in got.items() if k[2] == "ping"]
+        self.assertEqual(len(ping), 1)
+        self.assertEqual(ping[0]["under"], ["not_an_entry"])
+        self.assertNotIn("not_an_entry", {k[2] for k in got})
 
 
 if __name__ == "__main__":
