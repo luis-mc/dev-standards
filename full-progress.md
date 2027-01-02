@@ -1,9 +1,9 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 17:23 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**dev-standards** · last update 02 Jan 2027, 17:27 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**6**</sub> | <sub>**13**</sub> | <sub>**4**</sub> | <sub>**36**</sub> |
+| <sub>**0**</sub> | <sub>**6**</sub> | <sub>**13**</sub> | <sub>**5**</sub> | <sub>**36**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -76,7 +76,7 @@ gantt
 
 </details>
 
-## Waiting and on hold (4)
+## Waiting and on hold (5)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -87,6 +87,7 @@ gantt
 | <sub>`DL633`</sub> | <sub>Review gaps: tenth agent after the nine, before the join</sub> | <sub>02 Jan ~19:30</sub> | <sub>after the nine agents report, about 18:30, plus 1 h</sub> |
 | <sub>`DL634`</sub> | <sub>agent-done ready should move the task row to Built; overdue row says so</sub> | <sub>02 Jan ~19:30</sub> | <sub>after the nine agents report, about 18:30, plus 1 h</sub> |
 | <sub>`DL635`</sub> | <sub>QUIET wake counts no-push minutes from the wrong time</sub> | <sub>02 Jan ~19:30</sub> | <sub>after the nine agents report, about 18:30, plus 1 h</sub> |
+| <sub>`DL636`</sub> | <sub>CI audit: three false positives and a 6000-file cap</sub> | <sub>02 Jan ~19:30</sub> | <sub>tenth agent</sub> |
 
 </details>
 
@@ -136,14 +137,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1159)
+## All tasks by feature (1160)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>10</sub> | <sub>13</sub> | <sub>594</sub> | <sub>635</sub> | <sub>96%</sub> |
+| <sub>delivery-speed</sub> | <sub>11</sub> | <sub>13</sub> | <sub>594</sub> | <sub>636</sub> | <sub>96%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
