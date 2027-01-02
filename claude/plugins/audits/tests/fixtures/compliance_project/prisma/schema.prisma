@@ -1,0 +1,5 @@
+model Patient {
+  id        String @id
+  diagnosis String
+  mrn       String
+}

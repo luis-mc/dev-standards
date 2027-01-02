@@ -4,68 +4,57 @@ model: opus
 effort: medium
 ---
 
-# Expert-Level Regulatory & Data Privacy Compliance Audit
+# Compliance Evidence Audit
 
-Run a deep architectural and regulatory compliance sweep across the repository codebase. This skill **identifies, maps, and reports. It does not remediate**. Remediation is a deliberate follow-up step. This lets you triage compliance gaps, review them with legal or product teams, and prioritize them before any code changes.
+Collect evidence per control, judge it, and report. This skill **reports. It does not fix.** It is an engineering review of code and data flow, not legal advice. **Evidence in code is not compliance.** A signal shows a pattern. No signal shows only that none was found in the files read. Neither shows that a project complies or fails. Never write that it does.
 
-This is a technical engineering review of application logic, data flow, and architecture. It is not final legal counsel. Flag structural gaps with high cryptographic and logical precision. When the code directly shows non-compliance, link the finding explicitly to the statutory control.
+## Step 1: run the script
 
-## Process
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/compliance_audit.py" --root . --discover
+```
 
-1. **Regulatory Scoping & Data Taxonomy:** Identify the application's data ingestion footprint. Map all vectors that process Personal Identifiable Information (PII), Protected Health Information (PHI), financial markers, or authentication metadata. Determine the active jurisdictional boundaries (e.g., EU data residency vs. US sovereignty). Skip irrelevant checks to reduce noise (e.g., no third-party tracking -> skip cookie-consent enforcement).
-2. **Server-Side Enforcement Validation:** Never trust client-side abstractions. Verify that the server runtime, API controller, or database level strictly validates, binds, and enforces data subject requests, consent gates, and access controls.
-3. **Token-Optimized Evaluation:** Use Claude Code's native file-viewing tools to preserve your **Prompt Cache** and avoid heavy, redundant context expansion. Keep terminal output concise and focused on high-severity architecture gaps.
+It prints, per control (data inventory, erasure, access and export, consent, audit trail, retention, encryption, access control and sessions, processors and regions, incident handling), which signals it found and which it did not, then the findings: risk patterns (personal data or secrets in a log line, TLS off, a weak cipher, public access, a long session, accessibility defects) and implications (a signal with no counterpart, such as soft delete and no purge code). It runs checkov when installed and the project has Terraform or a Dockerfile. Do not install tools and do not search by hand for what it covers.
 
-## Severity & Regulatory Rubric
+## Step 2: judge the listed findings
 
-Classify findings strictly by regulatory exposure, statutory liability, and operational risk:
+Open the cited file. Keep the script's ID. An implication is the absence of a signal: confirm by looking for the counterpart under another name, then report it as `evidence of absence`, never as a breach. Report a finding you reject in one line with the reason. Repeat the scanners that did not run and the `not checked` list. Frameworks apply as the project declares them (`frameworks-named` lists what its text files name); FedRAMP High findings count only for a project that declares it.
 
-- **P0 (Critical) — Direct Compliance Breach & Data Spillage:** A core statutory control fails systemically. The result is clear legal exposure, data spillage across user boundaries, or regulatory penalties (e.g., "Delete Account" retains un-anonymized PII/PHI, un-hashed credentials, or missing non-repudiation logs for critical administrative actions).
-- **P1 (High) — Deficient Statutory Right or Architectural Vulnerability:** A regulatory control exists but is incomplete or can be bypassed under standard conditions, or it violates security-adjacent compliance mandates (e.g., data export omits core user history tables, session tokens lack absolute timeouts, or cross-tenant role validation is missing at the route handler level).
-- **P2 (Medium) — Control Deficit & Weakened Auditability:** Structural or architectural gaps that weaken defensibility in an external regulatory audit but do not actively leak data (e.g., weak log retention enforcement, missing append-only configurations, or lack of structured schema validation on cached session stores).
-- **P3 (Low) — Operational Hygiene & Best-Practice Deviations:** Minor accessibility discrepancies with technical workarounds, missing localized cookie-banner strings, or minor best-practice drift.
+## Step 3: one discovery pass
 
-## Universal Compliance Checklist
+Read only the files under `discover scope` and what they call directly. Check what signals cannot show:
+- **Server-side enforcement.** For each consent gate, erasure, export and access rule, trace the server path. A check only in the interface is a finding.
+- **Erasure.** Personal data removed or cryptographically erased in every store, logs and backups included. A bounded grace period (AUTHSPEC §15.4), tombstones and audit records with no personal data (AUTHSPEC R15.13) are fine.
+- **Export** covers the whole footprint (logs, telemetry, related tables), not only the profile. **Rectification** has an authenticated path.
+- **Audit trail** records actor, action, target and time for admin views of others' data, exports, role changes and settings, and local code cannot edit it.
+- **Logging** scrubs personal data, tokens and cookies in the logger itself, not only at call sites.
+- **Retention** has a running job or TTL. **Minimization:** collected fields the product uses.
+- **Tracking** stays dark until a server-recorded consent exists; a policy version change forces re-consent.
+- **Processors and regions** match the privacy notice; no cross-border path for data bound to a region.
+- **Sessions** have idle and absolute limits on privileged screens (every project). **Access control** is server-side RBAC or ABAC, and an admin role cannot cross tenants.
+- **Accessibility:** keyboard-only use, focus traps, semantic markup and ARIA names, contrast beyond hex pairs (AAA only where the project spec requires it, AUTHSPEC R21.1).
 
-### 1. Data Subject Rights & Cryptographic Erasure (GDPR / CCPA / CPRA)
-- **Verified Right to Erasure (Soft-Delete Avoidance):** Audit deletion code paths. Ensure account removal erases personal data across all persistent layers, by purge or cryptographic erasure. Pure soft-deletes violate GDPR Article 17 when they leave plaintext PII/PHI recoverable in primary DBs, block storage, or logs after the erasure window (e.g., toggling an `is_deleted` flag with the data still readable). Compliant: a bounded grace period (AUTHSPEC §15.4), tombstone rows that hold no personal data, and retained audit records with no personal data (AUTHSPEC R15.13).
-- **Complete Portability / Right to Access:** Verify that user data export routines programmatically compile and return the user's complete digital footprint (including access logs, telemetry records, and nested relational metadata), not just basic profile rows.
-- **Right to Rectification Workflow:** Audit data modification pathways. Verify that users can correct, update, or rectify their own PII/PHI natively through authenticated server gates. Flag architectures that force manual admin intervention to update basic user profiles without a corresponding, transparent audit trail.
+One pass; do not widen the list. Skip checks the stack line shows do not apply.
 
-### 2. Consent Lifecycle & Boundary Gating (GDPR / ePrivacy / HIPAA)
-- **Server-Side Consent Enforcement:** Audit application route middleware and API controllers. Validate that the server verifies acceptance of Terms of Service (ToS) or Privacy Policies before it processes or stores downstream data. A client-side checked state with no backend verification is non-compliant.
-- **ePrivacy Tracking & Cookie Gating:** Identify any integration points with analytics, telemetry, or behavioral tracking SDKs. Verify that these external tracking scripts stay dark and completely blocked until a valid, server-recorded affirmative consent state exists.
-- **Granular Re-Consent Triggers:** Scan authentication and middleware architectures for explicit legal-version tracking blocks. If privacy policies or data-processing terms change, the code must programmatically restrict access until re-consent is recorded.
+## Step 4: keep what was learned, only when the user agrees
 
-### 3. Non-Repudiation Audit Trails & Logging (SOC 2 Type II / NIS2 / NIST SP 800-53)
-- **Administrative Access Non-Repudiation:** Audit all privilege-heavy API controllers and admin panel interfaces. Ensure every high-value event (viewing cross-tenant PII/PHI, exporting user collections, mutating roles, or altering global settings) generates an immutable audit trail that captures the exact Actor, Action, Target, and Timestamp.
-- **Tamper-Resistant Infrastructure:** Verify that the system audit logging mechanism is structurally isolated or directed to append-only ingestion pipelines. Local application code must be incapable of modifying or purging historically written audit logs.
-- **PII Leakage in Logging Systems:** Scan system exceptions, console log lines, and debug hooks. System loggers must programmatically strip, mask, or hash PII, tokens, session cookies, credit card numbers, or internal memory dumps before writing to persistent disk storage.
+- A confirmed discovery that a regex can find becomes a project rule: `compliance_audit.py add-rule --id proj-NAME --re REGEX --sev P1 --msg TEXT --file PATH --sample LINE --yes`.
+- A reviewed finding goes in the baseline: `compliance_audit.py baseline --id ID --status confirmed|dismissed --reason TEXT --yes`.
 
-### 4. Session Architecture & Boundary Hardening (FedRAMP High; applies when the project declares it)
-- **Absolute & Idle Session Timeouts (every project, whether or not it declares FedRAMP):** Audit session wrappers and authentication cookies. Ensure privileged interfaces (admin dashboards, billing views, security configurations) enforce strict, short idle timeouts and maximum absolute session lifespans.
-- **Role-Based Access Control (RBAC) Integrity:** Trace API endpoints and mutations. Access to data objects must be programmatically scoped using strict server-side RBAC or Attribute-Based Access Control (ABAC), so that a generic administrative role cannot bypass horizontal multi-tenant partition boundaries.
-- **Data Residency & Localization:** Ensure cloud-regional storage routing logic is structurally sound. Code paths must strictly prevent cross-border data transfers when they handle data sets bounded by strict geographic localization laws (e.g., EU-only computing boundaries).
+## Severity
 
-### 5. Minimization, Retention, & Downstream Privacy (NIS2 / HIPAA)
-- **Over-Collection (Data Minimization):** Flag database schemas that capture data vectors the application does not actively use for its core operational functions (violating GDPR Article 5 data minimization rules).
-- **Programmatic Retention Schedules:** Verify that the application has active, automated clean-up workers, cron processes, or database time-to-live (TTL) configurations. The application structurally drops or anonymizes data once its legal or operational retention window closes.
-- **Vendor/Third-Party Data Flow Alignment:** Map all outgoing webhook vectors, API aggregators, and middleware pipelines. Cross-reference third-party data transmissions against the application's stated disclosure clauses. Ensure no undocumented leakage to unvetted processors occurs.
+- **P0:** the code shows a control failing with exposure (delete keeps readable personal data, secrets or health data in logs, a public database).
+- **P1:** a control exists and can be bypassed, or is incomplete (export misses core tables, consent checked only in the client).
+- **P2:** weak defensibility in an audit (no retention job found, no audit trail found, tracking with no consent record found).
+- **P3:** hygiene and accessibility drift.
 
-### 6. Accessibility & Structural Interface Compliance (WCAG 2.2 AA / Section 508)
-- **Keyboard Navigation & Interactive Focus:** Audit critical layout routes (authentication screens, checkout funnels, primary workspaces). Ensure users can complete all interactions natively with keyboard mapping alone. Verify that no focus traps exist.
-- **Semantic ARIA Structuring:** Scan frontend components for interactive fields, buttons, and visual illustrations. Ensure proper use of semantic HTML layout structures and descriptive ARIA labels, so screen readers can read everything.
-- **Contrast Ratios:** Verify that status indicators, error messages, form validation alerts, status badges, and primary action buttons meet WCAG 2.2 AA contrast, so visually impaired users can read them. AAA contrast applies only where a project spec requires it (AUTHSPEC R21.1 names those elements).
+## Output
 
-## Output Formatting
+No greetings. First, one line per control: `found` and `none found` signals as the script printed them, with the reading you confirmed. Then findings from P0 to P3. If none survive: `[NO FINDINGS] No verified findings. This is not a statement that the project complies.` For each:
 
-**No Conversational Fluff.** Omit greetings, post-audit summaries, and introductory commentary. Go directly to the ranked regulatory compliance matrix, ordered from highest severity (P0) to lowest (P3). If no compliance gaps are verified, output: `[COMPLIANCE OK] Systems conform entirely to defined regulatory standards.`
-
-For each finding, you must output exactly this structural layout:
-
-*   **Finding [ID]: [Short, Statutory Defect Name]**
-    *   **Severity:** [P0 / P1 / P2 / P3]
-    *   **Framework Mapping:** [e.g., GDPR Art. 17, CCPA § 1798.105, SOC 2 CC6.3, HIPAA § 164.312, NIST SP 800-53 AU-2]
-    *   **Location:** `[File path]:[Line number]`
-    *   **Defect Statement:** One sentence isolating the exact architectural or server-side logic failure that breaks compliance.
-    *   **Concrete Exposure Scenario:** A specific, technical description of a realistic event (e.g., a data erasure request, an administrative account compromise, or a third-party audit) where this specific line of code creates absolute regulatory liability, data spillage, or a major compliance penalty.
+*   **Finding [ID]: [short name]**
+    *   **Severity:** P0 / P1 / P2 / P3, and `evidence` or `evidence of absence`
+    *   **Framework mapping:** e.g. GDPR Art. 17, CCPA 1798.105, SOC 2 CC6.1, HIPAA 164.312, NIST SP 800-53 AU-2
+    *   **Location:** `file:line`
+    *   **Defect:** one sentence on what the code shows
+    *   **Scenario:** a realistic event (an erasure request, an audit, a compromised admin account) where it matters

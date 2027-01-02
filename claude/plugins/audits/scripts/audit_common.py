@@ -533,9 +533,13 @@ def render_findings(findings, limit, max_chars=16000):
 
 # ---------- shared by the performance and compliance collectors (DL608) ----------
 
-def detect_stack(root: Path, files, hints, langs):
+LANGS = {"package.json": "node", "pyproject.toml": "python", "requirements.txt": "python", "go.mod": "go",
+         "Cargo.toml": "rust", "pom.xml": "java", "build.gradle": "java"}
+
+
+def detect_stack(root: Path, files, hints, langs=None):
     """Language and framework tags from manifests near the root. `hints`: manifest -> names."""
-    tags = set()
+    tags, langs = set(), langs or LANGS
     for f in files:
         base = f.rsplit("/", 1)[-1]
         if f.count("/") > 2:

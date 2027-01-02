@@ -94,8 +94,6 @@ STACK_HINTS = {
     "go.mod": ["gin-gonic", "echo", "gorm", "chi", "pgx", "sqlx"],
     "Cargo.toml": ["axum", "actix-web", "sqlx", "diesel"],
 }
-LANGS = {"package.json": "node", "pyproject.toml": "python", "requirements.txt": "python", "go.mod": "go",
-         "Cargo.toml": "rust", "pom.xml": "java", "build.gradle": "java"}
 _P = re.compile
 DISCOVER_PROFILE = [
     ("route", _P(r"(?i)(?:^|/)(?:routes?|controllers?|handlers?|api|endpoints?|views|pages/api|app/api)(?:/|\.)"),
@@ -570,7 +568,7 @@ def collect(root, *, offline=False, no_scanners=False, timeout=120, runner=ac.ru
     entries, base_problems = ac.load_baseline(root, AUDIT)
     shown, known, stale = ac.apply_baseline(findings, entries)
     res = {"schema": ac.SCHEMA, "audit": AUDIT, "root": root.name, "files": len(files), "skipped": skipped,
-           "stack": ac.detect_stack(root, files, STACK_HINTS, LANGS), "scanners": statuses,
+           "stack": ac.detect_stack(root, files, STACK_HINTS), "scanners": statuses,
            "rules": {"built_in": n_builtin, "project": n_project}, "rule_errors": rule_errs,
            "baseline": {"known": known, "stale": stale, "problems": base_problems},
            "in_tests_skipped": in_tests, "one_off_skipped": one_off, "not_checked": NOT_CHECKED,

@@ -239,8 +239,7 @@ STACK_HINTS = {
     "go.mod": ["gin-gonic", "echo", "gorm", "chi"],
     "Cargo.toml": ["axum", "actix-web", "rocket", "sqlx", "diesel"],
 }
-LANGS = {"package.json": "node", "pyproject.toml": "python", "requirements.txt": "python", "go.mod": "go",
-         "Cargo.toml": "rust", "pom.xml": "java", "build.gradle": "java"}
+LANGS = ac.LANGS
 
 
 def detect_stack(root, files):

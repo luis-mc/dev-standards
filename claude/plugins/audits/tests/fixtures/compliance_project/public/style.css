@@ -1,0 +1,6 @@
+.muted { color: #999; background: #fff; }
+.almost { color: #777; background: #ffffff; }
+.ok { color: #333; background: #fff; }
+.btn:disabled { color: #aaa; background: #fff; }
+.only-color { color: #ccc; }
+button:focus { outline: none; }
