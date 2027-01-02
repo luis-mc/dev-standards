@@ -1,9 +1,9 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 14:06 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**dev-standards** · last update 02 Jan 2027, 14:07 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**2**</sub> | <sub>**4**</sub> | <sub>**2**</sub> | <sub>**16**</sub> |
+| <sub>**0**</sub> | <sub>**2**</sub> | <sub>**1**</sub> | <sub>**2**</sub> | <sub>**19**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -52,10 +52,10 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`DL592`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Secret scan: new commits per push, full history nightly and on config change</sub> | <sub>02 Jan</sub> | <sub>CI 1 workflows: 1 passed</sub> |
-| <sub>`DL593`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Security audit: script collects, model judges, finds become rules</sub> | <sub>02 Jan</sub> | <sub>CI 1 workflows: 1 passed</sub> |
-| <sub>`DL595`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI audit script: unused builds, compile jobs with no cache, long steps per job</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
 | <sub>`DL598`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI audit: report unit tests that launch a browser; add the test rule</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
+| <sub>`DL592`</sub> | <sub>![Live](https://img.shields.io/badge/Live-1a7f37?style=flat-square)</sub> | <sub>Secret scan: new commits per push, full history nightly and on config change</sub> | <sub>02 Jan</sub> | <sub>CI 1 workflows: 1 passed</sub> |
+| <sub>`DL593`</sub> | <sub>![Live](https://img.shields.io/badge/Live-1a7f37?style=flat-square)</sub> | <sub>Security audit: script collects, model judges, finds become rules</sub> | <sub>02 Jan</sub> | <sub>CI 1 workflows: 1 passed</sub> |
+| <sub>`DL595`</sub> | <sub>![Live](https://img.shields.io/badge/Live-1a7f37?style=flat-square)</sub> | <sub>CI audit script: unused builds, compile jobs with no cache, long steps per job</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
 
 </details>
 
@@ -87,13 +87,16 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (16)
+## Shipped in the last 48 hours (19)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`DL593`</sub> | <sub>Security audit: script collects, model judges, finds become rules</sub> | <sub>DL594</sub> | <sub>02 Jan 14:07</sub> |
+| <sub>`DL595`</sub> | <sub>CI audit script: unused builds, compile jobs with no cache, long steps per job</sub> | <sub>DL594</sub> | <sub>02 Jan 14:07</sub> |
+| <sub>`DL592`</sub> | <sub>Secret scan: new commits per push, full history nightly and on config change</sub> | <sub>DL594</sub> | <sub>02 Jan 14:06</sub> |
 | <sub>`DL580`</sub> | <sub>RELEASE-267: CI speed rules and a CI optimization audit skill</sub> | <sub>RELEASE-267</sub> | <sub>02 Jan 13:00</sub> |
 | <sub>`DL581`</sub> | <sub>CI speed guidance in delivery and new ci-optimization-audit skill</sub> | <sub>DL580</sub> | <sub>02 Jan 13:00</sub> |
 | <sub>`DL583`</sub> | <sub>Refocus the CI audit on run speed, duplicate tests and e2e browser reuse</sub> | <sub>DL580</sub> | <sub>02 Jan 13:00</sub> |
@@ -120,7 +123,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>4</sub> | <sub>4</sub> | <sub>574</sub> | <sub>598</sub> | <sub>98%</sub> |
+| <sub>delivery-speed</sub> | <sub>4</sub> | <sub>1</sub> | <sub>577</sub> | <sub>598</sub> | <sub>99%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
