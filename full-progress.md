@@ -1,9 +1,9 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 15:08 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**dev-standards** · last update 02 Jan 2027, 15:09 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**1**</sub> | <sub>**3**</sub> | <sub>**23**</sub> |
+| <sub>**0**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**23**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -23,6 +23,7 @@
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
+| <sub>`DL602`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>security-audit skill runs its script first (DL593 left the skill unchanged)</sub> | <sub>02 Jan ~15:40</sub> | <sub>—</sub> |
 | <sub>`DL601`</sub> | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>CI audit skill: one line pointing to dead-code-audit</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
@@ -84,14 +85,14 @@
 
 </details>
 
-## All tasks by feature (1125)
+## All tasks by feature (1126)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>4</sub> | <sub>0</sub> | <sub>581</sub> | <sub>601</sub> | <sub>99%</sub> |
+| <sub>delivery-speed</sub> | <sub>5</sub> | <sub>0</sub> | <sub>581</sub> | <sub>602</sub> | <sub>99%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
