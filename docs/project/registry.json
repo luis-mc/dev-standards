@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2027-01-02T17:26+00:00",
+  "updated": "2027-01-02T17:43+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -14657,33 +14657,33 @@
       "status": "Running",
       "item": "Release: review wave 1, fast and trustworthy",
       "detail": "Plugin review DL611, wave 1.",
-      "expected": "02 Jan ~21:15",
-      "changed": "2027-01-02T16:29+00:00",
+      "expected": "02 Jan ~20:00",
+      "changed": "2027-01-02T17:43+00:00",
       "release": 274,
       "phases": [
         {
           "name": "agents",
           "start": "2027-01-02T16:34+00:00",
-          "end": "2027-01-02T19:00+00:00"
+          "end": "2027-01-02T17:45+00:00"
         },
         {
           "name": "join",
-          "start": "2027-01-02T19:00+00:00",
-          "end": "2027-01-02T20:30+00:00"
+          "start": "2027-01-02T17:50+00:00",
+          "end": "2027-01-02T19:15+00:00"
         },
         {
           "name": "ci",
-          "start": "2027-01-02T20:30+00:00",
-          "end": "2027-01-02T21:00+00:00"
+          "start": "2027-01-02T19:15+00:00",
+          "end": "2027-01-02T19:45+00:00"
         },
         {
           "name": "merge",
-          "start": "2027-01-02T21:00+00:00",
-          "end": "2027-01-02T21:15+00:00"
+          "start": "2027-01-02T19:45+00:00",
+          "end": "2027-01-02T20:00+00:00"
         }
       ],
       "started": "2027-01-02T16:27+00:00",
-      "expected_basis": "9 cloud agents, one release"
+      "expected_basis": "tenth agent joins and fills gaps"
     },
     {
       "id": "DL614",
@@ -14724,16 +14724,15 @@
       "id": "DL615",
       "owner": "delivery-speed",
       "app": "delivery",
-      "status": "Running",
+      "status": "Built",
       "item": "Cheap hook entry, one full refusal, wake started from code",
       "detail": "Review DL611 wave 1. Cheap hook entry, one full refusal, wake started from code",
-      "expected": "02 Jan ~18:00",
-      "changed": "2027-01-02T16:29+00:00",
-      "expected_basis": "cloud agent, first part",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T17:42+00:00",
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:23+00:00",
+        "fetched_at": "2027-01-02T17:42+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -14762,16 +14761,15 @@
       "id": "DL616",
       "owner": "delivery-speed",
       "app": "delivery",
-      "status": "Running",
+      "status": "Built",
       "item": "One dispatcher, async recorders, refusal report, typed launch, pre-flight",
       "detail": "Review DL611 waves 2 and 3, same agent after wave 1. One dispatcher, async recorders, refusal report, typed launch, pre-flight",
-      "expected": "02 Jan ~19:00",
-      "changed": "2027-01-02T16:29+00:00",
-      "expected_basis": "cloud agent, after its first part",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T17:42+00:00",
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:23+00:00",
+        "fetched_at": "2027-01-02T17:42+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -14785,10 +14783,40 @@
           },
           {
             "name": "spec-lint",
-            "state": "running",
+            "state": "failed",
             "url": "https://github.com/luis-mc/dev-standards/actions/runs/53329475259",
             "created": "2027-01-02T17:07:22Z",
-            "updated": "2027-01-02T17:20:47Z",
+            "updated": "2027-01-02T17:23:25Z",
+            "branch": "DL616-hooks",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "failed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53331755371",
+            "created": "2027-01-02T17:26:01Z",
+            "updated": "2027-01-02T17:34:21Z",
+            "branch": "DL616-hooks",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "cancelled",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53332498895",
+            "created": "2027-01-02T17:32:06Z",
+            "updated": "2027-01-02T17:32:18Z",
+            "branch": "DL616-hooks",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          },
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53332535426",
+            "created": "2027-01-02T17:32:25Z",
+            "updated": "2027-01-02T17:41:18Z",
             "branch": "DL616-hooks",
             "event": "workflow_dispatch",
             "kind": "branch"
@@ -14800,16 +14828,15 @@
       "id": "DL617",
       "owner": "delivery-speed",
       "app": "delivery",
-      "status": "Running",
+      "status": "Built",
       "item": "Quiet wakes, default estimates extended by code, CI templates fixed",
       "detail": "Review DL611 wave 1. Quiet wakes, default estimates extended by code, CI templates fixed",
-      "expected": "02 Jan ~18:00",
-      "changed": "2027-01-02T16:29+00:00",
-      "expected_basis": "cloud agent, first part",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T17:42+00:00",
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:23+00:00",
+        "fetched_at": "2027-01-02T17:42+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -14878,16 +14905,15 @@
       "id": "DL618",
       "owner": "delivery-speed",
       "app": "delivery",
-      "status": "Running",
+      "status": "Built",
       "item": "Cost per task, test tamper check, merge mode by risk",
       "detail": "Review DL611 waves 2 and 3, same agent after wave 1. Cost per task, test tamper check, merge mode by risk",
-      "expected": "02 Jan ~19:00",
-      "changed": "2027-01-02T16:29+00:00",
-      "expected_basis": "cloud agent, after its first part",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T17:42+00:00",
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:23+00:00",
+        "fetched_at": "2027-01-02T17:42+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -14914,7 +14940,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:23+00:00",
+        "fetched_at": "2027-01-02T17:42+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -14941,7 +14967,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:23+00:00",
+        "fetched_at": "2027-01-02T17:42+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -14988,7 +15014,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:23+00:00",
+        "fetched_at": "2027-01-02T17:42+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15015,7 +15041,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:23+00:00",
+        "fetched_at": "2027-01-02T17:42+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15042,7 +15068,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:23+00:00",
+        "fetched_at": "2027-01-02T17:42+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15069,7 +15095,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:23+00:00",
+        "fetched_at": "2027-01-02T17:42+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15096,7 +15122,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:23+00:00",
+        "fetched_at": "2027-01-02T17:42+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15133,7 +15159,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:23+00:00",
+        "fetched_at": "2027-01-02T17:42+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15160,7 +15186,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:23+00:00",
+        "fetched_at": "2027-01-02T17:42+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15217,7 +15243,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:23+00:00",
+        "fetched_at": "2027-01-02T17:42+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15274,7 +15300,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:23+00:00",
+        "fetched_at": "2027-01-02T17:42+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15311,7 +15337,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:23+00:00",
+        "fetched_at": "2027-01-02T17:42+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15348,7 +15374,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:23+00:00",
+        "fetched_at": "2027-01-02T17:42+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15379,45 +15405,53 @@
       "id": "DL633",
       "owner": "delivery-speed",
       "app": "delivery",
-      "status": "Waiting",
+      "status": "Running",
       "item": "Review gaps: tenth agent after the nine, before the join",
       "detail": "Findings 5,6,14,28,33,47,51 of the DL611 page, plus cost on Full Progress and evals for every skill. Rides DL613.",
-      "expected": "02 Jan ~19:30",
-      "changed": "2027-01-02T17:15+00:00",
-      "expected_basis": "after the nine agents report, about 18:30, plus 1 h"
+      "expected": "02 Jan ~19:15",
+      "changed": "2027-01-02T17:42+00:00",
+      "expected_basis": "join and gaps agent",
+      "rides": "DL613",
+      "started": "2027-01-02T17:42+00:00"
     },
     {
       "id": "DL634",
       "owner": "delivery-speed",
       "app": "delivery",
-      "status": "Waiting",
+      "status": "Running",
       "item": "agent-done ready should move the task row to Built; overdue row says so",
       "detail": "Peer finding 11, 02 Jan 2027. Done by the DL633 agent.",
-      "expected": "02 Jan ~19:30",
-      "changed": "2027-01-02T17:15+00:00",
-      "expected_basis": "after the nine agents report, about 18:30, plus 1 h"
+      "expected": "02 Jan ~19:15",
+      "changed": "2027-01-02T17:42+00:00",
+      "expected_basis": "join and gaps agent",
+      "rides": "DL613",
+      "started": "2027-01-02T17:42+00:00"
     },
     {
       "id": "DL635",
       "owner": "delivery-speed",
       "app": "delivery",
-      "status": "Waiting",
+      "status": "Running",
       "item": "QUIET wake counts no-push minutes from the wrong time",
       "detail": "Peer finding 12, 02 Jan 2027: 58 min reported 87 s after a push. Done by the DL633 agent.",
-      "expected": "02 Jan ~19:30",
-      "changed": "2027-01-02T17:15+00:00",
-      "expected_basis": "after the nine agents report, about 18:30, plus 1 h"
+      "expected": "02 Jan ~19:15",
+      "changed": "2027-01-02T17:42+00:00",
+      "expected_basis": "join and gaps agent",
+      "rides": "DL613",
+      "started": "2027-01-02T17:42+00:00"
     },
     {
       "id": "DL636",
       "owner": "delivery-speed",
       "app": "audits",
-      "status": "Waiting",
+      "status": "Running",
       "item": "CI audit: three false positives and a 6000-file cap",
       "detail": "Peer findings 13-15, 02 Jan 2027: .only in Rust sources, cache/save without restore-keys, e2e specs read as unit tests; 886 files unread. Done by the DL633 agent.",
-      "expected": "02 Jan ~19:30",
-      "changed": "2027-01-02T17:26+00:00",
-      "expected_basis": "tenth agent"
+      "expected": "02 Jan ~19:15",
+      "changed": "2027-01-02T17:42+00:00",
+      "expected_basis": "join and gaps agent",
+      "rides": "DL613",
+      "started": "2027-01-02T17:42+00:00"
     },
     {
       "id": "DP1",
