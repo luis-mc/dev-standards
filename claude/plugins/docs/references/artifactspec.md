@@ -1,7 +1,7 @@
 # ARTIFACTSPEC — Project Artifacts Specification
 
 **Status:** Normative
-**Version:** 1.40.1
+**Version:** 1.41.0
 **Applies to:** every project that keeps feature artifacts and a full-progress artifact with the `luismc-docs` plugin
 **Audience:** Claude Code sessions in those projects, and the implementers of `luismc-docs`
 **Owner:** Luis Carvalho
@@ -105,6 +105,10 @@ sections are never renumbered to close a gap. Invariants are numbered
 
 ### 0.4 What changed in 1.1.0
 
+**1.41.0 — 2027-01-02.**
+
+- R8.19: a late row keeps its status. Full Progress marks it late from its Expected, and `overdue-sweep` only lists late rows. Needs you is set only with `--reason`, and Full Progress shows the reason. The Stop hook asks for a real status or a new Expected.
+
 **1.40.1 — 2026-12-17.**
 
 - R8.19: the Stop hook warns or blocks a Running or Waiting row 5 minutes past its Expected, and `overdue-sweep` moves a row 10 minutes past it to Needs you (D461, replaces 60 minutes).
@@ -182,10 +186,6 @@ sections are never renumbered to close a gap. Invariants are numbered
 **1.28.0 — 2026-11-26.**
 
 - R5.59: an open release with no `pr` or `release_waits_on` takes them from the delivery ledger and git, read-only.
-
-**1.27.0 — 2026-11-26.**
-
-- DS256: the Full Progress release timeline is a tree. A PR carries its releases, dashed arrows show a release waiting on a release, and a table lists them. Releases take `--pr`, `--release-start` and `--release-waits-on`; a dependent release is never live before what it waits on (R5.55 to R5.58).
 
 Older entries are in [artifactspec.history.md](artifactspec.history.md).
 

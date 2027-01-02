@@ -4,6 +4,7 @@ The oldest rows of the Versions table of [spec.md](spec.md), newest first. The r
 
 | Version | Date | Release | What changed | Tasks |
 |---|---|---|---|---|
+| 0.67.0 | 2026-12-09 | RELEASE-241 | Add the test cost lint (R5.180 to R5.182): test_cost_lint.py flags cross-product test loops, time waits and missing test time limits; warn by default.<br>Test budget check test_budget.py (R5.190 to R5.194): per-file test-minute deltas, WARN on growth, PR line, optional hard cap with Test-cost line, unmapped-paths guard. | DL494, DL495 |
 | 0.66.0 | 2026-12-09 | RELEASE-240 | Host contract reference, neutral wrappers in forge.py with a docs plugin copy, adapter.json descriptor and the ci.service key (R5.170 to R5.172). | DL490 |
 | 0.65.0 | 2026-12-09 | RELEASE-239 | Plugin-smoke, secret-scan and template-build skip their work when an earlier green run of the same workflow proved the same tree (R5.160, R5.161); the job stays green. | DL488 |
 | 0.64.0 | 2026-12-08 | RELEASE-236 | R5.108, R5.109: join carries only a branch's own commits past a squash-merged PR, and names the missing pnpm install in a fresh worktree (join_pnpm_install, default off).<br>R5.120: the test guardrails skip gitignored paths and still report real breaks. | DL480, DL481 |
