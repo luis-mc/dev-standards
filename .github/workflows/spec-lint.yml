@@ -635,6 +635,10 @@ jobs:
       - name: Prove the CI audit collector
         run: python3 -I claude/plugins/audits/tests/test_ci_audit.py
 
+      # DL593: the security audit collector reads fixtures only (no network, scanners faked).
+      - name: Prove the security audit collector
+        run: python3 -I claude/plugins/audits/tests/test_security_audit.py
+
       # DS122: claude-setup turns on every marketplace plugin; a plugin added
       # to the marketplace but missing from its settings template or table fails.
       # check_stack.py (run by the DS185 fix tests) needs PyYAML.
