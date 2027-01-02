@@ -99,8 +99,11 @@ jobs:
           fi
           python3 scripts/delivery/rust_ci.py env --format json | python3 -c "import json,os,sys; e=json.load(sys.stdin); open(os.environ['GITHUB_ENV'],'a').writelines('%s=%s\\n' % kv for kv in e.items())"
 
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - uses: ./.github/actions/ci-cache
         if: ${{ runner.environment == 'github-hosted' }}
+        with:
+          kind: rust
+          job: package
 
       # PRODUCT: the packaged form of the product: the release executable.
       - name: Build the packaged program

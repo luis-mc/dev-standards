@@ -136,7 +136,7 @@ jobs:
     # DL147: a skipped need is fine, a failed one is not; never rely on the implicit success().
     if: ${{ !cancelled() && needs.decide.result != 'failure' && needs.decide.outputs.skip != 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.carry.result != 'cancelled' && fromJSON(needs.carry.outputs.carry_plan || '{}').run_verify != 'false' }}
     runs-on: ${{ fromJSON(vars.RUNNER_JOB_VERIFY || vars.CRSP_VERIFY || vars.RUNNER_LINUX || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
-    timeout-minutes: 15
+    timeout-minutes: ${{ fromJSON(vars.CI_TIMEOUT_MIN_VERIFY || '15') }}
     env:
       DELIVERY_SHARD: verify
     permissions:
@@ -213,10 +213,13 @@ jobs:
         run: |
           python3 scripts/delivery/rust_ci.py env --format json | python3 -c "import json,os,sys; e=json.load(sys.stdin); open(os.environ['GITHUB_ENV'],'a').writelines('%s=%s\\n' % kv for kv in e.items())"
 
-      # Hosted runners start empty, so Swatinem/rust-cache pays off there. Self-hosted
+      # Hosted runners start empty, so the ci-cache action (DL581) pays off there. Self-hosted
       # runners keep the tool cache (CI_TOOLS_DIR) and the cargo target between runs.
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - uses: ./.github/actions/ci-cache
         if: ${{ steps.scope.outputs.run != 'false' && (runner.environment == 'github-hosted') }}
+        with:
+          kind: rust
+          job: verify
 
       # §2.2: install from the committed lockfile in frozen mode. --locked fails
       # rather than silently updating Cargo.lock, which is the whole point — a CI
@@ -346,7 +349,7 @@ jobs:
     # DL147: a skipped need is fine, a failed one is not; never rely on the implicit success().
     if: ${{ !cancelled() && needs.decide.result != 'failure' && needs.decide.outputs.skip != 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.carry.result != 'cancelled' && fromJSON(needs.carry.outputs.carry_plan || '{}').run_integration != 'false' }}
     runs-on: ${{ fromJSON(vars.RUNNER_JOB_INTEGRATION || vars.CRSP_INTEGRATION || vars.RUNNER_LINUX || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
-    timeout-minutes: 30
+    timeout-minutes: ${{ fromJSON(vars.CI_TIMEOUT_MIN_INTEGRATION || '30') }}
     services:
       postgres:
         image: postgres:17
@@ -396,10 +399,13 @@ jobs:
         run: |
           python3 scripts/delivery/rust_ci.py env --format json | python3 -c "import json,os,sys; e=json.load(sys.stdin); open(os.environ['GITHUB_ENV'],'a').writelines('%s=%s\\n' % kv for kv in e.items())"
 
-      # Hosted runners start empty, so Swatinem/rust-cache pays off there. Self-hosted
+      # Hosted runners start empty, so the ci-cache action (DL581) pays off there. Self-hosted
       # runners keep the tool cache (CI_TOOLS_DIR) and the cargo target between runs.
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - uses: ./.github/actions/ci-cache
         if: ${{ steps.scope.outputs.run != 'false' && (runner.environment == 'github-hosted') }}
+        with:
+          kind: rust
+          job: integration
 
       # §5.4: migrations applied in order by a dedicated runner. This must run
       # before any sqlx compile step, because the macros check against the live

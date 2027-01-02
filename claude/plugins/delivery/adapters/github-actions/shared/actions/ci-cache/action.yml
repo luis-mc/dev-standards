@@ -1,0 +1,53 @@
+name: Hosted-runner caches and limits
+description: >-
+  DL581. Runs only on GitHub-hosted runners (runner.environment == 'github-hosted'); a self-hosted run is
+  unchanged. `rust`: cargo registry and a fixed target folder, keyed on lockfile, manifests and toolchain.
+  `node`: the lint, typecheck and turbo caches per job, restored by prefix (the pnpm store stays with setup-node). It also lifts
+  job and test-thread limits meant for a shared PC. See references/test-cost-guidance.md (section C).
+inputs:
+  kind:
+    description: rust or node
+    required: true
+  job:
+    description: The job id. It keeps one job's cache apart from another's.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Hosted runner limits off
+      if: ${{ runner.environment == 'github-hosted' }}
+      shell: bash
+      run: |
+        # A hosted runner is not a shared PC: use every core. Never set a path here that holds the runner name.
+        echo "CARGO_BUILD_JOBS=$(nproc)" >> "$GITHUB_ENV"
+        echo "RUST_TEST_THREADS=$(nproc)" >> "$GITHUB_ENV"
+        echo "CARGO_INCREMENTAL=0" >> "$GITHUB_ENV"
+    - name: Fixed target folder
+      if: ${{ runner.environment == 'github-hosted' && inputs.kind == 'rust' }}
+      shell: bash
+      run: |
+        # rust_ci.py env names a target folder by RUNNER_NAME. A hosted runner name changes each run, so that key never hits.
+        # runner.workspace has no '..', which cache paths must not contain.
+        echo "CARGO_TARGET_DIR=${{ runner.workspace }}/ci-target" >> "$GITHUB_ENV"
+    - name: Cargo registry and target
+      if: ${{ runner.environment == 'github-hosted' && inputs.kind == 'rust' }}
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+      with:
+        path: |
+          ~/.cargo/registry
+          ~/.cargo/git
+          ${{ runner.workspace }}/ci-target
+        key: cargo-${{ runner.os }}-${{ inputs.job }}-${{ hashFiles('**/Cargo.lock', '**/Cargo.toml', 'rust-toolchain.toml') }}
+        restore-keys: |
+          cargo-${{ runner.os }}-${{ inputs.job }}-
+    - name: Lint, typecheck and turbo caches
+      if: ${{ runner.environment == 'github-hosted' && inputs.kind == 'node' }}
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+      with:
+        path: |
+          .turbo
+          node_modules/.cache
+        key: node-${{ runner.os }}-${{ inputs.job }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+        restore-keys: |
+          node-${{ runner.os }}-${{ inputs.job }}-${{ hashFiles('pnpm-lock.yaml') }}-
+          node-${{ runner.os }}-${{ inputs.job }}-

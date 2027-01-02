@@ -252,7 +252,7 @@ jobs:
     # DL147: a skipped need is fine, a failed one is not; never rely on the implicit success().
     if: ${{ !cancelled() && needs.decide.result != 'failure' && needs.decide.outputs.skip != 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.plan.result != 'failure' && fromJSON(needs.plan.outputs.carry_plan || '{}').run_verify != 'false' }}
     runs-on: ${{ fromJSON(vars.RUNNER_JOB_VERIFY || vars.CRSP_VERIFY || vars.RUNNER_LINUX || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
-    timeout-minutes: 15
+    timeout-minutes: ${{ fromJSON(vars.CI_TIMEOUT_MIN_VERIFY || '15') }}
     env:
       DELIVERY_SHARD: verify
     permissions:
@@ -336,6 +336,13 @@ jobs:
           restore-keys: |
             turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
             turbo-${{ runner.os }}-
+
+      # DL581: hosted runners only. Lint and typecheck caches per job, and no shared-PC limits.
+      - uses: ./.github/actions/ci-cache
+        if: ${{ runner.environment == 'github-hosted' }}
+        with:
+          kind: node
+          job: verify
 
       - name: Format check
         run: pnpm prettier --check .
@@ -433,7 +440,7 @@ jobs:
     # DL147: a skipped need is fine, a failed one is not; never rely on the implicit success().
     if: ${{ !cancelled() && needs.decide.result != 'failure' && needs.decide.outputs.skip != 'true' && needs.plan.result != 'failure' && needs.plan.outputs.integration != 'false' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) && fromJSON(needs.plan.outputs.carry_plan || '{}').run_integration != 'false' }}
     runs-on: ${{ fromJSON(vars.RUNNER_JOB_INTEGRATION || vars.CRSP_INTEGRATION || vars.RUNNER_LINUX || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
-    timeout-minutes: 30
+    timeout-minutes: ${{ fromJSON(vars.CI_TIMEOUT_MIN_INTEGRATION || '30') }}
     services:
       postgres:
         image: postgres:17
@@ -475,6 +482,13 @@ jobs:
           restore-keys: |
             turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
             turbo-${{ runner.os }}-
+
+      # DL581: hosted runners only. Lint and typecheck caches per job, and no shared-PC limits.
+      - uses: ./.github/actions/ci-cache
+        if: ${{ runner.environment == 'github-hosted' }}
+        with:
+          kind: node
+          job: integration
 
       - name: Migrate (seed through the migration chain)
         run: pnpm turbo migrate
