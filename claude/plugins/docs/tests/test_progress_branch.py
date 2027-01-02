@@ -250,7 +250,8 @@ def publisher_paths_are_resolved_against_the_repo_root():
     ts = open(os.path.join(HERE, '..', 'hooks', 'full-progress-publisher.ts'), encoding='utf-8').read()
     assert "'rev-parse', '--show-toplevel'" in ts
     for rel in ('LOG_REL', 'ALIVE_REL', 'REGISTRY_REL', 'MANIFEST_REL'):
-        uses = [l for l in ts.splitlines() if rel in l and not l.startswith('const ')]
+        # DL622: the record folder is set once from `project_artifacts.py path`; those lines assign, every other use is at(...)
+        uses = [l for l in ts.splitlines() if rel in l and not l.startswith(('const ', 'let ')) and not l.strip().startswith(rel + ' =')]
         assert uses and all('at(' in l or 'for (const mark' in l for l in uses), (rel, uses)
     assert "$.fs.stat('docs/docs.json')" not in ts
 
