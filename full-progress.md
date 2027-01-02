@@ -63,6 +63,13 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~12:40**</sub> | <sub>[PR #402](https://github.com/luis-mc/dev-standards/pull/402)</sub> | <sub>PR 402 in CI</sub> |
 
+**RELEASE-268 CI as of 11:36 UTC** · CI 2 workflows: 1 running, 1 passed
+
+| CI workflow | State | Started | Time | Run |
+|:--|:--|:-:|--:|:-:|
+| <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>11:36 UTC</sub> | <sub>in 19s</sub> | <sub>[secret-scan run 53291793335 · pull request on DL586-integration](https://github.com/luis-mc/dev-standards/actions/runs/53291793335 "secret-scan run 53291793335 · pull request on DL586-integration")</sub> |
+| <sub>spec-lint</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>11:36 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[spec-lint run 53291793324 · pull request on DL586-integration](https://github.com/luis-mc/dev-standards/actions/runs/53291793324 "spec-lint run 53291793324 · pull request on DL586-integration")</sub> |
+
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
 | <sub>Agents</sub> | <sub>11:20</sub> | <sub>11:50</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
