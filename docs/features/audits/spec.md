@@ -109,6 +109,8 @@ flowchart LR
 
 **R5.26** — The skill says to measure seconds per test module before proposing to move tests to another runner OS, and to report all-skipped runs as harmless, not as duplicates.
 
+**R5.27** — A unit test must not need a browser. The script reports a test file in a unit test project that imports `@playwright/test`, `playwright` or `puppeteer`, or calls `chromium`, `firefox` or `webkit` `.launch` (P1, rule `browser-in-unit-test`). Unit or e2e comes from the runner configs (test directories, include and exclude globs, projects), not from the file name. A file that a unit and a browser runner both pick is a judgment finding, and a file no config covers is listed apart. The fix is to assert on the rules or the markup without a browser, or to move the test to e2e. The fix is never to install a browser in the unit job: the test can pass on a persistent runner by a leftover browser cache and fail on a fresh one. The skill adds this as check 14.
+
 ## 7. Design
 
 Each skill is one `SKILL.md`. The CI audit has `scripts/ci_audit.py` and the security audit has `scripts/security_audit.py` with `scripts/audit_common.py` and `rules/security.json`. The skill runs its script first. The plugin has no hooks. The front matter holds `description`, `model` and `effort`. The model-profile table in `claude/plugins/project-setup/skills/claude-setup/assets/model-profiles.json` is the single source for `model` and `effort` (see [models](../models/spec.md)).
@@ -123,7 +125,7 @@ Each skill is one `SKILL.md`. The CI audit has `scripts/ci_audit.py` and the sec
 | Requirement | Test |
 |---|---|
 | R5.4 | `claude/plugins/project-setup/tests/test_model_profiles.py` (checks P1 and P2) |
-| R5.8, R5.9, R5.10, R5.11, R5.12, R5.23, R5.24, R5.25 | `claude/plugins/audits/tests/test_ci_audit.py` |
+| R5.8, R5.9, R5.10, R5.11, R5.12, R5.23, R5.24, R5.25, R5.27 | `claude/plugins/audits/tests/test_ci_audit.py` |
 | R5.15 to R5.20, R5.22 | `claude/plugins/audits/tests/test_security_audit.py`, on a fixture project with every scanner faked and no network |
 | R5.14, R5.21 | the same tests for the script side (nothing written without `--yes`, only files in the audit folder); the skill text is not covered, see section 11 |
 | R5.1, R5.2, R5.3, R5.5, R5.6, R5.7, R5.13, R5.26 | not covered by a test yet; see section 11 |

@@ -491,5 +491,63 @@ class WithGh(unittest.TestCase):
         self.assertNotIn("measure", rep)
 
 
+class BrowserInUnitTest(unittest.TestCase):
+    """DL598: a unit test must not need a browser. Unit or e2e comes from the runner configs."""
+
+    @classmethod
+    def setUpClass(cls):
+        out = Path(tempfile.mkdtemp()) / "o.json"
+        import contextlib
+        import io
+        with contextlib.redirect_stdout(io.StringIO()):
+            ca.main(["--root", str(FIX / "repo_browser_unit"), "--no-gh", "--json", str(out)])
+        cls.rep = json.loads(out.read_text())
+        cls.hits = {f["where"].split(":")[0]: f for f in cls.rep["findings"] if f["rule"] == "browser-in-unit-test"}
+
+    def test_unit_files_with_a_browser_are_reported(self):
+        self.assertEqual(set(self.hits), {"src/render.test.ts", "src/launch.test.ts", "src/pup.test.js"})
+        self.assertEqual(self.hits["src/render.test.ts"]["where"], "src/render.test.ts:1")
+        self.assertTrue(all(f["severity"] == "P1" and f["decision"] == "rule" for f in self.hits.values()))
+
+    def test_import_forms(self):
+        # `from 'playwright'`, `require('playwright-core')` and `from 'puppeteer'`
+        self.assertEqual(self.hits["src/launch.test.ts"]["where"], "src/launch.test.ts:1")
+        self.assertIn("src/pup.test.js", self.hits)
+
+    def test_e2e_directory_of_the_browser_runner_is_not_reported(self):
+        self.assertNotIn("e2e/home.spec.ts", self.hits)
+
+    def test_comment_and_string_are_not_a_use(self):
+        self.assertNotIn("src/pure.test.ts", self.hits)
+
+    def test_fix_text_never_says_install_a_browser(self):
+        t = self.hits["src/render.test.ts"]["text"]
+        self.assertIn("without one", t)
+        self.assertIn("move it to e2e", t)
+        self.assertIn("Do not install a browser in the unit job", t)
+
+    def test_both_runners_pick_the_file_is_judgment_not_a_guess(self):
+        f = [x for x in self.rep["findings"] if x["rule"] == "browser-test-runner-unclear"]
+        self.assertEqual([x["where"] for x in f], ["packages/web/tests/both.spec.ts:1"])
+        self.assertEqual(f[0]["decision"], "judgment")
+        self.assertNotIn("packages/web/tests/both.spec.ts", self.hits)
+
+    def test_file_no_runner_covers_is_listed_not_classed(self):
+        self.assertNotIn("misc/free.test.ts", self.hits)
+        self.assertTrue(any("match no unit or e2e runner config" in x for x in self.rep["not_collected"]))
+
+    def test_glob_and_config_reading(self):
+        self.assertTrue(ca._glob_rx("src/**/*.test.{ts,js}").search("src/a/b.test.js"))
+        self.assertTrue(ca._glob_rx("src/**/*.test.{ts,js}").search("src/b.test.ts"))
+        self.assertFalse(ca._glob_rx("src/**/*.test.{ts,js}").search("lib/b.test.ts"))
+        r = ca._Runner("pw", "web/playwright.config.ts", "testDir: './e2e'")
+        self.assertTrue(r.covers("web/e2e/a.spec.ts"))
+        self.assertFalse(r.covers("web/src/a.spec.ts"))
+
+    def test_existing_fixture_repo_gets_no_false_unit_finding(self):
+        _, rep = run_main("--no-gh")
+        self.assertNotIn("browser-in-unit-test", rules(rep))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

@@ -23,7 +23,8 @@ Detecting (files only, no gh needed): the rule part of the checks (triggers,
 concurrency, matrices, repeated commands, build flags, worker settings, loops,
 networkidle, fixed sleeps, trace and video, tools compiled in CI, per-test database
 setup, retries, skips, .only; per job: a build nothing uses, a workspace-wide build in a
-test job, a compile step with no build cache, cache copies without one shared key). Test code is read with comments and string literals
+test job, a compile step with no build cache, cache copies without one shared key; a test file of
+a unit test project that needs a browser, DL598). Test code is read with comments and string literals
 blanked; fixture folders are skipped and template or example folders are listed apart.
 
 Read-only. No network except `gh api`. No fix is applied. Anything that could not
@@ -77,6 +78,7 @@ FIXED_SEV = {
     "queue-dominates": "P2", "fixed-sleep": "P2",
     "build-unused": "P1", "workspace-build-in-test-job": "P2", "compile-job-no-cache": "P1",
     "cache-key-not-shared": "P2", "all-jobs-skipped-runs": "P3",
+    "browser-in-unit-test": "P1", "browser-test-runner-unclear": "P3",
     # a double compile is never P1, measured or not
     "check-then-clippy": "P2", "test-after-build-no-no-build": "P2", "build-flags-differ": "P2",
     "rustflags-differ": "P2",
@@ -947,6 +949,7 @@ def run_checks(repo: Repo, m: Measure | None):
     _dup_cmds(F, wfs, m)
     _job_checks(F, repo, m)
     _file_checks(F, repo)
+    _browser_unit_checks(F, repo)
     return F
 
 
@@ -1428,6 +1431,168 @@ def _file_checks(F, repo):
             F.add(9, "skipped-tests", f"{r}:{first_skip}", f"{skips} skipped test marker(s) in this file: tests that never run.")
     if go_tests >= 10 and go_par == 0:
         F.add(4, "go-no-parallel", "*_test.go", f"{go_tests} Go tests and none calls t.Parallel(): tests that wait on I/O run in line.")
+
+
+# --------------------------------------------------------------------------- browser in a unit test (DL598)
+# A unit test must not need a browser. Unit or e2e is decided from the runner configs (test
+# directories, include globs, projects), never from the file name alone.
+
+BROWSER_IMPORT = re.compile(r"""(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)['"](?:@playwright/[\w.-]+|playwright(?:-core)?(?:/[\w./-]*)?|puppeteer(?:-core)?(?:/[\w./-]*)?)['"]""")
+BROWSER_LAUNCH = re.compile(r"\b(?:chromium|firefox|webkit)\s*\.\s*launch\s*\(")
+PW_CFG = re.compile(r"^playwright[\w.-]*\.config\.[cm]?[jt]s$")
+UNIT_CFG = re.compile(r"^(?:vitest|jest)[\w.-]*\.(?:config|workspace)\.[cm]?[jt]s$|^vite[\w.-]*\.config\.[cm]?[jt]s$")
+DEFAULT_UNIT = re.compile(r"\.(test|spec)\.[cm]?[jt]sx?$")
+JS_EXT = {".js", ".ts", ".tsx", ".jsx", ".mjs", ".cjs", ".mts", ".cts"}
+
+
+def _glob_rx(g: str):
+    g = g.strip()
+    while g.startswith("./"):
+        g = g[2:]
+    g = g.lstrip("/")
+    out, i = "", 0
+    while i < len(g):
+        c = g[i]
+        if g.startswith("**/", i):
+            out += "(?:.*/)?"
+            i += 3
+        elif g.startswith("**", i):
+            out += ".*"
+            i += 2
+        elif c == "*":
+            out += "[^/]*"
+            i += 1
+        elif c == "?" and g[i + 1:i + 2] == "(" and ")" in g[i:]:
+            j = g.index(")", i)
+            out += "(?:" + "|".join(re.escape(x) for x in g[i + 2:j].split("|")) + ")?"
+            i = j + 1
+        elif c == "?":
+            out += "[^/]"
+            i += 1
+        elif c == "{" and "}" in g[i:]:
+            j = g.index("}", i)
+            out += "(?:" + "|".join(re.escape(x) for x in g[i + 1:j].split(",")) + ")"
+            i = j + 1
+        else:
+            out += re.escape(c)
+            i += 1
+    return re.compile(out + r"(?:/.*)?$" if not re.search(r"\.\w+$|\*$|\)\?$", g) else out + "$")
+
+
+def _cfg_strings(text: str, key: str):
+    """String literals of `key: '...'` or `key: ['...', ...]`, or None when the key is absent."""
+    found = None
+    for m in re.finditer(r"\b" + key + r"\s*:\s*(\[[^\]]*\]|['\"][^'\"]*['\"])", text):
+        found = (found or []) + re.findall(r"['\"]([^'\"]+)['\"]", m.group(1))
+    return found
+
+
+class _Runner:
+    """One runner config: where it applies and which files it picks."""
+
+    def __init__(self, kind, cfg_rel, text):
+        self.kind = kind
+        self.base = cfg_rel.rsplit("/", 1)[0] if "/" in cfg_rel else ""
+        self.cfg = cfg_rel
+        t = text
+        if kind == "pw":
+            dirs = _cfg_strings(t, "testDir")
+            self.explicit = bool(dirs)
+            self.dirs = [self._join(d) for d in (dirs or ["."])]
+            self.match = [_glob_rx(g) for g in (_cfg_strings(t, "testMatch") or [])]
+            self.ignore = [_glob_rx(g) for g in (_cfg_strings(t, "testIgnore") or [])]
+        else:
+            inc = _cfg_strings(t, "include") or _cfg_strings(t, "testMatch")
+            self.match = [_glob_rx(g) for g in (inc or [])]
+            self.ignore = [_glob_rx(g) for g in (_cfg_strings(t, "exclude") or _cfg_strings(t, "testPathIgnorePatterns") or [])]
+            roots = _cfg_strings(t, "roots") or _cfg_strings(t, "dir")
+            self.dirs = [self._join(d.replace("<rootDir>", ".")) for d in (roots or ["."])]
+            self.explicit = False
+
+    def _join(self, d):
+        d = d.strip()
+        while d.startswith("./"):
+            d = d[2:]
+        d = d.rstrip("/")
+        d = "" if d in ("", ".") else d
+        return "/".join(x for x in (self.base, d) if x)
+
+    def covers(self, r):
+        """(file is picked by this runner, picked only because nothing narrows it)."""
+        for d in self.dirs:
+            if d and not (r == d or r.startswith(d + "/")):
+                continue
+            sub = r[len(d) + 1:] if d else r
+            if self.ignore and any(x.search(sub) for x in self.ignore):
+                continue
+            if self.match:
+                if any(x.search(sub) for x in self.match):
+                    return True
+            elif DEFAULT_UNIT.search(r):
+                return True
+        return False
+
+
+def _runners(repo):
+    out = []
+    for p in repo.files:
+        r = rel(repo.root, p)
+        if FIXTURE_DIR.search(r) or TEMPLATE_DIR.search(r):
+            continue
+        txt = None
+        if PW_CFG.match(p.name):
+            out.append(_Runner("pw", r, scrub(repo.text(p), ".js", keep=None)))
+        elif UNIT_CFG.match(p.name):
+            txt = scrub(repo.text(p), ".js", keep=None)
+            if p.name.startswith("vite.") and not re.search(r"\btest\s*:", txt):
+                continue
+            out.append(_Runner("unit", r, txt))
+        elif p.name == "package.json" and (repo.text(p).count('"jest"') or re.search(r'"(?:test[\w:-]*)"\s*:\s*"[^"]*\b(?:vitest|jest)\b', repo.text(p))):
+            if not any(UNIT_CFG.match(q.name) and q.parent == p.parent for q in repo.files):
+                out.append(_Runner("unit", r, ""))
+    return out
+
+
+def _browser_unit_checks(F, repo):
+    runners = None
+    unclear = 0
+    for p in repo.files:
+        if _lang_ext(p) != ".js" or p.suffix.lower() not in JS_EXT:
+            continue
+        r = rel(repo.root, p)
+        if FIXTURE_DIR.search(r) or TEMPLATE_DIR.search(r) or r.startswith(".github/"):
+            continue
+        raw = repo.text(p)
+        if not raw or not (BROWSER_IMPORT.search(raw) or BROWSER_LAUNCH.search(raw)):
+            continue
+        imports = scrub(raw, p.suffix.lower(), keep=None).splitlines()      # comments blanked
+        calls = scrub(raw, p.suffix.lower(), keep=()).splitlines()          # comments and strings blanked
+        hit = next((i + 1 for i in range(len(imports))
+                    if BROWSER_IMPORT.search(imports[i]) or (i < len(calls) and BROWSER_LAUNCH.search(calls[i]))), None)
+        if hit is None:
+            continue
+        if runners is None:
+            runners = _runners(repo)
+        unit = [x for x in runners if x.kind == "unit" and x.covers(r)]
+        pw = [x for x in runners if x.kind == "pw" and x.covers(r)]
+        pw_default = [x for x in pw if not x.explicit]
+        if not TEST_FILE.search(r) and not unit and not pw:
+            continue
+        if unit and pw and all(x.explicit for x in pw):
+            continue                          # e2e: the browser runner's test directory wins
+        if unit and not pw:
+            F.add(14, "browser-in-unit-test", f"{r}:{hit}",
+                  f"test file of a unit test project ({unit[0].cfg}) needs a browser: assert on the rules or the markup without one, "
+                  "or move it to e2e. Do not install a browser in the unit job: it passes on a runner that kept a browser cache and fails on a fresh one.",
+                  decision="rule")
+        elif unit and pw_default:
+            F.add(14, "browser-test-runner-unclear", f"{r}:{hit}",
+                  f"`{unit[0].cfg}` and `{pw_default[0].cfg}` (no testDir) both pick this file, and it needs a browser: "
+                  "set `testDir` or an include that separates unit from e2e, then decide.", decision="judgment")
+        elif not unit and not pw and TEST_FILE.search(r):
+            unclear += 1
+    if unclear:
+        F.notes.append(f"{unclear} test file(s) use a browser library and match no unit or e2e runner config: not classed.")
 
 
 def _config_checks(F, r, lines):
