@@ -1,9 +1,9 @@
 # Full Progress
 **dev-standards** · last update 02 Jan 2027, 12:27 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
-| Needs you | Running | Built | To do | Live in 24 h |
-|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**9**</sub> | <sub>**1**</sub> | <sub>**1**</sub> | <sub>**9**</sub> |
+| Needs you | Running | Built | Live in 24 h |
+|:-:|:-:|:-:|:-:|
+| <sub>**0**</sub> | <sub>**10**</sub> | <sub>**1**</sub> | <sub>**9**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -73,7 +73,7 @@ gantt
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`DL592`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Secret scan: new commits per push, full history nightly and on config change</sub> | <sub>02 Jan ~13:20</sub> | <sub>—</sub> |
-| <sub>`DL593`</sub> | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>Security audit: script collects, model judges, finds become rules</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`DL593`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Security audit: script collects, model judges, finds become rules</sub> | <sub>02 Jan ~13:45</sub> | <sub>—</sub> |
 
 </details>
 
