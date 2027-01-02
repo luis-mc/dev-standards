@@ -75,17 +75,37 @@ fail=0
 # --- Conflict markers (DL-24) --------------------------------------------------
 # A staged line that starts with a merge conflict marker is refused. Markdown is
 # scanned too, but `=======` alone is not (it is a setext heading underline).
+# One pass: `git grep --cached` reads the staged blobs of all files in one
+# process per batch. The old loop ran `git show` and `grep` for every file (0.3 s
+# each, so 31 s for 100 files). -I skips binary files. A name list is split into
+# batches of 400 so a huge commit stays under the command-line limit.
+conflict_files=()
 while IFS= read -r f; do
   case "$f" in .githooks/*) continue ;; esac
-  markers=$(git show ":$f" 2>/dev/null | grep -nE '^(<<<<<<<( |$)|>>>>>>>( |$))' || true)
-  if [ -n "$markers" ]; then
-    echo "pre-commit: conflict marker in '$f':" >&2
-    echo "$markers" | sed 's/^/    /' >&2
-    fail=1
-  fi
+  conflict_files+=("$f")
 done <<EOF_FILES
 $staged_files
 EOF_FILES
+
+# staged_grep PATTERN FILE...: `path:line:text` for every staged line that matches.
+staged_grep() {
+  local pat=$1; shift
+  local i=0 n=$#
+  local -a all=("$@")
+  while [ "$i" -lt "$n" ]; do
+    git --literal-pathspecs -c core.quotePath=false grep --cached -nIE -e "$pat" -- "${all[@]:i:400}" || true
+    i=$((i + 400))
+  done
+}
+
+if [ "${#conflict_files[@]}" -gt 0 ]; then
+  markers=$(staged_grep '^(<<<<<<<( |$)|>>>>>>>( |$))' "${conflict_files[@]}")
+  if [ -n "$markers" ]; then
+    echo "pre-commit: conflict marker in a staged file:" >&2
+    printf '%s\n' "$markers" | sed 's/^/    /' >&2
+    fail=1
+  fi
+fi
 
 # --- Layer 1: naming-convention patterns ------------------------------------
 # Matches an assignment/definition of DATABASE_URL, or any NAME ending in
@@ -113,9 +133,9 @@ EOF_FILES
 # value. So typed names (`path_key: &str`), Rust paths (`path_key::Name`) and CSS
 # selectors (`.a__key:active {`) do not match (DL358).
 pattern="DATABASE_URL[[:space:]]*(=|:[[:space:]]+[^ {])|[A-Z0-9_]*_(TOKEN|SECRET|PASS|KEY)[[:space:]]*(=|:[[:space:]]+[^ {]|:[^a-zA-Z0-9 {:])|[A-Za-z0-9_]*_([Tt]oken|[Ss]ecret|[Pp]ass|[Kk]ey)[[:space:]]*(=[[:space:]]*['\"]?[^[:space:]'\"#=]|:[[:space:]]*['\"][^[:space:]'\"])"
-# Matched lines are piped through `grep -n` first (for the "file:line" output
-# below), so this must allow for the "<lineno>:" prefix grep -n adds.
-comment_line='^[0-9]+:[[:space:]]*(//|#|\*)'
+# Matched lines come from `git grep -n` as "path:line:text", so this must allow
+# for that prefix.
+comment_line='^[^:]*:[0-9]+:[[:space:]]*(//|#|\*)'
 ignore_marker='secret-scan:ignore'
 # `${{ github.token }}` is skipped too, as .gitleaks.toml's allowlist does.
 doc_shape='[:=][[:space:]]*(\.\.\.|\$\{\{[[:space:]]*(secrets\.[A-Za-z0-9_]+|github\.token)[[:space:]]*\}\})'
@@ -126,6 +146,7 @@ doc_shape='[:=][[:space:]]*(\.\.\.|\$\{\{[[:space:]]*(secrets\.[A-Za-z0-9_]+|git
 # matches it, so the two layers agree wherever the file happens to live.
 ci_dsn='postgres://postgres:postgres@localhost:5432/[a-z0-9_]*'
 
+secret_files=()
 while IFS= read -r f; do
   case "$f" in
     # The hook itself, docs, and lockfiles/CI workflows that legitimately
@@ -136,18 +157,22 @@ while IFS= read -r f; do
     # They hold no secrets; .gitleaks.toml exempts the same two paths.
     .delivery/ci-install-base/*|.delivery/ci-install-state.json) continue ;;
   esac
-  # Scan the staged blob (what's about to be committed), not the working
-  # tree, so an unstaged local edit can't false-fail the commit.
-  content=$(git show ":$f" 2>/dev/null) || continue
-  matches=$(printf '%s\n' "$content" | grep -En "$pattern" | grep -Ev "$comment_line" | grep -Ev "$doc_shape" | grep -Ev "$ci_dsn" | grep -v "$ignore_marker" || true)
-  if [ -n "$matches" ]; then
-    echo "pre-commit: possible secret in '$f':" >&2
-    echo "$matches" | sed 's/^/    /' >&2
-    fail=1
-  fi
+  secret_files+=("$f")
 done <<EOF_FILES
 $staged_files
 EOF_FILES
+
+if [ "${#secret_files[@]}" -gt 0 ]; then
+  # One `git grep --cached` over the staged blobs (what is about to be
+  # committed, not the working tree, so an unstaged local edit can't false-fail
+  # the commit), then one filter pass over its `path:line:text` output.
+  matches=$(staged_grep "$pattern" "${secret_files[@]}" | grep -Ev "$comment_line" | grep -Ev "$doc_shape" | grep -Ev "$ci_dsn" | grep -v "$ignore_marker" || true)
+  if [ -n "$matches" ]; then
+    echo "pre-commit: possible secret in staged files (path:line:text):" >&2
+    printf '%s\n' "$matches" | sed 's/^/    /' >&2
+    fail=1
+  fi
+fi
 
 # --- Layer 2: gitleaks, if available ---------------------------------------
 if command -v gitleaks >/dev/null 2>&1; then
