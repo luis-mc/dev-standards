@@ -1,11 +1,11 @@
 # Full Progress
-**dev-standards** · last update 01 Jan 2027, 00:29 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
+**dev-standards** · last update 02 Jan 2027, 08:55 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
 
-| Needs you | Running |
-|:-:|:-:|
-| <sub>**0**</sub> | <sub>**3**</sub> |
+| Needs you |
+|:-:|
+| <sub>**3**</sub> |
 
-![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
+![Needs you](https://img.shields.io/badge/3%20need%20you-cf222e?style=flat-square) `DL562` Watch delivery events for this session (wake watcher); `DL576` RELEASE-265: DL-18 not applicable for repos with no production deploy; `DL577` DL-18 smoke: per-repo not-applicable setting
 
 ## Releases in flight (1)
 
@@ -32,7 +32,7 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**01 Jan ~03:00**</sub> | <sub>own run (not opened yet)</sub> | <sub>agent ~60 min, join, CI ~40 min, merge fold</sub> |
+| <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>**01 Jan ~03:00**</sub> | <sub>own run (not opened yet)</sub> | <sub>agent ~60 min, join, CI ~40 min, merge fold</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
@@ -43,13 +43,13 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`DL577`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>DL-18 smoke: per-repo not-applicable setting</sub> | <sub>01 Jan ~01:45</sub> | <sub>—</sub> |
+| <sub>`DL577`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>DL-18 smoke: per-repo not-applicable setting</sub> | <sub>01 Jan ~01:45</sub> | <sub>CI 2 workflows: 1 failed, 1 passed</sub> |
 
 </details>
 
 </details>
 
-## Running outside a release (1)
+## Needs you (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
