@@ -29,7 +29,6 @@ import datetime
 import json
 import re
 import sys
-import tempfile
 import time
 from pathlib import Path
 
@@ -354,43 +353,14 @@ def render(res, limit=LIMIT):
 
 
 def default_json(root):
-    return Path(tempfile.gettempdir()) / f"security-audit-{root.name}.json"
+    return ac.last_scan_path(AUDIT, root)
 
 
 # ---------- writes (only with --yes) ----------
 
 def cmd_baseline(a):
-    root = Path(a.root).resolve()
-    src = Path(a.json) if a.json else default_json(root)
-    try:
-        last = {f["id"]: f for f in json.loads(src.read_text(encoding="utf-8"))["findings"]}
-    except (OSError, ValueError, KeyError):
-        print(f"cannot read the last scan at {src}: run scan first", file=sys.stderr)
-        return 2
-    if not a.reason.strip():
-        print("a reason is required", file=sys.stderr)
-        return 2
-    ids = [i for i in a.id.split(",") if i]
-    missing = [i for i in ids if i not in last]
-    if missing:
-        print("not in the last scan: " + ", ".join(missing), file=sys.stderr)
-        return 2
-    if not a.yes:
-        print("dry run: would write .audit/security-baseline.json with " + ", ".join(ids) + ". Add --yes after the user agrees.")
-        return 0
-    data, prob = ac.load_audit_file(ac.audit_path(root, AUDIT, "baseline"))
-    if prob:
-        print(prob, file=sys.stderr)
-        return 2
-    data = data or {"schema": ac.SCHEMA, "reviewed": []}
-    cur = {e["id"]: e for e in data["reviewed"] if isinstance(e, dict) and "id" in e}
-    for i in ids:
-        f = last[i]
-        cur[i] = {"id": i, "status": a.status, "reason": a.reason.strip(), "rule": f["rule"], "file": f["file"],
-                  "sev": f["sev"], "date": datetime.date.today().isoformat()}
-    data["reviewed"] = [cur[k] for k in sorted(cur)]
-    print("wrote", ac.write_audit_file(root, AUDIT, "baseline", data))
-    return 0
+    return ac.baseline_cmd(AUDIT, Path(a.root).resolve(), ids=a.id, status=a.status, reason=a.reason,
+                           yes=a.yes, json_path=a.json)
 
 
 def cmd_add_rule(a):
