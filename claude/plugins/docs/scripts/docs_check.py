@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """docs_check: the docs gate (D6 map plus executable checks, DOCSPEC section 8).
 
-  docs_check.py [check] [--base REF] [--ready] [--strict] [--json] [--no-reference] [--root R]
+  docs_check.py [check] [--base REF] [--ready] [--strict] [--json] [--no-reference] [--full] [--root R]
   docs_check.py map --base REF       code changed without docs (the Stop-hook and gate check)
   docs_check.py drift                doc versus code freshness report (warnings only)
 
@@ -26,6 +26,9 @@ Checks (each finding has a code):
   D1  diagram: a feature spec with no Mermaid block and no image (warning)
   DS1-DS6  design system (R15.7, warnings): README without an order of work (DS1); a numbered version edited after
       approval or without a recorded approval (DS2); layout and missing files (DS3); stale gallery (DS4); duplicate rule IDs (DS5); no Core UX Principles CORE-1 to CORE-7 in next-version/ux-rules.md (DS6)
+
+Output (DL623): findings are grouped by severity and code. The text output shows the first 5 of each group and a count;
+the full list goes to docs/_site/check-report.txt (git-ignored). --full prints every line. --json is always complete.
 
 Exit 0 when no errors (warnings allowed unless --strict), 1 on errors, 2 on a usage problem.
 """
@@ -472,6 +475,41 @@ def run_checks(root: Path, base: str | None, reference: bool = True, ready: bool
     return res
 
 
+PER_GROUP = 5
+REPORT_REL = "docs/_site/check-report.txt"
+
+
+def _line(x) -> str:
+    return f"{x['severity'].upper():7} {x['code']} {x['path']}: {x['message']}"
+
+
+def render_text(res, cap: int = PER_GROUP) -> tuple[list[str], list[str], bool]:
+    """(shown lines, all lines, capped). Groups are ordered errors first, then by code; a group over `cap` shows `cap` lines and a count."""
+    groups: dict[tuple, list] = {}
+    for x in sorted(res, key=lambda x: (x["severity"] != ERR, x["code"], x["path"])):
+        groups.setdefault((x["severity"], x["code"]), []).append(x)
+    shown, full, capped = [], [], False
+    for items in groups.values():
+        lines = [_line(x) for x in items]
+        full += lines
+        shown += lines[:cap]
+        if len(lines) > cap:
+            capped = True
+            shown.append(f"        ... {len(lines) - cap} more {items[0]['severity']}(s) {items[0]['code']}")
+    return shown, full, capped
+
+
+def write_report(root: Path, lines: list[str]) -> str | None:
+    """The full list, LF, in the git-ignored _site folder. None when it cannot be written."""
+    dest = root / REPORT_REL
+    try:
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(("\n".join(lines) + "\n").encode("utf-8"))
+    except OSError:
+        return None
+    return REPORT_REL
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", nargs="?", default="check", choices=["check", "map", "drift"])
@@ -480,6 +518,7 @@ def main(argv=None) -> int:
     ap.add_argument("--strict", action="store_true")
     ap.add_argument("--ready", action="store_true", help="the ready-PR gate: also run W1 (docs/work/ added on this branch, R10.2)")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--full", action="store_true", help="print every finding (default: the first 5 of each code, the rest in a file)")
     ap.add_argument("--no-reference", action="store_true", help="skip generated_reference commands (they run shell commands from docs/docs.json; review it first)")
     argv = list(sys.argv[1:] if argv is None else argv)
     if "--" in argv:  # a package-manager script passes a lone -- through: drop it
@@ -500,8 +539,12 @@ def main(argv=None) -> int:
     if a.json:
         print(json.dumps(res, indent=2))
     else:
-        for x in sorted(res, key=lambda x: (x["severity"] != ERR, x["code"], x["path"])):
-            print(f"{x['severity'].upper():7} {x['code']} {x['path']}: {x['message']}")
+        shown, full, capped = render_text(res, cap=len(res) + 1 if a.full else PER_GROUP)
+        for line in shown:
+            print(line)
+        if capped:
+            where = write_report(root, full)
+            print(f"docs_check: output capped at {PER_GROUP} per code. " + (f"Full list: {where}" if where else "Run with --full for the full list."))
         errs = sum(1 for x in res if x["severity"] == ERR)
         print(f"docs_check: {errs} error(s), {len(res) - errs} warning(s)")
     errs = sum(1 for x in res if x["severity"] == ERR)

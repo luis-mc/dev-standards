@@ -63,9 +63,12 @@ Files the hooks write:
 Network calls:
 
 - The hooks run `gh` read-only calls to api.github.com.
-- Full Progress is a private claude.ai artifact. The agent publishes it through Claude Code's Artifact tool when the Stop hook asks for it. The hooks themselves publish nothing.
+- Full Progress is a private claude.ai artifact. The agent publishes it through Claude Code's Artifact tool when the Stop hook asks for it. The hooks publish nothing. Only the opt-in publisher module does (next paragraph).
 - `docs_index.py fetch-mermaid` downloads Mermaid from cdn.jsdelivr.net, only when you run it. The plugin ships its own copy.
-- No hook commits, pushes or runs a git or gh write.
+- No hook commits, pushes or runs a git or gh write. Two opt-in paths are the exceptions. Both are in `hooks/full-progress-publisher.ts`, which runs only where `docs/docs.json` exists:
+  - With `progress_branch.enabled` true in the record manifest, it runs `project_artifacts.py progress-branch --push --defer-to-watcher`, which commits the progress branch and pushes it.
+  - Otherwise it publishes Full Progress to claude.ai through the artifacts server.
+  Nothing else in the plugin writes git or publishes. See [Full Progress publisher](#full-progress-publisher).
 
 ## Turn it off or remove it
 
