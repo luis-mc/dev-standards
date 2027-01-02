@@ -1,9 +1,9 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 11:31 UTC · generated from `docs/project/registry.json` by luismc-docs 2.51.0
+**dev-standards** · last update 02 Jan 2027, 11:36 UTC · generated from `docs/project/registry.json` by luismc-docs 2.51.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**6**</sub> | <sub>**2**</sub> | <sub>**1**</sub> | <sub>**7**</sub> |
+| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**4**</sub> | <sub>**1**</sub> | <sub>**7**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -23,10 +23,10 @@ gantt
   R267 merge :r267p2, 2027-01-02T13:20, 2027-01-02T13:30
   R267 Live :milestone, r267m, 2027-01-02T13:30, 0m
   section RELEASE-268
-  R268 agents :active, r268p0, 2027-01-02T11:20, 2027-01-02T12:20
-  R268 ci :r268p1, 2027-01-02T13:10, 2027-01-02T13:50
-  R268 merge :r268p2, 2027-01-02T13:50, 2027-01-02T14:00
-  R268 Live :milestone, r268m, 2027-01-02T14:00, 0m
+  R268 agents :active, r268p0, 2027-01-02T11:20, 2027-01-02T11:50
+  R268 ci :r268p1, 2027-01-02T11:50, 2027-01-02T12:30
+  R268 merge :r268p2, 2027-01-02T12:30, 2027-01-02T12:40
+  R268 Live :milestone, r268m, 2027-01-02T12:40, 0m
 ```
 
 ### RELEASE-267 — CI speed rules and a CI optimization audit skill
@@ -47,10 +47,10 @@ gantt
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`DL581`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI speed guidance in delivery and new ci-optimization-audit skill</sub> | <sub>02 Jan ~11:55</sub> | <sub>—</sub> |
-| <sub>`DL588`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Script that collects CI timings and check evidence for the audit, no model</sub> | <sub>02 Jan ~12:05</sub> | <sub>—</sub> |
 | <sub>`DL589`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Add second-pass findings to the audit skill and script</sub> | <sub>02 Jan ~11:40</sub> | <sub>—</sub> |
 | <sub>`DL583`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Refocus the CI audit on run speed, duplicate tests and e2e browser reuse</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
 | <sub>`DL584`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Research CI speed and test quality checks for the audit skill</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
+| <sub>`DL588`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Script that collects CI timings and check evidence for the audit, no model</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
 
 </details>
 
@@ -61,17 +61,17 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~14:00**</sub> | <sub>own run (not opened yet)</sub> | <sub>one cloud agent ~60 min; joins after RELEASE-267</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~12:40**</sub> | <sub>[PR #402](https://github.com/luis-mc/dev-standards/pull/402)</sub> | <sub>PR 402 in CI</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>11:20</sub> | <sub>12:20</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>13:10</sub> | <sub>13:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>13:50</sub> | <sub>14:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>11:20</sub> | <sub>11:50</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>11:50</sub> | <sub>12:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>12:30</sub> | <sub>12:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`DL587`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Auto Built/Live, no auto Needs you, lock guard, drift check, pointer page</sub> | <sub>02 Jan ~12:25</sub> | <sub>—</sub> |
+| <sub>`DL587`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Auto Built/Live, no auto Needs you, lock guard, drift check, pointer page</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
 
 </details>
 
@@ -112,7 +112,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>7</sub> | <sub>2</sub> | <sub>565</sub> | <sub>590</sub> | <sub>98%</sub> |
+| <sub>delivery-speed</sub> | <sub>5</sub> | <sub>4</sub> | <sub>565</sub> | <sub>590</sub> | <sub>98%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
