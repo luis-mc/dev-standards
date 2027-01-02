@@ -1,9 +1,9 @@
 # Full Progress
 **dev-standards** · last update 02 Jan 2027, 17:10 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
-| Needs you | Running | Built | Waiting | Live in 24 h |
-|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**19**</sub> | <sub>**5**</sub> | <sub>**4**</sub> | <sub>**31**</sub> |
+| Needs you | Running | Waiting | Live in 24 h |
+|:-:|:-:|:-:|:-:|
+| <sub>**0**</sub> | <sub>**19**</sub> | <sub>**4**</sub> | <sub>**36**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -90,22 +90,7 @@ gantt
 
 </details>
 
-## Built, not released (5)
-
-<details>
-<summary><sub>Show / hide</sub></summary>
-
-| Task | Work | Expected | Waiting on |
-|:--|:--|:--|:--|
-| <sub>`DL606`</sub> | <sub>Agent brief grants commit and push to its own branch in words</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
-| <sub>`DL608`</sub> | <sub>Performance audit: script collects, model judges</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
-| <sub>`DL609`</sub> | <sub>Compliance audit: script collects evidence, model judges</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
-| <sub>`DL610`</sub> | <sub>Dead-code audit: drop registry warnings; Rust test and interface attributes</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
-| <sub>`DL612`</sub> | <sub>Audit scripts crash on Windows on non-cp1252 text</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
-
-</details>
-
-## Shipped in the last 48 hours (31)
+## Shipped in the last 48 hours (36)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -116,6 +101,11 @@ gantt
 | <sub>`DL603`</sub> | <sub>Release: dead-code audit on large repos, delivery launch fixes</sub> | <sub>RELEASE-272</sub> | <sub>02 Jan 17:10</sub> |
 | <sub>`DL604`</sub> | <sub>Dead-code audit: recursion crash, file cap, tool lookup, exclude .delivery</sub> | <sub>DL603</sub> | <sub>02 Jan 17:10</sub> |
 | <sub>`DL605`</sub> | <sub>Launch checks: read-only agents exempt, check:branch mention, agent-eta, sources</sub> | <sub>DL603</sub> | <sub>02 Jan 17:10</sub> |
+| <sub>`DL606`</sub> | <sub>Agent brief grants commit and push to its own branch in words</sub> | <sub>DL603</sub> | <sub>02 Jan 17:10</sub> |
+| <sub>`DL608`</sub> | <sub>Performance audit: script collects, model judges</sub> | <sub>DL603</sub> | <sub>02 Jan 17:10</sub> |
+| <sub>`DL609`</sub> | <sub>Compliance audit: script collects evidence, model judges</sub> | <sub>DL603</sub> | <sub>02 Jan 17:10</sub> |
+| <sub>`DL610`</sub> | <sub>Dead-code audit: drop registry warnings; Rust test and interface attributes</sub> | <sub>DL603</sub> | <sub>02 Jan 17:10</sub> |
+| <sub>`DL612`</sub> | <sub>Audit scripts crash on Windows on non-cp1252 text</sub> | <sub>DL603</sub> | <sub>02 Jan 17:10</sub> |
 | <sub>`DL611`</sub> | <sub>Deep expert review of all plugins; report page</sub> | <sub>—</sub> | <sub>02 Jan 16:19</sub> |
 | <sub>`DL600`</sub> | <sub>Release: CI audit points to the dead-code audit</sub> | <sub>RELEASE-271</sub> | <sub>02 Jan 15:16</sub> |
 | <sub>`DL601`</sub> | <sub>CI audit skill: one line pointing to dead-code-audit</sub> | <sub>DL600</sub> | <sub>02 Jan 15:16</sub> |
@@ -153,7 +143,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>23</sub> | <sub>5</sub> | <sub>589</sub> | <sub>635</sub> | <sub>95%</sub> |
+| <sub>delivery-speed</sub> | <sub>23</sub> | <sub>0</sub> | <sub>594</sub> | <sub>635</sub> | <sub>96%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
