@@ -3,7 +3,7 @@
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**5**</sub> | <sub>**2**</sub> | <sub>**1**</sub> | <sub>**23**</sub> |
+| <sub>**1**</sub> | <sub>**5**</sub> | <sub>**1**</sub> | <sub>**1**</sub> | <sub>**24**</sub> |
 
 ![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `DL606` Agent brief grants commit and push to its own branch in words
 
@@ -54,8 +54,8 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`DL601`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI audit skill: one line pointing to dead-code-audit</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
 | <sub>`DL602`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>security-audit skill runs its script first (DL593 left the skill unchanged)</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
+| <sub>`DL601`</sub> | <sub>![Live](https://img.shields.io/badge/Live-1a7f37?style=flat-square)</sub> | <sub>CI audit skill: one line pointing to dead-code-audit</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
 
 </details>
 
@@ -117,13 +117,14 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (23)
+## Shipped in the last 48 hours (24)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`DL601`</sub> | <sub>CI audit skill: one line pointing to dead-code-audit</sub> | <sub>DL600</sub> | <sub>02 Jan 15:16</sub> |
 | <sub>`DL596`</sub> | <sub>Release: dead and unconnected code audit</sub> | <sub>RELEASE-270</sub> | <sub>02 Jan 15:01</sub> |
 | <sub>`DL597`</sub> | <sub>Code audit: unreached from shipped entry points, hidden lints, untested wiring</sub> | <sub>DL596</sub> | <sub>02 Jan 15:00</sub> |
 | <sub>`DL593`</sub> | <sub>Security audit: script collects, model judges, finds become rules</sub> | <sub>DL594</sub> | <sub>02 Jan 14:07</sub> |
@@ -157,7 +158,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>7</sub> | <sub>2</sub> | <sub>581</sub> | <sub>606</sub> | <sub>98%</sub> |
+| <sub>delivery-speed</sub> | <sub>7</sub> | <sub>1</sub> | <sub>582</sub> | <sub>606</sub> | <sub>98%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
