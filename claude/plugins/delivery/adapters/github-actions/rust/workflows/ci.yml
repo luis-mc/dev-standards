@@ -136,7 +136,7 @@ jobs:
     # DL147: a skipped need is fine, a failed one is not; never rely on the implicit success().
     if: ${{ !cancelled() && needs.decide.result != 'failure' && needs.decide.outputs.skip != 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.carry.result != 'cancelled' && fromJSON(needs.carry.outputs.carry_plan || '{}').run_verify != 'false' }}
     runs-on: ${{ fromJSON(vars.RUNNER_JOB_VERIFY || vars.CRSP_VERIFY || vars.RUNNER_LINUX || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
-    timeout-minutes: ${{ fromJSON(vars.CI_TIMEOUT_MIN_VERIFY || '15') }}
+    timeout-minutes: 15
     env:
       DELIVERY_SHARD: verify
     permissions:
@@ -349,7 +349,7 @@ jobs:
     # DL147: a skipped need is fine, a failed one is not; never rely on the implicit success().
     if: ${{ !cancelled() && needs.decide.result != 'failure' && needs.decide.outputs.skip != 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.carry.result != 'cancelled' && fromJSON(needs.carry.outputs.carry_plan || '{}').run_integration != 'false' }}
     runs-on: ${{ fromJSON(vars.RUNNER_JOB_INTEGRATION || vars.CRSP_INTEGRATION || vars.RUNNER_LINUX || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
-    timeout-minutes: ${{ fromJSON(vars.CI_TIMEOUT_MIN_INTEGRATION || '30') }}
+    timeout-minutes: 30
     services:
       postgres:
         image: postgres:17

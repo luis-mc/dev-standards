@@ -55,7 +55,7 @@ These come from real runs. Delete with proof, not by count.
 - Cache the Rust target folder and crate registry, keyed on lockfile, manifests and toolchain. A target path that holds the runner name never hits on hosted: use a fixed name.
 - Cache the pnpm store keyed on the lockfile. Cache turbo, lint and typecheck per job and restore them by prefix.
 - One composite action, `.github/actions/ci-cache`, does this and runs only when `runner.environment == 'github-hosted'`. Self-hosted runs are unchanged. It uses `runner.workspace`, because a cache path must not contain `..`.
-- The shipped templates read `CI_TIMEOUT_MIN_VERIFY` and `CI_TIMEOUT_MIN_INTEGRATION` (repository variables). Set them higher for hosted only.
+- Set longer timeouts for hosted only. The shipped templates keep literal job timeouts (15 and 30 minutes) because a guard test caps them at 30. Raising them is an owner decision: change the guard and the template together.
 - Cache rules, as GitHub documents them (not re-checked in this task, no network to the docs): only caches of the default branch are shared across pull requests. A failed job saves no cache by default. The limit is 10 GB per repository.
 
 ## E. Placement and money (DL581)

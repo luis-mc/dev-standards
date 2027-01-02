@@ -60,11 +60,11 @@ class Wiring(unittest.TestCase):
             self.assertIn("runner.environment == 'github-hosted'", s["if"])
             self.assertEqual(s["with"]["kind"], "node")
 
-    def test_timeouts_default_to_the_old_values(self):
+    def test_job_timeouts_stay_literal(self):
+        """test_dl379 caps every job at a literal 30 minutes: no variable may replace it."""
         for track in ("rust", "ts"):
             text = (GH / track / "workflows" / "ci.yml").read_text(encoding="utf-8")
-            self.assertIn("vars.CI_TIMEOUT_MIN_VERIFY || '15'", text)
-            self.assertIn("vars.CI_TIMEOUT_MIN_INTEGRATION || '30'", text)
+            self.assertNotIn("CI_TIMEOUT_MIN", text)
 
     def test_no_third_party_rust_cache_left(self):
         for name in ("ci.yml", "package.yml"):
