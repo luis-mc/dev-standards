@@ -126,6 +126,8 @@ Skills: `docs-setup`, `feature-spec-new`, `docs-index`, `docs-check`, `docs-note
 
 **R5.30** — The docs plugin's host calls go through `forge.py` (DL509, D391 stage 3 piece C6). `ci_live.py` (live CI runs), `hook_session_start_artifacts.py` (the pull request catch-up) and `hook_post_tool_use.py` (`watched_task_id`, the head of a watched run) read the host with the neutral functions of the docs copy of `forge.py` and take an optional `adapter` for tests. What they store and say does not change. `pr_links.py` runs no host command. Command-text matching stays in the hooks (piece D). Proof: `test_fake_adapter_gives_what_gh_json_gave` in `claude/plugins/docs/tests/test_ds295_live_ci.py`, and `SessionStart`, `Watched` in `claude/plugins/docs/tests/test_dl509_forge_hooks.py`.
 
+**R5.31** — Implements DOCSPEC R8.1 and R2.5 (DL623). `docs_check.py` groups its text output by severity and code, shows the first 5 of each with a count, and writes the full list to `docs/_site/check-report.txt`. `--full` prints all lines and `--json` is always complete. `docs_index.py check` (G1) covers `docs/index.html` too, leaving out its date-driven "stale" marks. Every generated file is written with LF on every OS.
+
 **R6.1** — Implements DOCSPEC R12.4.
 
 **R6.2** — Implements DOCSPEC R8.4.
@@ -169,6 +171,7 @@ Settings live in the project's `docs/docs.json` (DOCSPEC R12.3). The plugin work
 | R5.28 | `claude/plugins/docs/tests/test_dl452_index_fresh.py` |
 | R5.29 | `claude/plugins/docs/tests/test_dl500_schema_defaults.py` |
 | R5.30 | `claude/plugins/docs/tests/test_ds295_live_ci.py`, `claude/plugins/docs/tests/test_dl509_forge_hooks.py` |
+| R5.31 | `claude/plugins/docs/tests/test_dl623_check_output.py` |
 | R5.10, R5.11 | `claude/plugins/docs/tests/test_check.py` |
 | R5.12 | `claude/plugins/docs/tests/test_work.py`, `claude/plugins/docs/tests/test_ds193_strip.py`, `claude/plugins/docs/tests/test_check.py` |
 | R5.13 | `claude/plugins/docs/tests/test_hooks.py` |

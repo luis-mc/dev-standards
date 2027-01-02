@@ -227,6 +227,11 @@ def collect(root: Path, cfg: dict) -> dict:
     return {"docs": docs, "features": features, "gaps": gaps}
 
 
+def write_lf(path: Path, text: str) -> None:
+    """Write a generated file with LF line endings on every OS (DL623)."""
+    path.write_bytes(text.replace("\r\n", "\n").encode("utf-8"))
+
+
 def is_stale(last_verified: str, days: int) -> bool:
     d = D.parse_date(last_verified)
     if d is None:
@@ -450,10 +455,10 @@ def build_site(root: Path, cfg: dict, c: dict, mermaid: str | None) -> list[str]
         html_body = meta + render_markdown(body, fix) + mer
         dest = site / out_rel
         dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_text(page(title, html_body, up + "../index.html"), encoding="utf-8")
+        write_lf(dest, page(title, html_body, up + "../index.html"))
         written.append(D.posix(dest.relative_to(root)))
         search.append({"t": title, "p": "_site/" + out_rel, "k": rel, "x": re.sub(r"[#*`|>\-\[\]()]", " ", body)[:4000]})
-    (site / "search-index.js").write_text("window.DOCS_SEARCH=" + json.dumps(search, ensure_ascii=False) + ";", encoding="utf-8")
+    write_lf(site / "search-index.js", "window.DOCS_SEARCH=" + json.dumps(search, ensure_ascii=False) + ";")
     return written
 
 
@@ -518,24 +523,37 @@ def build(root: Path, mermaid: str | None = None) -> dict:
     for rel, text in gen.items():
         f = root / rel
         f.parent.mkdir(parents=True, exist_ok=True)
-        f.write_text(text, encoding="utf-8")
+        write_lf(f, text)
     c = collect(root, cfg)
     # features/index.md and decisions.md are docs too: re-collect after writing
     gen = generated_files(root, cfg)
     for rel, text in gen.items():
-        (root / rel).write_text(text, encoding="utf-8")
+        write_lf(root / rel, text)
     pages = build_site(root, cfg, c, mermaid)
-    (root / "docs/index.html").write_text(home_page(root, cfg, c), encoding="utf-8")
+    write_lf(root / "docs/index.html", home_page(root, cfg, c))
     return {"pages": len(pages), "features": len(c["features"]), "gaps": c["gaps"]}
 
 
+STALE_MARK = re.compile(r' <span class="stale">stale</span>')
+
+
+def _same(a: str, b: str) -> bool:
+    return B.strip_badge_line(a).replace("\r\n", "\n") == B.strip_badge_line(b).replace("\r\n", "\n")
+
+
 def stale_generated(root: Path) -> list[str]:
+    """Generated files that differ from a fresh build. The home page is included; its date-driven
+    "stale" marks are left out of the comparison, so a doc ageing past stale_days does not fail the check."""
     cfg = D.load_config(root)
     bad = []
     for rel, text in generated_files(root, cfg).items():
         f = root / rel
-        if not f.is_file() or B.strip_badge_line(D.read(f)) != B.strip_badge_line(text):
+        if not f.is_file() or not _same(D.read(f), text):
             bad.append(rel)
+    home = root / "docs/index.html"
+    fresh = STALE_MARK.sub("", home_page(root, cfg, collect(root, cfg)))
+    if not home.is_file() or not _same(STALE_MARK.sub("", D.read(home)), fresh):
+        bad.append("docs/index.html")
     return bad
 
 
