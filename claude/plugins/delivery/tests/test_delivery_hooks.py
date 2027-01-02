@@ -827,9 +827,9 @@ def dl36_37_model_effort_and_brief_markers():
     r = p.pre('RemoteTrigger', {'action': 'create', 'body': {'prompt': BRIEF, 'session_context': {'model': 'sonnet', 'effort_level': 'medium'}}})
     assert 'DL-93' in why(r) and 'clear_mcp_connections' in why(r), r      # DL100
     expect_pass(p.pre('RemoteTrigger', {'action': 'list'}))
-    r = p.pre('Agent', {'prompt': BRIEF + 'PC-bound: x\n'})
-    assert 'DL-37' in why(r), r
-    r = p.pre('Agent', {'prompt': 'PC-bound: x\nno block', 'model': 'sonnet'})
+    r = p.pre('Agent', {'prompt': BRIEF + 'PC-bound: x\n'})         # DL-141: the model is filled, the call goes on
+    assert (r[1] or {})['hookSpecificOutput']['updatedInput']['model'] == 'sonnet', r
+    r = p.pre('Agent', {'prompt': 'PC-bound: x\nTask ZZ9\nno block', 'model': 'sonnet'})      # no delivery block: no place for effort
     assert 'DL-37' in why(r) and 'effort' in why(r), r
     p.close()
 
