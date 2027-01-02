@@ -324,6 +324,7 @@ These are the owner's choices of 31 October 2026, from the documentation standar
 - **R7.7** — A change log or `## Versions` table keeps its newest 20 rows (owner decision D360). When a fold would leave more, it moves the oldest rows to a history file beside the doc: `history.md` in the feature folder for a feature spec, `<spec-name>.history.md` for a shipped spec or another binding doc. The history file lists the rows newest first, and a later fold adds its rows on top. In a shipped spec's change log a row is one `**X.Y.Z ...**` entry, and any text below the oldest entry in that section moves with it. No row is lost or reworded. The fold leaves one line under the table or change log that links the history file: `Older rows are in [history.md](history.md).` or `Older entries are in [<spec-name>.history.md](<spec-name>.history.md).` A history file is not a binding doc. `docs_check.py` accepts it and the link line, and skips it for R1. `spec_check.py` skips it. A project copy of `change_notes.py` that runs alone (R7.1) does not move rows.
 - **R7.8** — A doc with a `**Version:** X.Y.Z` line and no `version:` front matter MUST be folded in place. The fold bumps that line, adds a row only to an existing `## Versions` or `## Change log` table, and adds no front matter. A doc with both a front matter `version:` and a `**Version:**` line MUST be refused.
 - **R7.9** — `docs_fold.py note` MUST set the doc's `last_verified` to today, because a change note says the author checked the doc. That clears the T2 warning (R8.2) for a change that touched only shared code.
+- **R7.10** — A change note with `change: major` SHOULD carry the owner's approval in its front matter: `approved_by`, `approved_on` (`YYYY-MM-DD`) and `evidence` (where the owner said yes). `docs_check.py` warns (A1) when one is missing. `"owner_approval": "error"` in `docs/docs.json` makes it an error. An agent never writes an approval the owner did not give.
 
 ---
 
@@ -367,6 +368,10 @@ These are the owner's choices of 31 October 2026, from the documentation standar
   - a commit message on the branch has a line `Docs: none, <reason>`
 - **R8.7** — The docs Stop hook (`hook_stop_docs.py`) MUST run the map check at the end of a turn and, when it fails, print a warning (`systemMessage`) that names the docs. It MUST NOT block. The plugin's other Stop hook is ARTIFACTSPEC's (its sections 8.2 and 8.7). The docs SessionStart hook (`hook_session_start_docs.py`) MUST add the documentation rule to the agent's context. Both hooks do nothing in a repository without `docs/docs.json`, and both fail open on any error.
 - **R8.8** — The owner reviews decisions and design-system versions, not every doc.
+- **R8.9** — `docs_check.py` MUST warn (Q1) for a requirement that no test names: its ID is in no row of the doc's "How it is proven" table that lists an existing test path, and in no test file that the table or the doc's `code:` globs name. A retired requirement is skipped.
+- **R8.10** — `docs_check.py` MUST warn on a context budget breach (B1 to B4): `CLAUDE.md` or `AGENTS.md` lines, `SKILL.md` lines, the skill descriptions of one plugin added up, and the text `CLAUDE.md` and `AGENTS.md` load with their `@` imports. The limits are the `context_budget` keys of `docs/docs.json`. A breach is never an error.
+- **R8.11** — `docs_check.py` MUST group its text output by severity and code, show the first 5 of each group with a count, and write the full list to `docs/_site/check-report.txt`. `--full` prints every line. `--json` is always complete.
+- **R8.12** — `spec_get.py [SPEC] <ID>` MUST print one requirement (or one section, `§9`) of a spec, so an agent need not read the whole spec. When several specs define the ID and none is named, it prints the names and exits 2.
 
 ---
 
@@ -445,6 +450,7 @@ A CI service other than GitHub Actions meets the same rule through its own adapt
   | R6.1 to R6.7 | `test_index.py` |
   | R7.1 to R7.6 | `test_fold.py` |
   | R8.1 to R8.7 | `test_check.py`, `test_hooks.py` |
+  | R8.9 to R8.12, R7.10 | `test_dl623_check_output.py`, `test_dl624_reqs_budget.py` |
   | R9.1 to R9.7 | `test_setup.py` |
   | R10.2, R10.3 | `test_work.py`, `test_ds193_strip.py`, `test_check.py` |
   | R15.1 to R15.7b | `test_design_system.py` |

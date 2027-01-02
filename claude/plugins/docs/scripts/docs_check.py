@@ -30,6 +30,13 @@ Checks (each finding has a code):
 Output (DL623): findings are grouped by severity and code. The text output shows the first 5 of each group and a count;
 the full list goes to docs/_site/check-report.txt (git-ignored). --full prints every line. --json is always complete.
 
+  Q1  a requirement (`**R5.1** —`) that no test names: not in a row of "How it is proven" with an existing test path, and
+      not written in a test file that the doc's proof table or its `code:` globs name (DL624, warning)
+  B1-B4  context budget (DL624, warnings): CLAUDE.md or AGENTS.md lines (B1), SKILL.md lines (B2), the skill descriptions
+      of one plugin added up (B3), the text CLAUDE.md and AGENTS.md load with their `@` imports (B4). Limits: docs.json `context_budget`
+  A1  a change note with `change: major` and no owner approval record: `approved_by`, `approved_on`, `evidence` (DL624).
+      A warning; docs.json `"owner_approval": "error"` makes it an error
+
 Exit 0 when no errors (warnings allowed unless --strict), 1 on errors, 2 on a usage problem.
 """
 from __future__ import annotations
@@ -48,6 +55,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import docs_lib as D  # noqa: E402
 import docs_index as I  # noqa: E402
 import design_system as DS  # noqa: E402
+import docs_budget as BG  # noqa: E402
+import docs_reqs as RQ  # noqa: E402
 
 ERR, WARN = "error", "warning"
 UX_RULE = re.compile(r"\b(must|must not|never|always|should|shall)\b", re.I)
@@ -116,6 +125,22 @@ def check_docspec_version(root: Path, cfg: dict, shipped: Path | None = None) ->
     if got is None or got < have:
         return [f(WARN, "L1", D.CONFIG_REL, f"`docspec` is {want}, older than the shipped DOCSPEC {version} (R14.2)")]
     return []
+
+
+def check_requirement_tests(root: Path) -> list[Finding]:
+    """Q1: a requirement no test names (a warning)."""
+    out = []
+    cov = RQ.Coverage(root)
+    for p in D.lasting_docs(root):
+        rel = D.posix(p.relative_to(root))
+        if D.is_generated(rel) or D.is_history(rel) or rel.endswith("/README.md") or "/design-system/" in rel:
+            continue
+        text = D.read(p)
+        if "**R" not in text:
+            continue
+        for d in cov.unnamed(rel, text):
+            out.append(f(WARN, "Q1", f"{rel}:{d['line']}", f"{d['id']} has no test that names it (add it to a test, or to a row of \"How it is proven\")"))
+    return out
 
 
 def check_design_system(root: Path, base: str | None) -> list[Finding]:
@@ -472,6 +497,9 @@ def run_checks(root: Path, base: str | None, reference: bool = True, ready: bool
     res += check_removed_ids(root)
     res += check_freshness(root, cfg)
     res += check_design_system(root, base)
+    res += check_requirement_tests(root)
+    res += [Finding(x) for x in BG.check_context(root, cfg, f)]
+    res += [Finding(x) for x in BG.check_approval(root, cfg, f)]
     return res
 
 

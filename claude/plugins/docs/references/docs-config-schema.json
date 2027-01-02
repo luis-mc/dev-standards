@@ -27,6 +27,8 @@
         }
       }
     },
+    "context_budget": {"type": "object", "default": {}, "description": "Limits of the context budget check (B1 to B4, warnings). A missing key uses its default: agent_file_lines 200, skill_lines 500, skill_description_chars 4000, injected_chars 24000.", "properties": {"agent_file_lines": {"type": "integer", "minimum": 1}, "skill_lines": {"type": "integer", "minimum": 1}, "skill_description_chars": {"type": "integer", "minimum": 1}, "injected_chars": {"type": "integer", "minimum": 1}}},
+    "owner_approval": {"type": "string", "enum": ["warn", "error"], "default": "warn", "description": "A change note with `change: major` and no owner approval record (A1): a warning, or an error."},
     "code_roots": {"type": "array", "items": {"type": "string"}, "default": [], "description": "Code folders the code-root check reads. Empty = the check is skipped."}
   },
   "$defs": {
