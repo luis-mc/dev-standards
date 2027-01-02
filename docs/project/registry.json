@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2027-01-02T17:11+00:00",
+  "updated": "2027-01-02T17:22+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -14733,7 +14733,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:11+00:00",
+        "fetched_at": "2027-01-02T17:20+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -14771,14 +14771,14 @@
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:11+00:00",
+        "fetched_at": "2027-01-02T17:20+00:00",
         "runs": [
           {
             "name": "spec-lint",
-            "state": "queued",
+            "state": "failed",
             "url": "https://github.com/luis-mc/dev-standards/actions/runs/53329329742",
             "created": "2027-01-02T17:06:12Z",
-            "updated": "2027-01-02T17:08:27Z",
+            "updated": "2027-01-02T17:20:43Z",
             "branch": "DL616-hooks",
             "event": "workflow_dispatch",
             "kind": "branch"
@@ -14788,7 +14788,7 @@
             "state": "running",
             "url": "https://github.com/luis-mc/dev-standards/actions/runs/53329475259",
             "created": "2027-01-02T17:07:22Z",
-            "updated": "2027-01-02T17:10:54Z",
+            "updated": "2027-01-02T17:20:47Z",
             "branch": "DL616-hooks",
             "event": "workflow_dispatch",
             "kind": "branch"
@@ -14809,7 +14809,7 @@
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:11+00:00",
+        "fetched_at": "2027-01-02T17:20+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -14853,20 +14853,20 @@
           },
           {
             "name": "spec-lint",
-            "state": "queued",
+            "state": "running",
             "url": "https://github.com/luis-mc/dev-standards/actions/runs/53327674798",
             "created": "2027-01-02T16:52:30Z",
-            "updated": "2027-01-02T17:08:23Z",
+            "updated": "2027-01-02T17:20:14Z",
             "branch": "DL617-watch",
             "event": "workflow_dispatch",
             "kind": "branch"
           },
           {
             "name": "spec-lint",
-            "state": "running",
+            "state": "passed",
             "url": "https://github.com/luis-mc/dev-standards/actions/runs/53329496645",
             "created": "2027-01-02T17:07:32Z",
-            "updated": "2027-01-02T17:08:05Z",
+            "updated": "2027-01-02T17:15:35Z",
             "branch": "DL617-watch",
             "event": "workflow_dispatch",
             "kind": "branch"
@@ -14885,22 +14885,36 @@
       "changed": "2027-01-02T16:29+00:00",
       "expected_basis": "cloud agent, after its first part",
       "rides": "DL613",
-      "started": "2027-01-02T16:29+00:00"
+      "started": "2027-01-02T16:29+00:00",
+      "ci_runs": {
+        "fetched_at": "2027-01-02T17:20+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "running",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53330553851",
+            "created": "2027-01-02T17:16:10Z",
+            "updated": "2027-01-02T17:20:20Z",
+            "branch": "DL618-cost",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DL619",
       "owner": "delivery-speed",
       "app": "docs",
-      "status": "Running",
+      "status": "Built",
       "item": "Docs hooks: early exit, cheap launcher, one stop check",
       "detail": "Review DL611 wave 1. Docs hooks: early exit, cheap launcher, one stop check",
-      "expected": "02 Jan ~18:00",
-      "changed": "2027-01-02T16:29+00:00",
-      "expected_basis": "cloud agent, first part",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T17:21+00:00",
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:11+00:00",
+        "fetched_at": "2027-01-02T17:20+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -14919,16 +14933,15 @@
       "id": "DL620",
       "owner": "delivery-speed",
       "app": "docs",
-      "status": "Running",
+      "status": "Built",
       "item": "Code applies merge and CI events without a model turn",
       "detail": "Review DL611 waves 2 and 3, same agent after wave 1. Code applies merge and CI events without a model turn",
-      "expected": "02 Jan ~19:00",
-      "changed": "2027-01-02T16:29+00:00",
-      "expected_basis": "cloud agent, after its first part",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T17:21+00:00",
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:11+00:00",
+        "fetched_at": "2027-01-02T17:20+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -14942,20 +14955,20 @@
           },
           {
             "name": "spec-lint",
-            "state": "queued",
+            "state": "running",
             "url": "https://github.com/luis-mc/dev-standards/actions/runs/53328868420",
             "created": "2027-01-02T17:02:27Z",
-            "updated": "2027-01-02T17:08:25Z",
+            "updated": "2027-01-02T17:18:28Z",
             "branch": "DL620-events",
             "event": "workflow_dispatch",
             "kind": "branch"
           },
           {
             "name": "spec-lint",
-            "state": "running",
+            "state": "passed",
             "url": "https://github.com/luis-mc/dev-standards/actions/runs/53329336076",
             "created": "2027-01-02T17:06:15Z",
-            "updated": "2027-01-02T17:10:42Z",
+            "updated": "2027-01-02T17:14:25Z",
             "branch": "DL620-events",
             "event": "workflow_dispatch",
             "kind": "branch"
@@ -14967,16 +14980,15 @@
       "id": "DL621",
       "owner": "delivery-speed",
       "app": "docs",
-      "status": "Running",
+      "status": "Built",
       "item": "Record status change under 1 s",
       "detail": "Review DL611 wave 1. Record status change under 1 s",
-      "expected": "02 Jan ~18:00",
-      "changed": "2027-01-02T16:29+00:00",
-      "expected_basis": "cloud agent, first part",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T17:22+00:00",
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:11+00:00",
+        "fetched_at": "2027-01-02T17:20+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -14995,16 +15007,15 @@
       "id": "DL622",
       "owner": "delivery-speed",
       "app": "docs",
-      "status": "Running",
+      "status": "Built",
       "item": "Record that merges cleanly across branches",
       "detail": "Review DL611 waves 2 and 3, same agent after wave 1. Record that merges cleanly across branches",
-      "expected": "02 Jan ~19:00",
-      "changed": "2027-01-02T16:29+00:00",
-      "expected_basis": "cloud agent, after its first part",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T17:22+00:00",
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:11+00:00",
+        "fetched_at": "2027-01-02T17:20+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15023,16 +15034,15 @@
       "id": "DL623",
       "owner": "delivery-speed",
       "app": "docs",
-      "status": "Running",
+      "status": "Built",
       "item": "Docs checks: line endings, capped output, README claims",
       "detail": "Review DL611 wave 1. Docs checks: line endings, capped output, README claims",
-      "expected": "02 Jan ~18:00",
-      "changed": "2027-01-02T16:30+00:00",
-      "expected_basis": "cloud agent, first part",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T17:22+00:00",
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:11+00:00",
+        "fetched_at": "2027-01-02T17:20+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15051,16 +15061,15 @@
       "id": "DL624",
       "owner": "delivery-speed",
       "app": "docs",
-      "status": "Running",
+      "status": "Built",
       "item": "Print a requirement, test links, context budget, major-change approval",
       "detail": "Review DL611 waves 2 and 3, same agent after wave 1. Print a requirement, test links, context budget, major-change approval",
-      "expected": "02 Jan ~19:00",
-      "changed": "2027-01-02T16:29+00:00",
-      "expected_basis": "cloud agent, after its first part",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T17:22+00:00",
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:11+00:00",
+        "fetched_at": "2027-01-02T17:20+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15079,16 +15088,15 @@
       "id": "DL625",
       "owner": "delivery-speed",
       "app": "audits",
-      "status": "Running",
+      "status": "Built",
       "item": "Audits: tracked files only, no false top findings, valid front matter",
       "detail": "Review DL611 wave 1. Audits: tracked files only, no false top findings, valid front matter",
-      "expected": "02 Jan ~18:00",
-      "changed": "2027-01-02T16:30+00:00",
-      "expected_basis": "cloud agent, first part",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T17:22+00:00",
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:11+00:00",
+        "fetched_at": "2027-01-02T17:20+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15117,16 +15125,15 @@
       "id": "DL626",
       "owner": "delivery-speed",
       "app": "audits",
-      "status": "Running",
+      "status": "Built",
       "item": "Agent-tool audit, CI gates with SARIF, more rules, tool installer",
       "detail": "Review DL611 waves 2 and 3, same agent after wave 1. Agent-tool audit, CI gates with SARIF, more rules, tool installer",
-      "expected": "02 Jan ~19:00",
-      "changed": "2027-01-02T16:29+00:00",
-      "expected_basis": "cloud agent, after its first part",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T17:22+00:00",
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:11+00:00",
+        "fetched_at": "2027-01-02T17:20+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15145,16 +15152,15 @@
       "id": "DL627",
       "owner": "delivery-speed",
       "app": "delivery",
-      "status": "Running",
+      "status": "Built",
       "item": "Status line, pre-commit and shipped CI files made fast",
       "detail": "Review DL611 wave 1. Status line, pre-commit and shipped CI files made fast",
-      "expected": "02 Jan ~18:00",
-      "changed": "2027-01-02T16:30+00:00",
-      "expected_basis": "cloud agent, first part",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T17:22+00:00",
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:11+00:00",
+        "fetched_at": "2027-01-02T17:20+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15203,16 +15209,15 @@
       "id": "DL628",
       "owner": "delivery-speed",
       "app": "delivery",
-      "status": "Running",
+      "status": "Built",
       "item": "Update offer only on real change, hardened preset",
       "detail": "Review DL611 waves 2 and 3, same agent after wave 1. Update offer only on real change, hardened preset",
-      "expected": "02 Jan ~19:00",
-      "changed": "2027-01-02T16:29+00:00",
-      "expected_basis": "cloud agent, after its first part",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T17:22+00:00",
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:11+00:00",
+        "fetched_at": "2027-01-02T17:20+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15236,20 +15241,20 @@
           },
           {
             "name": "spec-lint",
-            "state": "queued",
+            "state": "passed",
             "url": "https://github.com/luis-mc/dev-standards/actions/runs/53328791590",
             "created": "2027-01-02T17:01:49Z",
-            "updated": "2027-01-02T17:08:24Z",
+            "updated": "2027-01-02T17:17:04Z",
             "branch": "DL628-offer",
             "event": "workflow_dispatch",
             "kind": "branch"
           },
           {
             "name": "spec-lint",
-            "state": "running",
+            "state": "passed",
             "url": "https://github.com/luis-mc/dev-standards/actions/runs/53329284936",
             "created": "2027-01-02T17:05:50Z",
-            "updated": "2027-01-02T17:10:14Z",
+            "updated": "2027-01-02T17:11:03Z",
             "branch": "DL628-offer",
             "event": "workflow_dispatch",
             "kind": "branch"
@@ -15261,16 +15266,15 @@
       "id": "DL629",
       "owner": "delivery-speed",
       "app": "delivery",
-      "status": "Running",
+      "status": "Built",
       "item": "Scripted claude-setup, one start command, scaffolder, doctor",
       "detail": "Review DL611 waves 2 and 3, same agent after wave 1. Scripted claude-setup, one start command, scaffolder, doctor",
-      "expected": "02 Jan ~19:00",
-      "changed": "2027-01-02T16:29+00:00",
-      "expected_basis": "cloud agent, after its first part",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T17:22+00:00",
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:11+00:00",
+        "fetched_at": "2027-01-02T17:20+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15299,16 +15303,15 @@
       "id": "DL630",
       "owner": "delivery-speed",
       "app": "delivery",
-      "status": "Running",
+      "status": "Built",
       "item": "Hooks tested on Windows in CI",
       "detail": "Review DL611 wave 1. Hooks tested on Windows in CI",
-      "expected": "02 Jan ~18:00",
-      "changed": "2027-01-02T16:30+00:00",
-      "expected_basis": "cloud agent, first part",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T17:22+00:00",
       "rides": "DL613",
       "started": "2027-01-02T16:27+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:11+00:00",
+        "fetched_at": "2027-01-02T17:20+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15337,16 +15340,15 @@
       "id": "DL631",
       "owner": "delivery-speed",
       "app": "delivery",
-      "status": "Running",
+      "status": "Built",
       "item": "Skill evals harness, release tags and pinning, cleanups",
       "detail": "Review DL611 waves 2 and 3, same agent after wave 1. Skill evals harness, release tags and pinning, cleanups",
-      "expected": "02 Jan ~19:00",
-      "changed": "2027-01-02T16:29+00:00",
-      "expected_basis": "cloud agent, after its first part",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T17:22+00:00",
       "rides": "DL613",
       "started": "2027-01-02T16:29+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T17:11+00:00",
+        "fetched_at": "2027-01-02T17:20+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -15380,9 +15382,9 @@
       "status": "Waiting",
       "item": "Review gaps: tenth agent after the nine, before the join",
       "detail": "Findings 5,6,14,28,33,47,51 of the DL611 page, plus cost on Full Progress and evals for every skill. Rides DL613.",
-      "expected": "02 Jan ~17:10",
-      "changed": "2027-01-02T16:37+00:00",
-      "expected_basis": "default ETA, other: 30 min"
+      "expected": "02 Jan ~19:30",
+      "changed": "2027-01-02T17:15+00:00",
+      "expected_basis": "after the nine agents report, about 18:30, plus 1 h"
     },
     {
       "id": "DL634",
@@ -15391,9 +15393,9 @@
       "status": "Waiting",
       "item": "agent-done ready should move the task row to Built; overdue row says so",
       "detail": "Peer finding 11, 02 Jan 2027. Done by the DL633 agent.",
-      "expected": "02 Jan ~17:30",
-      "changed": "2027-01-02T17:00+00:00",
-      "expected_basis": "default ETA, other: 30 min"
+      "expected": "02 Jan ~19:30",
+      "changed": "2027-01-02T17:15+00:00",
+      "expected_basis": "after the nine agents report, about 18:30, plus 1 h"
     },
     {
       "id": "DL635",
@@ -15402,9 +15404,9 @@
       "status": "Waiting",
       "item": "QUIET wake counts no-push minutes from the wrong time",
       "detail": "Peer finding 12, 02 Jan 2027: 58 min reported 87 s after a push. Done by the DL633 agent.",
-      "expected": "02 Jan ~17:30",
-      "changed": "2027-01-02T17:00+00:00",
-      "expected_basis": "default ETA, other: 30 min"
+      "expected": "02 Jan ~19:30",
+      "changed": "2027-01-02T17:15+00:00",
+      "expected_basis": "after the nine agents report, about 18:30, plus 1 h"
     },
     {
       "id": "DP1",
