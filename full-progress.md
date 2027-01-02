@@ -1,9 +1,9 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 16:36 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**dev-standards** · last update 02 Jan 2027, 16:37 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**20**</sub> | <sub>**8**</sub> | <sub>**1**</sub> | <sub>**27**</sub> |
+| <sub>**0**</sub> | <sub>**20**</sub> | <sub>**8**</sub> | <sub>**2**</sub> | <sub>**27**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -117,7 +117,7 @@ gantt
 
 </details>
 
-## Waiting and on hold (1)
+## Waiting and on hold (2)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -125,6 +125,7 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`DL632`</sub> | <sub>Rerun the plugin review after wave 3</sub> | <sub>02 Jan ~17:00</sub> | <sub>default ETA, other: 30 min</sub> |
+| <sub>`DL633`</sub> | <sub>Review gaps: tenth agent after the nine, before the join</sub> | <sub>02 Jan ~17:10</sub> | <sub>default ETA, other: 30 min</sub> |
 
 </details>
 
@@ -165,14 +166,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1156)
+## All tasks by feature (1157)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>21</sub> | <sub>8</sub> | <sub>585</sub> | <sub>632</sub> | <sub>95%</sub> |
+| <sub>delivery-speed</sub> | <sub>22</sub> | <sub>8</sub> | <sub>585</sub> | <sub>633</sub> | <sub>95%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
