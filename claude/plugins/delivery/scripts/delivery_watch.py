@@ -953,7 +953,7 @@ class Watcher:
                 self._revoke_green(train, ci)     # a required run is not done: not green (DL-03)
             else:
                 self._set_train(train, None, ci=ci)
-            if state == "success" and self.flags["merge_on_green"]:
+            if state == "success" and self.may_merge(train, head):
                 self.maybe_merge(train, head)
 
     def _train_ci(self, train: dict) -> dict:
@@ -989,7 +989,7 @@ class Watcher:
         ci = {"head_sha": head, "run_ids": [r["id"] for r in runs], "state": state, **ci_wall(runs, state)}
         if state == "success":
             self._set_train(train, "green", ci=ci)
-            if self.flags["merge_on_green"]:
+            if self.may_merge(train, head):
                 self.maybe_merge(train, head)
         elif state == "failure":
             self._set_train(train, None, ci=ci)         # red on the new head: stays red, now pointing at it
@@ -1027,6 +1027,33 @@ class Watcher:
         self.mut(fn)
         if state:
             train["state"] = state
+
+    def may_merge(self, train: dict, head: str) -> bool:
+        """Merge at green? `watcher.merge_mode`, unless .delivery/risk.json is on (DL618, off by default): then the
+        risk of this change picks the mode. An explicit `merge_on_green: false` stops every merge."""
+        risk = C.load_risk(self.root)
+        if not risk:
+            return bool(self.flags["merge_on_green"])
+        w = self.cfg.get("watcher") if isinstance(self.cfg.get("watcher"), dict) else {}
+        if w.get("merge_on_green") is False:
+            return False
+        files, lines = self.changed_size(head)
+        mode = C.risk_merge_mode(self.cfg, risk, files, lines)
+        if mode != C.merge_mode(self.cfg):
+            self.out("train %s: risk %s, merge mode %s" % (train.get("id"), C.risk_level(risk, files, lines), mode))
+        return mode == "auto"
+
+    def changed_size(self, head: str):
+        """([paths], changed lines) of `head` against the default branch, from `git diff --numstat`."""
+        self._fetch_once()
+        rc, out, _ = self.read(["git", "diff", "--numstat", "origin/%s...%s" % (self._default_branch(), head)])
+        files, lines = [], 0
+        for ln in (out if rc == 0 else "").splitlines():
+            parts = ln.split("\t", 2)
+            if len(parts) == 3:
+                files.append(parts[2].split(" => ")[-1].strip("{}"))
+                lines += sum(int(x) for x in parts[:2] if x.isdigit())
+        return files, lines
 
     def maybe_merge(self, train: dict, head: str) -> bool:
         """D5: merge at green on the current head, unless held. Never --auto."""

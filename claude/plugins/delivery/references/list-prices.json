@@ -1,0 +1,15 @@
+{
+  "_note": "DL618: list prices in US dollars per million tokens, used only for the cost estimate of delivery_cost.py. They are an estimate, not a bill: edit them to the prices you pay. The family is found by a name part of the model id. Cache write is the 5-minute price; the 1-hour write costs `cache_write_1h_x` times the input price; a cache read costs `cache_read_x` times.",
+  "unit": "usd per million tokens",
+  "checked": "unverified for the 5.x models: the numbers are the previous generation's list prices of the same tier",
+  "cache_write_5m_x": 1.25,
+  "cache_write_1h_x": 2.0,
+  "cache_read_x": 0.1,
+  "default": "sonnet",
+  "families": {
+    "opus": {"input": 5.0, "output": 25.0},
+    "sonnet": {"input": 3.0, "output": 15.0},
+    "haiku": {"input": 1.0, "output": 5.0},
+    "fable": {"input": 5.0, "output": 25.0}
+  }
+}

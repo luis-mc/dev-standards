@@ -65,6 +65,76 @@ def watcher_flags(cfg) -> dict:
     return out
 
 
+# --- DL618: merge mode by risk (.delivery/risk.json), OFF by default ---------------------------------
+
+RISK_FILE = "risk.json"
+
+
+def _glob_re(pat: str):
+    """A path glob: `**` crosses folders, `*` and `?` stay inside one."""
+    out, i = "", 0
+    while i < len(pat):
+        c = pat[i]
+        if pat.startswith("**/", i):
+            out += "(?:.*/)?"
+            i += 3
+            continue
+        if pat.startswith("**", i):
+            out += ".*"
+            i += 2
+            continue
+        out += "[^/]*" if c == "*" else "[^/]" if c == "?" else re.escape(c)
+        i += 1
+    return re.compile(out + r"\Z")
+
+
+def _any_glob(path: str, pats) -> bool:
+    return any(isinstance(p, str) and _glob_re(p).match(path) for p in pats or [])
+
+
+def load_risk(root) -> dict:
+    """`.delivery/risk.json`, or {} when absent, unreadable or not `"enabled": true`. Off by default."""
+    try:
+        with open(os.path.join(str(root), ".delivery", RISK_FILE), encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) and data.get("enabled") is True else {}
+
+
+def risk_level(risk: dict, files, lines: int = 0) -> str:
+    """`high`, `low` or `normal` for one change. `high`: a changed path matches `high.paths`, or the change has more
+    than `high.files_over` files or `high.lines_over` changed lines. `low`: every changed path matches
+    `low.paths`. Anything else, and any change when the risk file is off, is `normal`."""
+    if not risk:
+        return "normal"
+    files = [str(f).replace("\\", "/") for f in files or []]
+    hi = risk.get("high") if isinstance(risk.get("high"), dict) else {}
+    lo = risk.get("low") if isinstance(risk.get("low"), dict) else {}
+    fo, lo_n = hi.get("files_over"), hi.get("lines_over")
+    if any(_any_glob(f, hi.get("paths")) for f in files):
+        return "high"
+    if isinstance(fo, int) and not isinstance(fo, bool) and len(files) > fo:
+        return "high"
+    if isinstance(lo_n, int) and not isinstance(lo_n, bool) and lines > lo_n:
+        return "high"
+    if files and lo.get("paths") and all(_any_glob(f, lo.get("paths")) for f in files):
+        return "low"
+    return "normal"
+
+
+def risk_merge_mode(cfg, risk: dict, files, lines: int = 0) -> str:
+    """The merge mode for one pull request: `watcher.merge_mode` unless the risk file is on. Then a `high` change
+    takes `high.merge_mode` (default manual) and a `low` one `low.merge_mode` (default auto). An explicit
+    `watcher.merge_on_green: false` still stops every merge (the caller checks the flag)."""
+    base = merge_mode(cfg)
+    level = risk_level(risk, files, lines)
+    if level == "normal":
+        return base
+    got = (risk.get(level) or {}).get("merge_mode")
+    return got if got in ("auto", "manual") else ("manual" if level == "high" else "auto")
+
+
 DEPLOY_DEFAULTS = {"serial": False}
 
 
