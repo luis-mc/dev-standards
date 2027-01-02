@@ -33,6 +33,38 @@ Read this when you add or change tests, or when CI test time grows. The goal: te
 - Keep tables small. A table over about 20 rows is split or justified. It is often a cross product in disguise.
 - Unit first. A check that needs no browser is a unit test. End-to-end tests are for flows and what only a real page shows.
 
+## C. Fewer tests to keep (DL581)
+
+These come from real runs. Delete with proof, not by count.
+
+- Delete migration-parity tests (new code against recorded output of old code) once the move is done.
+- Delete packages, scripts, recorders and fixtures that nothing runs. Trace reachability from shipped apps, build scripts, CI lists, hooks and native file reads. Imports between dead modules do not count.
+- Delete duplicates across levels, viewport x page x state cross products, trivia, and literal-text checks of workflow and config files. One viewport per behaviour.
+- Never trim by count per file. List coverage per feature before and after.
+- Keep guard tests, security, data safety, installer and release behaviour. Before you delete a data-safety check, prove the shipped code still has one.
+- Rank tests by duration and read the top 50 first.
+- Traps: guard documents name the tests that enforce them. CI list files (shards, platform sets, timing files) keep stale paths. Guards that read `git ls-files` fail until the deletions are staged. Dead-code removal needs several passes. A test that skips when its fixture server fails is silent dead weight. Parallel agents must not share a scratch folder. A lockfile bump can break platform-only code another platform never compiles. A delete list written on Windows carries CRLF, and `xargs` then deletes nothing.
+
+## D. Faster compiles and caches on hosted runners (DL581)
+
+- Measure compile time and test time apart, per job.
+- Rust: when tests do heavy work, optimize dependencies in test builds (`[profile.test.package."*"] opt-level = 2`). It costs cold compile time, so measure both.
+- Job and test-thread limits meant for a shared home PC must not apply on hosted runners. Detect `RUNNER_ENVIRONMENT=github-hosted`.
+- Keep a second lint pass on another OS only for code the first cannot compile.
+- Hosted runners start empty. Self-hosted ones hide a missing cache.
+- Cache the Rust target folder and crate registry, keyed on lockfile, manifests and toolchain. A target path that holds the runner name never hits on hosted: use a fixed name.
+- Cache the pnpm store keyed on the lockfile. Cache turbo, lint and typecheck per job and restore them by prefix.
+- One composite action, `.github/actions/ci-cache`, does this and runs only when `runner.environment == 'github-hosted'`. Self-hosted runs are unchanged. It uses `runner.workspace`, because a cache path must not contain `..`.
+- The shipped templates read `CI_TIMEOUT_MIN_VERIFY` and `CI_TIMEOUT_MIN_INTEGRATION` (repository variables). Set them higher for hosted only.
+- Cache rules, as GitHub documents them (not re-checked in this task, no network to the docs): only caches of the default branch are shared across pull requests. A failed job saves no cache by default. The limit is 10 GB per repository.
+
+## E. Placement and money (DL581)
+
+- When the runner type changes, re-plan job placement. A split that is free on own machines can be slower and dearer hosted.
+- Windows costs more per minute than Linux. Run Windows only for tests that check the platform.
+- Check as much as possible locally. Set a spend stop below the included budget.
+- To audit all of this, use the skill `luismc-audits:ci-optimization-audit`.
+
 ## Allow comment and defaults
 
 - `test_cost.lint` is `strict` by default: any finding fails the gate. Set `warn` to print only, `off` to skip.

@@ -200,7 +200,7 @@ sets up.
 
 ## `luismc-audits` — a rigorous second opinion on what you've already built
 
-Three focused review skills. Each one reads your code, finds and verifies real
+Four focused review skills. Each one reads your code, finds and verifies real
 issues, and hands you a severity-ranked report. It never changes code for you.
 That is intentional: a human triages and prioritizes the findings before
 anything is touched.
@@ -216,6 +216,9 @@ anything is touched.
   financial data moves through your app against GDPR, CCPA/CPRA, HIPAA, and
   SOC 2. It verifies that enforcement happens server-side, not just in the
   UI.
+- **`/luismc-audits:ci-optimization-audit`** — finds the waste in a slow CI
+  run: slow and dead tests, caches that never hit, double compiles and
+  wrong-runner spend. Each finding gives minutes saved and the coverage risk.
 
 Run any of these at any time: on a brand-new project, an inherited codebase, or
 right before a release.

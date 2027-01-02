@@ -14,7 +14,7 @@ code:
   - tools/test_ci_areas.py
   - claude/plugins/delivery/tests/test_delivery_gate.py
   - claude/plugins/delivery/references/test-cost-guidance.md
-last_verified: 2026-12-17
+last_verified: 2027-01-02
 ---
 # Test and validation cost
 
@@ -169,6 +169,8 @@ flowchart LR
 **R5.11** — A tiny rule file, `claude/plugins/delivery/rules/test-cost.md`, points at that guidance. It has at most 4 lines and every rule line carries a check tag. SessionStart injects it with the other delivery rules, so a project that installs the plugin receives it. (DL493)
 
 ## 6. Non-functional requirements
+
+**R5.12** — The guidance also lists what to delete (section C), how to compile and cache on hosted runners (section D) and how to place jobs by cost (section E). The skill `luismc-audits:ci-optimization-audit` checks a repository against them. (DL581)
 
 **R6.1** — A ready PR that changes one area finishes in about the time of that area's slowest job (3.0 minutes for the delivery area after sharding).
 

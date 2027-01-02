@@ -10,13 +10,13 @@ type: reference
 code:
   - claude/plugins/audits/**
   - claude/plugins/project-setup/tests/test_model_profiles.py
-last_verified: 2026-11-29
+last_verified: 2027-01-02
 ---
 # Audit skills (luismc-audits)
 
 ## 1. In one paragraph
 
-`luismc-audits` has three skills that review a repository and write a severity-ranked report: `security-audit`, `performance-audit` and `compliance-audit`. They find and report. They never change code. A person triages the findings before any fix.
+`luismc-audits` has four skills that review a repository and write a severity-ranked report: `security-audit`, `performance-audit`, `compliance-audit` and `ci-optimization-audit`. They find and report. They never change code. A person triages the findings before any fix.
 
 ## 2. Why
 
@@ -42,7 +42,7 @@ flowchart LR
   t --> x[Separate fix task]
 ```
 
-1. The user runs `/luismc-audits:security-audit`, `/luismc-audits:performance-audit` or `/luismc-audits:compliance-audit`.
+1. The user runs `/luismc-audits:security-audit`, `/luismc-audits:performance-audit`, `/luismc-audits:compliance-audit` or `/luismc-audits:ci-optimization-audit`.
 2. The skill follows its Process section. It reads the code, verifies each candidate and drops what it cannot show.
 3. It walks its checklist.
 4. It writes the report in its Output Formatting shape. It ranks the findings by its severity rubric.
@@ -53,10 +53,11 @@ flowchart LR
 | security-audit | crypto isolation, storage, logging and leakage, supply chain, stack controls | NIST SP 800-53, FedRAMP High, DoD IL6, SOC 2, ISO 27001/27040, NIS2 |
 | performance-audit | data layer, round trips, caching, API budgets, network, compute, memory, frontend | Core Web Vitals, execution plans |
 | compliance-audit | data-subject rights, consent, audit trails, sessions, retention, accessibility | GDPR, CCPA/CPRA, HIPAA, SOC 2, NIST, FedRAMP, NIS2, WCAG 2.2, Section 508 |
+| ci-optimization-audit | time per job and step, slow and dead tests, caches, compile cost, runner placement and cost | GitHub Actions run data, GitHub cache rules |
 
 ## 5. Functional requirements
 
-**R5.1** — The plugin ships exactly three skills: `security-audit`, `performance-audit`, `compliance-audit`.
+**R5.1** — The plugin ships exactly four skills: `security-audit`, `performance-audit`, `compliance-audit`, `ci-optimization-audit`.
 
 **R5.2** — Each skill states in its text that it reports and does not remediate.
 
@@ -67,6 +68,8 @@ flowchart LR
 **R5.5** — The performance audit requires measured or calculated impact for each finding.
 
 **R5.6** — The compliance audit requires proof that enforcement happens on the server, not only in the interface.
+
+**R5.7** — The CI audit gives each finding a saving in minutes, marked measured (with a run id) or estimate, and a coverage risk. It never proposes a saving that drops a guard, security, data-safety, installer or release test. It changes nothing.
 
 ## 7. Design
 
@@ -82,7 +85,7 @@ Each skill is one `SKILL.md` and nothing else: no scripts, no hooks. The front m
 | Requirement | Test |
 |---|---|
 | R5.4 | `claude/plugins/project-setup/tests/test_model_profiles.py` (checks P1 and P2) |
-| R5.1, R5.2, R5.3, R5.5, R5.6 | not covered by a test yet; see section 11 |
+| R5.1, R5.2, R5.3, R5.5, R5.6, R5.7 | not covered by a test yet; see section 11 |
 
 ## 11. Not built yet
 
@@ -93,6 +96,7 @@ NOT YET IMPLEMENTED: a test that reads each `SKILL.md` for R5.2, R5.3, R5.5 and 
 Source: claude/plugins/audits/skills/security-audit/SKILL.md
 Source: claude/plugins/audits/skills/performance-audit/SKILL.md
 Source: claude/plugins/audits/skills/compliance-audit/SKILL.md
+Source: claude/plugins/audits/skills/ci-optimization-audit/SKILL.md
 Source: claude/plugins/audits/.claude-plugin/plugin.json
 Source: claude/plugins/project-setup/tests/test_model_profiles.py
 
