@@ -1,6 +1,6 @@
 {
   "spec": "ARTIFACTSPEC 1.0.0",
-  "updated": "2027-01-02T16:19+00:00",
+  "updated": "2027-01-02T16:30+00:00",
   "tasks": [
     {
       "id": "AR2",
@@ -14401,7 +14401,22 @@
           "end": "2027-01-02T17:10+00:00"
         }
       ],
-      "started": "2027-01-02T15:16+00:00"
+      "started": "2027-01-02T15:16+00:00",
+      "ci_runs": {
+        "fetched_at": "2027-01-02T16:29+00:00",
+        "runs": [
+          {
+            "name": "spec-lint",
+            "state": "passed",
+            "url": "https://github.com/luis-mc/dev-standards/actions/runs/53323713383",
+            "created": "2027-01-02T16:19:48Z",
+            "updated": "2027-01-02T16:26:04Z",
+            "branch": "DL603-integration",
+            "event": "workflow_dispatch",
+            "kind": "branch"
+          }
+        ]
+      }
     },
     {
       "id": "DL604",
@@ -14427,7 +14442,7 @@
       "rides": "DL603",
       "started": "2027-01-02T15:16+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T16:18+00:00",
+        "fetched_at": "2027-01-02T16:29+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -14513,7 +14528,7 @@
       "rides": "DL603",
       "started": "2027-01-02T15:19+00:00",
       "ci_runs": {
-        "fetched_at": "2027-01-02T16:18+00:00",
+        "fetched_at": "2027-01-02T16:29+00:00",
         "runs": [
           {
             "name": "spec-lint",
@@ -14587,6 +14602,309 @@
       "expected_basis": "default ETA, other: 30 min",
       "rides": "DL603",
       "started": "2027-01-02T16:07+00:00"
+    },
+    {
+      "id": "DL613",
+      "owner": "delivery-speed",
+      "app": "delivery",
+      "status": "Running",
+      "item": "Release: review wave 1, fast and trustworthy",
+      "detail": "Plugin review DL611, wave 1.",
+      "expected": "02 Jan ~21:15",
+      "changed": "2027-01-02T16:29+00:00",
+      "release": 274,
+      "phases": [
+        {
+          "name": "agents",
+          "start": "2027-01-02T16:34+00:00",
+          "end": "2027-01-02T19:00+00:00"
+        },
+        {
+          "name": "join",
+          "start": "2027-01-02T19:00+00:00",
+          "end": "2027-01-02T20:30+00:00"
+        },
+        {
+          "name": "ci",
+          "start": "2027-01-02T20:30+00:00",
+          "end": "2027-01-02T21:00+00:00"
+        },
+        {
+          "name": "merge",
+          "start": "2027-01-02T21:00+00:00",
+          "end": "2027-01-02T21:15+00:00"
+        }
+      ],
+      "started": "2027-01-02T16:27+00:00",
+      "expected_basis": "9 cloud agents, one release"
+    },
+    {
+      "id": "DL614",
+      "owner": "delivery-speed",
+      "app": "delivery",
+      "status": "Dropped",
+      "item": "Release: review waves 2 and 3",
+      "detail": "Plugin review DL611, waves 2 and 3, after DL613.",
+      "expected": "02 Jan",
+      "changed": "2027-01-02T16:29+00:00",
+      "release": 275,
+      "phases": [
+        {
+          "name": "agents",
+          "start": "2027-01-02T17:45+00:00",
+          "end": "2027-01-02T20:30+00:00"
+        },
+        {
+          "name": "join",
+          "start": "2027-01-02T20:30+00:00",
+          "end": "2027-01-02T21:30+00:00"
+        },
+        {
+          "name": "ci",
+          "start": "2027-01-02T21:30+00:00",
+          "end": "2027-01-02T21:50+00:00"
+        },
+        {
+          "name": "merge",
+          "start": "2027-01-02T21:50+00:00",
+          "end": "2027-01-02T22:00+00:00"
+        }
+      ],
+      "dropped_into": "DL613",
+      "dropped_reason": "Owner: one release for all waves"
+    },
+    {
+      "id": "DL615",
+      "owner": "delivery-speed",
+      "app": "delivery",
+      "status": "Running",
+      "item": "Cheap hook entry, one full refusal, wake started from code",
+      "detail": "Review DL611 wave 1. Cheap hook entry, one full refusal, wake started from code",
+      "expected": "02 Jan ~18:00",
+      "changed": "2027-01-02T16:29+00:00",
+      "expected_basis": "cloud agent, first part",
+      "rides": "DL613",
+      "started": "2027-01-02T16:27+00:00"
+    },
+    {
+      "id": "DL616",
+      "owner": "delivery-speed",
+      "app": "delivery",
+      "status": "Running",
+      "item": "One dispatcher, async recorders, refusal report, typed launch, pre-flight",
+      "detail": "Review DL611 waves 2 and 3, same agent after wave 1. One dispatcher, async recorders, refusal report, typed launch, pre-flight",
+      "expected": "02 Jan ~19:00",
+      "changed": "2027-01-02T16:29+00:00",
+      "expected_basis": "cloud agent, after its first part",
+      "rides": "DL613",
+      "started": "2027-01-02T16:29+00:00"
+    },
+    {
+      "id": "DL617",
+      "owner": "delivery-speed",
+      "app": "delivery",
+      "status": "Running",
+      "item": "Quiet wakes, default estimates extended by code, CI templates fixed",
+      "detail": "Review DL611 wave 1. Quiet wakes, default estimates extended by code, CI templates fixed",
+      "expected": "02 Jan ~18:00",
+      "changed": "2027-01-02T16:29+00:00",
+      "expected_basis": "cloud agent, first part",
+      "rides": "DL613",
+      "started": "2027-01-02T16:27+00:00"
+    },
+    {
+      "id": "DL618",
+      "owner": "delivery-speed",
+      "app": "delivery",
+      "status": "Running",
+      "item": "Cost per task, test tamper check, merge mode by risk",
+      "detail": "Review DL611 waves 2 and 3, same agent after wave 1. Cost per task, test tamper check, merge mode by risk",
+      "expected": "02 Jan ~19:00",
+      "changed": "2027-01-02T16:29+00:00",
+      "expected_basis": "cloud agent, after its first part",
+      "rides": "DL613",
+      "started": "2027-01-02T16:29+00:00"
+    },
+    {
+      "id": "DL619",
+      "owner": "delivery-speed",
+      "app": "docs",
+      "status": "Running",
+      "item": "Docs hooks: early exit, cheap launcher, one stop check",
+      "detail": "Review DL611 wave 1. Docs hooks: early exit, cheap launcher, one stop check",
+      "expected": "02 Jan ~18:00",
+      "changed": "2027-01-02T16:29+00:00",
+      "expected_basis": "cloud agent, first part",
+      "rides": "DL613",
+      "started": "2027-01-02T16:27+00:00"
+    },
+    {
+      "id": "DL620",
+      "owner": "delivery-speed",
+      "app": "docs",
+      "status": "Running",
+      "item": "Code applies merge and CI events without a model turn",
+      "detail": "Review DL611 waves 2 and 3, same agent after wave 1. Code applies merge and CI events without a model turn",
+      "expected": "02 Jan ~19:00",
+      "changed": "2027-01-02T16:29+00:00",
+      "expected_basis": "cloud agent, after its first part",
+      "rides": "DL613",
+      "started": "2027-01-02T16:29+00:00"
+    },
+    {
+      "id": "DL621",
+      "owner": "delivery-speed",
+      "app": "docs",
+      "status": "Running",
+      "item": "Record status change under 1 s",
+      "detail": "Review DL611 wave 1. Record status change under 1 s",
+      "expected": "02 Jan ~18:00",
+      "changed": "2027-01-02T16:29+00:00",
+      "expected_basis": "cloud agent, first part",
+      "rides": "DL613",
+      "started": "2027-01-02T16:27+00:00"
+    },
+    {
+      "id": "DL622",
+      "owner": "delivery-speed",
+      "app": "docs",
+      "status": "Running",
+      "item": "Record that merges cleanly across branches",
+      "detail": "Review DL611 waves 2 and 3, same agent after wave 1. Record that merges cleanly across branches",
+      "expected": "02 Jan ~19:00",
+      "changed": "2027-01-02T16:29+00:00",
+      "expected_basis": "cloud agent, after its first part",
+      "rides": "DL613",
+      "started": "2027-01-02T16:29+00:00"
+    },
+    {
+      "id": "DL623",
+      "owner": "delivery-speed",
+      "app": "docs",
+      "status": "Running",
+      "item": "Docs checks: line endings, capped output, README claims",
+      "detail": "Review DL611 wave 1. Docs checks: line endings, capped output, README claims",
+      "expected": "02 Jan ~18:00",
+      "changed": "2027-01-02T16:30+00:00",
+      "expected_basis": "cloud agent, first part",
+      "rides": "DL613",
+      "started": "2027-01-02T16:27+00:00"
+    },
+    {
+      "id": "DL624",
+      "owner": "delivery-speed",
+      "app": "docs",
+      "status": "Running",
+      "item": "Print a requirement, test links, context budget, major-change approval",
+      "detail": "Review DL611 waves 2 and 3, same agent after wave 1. Print a requirement, test links, context budget, major-change approval",
+      "expected": "02 Jan ~19:00",
+      "changed": "2027-01-02T16:29+00:00",
+      "expected_basis": "cloud agent, after its first part",
+      "rides": "DL613",
+      "started": "2027-01-02T16:29+00:00"
+    },
+    {
+      "id": "DL625",
+      "owner": "delivery-speed",
+      "app": "audits",
+      "status": "Running",
+      "item": "Audits: tracked files only, no false top findings, valid front matter",
+      "detail": "Review DL611 wave 1. Audits: tracked files only, no false top findings, valid front matter",
+      "expected": "02 Jan ~18:00",
+      "changed": "2027-01-02T16:30+00:00",
+      "expected_basis": "cloud agent, first part",
+      "rides": "DL613",
+      "started": "2027-01-02T16:27+00:00"
+    },
+    {
+      "id": "DL626",
+      "owner": "delivery-speed",
+      "app": "audits",
+      "status": "Running",
+      "item": "Agent-tool audit, CI gates with SARIF, more rules, tool installer",
+      "detail": "Review DL611 waves 2 and 3, same agent after wave 1. Agent-tool audit, CI gates with SARIF, more rules, tool installer",
+      "expected": "02 Jan ~19:00",
+      "changed": "2027-01-02T16:29+00:00",
+      "expected_basis": "cloud agent, after its first part",
+      "rides": "DL613",
+      "started": "2027-01-02T16:29+00:00"
+    },
+    {
+      "id": "DL627",
+      "owner": "delivery-speed",
+      "app": "delivery",
+      "status": "Running",
+      "item": "Status line, pre-commit and shipped CI files made fast",
+      "detail": "Review DL611 wave 1. Status line, pre-commit and shipped CI files made fast",
+      "expected": "02 Jan ~18:00",
+      "changed": "2027-01-02T16:30+00:00",
+      "expected_basis": "cloud agent, first part",
+      "rides": "DL613",
+      "started": "2027-01-02T16:27+00:00"
+    },
+    {
+      "id": "DL628",
+      "owner": "delivery-speed",
+      "app": "delivery",
+      "status": "Running",
+      "item": "Update offer only on real change, hardened preset",
+      "detail": "Review DL611 waves 2 and 3, same agent after wave 1. Update offer only on real change, hardened preset",
+      "expected": "02 Jan ~19:00",
+      "changed": "2027-01-02T16:29+00:00",
+      "expected_basis": "cloud agent, after its first part",
+      "rides": "DL613",
+      "started": "2027-01-02T16:29+00:00"
+    },
+    {
+      "id": "DL629",
+      "owner": "delivery-speed",
+      "app": "delivery",
+      "status": "Running",
+      "item": "Scripted claude-setup, one start command, scaffolder, doctor",
+      "detail": "Review DL611 waves 2 and 3, same agent after wave 1. Scripted claude-setup, one start command, scaffolder, doctor",
+      "expected": "02 Jan ~19:00",
+      "changed": "2027-01-02T16:29+00:00",
+      "expected_basis": "cloud agent, after its first part",
+      "rides": "DL613",
+      "started": "2027-01-02T16:29+00:00"
+    },
+    {
+      "id": "DL630",
+      "owner": "delivery-speed",
+      "app": "delivery",
+      "status": "Running",
+      "item": "Hooks tested on Windows in CI",
+      "detail": "Review DL611 wave 1. Hooks tested on Windows in CI",
+      "expected": "02 Jan ~18:00",
+      "changed": "2027-01-02T16:30+00:00",
+      "expected_basis": "cloud agent, first part",
+      "rides": "DL613",
+      "started": "2027-01-02T16:27+00:00"
+    },
+    {
+      "id": "DL631",
+      "owner": "delivery-speed",
+      "app": "delivery",
+      "status": "Running",
+      "item": "Skill evals harness, release tags and pinning, cleanups",
+      "detail": "Review DL611 waves 2 and 3, same agent after wave 1. Skill evals harness, release tags and pinning, cleanups",
+      "expected": "02 Jan ~19:00",
+      "changed": "2027-01-02T16:29+00:00",
+      "expected_basis": "cloud agent, after its first part",
+      "rides": "DL613",
+      "started": "2027-01-02T16:29+00:00"
+    },
+    {
+      "id": "DL632",
+      "owner": "delivery-speed",
+      "app": "delivery",
+      "status": "Waiting",
+      "item": "Rerun the plugin review after wave 3",
+      "detail": "Owner 02 Jan 2027: same Fable review prompt again once DL614 is live; new web page with old and new scores.",
+      "expected": "02 Jan ~17:00",
+      "changed": "2027-01-02T16:26+00:00",
+      "expected_basis": "default ETA, other: 30 min",
+      "no_release": "review report only"
     },
     {
       "id": "DP1",
