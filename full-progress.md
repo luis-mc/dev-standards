@@ -3,7 +3,7 @@
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**10**</sub> | <sub>**9**</sub> | <sub>**4**</sub> | <sub>**36**</sub> |
+| <sub>**0**</sub> | <sub>**6**</sub> | <sub>**13**</sub> | <sub>**4**</sub> | <sub>**36**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -47,10 +47,6 @@ gantt
 | <sub>`DL616`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>One dispatcher, async recorders, refusal report, typed launch, pre-flight</sub> | <sub>02 Jan ~19:00</sub> | <sub>CI 1 workflows: 1 running</sub> |
 | <sub>`DL617`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Quiet wakes, default estimates extended by code, CI templates fixed</sub> | <sub>02 Jan ~18:00</sub> | <sub>CI 1 workflows: 1 passed</sub> |
 | <sub>`DL618`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Cost per task, test tamper check, merge mode by risk</sub> | <sub>02 Jan ~19:00</sub> | <sub>CI 1 workflows: 1 running</sub> |
-| <sub>`DL628`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Update offer only on real change, hardened preset</sub> | <sub>02 Jan ~19:00</sub> | <sub>CI 1 workflows: 1 passed</sub> |
-| <sub>`DL629`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Scripted claude-setup, one start command, scaffolder, doctor</sub> | <sub>02 Jan ~19:00</sub> | <sub>CI 1 workflows: 1 passed</sub> |
-| <sub>`DL630`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Hooks tested on Windows in CI</sub> | <sub>02 Jan ~18:00</sub> | <sub>CI 1 workflows: 1 passed</sub> |
-| <sub>`DL631`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Skill evals harness, release tags and pinning, cleanups</sub> | <sub>02 Jan ~19:00</sub> | <sub>CI 1 workflows: 1 passed</sub> |
 | <sub>`DL619`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Docs hooks: early exit, cheap launcher, one stop check</sub> | <sub>02 Jan</sub> | <sub>CI 1 workflows: 1 passed</sub> |
 | <sub>`DL620`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Code applies merge and CI events without a model turn</sub> | <sub>02 Jan</sub> | <sub>CI 1 workflows: 1 passed</sub> |
 | <sub>`DL621`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Record status change under 1 s</sub> | <sub>02 Jan</sub> | <sub>CI 1 workflows: 1 passed</sub> |
@@ -60,6 +56,10 @@ gantt
 | <sub>`DL625`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Audits: tracked files only, no false top findings, valid front matter</sub> | <sub>02 Jan</sub> | <sub>CI 1 workflows: 1 passed</sub> |
 | <sub>`DL626`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Agent-tool audit, CI gates with SARIF, more rules, tool installer</sub> | <sub>02 Jan</sub> | <sub>CI 1 workflows: 1 passed</sub> |
 | <sub>`DL627`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Status line, pre-commit and shipped CI files made fast</sub> | <sub>02 Jan</sub> | <sub>CI 1 workflows: 1 passed</sub> |
+| <sub>`DL628`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Update offer only on real change, hardened preset</sub> | <sub>02 Jan</sub> | <sub>CI 1 workflows: 1 passed</sub> |
+| <sub>`DL629`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Scripted claude-setup, one start command, scaffolder, doctor</sub> | <sub>02 Jan</sub> | <sub>CI 1 workflows: 1 passed</sub> |
+| <sub>`DL630`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Hooks tested on Windows in CI</sub> | <sub>02 Jan</sub> | <sub>CI 1 workflows: 1 passed</sub> |
+| <sub>`DL631`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Skill evals harness, release tags and pinning, cleanups</sub> | <sub>02 Jan</sub> | <sub>CI 1 workflows: 1 passed</sub> |
 
 </details>
 
@@ -143,7 +143,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>14</sub> | <sub>9</sub> | <sub>594</sub> | <sub>635</sub> | <sub>96%</sub> |
+| <sub>delivery-speed</sub> | <sub>10</sub> | <sub>13</sub> | <sub>594</sub> | <sub>635</sub> | <sub>96%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
