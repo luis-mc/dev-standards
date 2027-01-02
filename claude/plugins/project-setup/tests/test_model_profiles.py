@@ -398,11 +398,11 @@ def m_top_level_high(r):
 
 
 def m_skill_opus_high(r):
-    edit(r / SKILL, "**Recommend medium**", "**Recommend high**")
+    edit(r / SETUP / "references/policy.md", "**Recommend medium**", "**Recommend high**")
 
 
 def m_skill_sonnet_high(r):
-    edit(r / SKILL, "**Recommend\n  medium**", "**Recommend high**")
+    edit(r / SETUP / "references/policy.md", "**Recommend\n  medium**", "**Recommend high**")
 
 
 def m_skill_table_high(r):

@@ -1,5 +1,12 @@
 # luismc-delivery
 
+## At a glance
+
+- **What you get:** Delivery rules for a repository that opts in with `.delivery/`: a ledger, hooks, and a watcher that pushes trains and merges per `watcher.merge_mode`.
+- **Install:** `/plugin marketplace add luis-mc/dev-standards`, then `/plugin install luismc-delivery@dev-standards`.
+- **First command:** `/luismc-delivery:delivery-onboard` (it starts in warn mode, so nothing is blocked)
+- **Turn off:** `/plugin disable luismc-delivery@dev-standards`, or set `enforcement.mode` to `warn` in `.delivery/config.json`.
+
 ## What it does
 
 It enforces delivery rules in a repository that opts in with a `.delivery/` folder. Without `.delivery/` the delivery hooks do nothing.

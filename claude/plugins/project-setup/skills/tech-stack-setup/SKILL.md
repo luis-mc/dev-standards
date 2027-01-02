@@ -1,6 +1,7 @@
 ---
 model: opus
 effort: medium
+disable-model-invocation: true
 description: Pick a coherent tech stack and generate a repo that conforms to STACKSPEC, or audit a repo for drift. Use to start a new product, pick a stack, scaffold or bootstrap a conforming repo, set up the tech stack, check conformance, or on /luismc-project-setup:tech-stack-setup. Not for auth.
 ---
 
@@ -318,7 +319,7 @@ Build in dependency order. Each step is a precondition of the next: Print one li
 
 | Step | Owner |
 |---|---|
-| 1. Repository skeleton, workspace, CI, hooks, secret scanning, branch gate and delivery scripts — copy the hooks, linters and guards from `assets/tooling/shared/` and `assets/tooling/<track>/` (see `references/phase-7-generate.md`); the CI and delivery files come from `luismc-delivery`'s installer (see the same file) | this skill and `luismc-delivery` |
+| 1. Repository skeleton, workspace, CI, hooks, secret scanning, branch gate and delivery scripts — run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py apply --track <track>` to copy the hooks, linters and guards (see `references/phase-7-generate.md`); a later `scaffold.py update` brings an existing product to the current templates and keeps files the owner edited; the CI and delivery files come from `luismc-delivery`'s installer (see the same file) | this skill and `luismc-delivery` |
 | 2. `core`, then the data module with initial schema and migration runner | this skill |
 | 3. `contract` — the OpenAPI document and generators | this skill |
 | 4. *(auth)* | **`auth-setup`** — skip entirely |

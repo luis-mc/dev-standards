@@ -1,5 +1,12 @@
 # luismc-docs
 
+## At a glance
+
+- **What you get:** Docs laid out by reader question, feature specs, a generated offline index, change notes and checks that keep docs true to the code.
+- **Install:** `/plugin marketplace add luis-mc/dev-standards`, then `/plugin install luismc-docs@dev-standards`.
+- **First command:** `/luismc-docs:docs-setup`
+- **Turn off:** `/plugin disable luismc-docs@dev-standards`, or remove `docs/docs.json` in a project.
+
 ## What it does
 
 It keeps a project's docs to DOCSPEC (`references/docspec.md`): a layout by reader question, feature specs, a generated offline `docs/index.html`, change notes folded at release, and checks that keep docs true to the code.
