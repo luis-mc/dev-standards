@@ -1,13 +1,13 @@
 # Full Progress
-**dev-standards** · last update 02 Jan 2027, 15:11 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**dev-standards** · last update 02 Jan 2027, 15:16 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**2**</sub> | <sub>**2**</sub> | <sub>**1**</sub> | <sub>**23**</sub> |
+| <sub>**1**</sub> | <sub>**5**</sub> | <sub>**2**</sub> | <sub>**1**</sub> | <sub>**23**</sub> |
 
-![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
+![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `DL606` Agent brief grants commit and push to its own branch in words
 
-## Releases in flight (1)
+## Releases in flight (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -21,6 +21,12 @@ gantt
   R271 ci :active, r271p0, 2027-01-02T15:10, 2027-01-02T15:30
   R271 merge :r271p1, 2027-01-02T15:30, 2027-01-02T15:35
   R271 Live :milestone, r271m, 2027-01-02T15:35, 0m
+  section RELEASE-272
+  R272 agents :r272p0, 2027-01-02T15:20, 2027-01-02T16:20
+  R272 join :r272p1, 2027-01-02T16:20, 2027-01-02T16:35
+  R272 ci :r272p2, 2027-01-02T16:35, 2027-01-02T16:55
+  R272 merge :r272p3, 2027-01-02T16:55, 2027-01-02T17:05
+  R272 Live :milestone, r272m, 2027-01-02T17:05, 0m
 ```
 
 ### RELEASE-271 — Release: CI audit points to the dead-code audit
@@ -32,12 +38,14 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~15:35**</sub> | <sub>[PR #406](https://github.com/luis-mc/dev-standards/pull/406)</sub> | <sub>PR in CI</sub> |
 
-**RELEASE-271 CI as of 15:11 UTC** · CI 2 workflows: 1 running, 1 passed
+**RELEASE-271 CI as of 15:16 UTC** · CI 4 workflows: 1 failed, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>15:10 UTC</sub> | <sub>in 12s</sub> | <sub>[secret-scan run 53315524123 · pull request on DL600-integration](https://github.com/luis-mc/dev-standards/actions/runs/53315524123 "secret-scan run 53315524123 · pull request on DL600-integration")</sub> |
-| <sub>spec-lint</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>15:10 UTC</sub> | <sub>elapsed 11s</sub> | <sub>[spec-lint run 53315523740 · pull request on DL600-integration](https://github.com/luis-mc/dev-standards/actions/runs/53315523740 "spec-lint run 53315523740 · pull request on DL600-integration")</sub> |
+| <sub>Plugin smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>15:12 UTC</sub> | <sub>in 29s</sub> | <sub>[Plugin smoke run 53315722921 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/53315722921 "Plugin smoke run 53315722921 · push on main")</sub> |
+| <sub>secret-scan</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>15:12 UTC</sub> | <sub>in 13s</sub> | <sub>[secret-scan run 53315722925 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/53315722925 "secret-scan run 53315722925 · push on main")</sub> |
+| <sub>spec-lint</sub> | <sub>![Needs you](https://img.shields.io/badge/failed-cf222e?style=flat-square)</sub> | <sub>15:12 UTC</sub> | <sub>in 16s</sub> | <sub>[spec-lint run 53315722932 · push on main](https://github.com/luis-mc/dev-standards/actions/runs/53315722932 "spec-lint run 53315722932 · push on main")</sub> |
+| <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>15:12 UTC</sub> | <sub>in 15s</sub> | <sub>[Train cleanup run 53315722754 · pull request on DL600-integration](https://github.com/luis-mc/dev-standards/actions/runs/53315722754 "Train cleanup run 53315722754 · pull request on DL600-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
@@ -50,6 +58,40 @@ gantt
 | <sub>`DL602`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>security-audit skill runs its script first (DL593 left the skill unchanged)</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
 
 </details>
+
+### RELEASE-272 — Release: dead-code audit on large repos, delivery launch fixes
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~17:05**</sub> | <sub>own run (not opened yet)</sub> | <sub>two agents</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Agents</sub> | <sub>15:20</sub> | <sub>16:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>16:20</sub> | <sub>16:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>16:35</sub> | <sub>16:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>16:55</sub> | <sub>17:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+
+| Task | Status | Work | Expected | PR / CI |
+|:--|:--|:--|:--|:--|
+| <sub>`DL604`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Dead-code audit: recursion crash, file cap, tool lookup, exclude .delivery</sub> | <sub>02 Jan ~15:50</sub> | <sub>—</sub> |
+| <sub>`DL605`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Launch checks: read-only agents exempt, check:branch mention, agent-eta, sources</sub> | <sub>02 Jan ~15:50</sub> | <sub>—</sub> |
+
+</details>
+
+</details>
+
+## Needs you (1)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Task | Work | Expected | Waiting on |
+|:--|:--|:--|:--|
+| <sub>`DL606`</sub> | <sub>Agent brief grants commit and push to its own branch in words</sub> | <sub>02 Jan ~15:50</sub> | <sub>Owner decides: brief wording that grants commit and push so cloud auto mode allows it</sub> |
 
 </details>
 
@@ -108,14 +150,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1126)
+## All tasks by feature (1130)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>delivery-speed</sub> | <sub>3</sub> | <sub>2</sub> | <sub>581</sub> | <sub>602</sub> | <sub>99%</sub> |
+| <sub>delivery-speed</sub> | <sub>7</sub> | <sub>2</sub> | <sub>581</sub> | <sub>606</sub> | <sub>98%</sub> |
 | <sub>project</sub> | <sub>0</sub> | <sub>0</sub> | <sub>349</sub> | <sub>359</sub> | <sub>100%</sub> |
 | <sub>artifacts</sub> | <sub>0</sub> | <sub>0</sub> | <sub>75</sub> | <sub>75</sub> | <sub>100%</sub> |
 | <sub>models</sub> | <sub>0</sub> | <sub>0</sub> | <sub>19</sub> | <sub>19</sub> | <sub>100%</sub> |
