@@ -63,7 +63,7 @@ _REDACTIONS = [
                 r"|sk_live_[A-Za-z0-9]{16,}|AIza[0-9A-Za-z_-]{35})\b"), None),
     (re.compile(r"(?i)(\b\w*" + _KEYWORDS + r"\w*[\"']?\s*[:=]\s*[\"'])([^\"']{4,})([\"'])"), 2),
     (re.compile(r"(://[^/\s:@]+:)([^/\s@]+)(@)"), 2),
-    (re.compile(r"(?i)(bearer\s+)([A-Za-z0-9._~+/=-]{12,})"), 2),
+    (re.compile(r"(?i)(bearer\s+)([A-Za-z0-9._~+/=-]{12,})()"), 2),
 ]
 _LONG = re.compile(r"[A-Za-z0-9+/=_\-]{20,}")
 
@@ -123,7 +123,7 @@ def dedupe(findings):
 def fold_repeats(findings):
     """One finding for the same rule and the same snippet in many files (DL625), for example one
     generated line copied into eight folders. The first one stays, with `n` the total and `files`
-    the number of files; `members` keeps every ID and file so `baseline` can cover them all."""
+    the number of files; `covers` keeps every ID and file so `baseline` can cover them all."""
     groups, order = {}, []
     for f in findings:
         k = (f["rule"], norm(f["snippet"]))
@@ -140,12 +140,12 @@ def fold_repeats(findings):
         first = dict(g[0])
         first["n"] = sum(x.get("n", 1) for x in g)
         first["files"] = len({x["file"] for x in g})
-        first["members"] = [{"id": x["id"], "file": x["file"]} for x in g][:200]
+        first["covers"] = [{"id": x["id"], "file": x["file"]} for x in g][:200]
         out.append(first)
     return out
 
 
-FILE_SCANNERS = ("gitleaks", "semgrep", "opengrep")
+FILE_SCANNERS = ("gitleaks", "semgrep", "opengrep", "zizmor", "actionlint")
 
 
 def keep_scanned_files(findings, files):
@@ -260,6 +260,17 @@ def run_cmd(cmd, cwd, timeout):
         return -1, "", str(e)
 
 
+MANAGED_TOOLS = ("gitleaks", "zizmor", "actionlint", "osv-scanner")
+
+
+def managed_tools_dir(env=None, home=None) -> Path:
+    """The per-user folder `audit_tools.py install` writes to (DL626). LUISMC_AUDIT_TOOLS changes it."""
+    env = os.environ if env is None else env
+    if env.get("LUISMC_AUDIT_TOOLS"):
+        return Path(env["LUISMC_AUDIT_TOOLS"])
+    return (Path(home) if home else Path.home()) / ".luismc-audits" / "bin"
+
+
 def tool_dirs(name: str, env=None, home=None):
     """Folders where a tool is often installed but not on PATH (a shell that did not read the
     profile, a Windows service or IDE). Cargo tools: CARGO_HOME/bin and ~/.cargo/bin. Go tools:
@@ -267,6 +278,8 @@ def tool_dirs(name: str, env=None, home=None):
     env = os.environ if env is None else env
     home = Path(home) if home else Path.home()
     out = []
+    if name in MANAGED_TOOLS:
+        out.append(managed_tools_dir(env, home))
     if name == "cargo" or name.startswith("cargo-") or name in ("rustc", "rustup"):
         if env.get("CARGO_HOME"):
             out.append(Path(env["CARGO_HOME"]) / "bin")
@@ -482,7 +495,7 @@ def baseline_cmd(audit, root, *, ids, status, reason, yes, json_path=None):
     for i in ids:
         f = last[i]
         # a folded finding (same rule and snippet in many files) baselines every member (DL625)
-        for m in f.get("members") or [{"id": i, "file": f["file"]}]:
+        for m in f.get("covers") or [{"id": i, "file": f["file"]}]:
             cur[m["id"]] = {"id": m["id"], "status": status, "reason": reason.strip(), "rule": f["rule"],
                             "file": m["file"], "sev": f["sev"], "date": datetime.date.today().isoformat()}
     data["reviewed"] = [cur[k] for k in sorted(cur)]
@@ -512,7 +525,11 @@ def compile_rules(rule_dicts, origin):
                         "end": re.compile(r["end"]) if r.get("end") else None,
                         # optional: no hit when this text is in the `before` lines above the hit
                         "skip_before": re.compile(r["skip_before"]) if r.get("skip_before") else None,
-                        "before": max(1, int(r.get("before", 1)))})
+                        "before": max(1, int(r.get("before", 1))),
+                        # optional (DL626): the rule applies only to a file whose path matches `path`,
+                        # and only when the whole file text matches `when_file`
+                        "path": re.compile(r["path"]) if r.get("path") else None,
+                        "when_file": re.compile(r["when_file"]) if r.get("when_file") else None})
         except (KeyError, re.error, ValueError, TypeError) as e:
             errors.append(f"{origin} rule {r.get('id', '?') if isinstance(r, dict) else '?'}: {str(e)[:60]}")
     return out, errors
@@ -542,11 +559,14 @@ def scan_rules(root: Path, files, rules, audit_src="rule"):
     found, in_tests = [], 0
     for rel in files:
         ext = rel.rsplit(".", 1)[-1].lower() if "." in rel.rsplit("/", 1)[-1] else ""
-        applicable = [r for r in rules if r["ext"] == "*" or ext in r["ext"]]
+        applicable = [r for r in rules if (r["ext"] == "*" or ext in r["ext"]) and not (r.get("path") and not r["path"].search(rel))]
         if not applicable:
             continue
         text = read_text(root, rel)
         if text is None:
+            continue
+        applicable = [r for r in applicable if not r.get("when_file") or r["when_file"].search(text)]
+        if not applicable:
             continue
         testy = is_test_path(rel)
         lines = text.splitlines()
@@ -618,6 +638,65 @@ def pick_scope(root: Path, files, profile, max_files=20, max_bytes=150_000, requ
         picked.append({"file": rel, "tags": tags, "bytes": size, "score": -negs})
         total += size
     return picked, {"candidates": len(scored), "picked": len(picked), "bytes": total}
+
+
+# ---------- CI gate and SARIF (DL626) ----------
+
+FAIL_ON = ("none",) + SEVS
+SARIF_LEVEL = {"P0": "error", "P1": "error", "P2": "warning", "P3": "note"}
+SARIF_SCORE = {"P0": "9.5", "P1": "7.5", "P2": "5.0", "P3": "2.0"}
+
+
+def add_gate_args(parser):
+    parser.add_argument("--fail-on", choices=FAIL_ON, default="none",
+                        help="exit 1 when a new finding (not in the baseline) has this severity or worse; default none")
+    parser.add_argument("--sarif", metavar="FILE", help="also write the new findings as SARIF 2.1.0 (code scanning)")
+
+
+def gate_failures(findings, fail_on):
+    """The findings at `fail_on` or worse. A scanner that did not run never fails the gate."""
+    if fail_on in (None, "none"):
+        return []
+    lim = SEVS.index(fail_on)
+    return [f for f in findings if f["sev"] in SEVS and SEVS.index(f["sev"]) <= lim]
+
+
+def to_sarif(findings, tool, version="1", rule_text=None):
+    """SARIF 2.1.0 for GitHub code scanning. Each result carries the stable finding ID as its
+    partial fingerprint, so the same finding keeps its alert when the line moves."""
+    rule_text = rule_text or {}
+    ids = sorted({f["rule"] for f in findings})
+    rules = [{"id": r, "shortDescription": {"text": rule_text.get(r) or r},
+              "defaultConfiguration": {"level": SARIF_LEVEL[min((f["sev"] for f in findings if f["rule"] == r), default="P2")]}}
+             for r in ids]
+    results = []
+    for f in findings:
+        loc = {"artifactLocation": {"uri": str(f["file"]).replace("\\", "/")}}
+        if f.get("line"):
+            loc["region"] = {"startLine": int(f["line"])}
+        text = " ".join(x for x in (f.get("msg") or f["rule"], f"[{f['sev']}]") if x)
+        results.append({"ruleId": f["rule"], "ruleIndex": ids.index(f["rule"]), "level": SARIF_LEVEL.get(f["sev"], "warning"),
+                        "message": {"text": text}, "locations": [{"physicalLocation": loc}],
+                        "partialFingerprints": {"auditFindingId/v1": f["id"]},
+                        "properties": {"severity": f["sev"], "security-severity": SARIF_SCORE.get(f["sev"], "5.0")}})
+    return {"$schema": "https://json.schemastore.org/sarif-2.1.0.json", "version": "2.1.0",
+            "runs": [{"tool": {"driver": {"name": tool, "version": version, "rules": rules}}, "results": results}]}
+
+
+def finish_gate(res, a, tool, rule_text=None, out=None):
+    """Write --sarif, print the gate line, return the exit code (1 when the gate fails)."""
+    out = out or sys.stdout
+    if getattr(a, "sarif", None):
+        try:
+            Path(a.sarif).write_text(json.dumps(to_sarif(res["findings"], tool, rule_text=rule_text), indent=1, sort_keys=True) + "\n",
+                                     encoding="utf-8")
+        except OSError as e:
+            print(f"could not write {a.sarif}: {e}", file=sys.stderr)
+    bad = gate_failures(res["findings"], getattr(a, "fail_on", "none"))
+    if getattr(a, "fail_on", "none") == "none":
+        return 0
+    out.write(f"gate --fail-on {a.fail_on}: " + (f"FAIL, {len(bad)} new finding(s) at {a.fail_on} or worse\n" if bad else "pass\n"))
+    return 1 if bad else 0
 
 
 # ---------- output ----------
@@ -779,6 +858,7 @@ def run_cli(audit, desc, argv, collect, render, limit, runner=run_cmd, which=Non
     s.add_argument("--max-files", type=int, default=None, help=f"most files to read (default {MAX_FILES}); files over it are counted and the report says so")
     s.add_argument("--json", help="write the full result here; '-' prints it instead of the text")
     s.add_argument("--timeout", type=int, default=120)
+    add_gate_args(s)
     b = sub.add_parser("baseline")
     b.add_argument("--root", default=".")
     b.add_argument("--id", required=True)
@@ -810,11 +890,11 @@ def run_cli(audit, desc, argv, collect, render, limit, runner=run_cmd, which=Non
                   which=which, discover=a.discover, limit=a.limit, max_files=a.max_files)
     if a.json == "-":
         sys.stdout.write(json.dumps(res, indent=1, sort_keys=True) + "\n")
-        return 0
+        return finish_gate(res, a, f"luismc-audits {audit}", out=sys.stderr)
     jp = Path(a.json) if a.json else last_scan_path(audit, root)
     try:
         jp.write_text(json.dumps(res, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     except OSError as e:
         print(f"could not write {jp}: {e}", file=sys.stderr)
     sys.stdout.write(render(res, a.limit))
-    return 0
+    return finish_gate(res, a, f"luismc-audits {audit}")

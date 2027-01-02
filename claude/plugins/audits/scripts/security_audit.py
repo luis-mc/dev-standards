@@ -173,6 +173,81 @@ def parse_semgrep(out, root):
     return res
 
 
+def _rel(path, root):
+    path = str(path).replace("\\", "/")
+    r = str(root).replace("\\", "/")
+    return path[len(r) + 1:] if path.startswith(r + "/") else path
+
+
+def parse_zizmor(out, root):
+    """zizmor --format json: a list of findings with determinations and locations."""
+    data = ac.jloads(out)
+    if not isinstance(data, list):
+        raise ValueError("expected a list")
+    res = []
+    for d in data:
+        if d.get("ignored"):
+            continue
+        locs = d.get("locations") or [{}]
+        loc = next((x for x in locs if (x.get("symbolic") or {}).get("kind") == "Primary"), locs[0])
+        key = ((loc.get("symbolic") or {}).get("key") or {}).get("Local") or {}
+        file = _rel(key.get("given_path") or key.get("prefix") or ".github/workflows", root)
+        pt = ((loc.get("concrete") or {}).get("location") or {}).get("start_point") or {}
+        line = int(pt.get("row", -1)) + 1 if pt else 0
+        feature = str((loc.get("concrete") or {}).get("feature", "")).strip() or str(d.get("desc", ""))
+        det = d.get("determinations") or {}
+        sev = {"high": "P1", "medium": "P2", "low": "P3", "informational": "P3"}.get(str(det.get("severity", "")).lower(), "P2")
+        res.append(ac.make_finding("zz-" + str(d.get("ident", "finding")), "zizmor", sev, file,
+                                   ac.snippet_of(feature.splitlines()[0] if feature else "workflow finding", sweep=True),
+                                   ac.norm(str(d.get("desc", "")))[:100], str(d.get("url", "")), max(line, 0)))
+    return res
+
+
+def parse_actionlint(out, root):
+    """actionlint -format '{{json .}}': a list of {message, filepath, line, kind, snippet}."""
+    data = ac.jloads(out)
+    if data is None:
+        return []
+    if not isinstance(data, list):
+        raise ValueError("expected a list")
+    res = []
+    for d in data:
+        kind, msg = str(d.get("kind", "")), str(d.get("message", ""))
+        sev = "P1" if "untrusted" in msg or kind in ("syntax-check", "credentials") else \
+            "P3" if kind in ("shellcheck", "pyflakes") else "P2"
+        snip = str(d.get("snippet", "")).strip().splitlines()[0] if str(d.get("snippet", "")).strip() else msg
+        res.append(ac.make_finding("al-" + (kind or "check"), "actionlint", sev, _rel(d.get("filepath", ""), root),
+                                   ac.snippet_of(snip, sweep=True), ac.norm(msg)[:100], "", int(d.get("line") or 0)))
+    return res
+
+
+def _cvss_sev(score, default="P2"):
+    try:
+        x = float(score)
+    except (TypeError, ValueError):
+        return default
+    return "P0" if x >= 9.0 else "P1" if x >= 7.0 else "P2" if x >= 4.0 else "P3"
+
+
+def parse_osv_scanner(out, root):
+    """osv-scanner --format json: results[].packages[].vulnerabilities[]."""
+    d = ac.jloads(out)
+    if not isinstance(d, dict) or "results" not in d:
+        raise ValueError("no results key")
+    res = []
+    for r in d["results"] or []:
+        lock = _rel((r.get("source") or {}).get("path", "lockfile"), root)
+        for p in r.get("packages") or []:
+            pk = p.get("package") or {}
+            score = {i: g.get("max_severity") for g in p.get("groups") or [] for i in g.get("ids", [])}
+            for v in p.get("vulnerabilities") or []:
+                sev = _cvss_sev(score.get(v.get("id")), sev_of((v.get("database_specific") or {}).get("severity")))
+                res.append(_dep("osv", lock, pk.get("name", "?"), pk.get("version", ""), v.get("id", ""),
+                                v.get("summary") or v.get("details", "")[:100], sev,
+                                "https://osv.dev/" + str(v.get("id", ""))))
+    return res
+
+
 def _has(*names):
     def applies(root):
         for n in names:
@@ -183,6 +258,16 @@ def _has(*names):
                 return None
         return "no " + " or ".join(names)
     return applies
+
+
+# Lock files no native audit command above reads (DL626).
+OSV_LOCKFILES = ("yarn.lock", "poetry.lock", "uv.lock", "Pipfile.lock", "requirements.txt", "composer.lock",
+                 "Gemfile.lock", "pom.xml", "gradle.lockfile", "packages.lock.json", "pubspec.lock", "bun.lock")
+
+
+def _workflows(root):
+    root = Path(root)
+    return any((root / ".github" / d).is_dir() for d in ("workflows", "actions"))
 
 
 def _dotnet_target(root):
@@ -224,6 +309,14 @@ def build_scanners(history=False, which=None):
         S("dotnet vulnerable", "dotnet", _has("*.sln", "*.slnx", "*.csproj", "*/*.csproj"),
           lambda r: ["dotnet", "list", _dotnet_target(r), "package", "--vulnerable", "--include-transitive", "--format", "json"],
           parse_dotnet, "queries the NuGet vulnerability feed; sends package ids and versions"),
+        S("zizmor", "zizmor", lambda r: None if _workflows(r) else "no GitHub workflow or action file",
+          lambda r: ["zizmor", "--format", "json", "."], parse_zizmor,
+          "some audits query the GitHub API when a token is set; sends no code", empty_ok=True),
+        S("actionlint", "actionlint", lambda r: None if _workflows(r) else "no GitHub workflow file",
+          lambda r: ["actionlint", "-format", "{{json .}}"], parse_actionlint, "", empty_ok=True),
+        S("osv-scanner", "osv-scanner", _has(*OSV_LOCKFILES),
+          lambda r: ["osv-scanner", "scan", "source", "--format", "json", "--recursive", "."], parse_osv_scanner,
+          "queries api.osv.dev; sends package names and versions, no code"),
         S(sg, sg, _semgrep_rules,
           lambda r: [sg, "scan", "--config", str(Path(r) / ac.AUDIT_DIR / "semgrep"), "--json", "--quiet"] + sg_extra + [str(r)],
           parse_semgrep, ""),
@@ -268,6 +361,38 @@ def load_rules(root):
     return rules + prules, errs + perrs + ([prob] if prob else []), len(rules), len(prules)
 
 
+AGENT_PARTS = (
+    ("settings", re.compile(r"(?:^|/)\.claude/settings[\w.-]*\.json$")),
+    ("hook file", re.compile(r"(?:^|/)hooks/hooks\.json$|(?:^|/)\.claude/hooks/")),
+    ("MCP server file", re.compile(r"(?:^|/)\.mcp\.json$|(?:^|/)\.claude-plugin/plugin\.json$")),
+    ("skill", re.compile(r"(?:^|/)skills/[^/]+/SKILL\.md$")),
+    ("agent", re.compile(r"(?:^|/)(?:\.claude/)?agents/[^/]+\.md$")),
+    ("workflow", re.compile(r"(?:^|/)\.github/workflows/[^/]+\.ya?ml$")),
+)
+
+
+def agent_surface(root, files):
+    """DL626: what of the agent's own setup was in the file list, so a clean run is not read as a
+    check of files that were not there. Counts settings, hook files, MCP server files, skills, agents,
+    and the workflows that start a CI agent job."""
+    out = {name: sum(1 for f in files if rx.search(f)) for name, rx in AGENT_PARTS}
+    jobs = 0
+    for f in files:
+        if AGENT_PARTS[5][1].search(f):
+            t = ac.read_text(root, f) or ""
+            if re.search(r"anthropics/claude-code|\bclaude\s+(?:-p|--print)\b", t):
+                jobs += 1
+    out["CI agent workflow"] = jobs
+    return out
+
+
+NOT_CHECKED = [
+    "Not checked by any rule: authorization, tenant isolation and business logic (the discover pass); a request value that "
+    "reaches a sink across functions or files (only the same line is read); what a skill's prose tells the model to do; "
+    "what an MCP server does after it starts; a hook script's own code beyond the plain rules.",
+]
+
+
 def collect(root, *, offline=False, no_scanners=False, history=False, timeout=120,
             runner=ac.run_cmd, which=None, discover=False, limit=LIMIT, max_files=None):
     which = which or ac.find_tool
@@ -290,7 +415,7 @@ def collect(root, *, offline=False, no_scanners=False, history=False, timeout=12
     res = {"schema": ac.SCHEMA, "audit": AUDIT, "root": root.name, "files": len(files), "skipped": skipped,
            "stack": detect_stack(root, files), "scanners": statuses, "rules": {"built_in": n_builtin, "project": n_project},
            "rule_errors": rule_errs, "baseline": {"known": known, "stale": stale, "problems": base_problems},
-           "in_tests_skipped": in_tests, "scanner_outside_skipped": outside,
+           "in_tests_skipped": in_tests, "scanner_outside_skipped": outside, "agent_surface": agent_surface(root, files),
            "findings_total": len(findings), "findings": shown}
     if discover:
         picked, info = ac.pick_scope(root, files, DISCOVER_PROFILE, require_content=True, min_score=MIN_SCOPE_SCORE)
@@ -300,9 +425,21 @@ def collect(root, *, offline=False, no_scanners=False, history=False, timeout=12
 
 
 def render(res, limit=LIMIT):
-    mid = [f"## {res['scanner_outside_skipped']} scanner hit(s) in ignored or skipped files not listed (not in git's file list)"] \
+    mid = []
+    if res.get("agent_surface") is not None:
+        mid.append("## agent setup read (agent-* and gha-agent-* rules): "
+                   + ", ".join(f"{v} {k}" for k, v in res["agent_surface"].items()))
+    mid += [f"## {res['scanner_outside_skipped']} scanner hit(s) in ignored or skipped files not listed (not in git's file list)"] \
         if res.get("scanner_outside_skipped") else []
-    return ac.render_report("security audit collect", res, limit, middle=mid, tests_word="hit(s)")
+    return ac.render_report("security audit collect", res, limit, middle=mid, footer=["## not checked", *NOT_CHECKED], tests_word="hit(s)")
+
+
+def rule_text(root):
+    """Rule ID to its message, for the SARIF rule list."""
+    try:
+        return {r["id"]: r["msg"] for r in load_rules(root)[0]}
+    except (OSError, ValueError, KeyError):
+        return {}
 
 
 def default_json(root):
@@ -337,6 +474,7 @@ def main(argv=None, runner=ac.run_cmd, which=None):
     s.add_argument("--max-files", type=int, default=None, help=f"most files to read (default {ac.MAX_FILES}); files over it are counted and the report says so")
     s.add_argument("--json", help="write the full result here; '-' prints it instead of the text")
     s.add_argument("--timeout", type=int, default=120)
+    ac.add_gate_args(s)
     b = sub.add_parser("baseline")
     b.add_argument("--root", default=".")
     b.add_argument("--id", required=True)
@@ -367,14 +505,14 @@ def main(argv=None, runner=ac.run_cmd, which=None):
                   runner=runner, which=which, discover=a.discover, limit=a.limit, max_files=a.max_files)
     if a.json == "-":
         sys.stdout.write(json.dumps(res, indent=1, sort_keys=True) + "\n")
-        return 0
+        return ac.finish_gate(res, a, "luismc-audits security", rule_text=rule_text(root), out=sys.stderr)
     jp = Path(a.json) if a.json else default_json(root)
     try:
         jp.write_text(json.dumps(res, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     except OSError as e:
         print(f"could not write {jp}: {e}", file=sys.stderr)
     sys.stdout.write(render(res, a.limit))
-    return 0
+    return ac.finish_gate(res, a, "luismc-audits security", rule_text=rule_text(root))
 
 
 if __name__ == "__main__":

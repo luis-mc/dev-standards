@@ -809,13 +809,15 @@ class Measure:
                 vals += v
         return med(vals)
 
-    def reference_s(self, path=None):
+    def reference_s(self, path=None, own_only=False):
         """Critical-path seconds a share is taken of: this workflow's needs chain (pull-request
         sample first), else the longest chain or wall time measured. None if nothing measured."""
         rows = self.rows["pr"] + self.rows["default"]
         own = [r["chain_s"] or r["wall_s"] for r in rows if r["path"] == path and (r["chain_s"] or r["wall_s"])]
         if own:
             return own[0]
+        if own_only:
+            return None
         allv = [r["chain_s"] or r["wall_s"] for r in rows if r["chain_s"] or r["wall_s"]]
         return max(allv) if allv else None
 
@@ -834,9 +836,9 @@ class Findings:
         self.allowed_sleeps = 0
         self.notes: list[str] = []
 
-    def add(self, check, rule, where, text, seconds=None, critical=None, declared=None, wf_path=None, decision=None):
+    def add(self, check, rule, where, text, seconds=None, critical=None, declared=None, wf_path=None, decision=None, count=None):
         self.items.append({"check": check, "rule": rule, "where": where, "seconds": seconds, "declared_s": declared,
-                           "critical": critical, "text": text, "_wf": wf_path, "decision": decision})
+                           "critical": critical, "text": text, "_wf": wf_path, "decision": decision, "_count": count})
 
     def step(self, check, rule, text, file=None, line=None, wf=None, job=None, step=None, decision=None):
         sec = crit = None
@@ -846,10 +848,23 @@ class Findings:
         self.add(check, rule, f"{file}:{line}", text, sec, crit, wf_path=wf.path if wf else None, decision=decision)
 
 
+# DL626: what a fix can save, in seconds per run, caps the severity. A fix that saves under 30 s is
+# never above P3, under 2 minutes never above P2, under 5 minutes never above P1. P0 needs 5 minutes or more.
+TIME_CAPS = ((30.0, "P3"), (120.0, "P2"), (300.0, "P1"))
+# A finding that is one event, not a pattern, is not above P2 until it repeats this many times.
+MIN_REPEATS = {"reruns": 3, "failed-then-passed": 3}
+
+
+def time_cap(seconds):
+    return None if seconds is None else next((c for lim, c in TIME_CAPS if seconds < lim), None)
+
+
 def severity(f, m):
     """P0..P3 for one finding. Measured: by share of the workflow's critical path (a finding
     off the critical path is P3: it does not make the run faster). Declared wait time: by
-    seconds. Otherwise the fixed value of its rule. A double compile is never above P2."""
+    seconds. Otherwise the fixed value of its rule. A double compile is never above P2.
+    Then the time a fix can save caps it (DL626): the measured seconds, or for a finding of one
+    workflow the length of that workflow's run, since no fix there saves more than that."""
     rule = f["rule"]
     if f["declared_s"] is not None and f["seconds"] is None:
         sev = next((v for lim, v in SLEEP_SEV if f["declared_s"] >= lim), "P3")
@@ -862,7 +877,18 @@ def severity(f, m):
             if f["critical"] is False:
                 sev = "P3"
     cap = SEV_CAP.get(rule)
-    return max(sev, cap, key=SEV.index) if cap else sev
+    sev = max(sev, cap, key=SEV.index) if cap else sev
+    if f["declared_s"] is None or f["seconds"] is not None:
+        bound = f["seconds"]
+        if bound is None and m is not None and f.get("_wf"):
+            bound = m.reference_s(f["_wf"], own_only=True)
+        tc = time_cap(bound)
+        if tc:
+            sev = max(sev, tc, key=SEV.index)
+    need = MIN_REPEATS.get(rule)
+    if need and f.get("_count") is not None and f["_count"] < need:
+        sev = max(sev, "P2", key=SEV.index)
+    return sev
 
 
 def _flag_set(cmd):
@@ -889,17 +915,17 @@ def run_checks(repo: Repo, m: Measure | None):
         # check 1: same work twice
         if pr and "push" in wf.triggers and not (isinstance(push, dict) and (push.get("branches") or push.get("branches-ignore") or push.get("tags"))):
             F.add(1, "push-and-pr-unfiltered", f"{wf.path}:{wf.trigger_ln['push']}",
-                  "push has no branch filter next to pull_request: each PR commit runs twice.")
+                  "push has no branch filter next to pull_request: each PR commit runs twice.", wf_path=wf.path)
         if "merge_group" in wf.triggers and "push" in wf.triggers:
             F.add(1, "merge-group-and-push", f"{wf.path}:{wf.trigger_ln['merge_group']}",
-                  "merge_group and push both run: the merged tree may run twice.")
+                  "merge_group and push both run: the merged tree may run twice.", wf_path=wf.path)
         job_conc = any(j["m"].get("concurrency") for j in wf.jobs)
         if pr and not conc and not job_conc:
             F.add(1, "no-concurrency", f"{wf.path}:{wf.trigger_ln['pull_request']}",
-                  "no concurrency group: a new push to a PR does not cancel the older run.")
+                  "no concurrency group: a new push to a PR does not cancel the older run.", wf_path=wf.path)
         elif isinstance(conc, dict) and str(conc.get("cancel-in-progress", "")).lower() == "true" and push is not None:
             F.add(1, "cancel-applies-to-main", f"{wf.path}:{conc.ln.get('cancel-in-progress', 1)}",
-                  "cancel-in-progress is true for push too: check it cannot cancel a main or deploy run.")
+                  "cancel-in-progress is true for push too: check it cannot cancel a main or deploy run.", wf_path=wf.path)
         for job in wf.jobs:
             strat = job["m"].get("strategy")
             mat = strat.get("matrix") if isinstance(strat, dict) else None
@@ -1671,14 +1697,14 @@ def measure_findings(F: Findings, m: Measure):
         ids = sorted(seen)[-3:]
         F.add(9, "reruns", "runs " + ", ".join(str(i) for i in ids),
               f"{len(seen)} recent run(s) needed a re-run (run_attempt above 1): flake or real failure; each re-run costs a whole run.",
-              seconds=round(total, 1))
+              seconds=round(total, 1), count=len(seen))
     by_sha = defaultdict(set)
     for r in m.runs_all + m.pr + m.default:
         by_sha[(r.get("name"), r.get("head_sha"))].add(r.get("conclusion"))
     fp = sorted((k for k, v in by_sha.items() if {"failure", "success"} <= v), key=str)
     if fp:
         F.add(9, "failed-then-passed", f"workflow {fp[0][0]}, head {str(fp[0][1])[:7]}",
-              f"{len(fp)} head sha(s) failed and later passed in another run: possible flake.")
+              f"{len(fp)} head sha(s) failed and later passed in another run: possible flake.", count=len(fp))
     # check 10: shards
     for (path, base), gains in sorted(m.shard_gain.items()):
         g = med(gains)
@@ -1814,6 +1840,7 @@ def ranked(items, m):
             continue
         seen.add(key)
         it.pop("_wf", None)
+        it.pop("_count", None)
         if it.get("decision") is None:
             it.pop("decision", None)
         (apart if TEMPLATE_DIR.search(it["where"].split(":")[0]) else ranked_).append(it)
@@ -1977,6 +2004,19 @@ def default_json(slug, root: Path):
     return os.path.join(tempfile.gettempdir(), f"ci-audit-{name}.json")
 
 
+def gate_view(rep):
+    """The CI report's findings in the shape the shared gate and SARIF writer read (DL626)."""
+    out = []
+    for f in rep.get("findings", []):
+        loc = str(f.get("where", ""))
+        m = re.match(r"^(.*?):(\d+)$", loc)
+        file, line = (m.group(1), int(m.group(2))) if m else (loc, 0)
+        fid = ac.finding_id(f["rule"], file, f.get("text", ""))
+        out.append({"id": fid, "rule": f["rule"], "sev": f.get("severity", "P2"), "file": file, "line": line,
+                    "msg": f.get("text", ""), "snippet": f.get("text", ""), "n": 1})
+    return {"findings": out}
+
+
 def main(argv=None, gh=None):
     ap = argparse.ArgumentParser(description="CI optimization audit collector (read-only).")
     ap.add_argument("--root", default=".")
@@ -1988,6 +2028,7 @@ def main(argv=None, gh=None):
     ap.add_argument("--max-files", type=int, default=None, help=f"most files to read (default {MAX_FILES}); the report says when it is hit")
     ap.add_argument("--max-calls", type=int, default=30)
     ap.add_argument("--timeout", type=float, default=100.0, help="seconds for all gh calls together")
+    ac.add_gate_args(ap)
     a = ap.parse_args(argv)
     root = Path(a.root).resolve()
     t0 = time.monotonic()
@@ -2023,13 +2064,14 @@ def main(argv=None, gh=None):
         rep["gh_used"] = False
     data = json.dumps(rep, indent=1, sort_keys=True)
     out = a.json or default_json(slug, root)
+    gate = gate_view(rep)
     if out == "-":
         print(data)
-        return 0
+        return ac.finish_gate(gate, a, "luismc-audits ci", out=sys.stderr)
     Path(out).write_text(data + "\n", "utf-8")
     print(markdown(rep, a.top))
     print(f"\nJSON: {out}")
-    return 0
+    return ac.finish_gate(gate, a, "luismc-audits ci")
 
 
 if __name__ == "__main__":

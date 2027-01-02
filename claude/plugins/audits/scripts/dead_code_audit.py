@@ -1224,9 +1224,70 @@ def merge_tools(proj, cands, tool_hits, test_tokens, ran, both):
     return cands
 
 
-def to_findings(cands):
+def group_under_roots(proj, cands):
+    """DL626: one dead root often keeps a whole tree of helpers alive (they call each other and nothing
+    else calls them). Returns {candidate key: key of the one root that reaches it}. A root is a dead or
+    tested-only symbol that no other candidate names. A helper that two roots reach stays alone.
+    Name-level, like the rest of this audit."""
+    syms = {k: c["sym"] for k, c in cands.items() if c.get("sym") is not None and c["rule"] in ("dead-symbol", "tested-only")}
+    by_name = {}
+    for k, sy in syms.items():
+        by_name.setdefault((proj.srcs[sy.file].lang, sy.name), []).append(k)
+    edges = {k: set() for k in syms}
+    for k, sy in syms.items():
+        src = proj.srcs[sy.file]
+        toks = sy.tokens if sy.tokens is not None else own_tokens(src, sy)
+        for t in toks:
+            for k2 in by_name.get((src.lang, t), ()):
+                if k2 != k:
+                    edges[k].add(k2)
+    called = {b for v in edges.values() for b in v}
+    roots = sorted((k for k in syms if k not in called and edges[k]), key=lambda k: (k[1], k[3]))
+    reach = {}
+    for r in roots:
+        seen, stack = set(), [r]
+        while stack:
+            for b in edges[stack.pop()]:
+                if b not in seen and b != r:
+                    seen.add(b)
+                    stack.append(b)
+        reach[r] = seen
+    owner = {}
+    for b in syms:
+        rs = [r for r in roots if b in reach[r]]
+        if len(rs) == 1:
+            owner[b] = rs[0]
+    return owner
+
+
+def fold_under_roots(findings, owner_of):
+    """Findings whose key has an owner leave the list and are named under their root's finding.
+    `owner_of` maps a finding ID to the root finding ID. The root keeps `covers` (every ID) for
+    `baseline`, and `under` (the callee names) for the report."""
+    by_id = {f["id"]: f for f in findings}
+    kids = {}
+    for fid, rid in owner_of.items():
+        if fid in by_id and rid in by_id and fid != rid:
+            kids.setdefault(rid, []).append(by_id[fid])
+    folded = {f["id"] for v in kids.values() for f in v}
     out = []
-    for c in cands.values():
+    for f in findings:
+        if f["id"] in folded:
+            continue
+        if f["id"] in kids:
+            ks = sorted(kids[f["id"]], key=lambda x: (x["file"], x["name"]))
+            f = dict(f, under=[k["name"] for k in ks],
+                     covers=[{"id": f["id"], "file": f["file"]}] + [{"id": k["id"], "file": k["file"]} for k in ks][:200])
+            names = ", ".join(f["under"][:6]) + (f" (+{len(f['under']) - 6} more)" if len(f["under"]) > 6 else "")
+            f["snippet"] = ac.snippet_of(f"{f['snippet']} | {len(ks)} more only it keeps alive: {names}")
+        out.append(f)
+    return out, len(folded)
+
+
+def to_findings(cands, owner=None):
+    """`owner` (from group_under_roots) adds `_key` and `_owner` to each finding; collect removes them."""
+    out = []
+    for key, c in cands.items():
         susp = bool(c["why"])
         sev = "P3" if susp else "P2"
         name = c["name"]
@@ -1239,6 +1300,8 @@ def to_findings(cands):
         f["snippet"] = ac.snippet_of(f"{label} {snip}{extra} [{conf}{': ' + why if why else ''}] via {f['src']}")
         f["conf"] = conf
         f["name"] = name
+        if owner is not None:
+            f["_key"], f["_owner"] = key, owner.get(key)
         out.append(f)
     return out
 
@@ -1469,15 +1532,23 @@ def collect(root, *, no_tools=False, no_build=False, timeout=120, runner=ac.run_
         # Names are judged by use anywhere. A name used only in a skipped file looks dead, so nothing is `likely`.
         for c in cands.values():
             c["why"].insert(0, CAP_WHY)
-    findings = ac.dedupe(to_findings(cands) + blanket_findings(proj, files))
+    owner = group_under_roots(proj, cands)
+    raw = to_findings(cands, owner)
+    ids = {f["_key"]: f["id"] for f in raw}
+    owner_of = {f["id"]: ids[f["_owner"]] for f in raw if f.get("_owner") in ids}
+    for f in raw:
+        f.pop("_key", None)
+        f.pop("_owner", None)
+    findings = ac.dedupe(raw + blanket_findings(proj, files))
     entries, base_problems = ac.load_baseline(root, AUDIT)
     shown, known, stale = ac.apply_baseline(findings, entries)
+    shown, grouped = fold_under_roots(shown, owner_of)
     unchecked = not_checked(proj, statuses, skipped)
     res = {"schema": ac.SCHEMA, "audit": AUDIT, "root": root.name, "files": len(files), "skipped": skipped,
            "stacks": [LANG_NAMES[x] for x in proj.langs], "entry_points": roots, "tools": statuses,
            "not_checked": unchecked, "dynamic_files": proj.dyn_count, "generated_skipped": proj.generated,
            "baseline": {"known": known, "stale": stale, "problems": base_problems},
-           "findings_total": len(findings), "findings": shown}
+           "findings_total": len(findings), "grouped_under_roots": grouped, "findings": shown}
     res["seconds"] = round(time.time() - t0, 1)
     return res
 
@@ -1540,6 +1611,9 @@ def render(res, limit=LIMIT):
                    + ", ".join(f"{k} {v}" for k, v in sorted(classes.items())) + ")")
     else:
         out.append("## findings: none new or changed by the rules and the tools that ran")
+    if res.get("grouped_under_roots"):
+        out.append(f"{res['grouped_under_roots']} finding(s) are listed under the one dead root that keeps them alive "
+                   "(`| N more only it keeps alive`). Baseline the root to cover them.")
     grouped = group_for_render(fs)
     lines, shown = ac.render_findings(grouped, limit)
     out.extend(lines)
@@ -1595,6 +1669,7 @@ def main(argv=None, runner=ac.run_cmd, which=None):
                    "over it, every finding is `suspected` and the report says so")
     s.add_argument("--json", help="write the full result here; '-' prints it instead of the text")
     s.add_argument("--timeout", type=int, default=120)
+    ac.add_gate_args(s)
     b = sub.add_parser("baseline")
     b.add_argument("--root", default=".")
     b.add_argument("--id", required=True)
@@ -1614,14 +1689,14 @@ def main(argv=None, runner=ac.run_cmd, which=None):
                   max_files=a.max_files)
     if a.json == "-":
         sys.stdout.write(json.dumps(res, indent=1, sort_keys=True) + "\n")
-        return 0
+        return ac.finish_gate(res, a, "luismc-audits dead-code", rule_text=RULE_TEXT, out=sys.stderr)
     jp = Path(a.json) if a.json else ac.last_scan_path(AUDIT, root)
     try:
         jp.write_text(json.dumps(res, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     except OSError as e:
         print(f"could not write {jp}: {e}", file=sys.stderr)
     sys.stdout.write(render(res, a.limit))
-    return 0
+    return ac.finish_gate(res, a, "luismc-audits dead-code", rule_text=RULE_TEXT)
 
 
 if __name__ == "__main__":

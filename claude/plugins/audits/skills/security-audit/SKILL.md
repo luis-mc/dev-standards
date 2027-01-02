@@ -14,7 +14,7 @@ Run a rigorous, multi-framework compliance and threat-modeling audit across the 
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/security_audit.py" --root . --discover
 ```
 
-It runs the installed scanners and its own rules, prints the new findings with their snippets, and lists the files for step 3. Add `--history` when the project wants the git history read for secrets, and `--offline` to skip every scanner that uses a network. Do not install scanners and do not search by hand for what the script covers (secrets, dependency advisories, the listed rules).
+It runs the installed scanners and its own rules, prints the new findings with their snippets, and lists the files for step 3. Add `--history` when the project wants the git history read for secrets, and `--offline` to skip every scanner that uses a network. It also reads the agent's own setup: hooks, skills, agents, MCP server files and CI agent jobs (`agent-*` and `gha-*` rules; the `agent setup read` line says how many of each it found). Do not install scanners and do not search by hand for what the script covers (secrets, dependency advisories, the listed rules).
 
 ## Step 2: judge the listed findings
 

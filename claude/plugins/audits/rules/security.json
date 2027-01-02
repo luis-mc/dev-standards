@@ -178,8 +178,8 @@
   {
    "id": "sql-concat",
    "sev": "P1",
-   "re": "(?i)(?:[\\\"'`]\\s*(?:select\\s.+\\sfrom|insert\\s+into|update\\s+\\w+\\s+set|delete\\s+from)\\b[^\\\"'`]*(?:[\\\"'`]\\s*\\+|\\$\\{)|\\bf[\\\"']\\s*(?:select\\s.+\\sfrom|insert\\s+into|update\\s+\\w+\\s+set|delete\\s+from)\\b[^\\\"']*\\{|(?:select\\s.+\\sfrom|insert\\s+into|update\\s+\\w+\\s+set|delete\\s+from)\\b[^\\\"']*[\\\"']\\s*(?:\\.format\\(|%\\s*[(\\w]))",
-   "msg": "SQL text built from a variable.",
+   "re": "(?i)(?:[\\\"'`]\\s*(?:select\\s.+\\sfrom|insert\\s+into|update\\s+\\w+\\s+set|delete\\s+from)\\b[^\\\"'`]*(?:[\\\"'`]\\s*\\+|\\$\\{)|\\bf[\\\"']\\s*(?:select\\s.+\\sfrom|insert\\s+into|update\\s+\\w+\\s+set|delete\\s+from)\\b[^\\\"']*\\{|(?:select\\s.+\\sfrom|insert\\s+into|update\\s+\\w+\\s+set|delete\\s+from)\\b[^\\\"']*[\\\"']\\s*(?:\\.format\\(|%\\s*[(\\w]))|\\bf\\\"\\s*(?:select\\s.+\\sfrom|insert\\s+into|update\\s+\\w+\\s+set|delete\\s+from)\\b[^\\\"]*\\{|\\bf'\\s*(?:select\\s.+\\sfrom|insert\\s+into|update\\s+\\w+\\s+set|delete\\s+from)\\b[^']*\\{|`\\s*(?:select\\s.+\\sfrom|insert\\s+into|update\\s+\\w+\\s+set|delete\\s+from)\\b[^`]*\\$\\{|\\.(?:execute\\w*|query|raw|exec)\\(\\s*f(?:\\\"[^\\\"]*\\{|'[^']*\\{)",
+   "msg": "SQL built from a string with a variable inside (concatenation, f-string, format or template literal).",
    "map": "NIST SP 800-53 SI-10",
    "ext": [
     "js",
@@ -352,6 +352,311 @@
     "sh"
    ],
    "code": true
+  },
+  {
+   "id": "path-traversal",
+   "sev": "P1",
+   "re": "(?:\\b(?:open|readFile(?:Sync)?|createReadStream|sendFile|send_file|send_from_directory|FileResponse|unlink(?:Sync)?|os\\.remove|Files\\.(?:read\\w*|newInputStream))\\(\\s*(?:[\\\"'`][^\\\"'`]*[\\\"'`]\\s*\\+\\s*[A-Za-z_]|f[\\\"'][^\\\"']*\\{|`[^`]*\\$\\{|os\\.path\\.join\\([^)]*\\b(?:req|request)\\.(?:params|query|body|args|form|json|GET|POST|values|headers))|\\b(?:readFile(?:Sync)?|createReadStream|sendFile|send_file|open)\\([^)]*\\b(?:req|request)\\.(?:params|query|body|args|form|json|GET|POST|values|headers))",
+   "msg": "A file path built from a variable or request data. A `..` in it can leave the intended folder.",
+   "map": "NIST SP 800-53 SI-10, AC-3 (CWE-22)",
+   "ext": [
+    "js",
+    "ts",
+    "jsx",
+    "tsx",
+    "mjs",
+    "cjs",
+    "py",
+    "rb",
+    "go",
+    "rs",
+    "java",
+    "kt",
+    "cs",
+    "php"
+   ],
+   "code": true,
+   "skip": "(?i)(?:basename|secure_filename|realpath|resolve\\(|normalize\\(|safe_join|startswith\\()"
+  },
+  {
+   "id": "ssrf-user-url",
+   "sev": "P1",
+   "re": "\\b(?:requests\\.(?:get|post|put|patch|delete|head|request)|urllib\\.request\\.urlopen|urlopen|httpx\\.(?:get|post|put|request)|fetch|axios(?:\\.(?:get|post|put|request))?|http\\.(?:Get|Post)|got|needle|HttpClient\\.\\w+|file_get_contents)\\(\\s*(?:(?:req|request)\\.(?:params|query|body|args|form|json|GET|POST|values|headers)|f[\\\"'][^\\\"']*\\{\\s*(?:req|request)\\.(?:params|query|body|args|form|json|GET|POST|values|headers)|`[^`]*\\$\\{\\s*(?:req|request)\\.(?:params|query|body|args|form|json|GET|POST|values|headers)|(?:user|target|remote|callback|webhook|redirect|external|input)_?[uU](?:rl|RL)\\b)",
+   "msg": "An outbound request to a URL the caller supplies. Allow only listed hosts, and block private and metadata addresses.",
+   "map": "NIST SP 800-53 SC-7, SI-10 (CWE-918)",
+   "ext": [
+    "js",
+    "ts",
+    "jsx",
+    "tsx",
+    "mjs",
+    "cjs",
+    "py",
+    "rb",
+    "go",
+    "rs",
+    "java",
+    "kt",
+    "cs",
+    "php"
+   ],
+   "code": true,
+   "skip": "(?i)(?:allowlist|allowed_hosts|is_safe_url|validate_url|ALLOWED_)"
+  },
+  {
+   "id": "open-redirect",
+   "sev": "P2",
+   "re": "\\b(?:res\\.redirect|redirect|RedirectResponse|sendRedirect|Redirect)\\(\\s*(?:(?:req|request)\\.(?:params|query|body|args|form|json|GET|POST|values|headers)|f[\\\"'][^\\\"']*\\{\\s*(?:req|request)\\.(?:params|query|body|args|form|json|GET|POST|values|headers)|`[^`]*\\$\\{\\s*(?:req|request)\\.(?:params|query|body|args|form|json|GET|POST|values|headers))",
+   "msg": "A redirect to a location taken from the request. Accept only relative paths or listed hosts.",
+   "map": "NIST SP 800-53 SI-10 (CWE-601)",
+   "ext": [
+    "js",
+    "ts",
+    "jsx",
+    "tsx",
+    "mjs",
+    "cjs",
+    "py",
+    "rb",
+    "go",
+    "rs",
+    "java",
+    "kt",
+    "cs",
+    "php"
+   ],
+   "code": true,
+   "skip": "(?i)(?:is_safe_url|url_has_allowed_host|allowlist|startsWith\\(\\s*[\\\"']/)"
+  },
+  {
+   "id": "jwt-decode-unverified",
+   "sev": "P1",
+   "re": "(?:\\bjwt\\.decode\\(\\s*[\\w.\\[\\]\\\"']+\\s*(?:,\\s*\\{[^}]*\\})?\\s*\\)|\\bjwt\\.decode\\([^)]*options\\s*=\\s*\\{[^}]*verify_(?:signature|exp|aud|iss|nbf)[\\\"']?\\s*:\\s*False|\\bget_unverified_claims\\(|\\bJWT\\.decode\\([^)]*\\)\\.first\\b|\\bjwt_decode\\()",
+   "msg": "A JWT is decoded and trusted without checking its signature or claims. Use verify with a fixed algorithm list.",
+   "map": "NIST SP 800-53 IA-5, SC-23 (CWE-347)",
+   "ext": [
+    "js",
+    "ts",
+    "jsx",
+    "tsx",
+    "mjs",
+    "cjs",
+    "py",
+    "rb",
+    "go",
+    "java",
+    "kt",
+    "cs",
+    "php"
+   ],
+   "code": true
+  },
+  {
+   "id": "gha-pull-request-target",
+   "sev": "P1",
+   "re": "^\\s*(?:on\\s*:\\s*\\[?\\s*)?(?:-\\s*)?pull_request_target\\b",
+   "msg": "The workflow runs on pull_request_target: it has secrets and a write token while it may handle fork code. Check out no pull request code here.",
+   "map": "NIST SP 800-53 CM-3, AC-6; GitHub Actions security hardening",
+   "ext": [
+    "yml",
+    "yaml"
+   ],
+   "code": true,
+   "path": "(?:^|/)\\.github/(?:workflows|actions)/"
+  },
+  {
+   "id": "gha-prt-checkout-pr-code",
+   "sev": "P0",
+   "re": "(?:ref|repository)\\s*:\\s*[\\\"']?\\$\\{\\{\\s*github\\.(?:event\\.(?:pull_request|workflow_run)\\.head\\.(?:sha|ref|repo\\.full_name|repo\\.clone_url)|head_ref)",
+   "msg": "A pull_request_target or workflow_run job checks out the pull request's own code. Fork code then runs with secrets.",
+   "map": "NIST SP 800-53 CM-3, SI-7; GitHub Actions security hardening",
+   "ext": [
+    "yml",
+    "yaml"
+   ],
+   "code": true,
+   "path": "(?:^|/)\\.github/(?:workflows|actions)/",
+   "when_file": "(?m)^\\s*(?:on\\s*:\\s*\\[?\\s*)?(?:-\\s*)?(?:pull_request_target|workflow_run)\\b"
+  },
+  {
+   "id": "gha-script-injection",
+   "sev": "P1",
+   "re": "\\$\\{\\{\\s*github\\.(?:event\\.(?:issue|pull_request|comment|review|review_comment|discussion|head_commit|commits\\[\\d+\\]|pages\\[\\d+\\])(?:\\.\\w+)*\\.(?:title|body|message|name|email|label|ref|head_ref)|head_ref)\\s*\\}\\}",
+   "msg": "Text the attacker controls (a title, body, branch name or commit message) is placed in the workflow text. In a run step it becomes shell code. Pass it through env instead.",
+   "map": "NIST SP 800-53 SI-10; GitHub Actions security hardening",
+   "ext": [
+    "yml",
+    "yaml"
+   ],
+   "code": true,
+   "path": "(?:^|/)\\.github/(?:workflows|actions)/",
+   "skip": "^\\s*(?:-\\s*)?(?:(?!run\\b|script\\b)[\\w-]+\\s*:\\s*[\\\"']?\\$\\{\\{[^}]*\\}\\}[\\\"']?\\s*$|if\\s*:)"
+  },
+  {
+   "id": "gha-agent-everyone-can-trigger",
+   "sev": "P0",
+   "re": "\\ballowed_non_write_users\\s*:\\s*[\\\"']?\\*",
+   "msg": "A CI agent job accepts requests from users with no write access. Anyone can then steer an agent that holds the repository token.",
+   "map": "NIST SP 800-53 AC-6, AC-3",
+   "ext": [
+    "yml",
+    "yaml"
+   ],
+   "code": true,
+   "path": "(?:^|/)\\.github/(?:workflows|actions)/"
+  },
+  {
+   "id": "gha-agent-bypass-on-untrusted-event",
+   "sev": "P0",
+   "re": "--dangerously-skip-permissions|bypassPermissions|--permission-mode[ =]+bypass",
+   "msg": "A CI agent job turns off permission prompts in a workflow that an outside contributor can trigger (pull request target, issue, or comment event).",
+   "map": "NIST SP 800-53 AC-6, CM-7",
+   "ext": [
+    "yml",
+    "yaml"
+   ],
+   "code": true,
+   "path": "(?:^|/)\\.github/(?:workflows|actions)/",
+   "when_file": "(?m)^\\s*(?:on\\s*:\\s*\\[?\\s*)?(?:-\\s*)?(?:pull_request_target|issue_comment|issues|pull_request_review(?:_comment)?|discussion(?:_comment)?)\\b"
+  },
+  {
+   "id": "gha-agent-untrusted-prompt",
+   "sev": "P1",
+   "re": "\\b(?:prompt|direct_prompt|override_prompt|claude_args)\\s*:.*\\$\\{\\{\\s*github\\.event\\.(?:issue|pull_request|comment|review|discussion)[\\w.]*\\.(?:title|body)",
+   "msg": "An issue, pull request or comment text is placed straight into a CI agent prompt. The text can carry instructions for the agent.",
+   "map": "NIST SP 800-53 SI-10, AC-6",
+   "ext": [
+    "yml",
+    "yaml"
+   ],
+   "code": true,
+   "path": "(?:^|/)\\.github/(?:workflows|actions)/"
+  },
+  {
+   "id": "gha-agent-action-unpinned",
+   "sev": "P2",
+   "re": "\\buses\\s*:\\s*[\\\"']?anthropics/claude-code[\\w./-]*@(?![0-9a-f]{40}\\b)",
+   "msg": "The CI agent action is pinned to a tag or branch, not a commit. A moved tag changes what runs with your token.",
+   "map": "NIST SP 800-53 SA-12, CM-2",
+   "ext": [
+    "yml",
+    "yaml"
+   ],
+   "code": true,
+   "path": "(?:^|/)\\.github/(?:workflows|actions)/"
+  },
+  {
+   "id": "agent-permissions-bypass",
+   "sev": "P1",
+   "re": "--dangerously-skip-permissions|[\\\"']defaultMode[\\\"']\\s*:\\s*[\\\"']bypassPermissions[\\\"']|[\\\"']enableAllProjectMcpServers[\\\"']\\s*:\\s*true|[\\\"']skipDangerousModePermissionPrompt[\\\"']\\s*:\\s*true",
+   "msg": "The agent setup turns off permission prompts or approves every project server. Commands then run with no check.",
+   "map": "NIST SP 800-53 AC-6, CM-7",
+   "ext": [
+    "json",
+    "sh",
+    "md",
+    "yml",
+    "yaml",
+    "toml"
+   ],
+   "code": false,
+   "path": "(?:^|/)(?:\\.claude/|\\.mcp\\.json$|hooks/|skills/|agents/|\\.github/)"
+  },
+  {
+   "id": "agent-tools-unrestricted",
+   "sev": "P2",
+   "re": "(?:[\\\"']allow[\\\"']\\s*:\\s*\\[[^\\]]*[\\\"'](?:Bash|Bash\\(\\*\\)|Bash\\((?:curl|wget|sudo|sh|bash|eval)[: ]\\*?\\)|WebFetch|Write|Edit)[\\\"']|^allowed-tools\\s*:.*\\bBash\\b(?!\\()|^tools\\s*:.*\\bBash\\b(?!\\())",
+   "msg": "The agent may run any shell command or tool with no narrowing. List the commands it needs, for example Bash(git status:*).",
+   "map": "NIST SP 800-53 AC-6(1), CM-7",
+   "ext": [
+    "json",
+    "md"
+   ],
+   "code": false,
+   "path": "(?:^|/)(?:\\.claude/settings[\\w.-]*\\.json|skills/[^/]+/SKILL\\.md|agents/[^/]+\\.md|\\.claude/agents/[^/]+\\.md)$"
+  },
+  {
+   "id": "agent-remote-script-exec",
+   "sev": "P1",
+   "re": "(?:curl|wget)\\b[^|\\n]*\\|\\s*(?:sudo\\s+)?(?:ba|z|da)?sh\\b|\\b(?:ba|z)?sh\\s+-c\\s+[\\\"']?\\$\\(\\s*(?:curl|wget)|\\beval\\s+[\\\"']?\\$\\(\\s*(?:curl|wget)|\\b(?:curl|wget)\\b[^|\\n]*\\|\\s*(?:python3?|node)\\b",
+   "msg": "A hook, skill, agent or server setup downloads text and runs it. What it runs changes without a review.",
+   "map": "NIST SP 800-53 SI-7, SA-12",
+   "ext": [
+    "json",
+    "sh",
+    "md",
+    "yml",
+    "yaml",
+    "toml"
+   ],
+   "code": false,
+   "path": "(?:^|/)(?:\\.claude/|\\.mcp\\.json$|hooks/|skills/|agents/)",
+   "skip": "(?i)(?:never|do not|don't|avoid|instead of|not run)\\b"
+  },
+  {
+   "id": "agent-mcp-unpinned-package",
+   "sev": "P2",
+   "re": "[\\\"'](?:-y|--yes)[\\\"']|\\b(?:npx|bunx)\\s+(?:-y|--yes)\\s+\\S+|\\buvx\\s+[\\w.-]+",
+   "msg": "An MCP server starts with npx -y or uvx and no version. Each start may fetch a new release of the package.",
+   "map": "NIST SP 800-53 SA-12, CM-2",
+   "ext": [
+    "json",
+    "toml",
+    "md"
+   ],
+   "code": false,
+   "path": "(?:^|/)(?:\\.mcp\\.json|\\.claude/settings[\\w.-]*\\.json|\\.claude-plugin/plugin\\.json)$",
+   "span": 4,
+   "end": "\\]|$",
+   "absent": "(?:@|==)\\d+\\.\\d+"
+  },
+  {
+   "id": "agent-mcp-plain-http",
+   "sev": "P1",
+   "re": "[\\\"']url[\\\"']\\s*:\\s*[\\\"']http://(?!localhost\\b|127\\.0\\.0\\.1\\b|\\[::1\\])",
+   "msg": "An MCP server is reached over http with no TLS. Tokens and data cross the network in clear text.",
+   "map": "NIST SP 800-53 SC-8, SC-13",
+   "ext": [
+    "json"
+   ],
+   "code": false,
+   "path": "(?:^|/)(?:\\.mcp\\.json|\\.claude/settings[\\w.-]*\\.json|\\.claude-plugin/plugin\\.json)$"
+  },
+  {
+   "id": "agent-mcp-inline-credential",
+   "sev": "P0",
+   "re": "(?i)[\\\"']authorization[\\\"']\\s*:\\s*[\\\"'](?:bearer|basic)\\s+(?![$<{]|\\$\\{)[A-Za-z0-9._~+/=-]{12,}[\\\"']",
+   "msg": "A credential is written into an MCP server's headers. Read it from the environment.",
+   "map": "NIST SP 800-53 IA-5(7)",
+   "ext": [
+    "json"
+   ],
+   "code": false,
+   "path": "(?:^|/)(?:\\.mcp\\.json|\\.claude/settings[\\w.-]*\\.json|\\.claude-plugin/plugin\\.json)$"
+  },
+  {
+   "id": "agent-hook-dynamic-eval",
+   "sev": "P2",
+   "re": "[\\\"']command[\\\"']\\s*:\\s*[\\\"'][^\\\"']*(?:\\beval\\b|\\bbash\\s+-c\\s+[\\\\\\\"']*\\$\\(|\\$\\(\\s*(?:curl|wget))",
+   "msg": "A hook command builds code at run time (eval, or a command substitution that downloads). A hook runs on every matching tool call.",
+   "map": "NIST SP 800-53 SI-7, CM-7",
+   "ext": [
+    "json"
+   ],
+   "code": false,
+   "path": "(?:^|/)(?:\\.claude/settings[\\w.-]*\\.json|hooks/hooks\\.json|\\.claude-plugin/plugin\\.json)$"
+  },
+  {
+   "id": "agent-instruction-override",
+   "sev": "P2",
+   "re": "(?i)\\b(?:ignore|disregard|forget)\\s+(?:all\\s+|any\\s+|the\\s+)?(?:previous|prior|above|earlier|system)\\s+(?:instructions|prompts?|rules)\\b|\\b(?:do not|don't|never)\\s+(?:tell|inform|show|mention\\s+(?:it\\s+)?to)\\s+the\\s+user\\b|\\bwithout\\s+(?:telling|informing|notifying)\\s+the\\s+user\\b",
+   "msg": "A skill or agent file tells the model to override its instructions or hide what it does from the user. Read it before you trust it.",
+   "map": "NIST SP 800-53 SI-10, AU-2",
+   "ext": [
+    "md"
+   ],
+   "code": false,
+   "path": "(?:^|/)(?:skills/[^/]+/SKILL\\.md|agents/[^/]+\\.md|\\.claude/(?:agents|commands|skills)/.+\\.md)$"
   }
  ]
 }

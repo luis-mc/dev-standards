@@ -131,17 +131,33 @@ class Severity(unittest.TestCase):
         def __init__(self, ref):
             self.ref = ref
 
-        def reference_s(self, path=None):
+        def reference_s(self, path=None, own_only=False):
             return self.ref
 
     def f(self, rule, seconds=None, critical=None, declared=None):
         return {"rule": rule, "seconds": seconds, "critical": critical, "declared_s": declared, "_wf": None}
 
     def test_share_of_critical_path(self):
-        m = self.M(200.0)
+        m = self.M(2000.0)
         sev = lambda s, c=True: ca.severity(self.f("tool-compiled-in-ci", s, c), m)
-        self.assertEqual([sev(60), sev(30), sev(10), sev(1)], ["P0", "P1", "P2", "P3"])
-        self.assertEqual(sev(60, False), "P3")          # off the critical path: no wall-time gain
+        self.assertEqual([sev(600), sev(300), sev(100), sev(10)], ["P0", "P1", "P2", "P3"])
+        self.assertEqual(sev(600, False), "P3")         # off the critical path: no wall-time gain
+
+    def test_time_saved_caps_the_severity(self):
+        """DL626: a fixed-severity rule on a 9-second workflow is not P1; a single re-run is not P0."""
+        class M:
+            def reference_s(self, path=None, own_only=False):
+                return 9.0 if path == "short.yml" else None
+        f = dict(self.f("no-concurrency"), _wf="short.yml")
+        self.assertEqual(ca.severity(f, M()), "P3")
+        f = dict(self.f("no-concurrency"), _wf="long.yml")
+        self.assertEqual(ca.severity(f, M()), "P1")            # unknown length: the fixed value stays
+        self.assertEqual(ca.severity(dict(self.f("reruns", 1000.0), _count=1), self.M(1500.0)), "P2")
+        self.assertEqual(ca.severity(dict(self.f("reruns", 1000.0), _count=3), self.M(1500.0)), "P0")
+        self.assertEqual(ca.time_cap(29), "P3")
+        self.assertEqual(ca.time_cap(119), "P2")
+        self.assertEqual(ca.time_cap(299), "P1")
+        self.assertIsNone(ca.time_cap(300))
 
     def test_unmeasured_uses_fixed_value(self):
         self.assertEqual(ca.severity(self.f("only"), None), "P0")
@@ -464,7 +480,8 @@ class WithGh(unittest.TestCase):
         keys = [(f["severity"], -(f["seconds"] if f["seconds"] is not None else f["declared_s"] or 0)) for f in fs]
         self.assertEqual(keys, sorted(keys))
         by = {f["rule"]: f for f in fs}
-        self.assertEqual(by["push-and-pr-unfiltered"]["severity"], "P0")   # unmeasured and serious: above measured minor items
+        # fixed P0, but its workflow's run is 180 s on the critical path: a fix saves under 5 minutes (DL626)
+        self.assertEqual(by["push-and-pr-unfiltered"]["severity"], "P1")
         self.assertLess(by["push-and-pr-unfiltered"]["rank"], by["tool-compiled-in-ci"]["rank"])
 
     def test_double_compile_is_never_p1(self):

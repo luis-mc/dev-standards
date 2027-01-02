@@ -1,0 +1,38 @@
+{
+ "schema": 1,
+ "note": "Pinned tools for audit_tools.py install. An entry installs only when it has a version and a sha256 for the platform. Run `audit_tools.py pin` to fill one in, read the result, and commit it.",
+ "tools": {
+  "gitleaks": {
+   "url": "https://github.com/gitleaks/gitleaks/releases/download/v{version}/gitleaks_{version}_{os}_{arch}.tar.gz",
+   "member": "gitleaks",
+   "os": {"linux": "linux", "darwin": "darwin", "windows": "windows"},
+   "arch": {"amd64": "x64", "arm64": "arm64"},
+   "version": null,
+   "sha256": {}
+  },
+  "zizmor": {
+   "url": "https://github.com/zizmorcore/zizmor/releases/download/v{version}/zizmor-{arch}-{os}.tar.gz",
+   "member": "zizmor",
+   "os": {"linux": "unknown-linux-gnu", "darwin": "apple-darwin", "windows": "pc-windows-msvc"},
+   "arch": {"amd64": "x86_64", "arm64": "aarch64"},
+   "version": null,
+   "sha256": {}
+  },
+  "actionlint": {
+   "url": "https://github.com/rhysd/actionlint/releases/download/v{version}/actionlint_{version}_{os}_{arch}.tar.gz",
+   "member": "actionlint",
+   "os": {"linux": "linux", "darwin": "darwin", "windows": "windows"},
+   "arch": {"amd64": "amd64", "arm64": "arm64"},
+   "version": null,
+   "sha256": {}
+  },
+  "osv-scanner": {
+   "url": "https://github.com/google/osv-scanner/releases/download/v{version}/osv-scanner_{os}_{arch}",
+   "member": "",
+   "os": {"linux": "linux", "darwin": "darwin", "windows": "windows"},
+   "arch": {"amd64": "amd64", "arm64": "arm64"},
+   "version": null,
+   "sha256": {}
+  }
+ }
+}
