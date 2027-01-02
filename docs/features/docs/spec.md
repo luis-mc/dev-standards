@@ -128,6 +128,12 @@ Skills: `docs-setup`, `feature-spec-new`, `docs-index`, `docs-check`, `docs-note
 
 **R5.31** — Implements DOCSPEC R8.1 and R2.5 (DL623). `docs_check.py` groups its text output by severity and code, shows the first 5 of each with a count, and writes the full list to `docs/_site/check-report.txt`. `--full` prints all lines and `--json` is always complete. `docs_index.py check` (G1) covers `docs/index.html` too, leaving out its date-driven "stale" marks. Every generated file is written with LF on every OS.
 
+**R5.32** — Implements DOCSPEC R8.12 (DL624). `spec_get.py [SPEC] <ID>` prints one requirement, a delivery rule (`DL-12`) or a section (`§9`) from the shipped specs, the feature specs and `docs/architecture/`. An ID that several specs define, with no spec named, lists the specs and exits 2.
+
+**R5.33** — Implements DOCSPEC R8.9 and R8.10 (DL624). `docs_check.py` warns (Q1) for a requirement that no test names, and (B1 to B4) when `CLAUDE.md`, `AGENTS.md`, a `SKILL.md`, the skill descriptions of a plugin or the text loaded with `@` imports is over its `context_budget` limit. Both are warnings only.
+
+**R5.34** — Implements DOCSPEC R7.10 (DL624). `docs_check.py` warns (A1) for a change note with `change: major` that has no `approved_by`, `approved_on` and `evidence`. `"owner_approval": "error"` in `docs/docs.json` makes it an error.
+
 **R6.1** — Implements DOCSPEC R12.4.
 
 **R6.2** — Implements DOCSPEC R8.4.
@@ -172,6 +178,7 @@ Settings live in the project's `docs/docs.json` (DOCSPEC R12.3). The plugin work
 | R5.29 | `claude/plugins/docs/tests/test_dl500_schema_defaults.py` |
 | R5.30 | `claude/plugins/docs/tests/test_ds295_live_ci.py`, `claude/plugins/docs/tests/test_dl509_forge_hooks.py` |
 | R5.31 | `claude/plugins/docs/tests/test_dl623_check_output.py` |
+| R5.32, R5.33, R5.34 | `claude/plugins/docs/tests/test_dl624_reqs_budget.py` |
 | R5.10, R5.11 | `claude/plugins/docs/tests/test_check.py` |
 | R5.12 | `claude/plugins/docs/tests/test_work.py`, `claude/plugins/docs/tests/test_ds193_strip.py`, `claude/plugins/docs/tests/test_check.py` |
 | R5.13 | `claude/plugins/docs/tests/test_hooks.py` |

@@ -84,7 +84,7 @@ Network calls:
 | `docs-setup` | Lay out `docs/` (overview, features, design-system, architecture, guides, reference, project); move an existing repo with `git mv` and link rewriting (dry run by default); move the artifacts record to `docs/project` |
 | `feature-spec-new` | Write `docs/features/<feature>/spec.md` from the template: why / what / how, requirements, visuals, for product and engineering readers |
 | `docs-index` | Build `docs/index.html` (offline, search, feature index by app and topic, gaps), `docs/_site/`, `features/index.md`, `decisions.md`, `docs-map.json`, `llms.txt` |
-| `docs-check` | Links, `Source:` lines, front matter, version tables, generated files and reference, code-to-doc map, `docs/work` guard, UX rules, freshness |
+| `docs-check` | Links, `Source:` lines, front matter, version tables, generated files (the home page too) and reference, code-to-doc map, `docs/work` guard, UX rules, freshness. Warnings: a requirement no test names (Q1), the context budget (B1 to B4), a major change note with no owner approval record (A1). The text output shows the first 5 of each code and writes the full list to `docs/_site/check-report.txt`; `--full` prints all |
 | `design-system-setup` | Create `docs/design-system/` (README with the order of work, `next-version/` with rules, components, tokens, words, changes and an offline gallery); promote `next-version` to read-only `v1`, `v2` ... only with a recorded owner approval; guard-test templates per stack (DOCSPEC §15); opt-in shared component templates for React and TypeScript: `DatePicker`, `TimePicker` (h, hm, hms) and `NumberKeypad` (`design_system.py components`, R15.10), with their words in `content.md` and drawings in the gallery; starter rule UX-56 and the kit's raw-inputs guard ban native date, time and number inputs (R15.11) |
 | `docs-note` | One-line change notes; the fold, on the default branch after the release merges, writes one version row per doc |
 | `feature-artifact-new`, `full-progress-artifact-new`, `project-artifact-check`, `task-add`, `task-status-update` | The project record and artifacts, to ARTIFACTSPEC (`references/artifactspec.md`): a feature artifact per feature, one Full Progress artifact, a task registry, by `scripts/project_artifacts.py` |
@@ -93,7 +93,7 @@ Network calls:
 
 Bundled: `vendor/mermaid.min.js`, Mermaid 11.4.1 from the npm package `mermaid@11.4.1` (MIT, `vendor/LICENSE-mermaid`). `docs_index.py` uses it by default (`--mermaid PATH` and `fetch-mermaid` override).
 
-Scripts (`scripts/`, Python standard library only): `docs_setup.py`, `docs_index.py`, `docs_fold.py`, `docs_check.py`, `docs_work.py`, `design_system.py`, `docs_lib.py`, `hook_stop_docs.py`, `hook_session_start_docs.py`, `hook_dispatch.py`, `hook_adopt.py`, `artifact_events.py`, and for the artifacts `project_artifacts.py`, `render_artifacts.py`, `artifact_*.py`, `publish_hourly.py`, `hook_post_tool_use.py`, `hook_stop_artifacts.py`, `hook_session_start_artifacts.py`, `hook_user_prompt_submit.py`, `plan_rows_check.py`. Tests: `python3 -I -m unittest discover -s claude/plugins/docs/tests`. The artifacts, design-system guard and `spec_check` suites in `tests/` run on their own, for example `python3 -I claude/plugins/docs/tests/test_render_artifacts.py`.
+Scripts (`scripts/`, Python standard library only): `docs_setup.py`, `docs_index.py`, `docs_fold.py`, `docs_check.py`, `docs_reqs.py`, `docs_budget.py`, `spec_get.py`, `docs_work.py`, `design_system.py`, `docs_lib.py`, `hook_stop_docs.py`, `hook_session_start_docs.py`, `hook_dispatch.py`, `hook_adopt.py`, `artifact_events.py`, and for the artifacts `project_artifacts.py`, `render_artifacts.py`, `artifact_*.py`, `publish_hourly.py`, `hook_post_tool_use.py`, `hook_stop_artifacts.py`, `hook_session_start_artifacts.py`, `hook_user_prompt_submit.py`, `plan_rows_check.py`. Tests: `python3 -I -m unittest discover -s claude/plugins/docs/tests`. The artifacts, design-system guard and `spec_check` suites in `tests/` run on their own, for example `python3 -I claude/plugins/docs/tests/test_render_artifacts.py`.
 
 Install: `claude plugin install luismc-docs@dev-standards --scope project`. First use in a repo: `python3 <plugin>/scripts/docs_setup.py migrate` (plan), then `--apply`, set `apps` and `topics` in `docs/docs.json`, `docs_index.py build`, `docs_check.py`.
 
@@ -103,6 +103,24 @@ Settings live in `docs/docs.json`: `apps`, `topics`, `record_dir` (default `docs
 ## Trust
 
 `docs/docs.json` is code: its `generated_reference` commands run through a shell when `docs_check.py` runs (it prints each one first; `--no-reference` skips them). Trust that file only after review.
+
+## Look up one requirement
+
+`python3 <plugin>/scripts/spec_get.py [SPEC] <ID>` prints one requirement or one section of a spec: `spec_get.py DOCSPEC R2.5`, `spec_get.py DOCSPEC §9`, `spec_get.py DL-12`. Use it in place of reading a whole spec. When several specs define the ID and you name none, it lists them and exits 2. `--list` shows the specs it searches.
+
+## Checks that only warn
+
+- **Q1** names a requirement (`**R5.1** —`) that no test names. A test names it when a row of "How it is proven" lists an existing test path for the ID, or a test file that the table or the doc's `code:` globs name writes the ID.
+- **B1 to B4** check the context budget. Defaults: `CLAUDE.md` or `AGENTS.md` 200 lines, `SKILL.md` 500 lines, the skill descriptions of one plugin 4,000 characters, the text `CLAUDE.md` and `AGENTS.md` load with their `@` imports 24,000 characters. Change them under `context_budget` in `docs/docs.json`.
+- **A1** flags a change note with `change: major` that lacks `approved_by`, `approved_on` (`YYYY-MM-DD`) and `evidence` in its front matter (DOCSPEC R7.10). Set `"owner_approval": "error"` in `docs/docs.json` to make it an error. Only the owner's own approval may be written there.
+
+## What the install carries
+
+The installed folder holds `tests/` (about 2.7 MB), `templates/design-system/` (about 650 KB) and `vendor/mermaid.min.js` (about 2.5 MB). They stay in the plugin:
+
+- `tests/` is where CI and `tools/ci_areas.py` look for the plugin's suites, and the tests read the scripts by their place beside it. A marketplace entry has no way to leave a folder out of an install, so taking it out would mean a second copy of the plugin to build and keep in sync.
+- `templates/design-system/` is read at run time: `design_system.py init` and the opt-in component step copy from it, and `lifecycle_check.py` reads its starter files.
+- `vendor/mermaid.min.js` is what `docs_index.py` uses to draw diagrams offline.
 
 ## Full Progress publisher
 
