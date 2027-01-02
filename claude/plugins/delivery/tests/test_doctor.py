@@ -147,6 +147,35 @@ class DoctorTests(unittest.TestCase):
         self.assertIn("does not run scripts/delivery/same_tree_pass.py", detail)
         self.assertIn("same-tree", dict(D.CHECKS))
 
+    def test_secret_scan_check_needs_the_nightly_full_scan_and_the_script(self):
+        # DL592: a workflow that scans only the added commits needs a scheduled full-history scan and the script.
+        plugin = Path(D.PLUGIN)
+        ci = (plugin / "adapters/github-actions/go/workflows/ci.yml").read_text(encoding="utf-8")
+        full = (plugin / "adapters/github-actions/shared/workflows/secret-scan-full.yml").read_text(encoding="utf-8")
+        root = make_root({})
+        self.assertIsNone(D.check_secret_scan(str(root), {}), "no workflows: no row")
+        wf = root / ".github" / "workflows"
+        wf.mkdir(parents=True)
+        (wf / "other.yml").write_text("on: push\n")
+        self.assertIsNone(D.check_secret_scan(str(root), {}), "no range scan: no row")
+        (wf / "ci.yml").write_text(ci, encoding="utf-8")
+        ok, detail, _ = D.check_secret_scan(str(root), {})
+        self.assertFalse(ok)
+        self.assertIn("no workflow runs a full-history gitleaks scan on a schedule", detail)
+        self.assertIn("scripts/delivery/secret_scan_range.py is missing", detail)
+        (wf / "secret-scan-full.yml").write_text(full, encoding="utf-8")
+        (root / "scripts" / "delivery").mkdir(parents=True)
+        (root / "scripts" / "delivery" / "secret_scan_range.py").write_text("")
+        ok, detail, _ = D.check_secret_scan(str(root), {})
+        self.assertTrue(ok, detail)
+        # a full scan with no schedule, or a range-only one, does not count
+        (wf / "secret-scan-full.yml").write_text(full.replace("  schedule:\n    - cron: '45 2 * * *'\n", ""), encoding="utf-8")
+        ok, detail, _ = D.check_secret_scan(str(root), {})
+        self.assertFalse(ok)
+        (wf / "secret-scan-full.yml").write_text(full.replace('--log-opts="HEAD"', '--log-opts="a..b"'), encoding="utf-8")
+        self.assertFalse(D.check_secret_scan(str(root), {})[0])
+        self.assertIn("secret-scan", dict(D.CHECKS))
+
     def test_cli_exit_codes_and_output(self):
         root = enabled_root({"tz": "Mars/Base"})
         buf = io.StringIO()

@@ -46,7 +46,7 @@ The gitleaks config is not here: `.gitleaks.toml` lives once in `luismc-delivery
 | 8. Contract | Vitest `contract` | `TestContract` | `--test contract` | `Category=Contract` |
 | 9. Route coverage | Vitest `authz` | `TestRouteCoverage` | `--test route_coverage` | `Category=RouteCoverage` |
 | 10. Dependency scan | `pnpm audit --prod` | govulncheck | `cargo deny check advisories` | `dotnet list package --vulnerable` |
-| 11. Secret scan | gitleaks step in `verify`, `fetch-depth: 0` | same | same | same |
+| 11. Secret scan | gitleaks step in `verify` over the added commits, `fetch-depth: 0`; `secret-scan-full.yml` nightly | same | same | same |
 | 12. Boundaries | dependency-cruiser | depguard in golangci-lint | `cargo deny check bans` | NetArchTest |
 
 ### Rust wording for the invariants
@@ -81,8 +81,12 @@ Four places exist specifically so an absent check cannot masquerade as a passing
 one. Preserve these when adapting any track:
 
 - **`fetch-depth: 0` on the `verify` job's checkout.** The secret scan is a step
-  there, and gitleaks scans history. At the
-  default clone depth it silently examines one commit and reports clean.
+  there. It reads the commits the push or pull request added, so the base commit
+  must be present. A new branch, a force push, a missing or zero base or a
+  shallow clone makes `secret_scan_range.py` scan full history, never nothing.
+  `secret-scan-full.yml` scans full history every night. A `.gitleaks.toml`
+  change makes the run that carries it scan full history. At the default clone depth gitleaks silently examines one commit and
+  reports clean.
 - **Codegen drift regenerates, then diffs.** Checking only that generated files
   exist would let a stale committed artifact pass.
 - **A suite finding zero tests fails** (`§11.3`). The TS config sets

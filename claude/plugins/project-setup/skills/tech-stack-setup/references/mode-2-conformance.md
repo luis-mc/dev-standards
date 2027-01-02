@@ -86,7 +86,7 @@ check, performed by reading.
      `auth-setup`'s finding, not this skill's
    - contract drift: all generated clients regenerated and committed (`§4.1`)
    - a test suite finding zero tests fails rather than passes (`§11.3`)
-   - secret scan covers full history (`§12`)
+   - secret scan covers the added commits of each run, full history nightly and on a config change, and a range scan fails closed to full history (`§12`)
    - CI cost (`SHOULD`, `§13.1`'s CI-cost clause) — drift findings at `SHOULD`
      severity, so each needs a recorded reason or it is a violation (step 5):
      a separate secret-scan job where a step in another job would do; the
