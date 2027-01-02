@@ -2765,27 +2765,30 @@ STATUS_RANK = {'Built': 1, 'Live': 2}       # DL587: every other status (open on
 
 
 def batch_items(text):
-    """The list of {id, status} a set-task-statuses input holds (a JSON list, or {"tasks": [...]})."""
+    """The list of (id, status, reason, into) a set-task-statuses input holds (a JSON list, or {"tasks": [...]}).
+    DL620: any status of the record is allowed; `reason` (Needs you, Dropped) and `into` (Dropped) are optional."""
     try:
         data = json.loads(text)
     except ValueError as e:
         raise Fail(1, 'set-task-statuses: the input is not JSON (%s)' % e)
     if isinstance(data, dict):
         data = data.get('tasks')
+    shape = 'set-task-statuses: each item is {"id": "<task>", "status": "<a status>", "reason": "...", "into": "..."} (reason and into are optional); got %r'
     if not isinstance(data, list) or not data:
-        raise Fail(1, 'set-task-statuses: give a non-empty JSON list of {"id": "...", "status": "Built|Live"}')
+        raise Fail(1, 'set-task-statuses: give a non-empty JSON list of {"id": "...", "status": "..."}')
     items = []
     for x in data:
-        if not isinstance(x, dict) or not isinstance(x.get('id'), str) or x.get('status') not in STATUS_RANK:
-            raise Fail(1, 'set-task-statuses: each item is {"id": "<task>", "status": "Built" or "Live"}; got %r' % (x,))
-        items.append((x['id'], x['status'], str(x.get('reason') or '')))
+        if not isinstance(x, dict) or not isinstance(x.get('id'), str) or not isinstance(x.get('status'), str):
+            raise Fail(1, shape % (x,))
+        items.append((x['id'], require_status(x['status']), str(x.get('reason') or ''), str(x.get('into') or '')))
     return items
 
 
 def cmd_set_task_statuses(args):
-    """DL587 (R4.43): set many tasks Built or Live in ONE locked write, for the delivery watcher. Never moves a
-    row backwards: a task already at or past the status is skipped, so a second run changes nothing. An unknown
-    task or one of a retired feature is reported and the others are still written; the exit code is then 1."""
+    """DL587 (R4.43): set many tasks in ONE locked write, for the delivery watcher and the end-of-turn hook. Never
+    moves a row backwards: a task already at or past Built or Live is skipped, so a second run changes nothing. DL620:
+    any status is accepted; a row at Built or Live is not moved to another status, and a row already at the status is
+    skipped. An unknown task or one a change refuses is reported and the others are still written; the exit code is then 1."""
     text = sys.stdin.read() if args.file == '-' else Path(args.file).read_text(encoding='utf-8')
     items = batch_items(text)
     ctx = make_ctx(args)
@@ -2794,16 +2797,21 @@ def cmd_set_task_statuses(args):
 
     def apply(rec):
         report.clear()
-        for tid, status, _why in items:
+        for tid, status, why, into in items:
             task = next((t for t in rec.tasks() if isinstance(t, dict) and t.get('id') == tid), None)
             if task is None:
                 report.append({'id': tid, 'result': 'unknown'})
                 continue
             prev = task.get('status')
-            if prev == 'Dropped' or STATUS_RANK.get(prev, 0) >= STATUS_RANK[status]:
+            if status in STATUS_RANK:
+                moot = STATUS_RANK.get(prev, 0) >= STATUS_RANK[status]
+            else:
+                moot = prev == status or STATUS_RANK.get(prev, 0) > 0
+            if prev == 'Dropped' or moot:
                 report.append({'id': tid, 'result': 'skipped', 'status': prev})
                 continue
-            one = parser.parse_args(['set-task-status', tid, status])
+            extra = (['--reason', why] if why else []) + (['--into', into] if into else [])
+            one = parser.parse_args(['set-task-status', tid, status] + extra)
             keep = json.loads(json.dumps(task))
             try:
                 status_change(rec, ctx, one, status, None, None, None)
@@ -2812,7 +2820,7 @@ def cmd_set_task_statuses(args):
                 task.update(keep)
                 report.append({'id': tid, 'result': 'refused', 'reason': fl.msg})
                 continue
-            if prev == 'Needs you':
+            if prev == 'Needs you' and status != 'Needs you':
                 task.pop('needs_reason', None)
             report.append({'id': tid, 'result': 'set', 'status': status, 'previous': prev})
         if not any(r['result'] == 'set' for r in report):
@@ -2823,6 +2831,10 @@ def cmd_set_task_statuses(args):
 
     res = run_change(ctx, apply)
     res['tasks'] = list(report)
+    if artifact_queue is not None:          # DL620: a task set here no longer needs its queued events
+        for r in report:
+            if r['result'] == 'set':
+                artifact_queue.remove_events(str(ctx.root), r['id'], accepted_status=r['status'])
     bad = [r for r in report if r['result'] in ('unknown', 'refused')]
     lines = ['%s %s' % (r['id'], r['result'] + (' -> %s' % r['status'] if r['result'] == 'set' else
                                                   (': ' + r['reason'] if r.get('reason') else ''))) for r in report]
@@ -4643,8 +4655,8 @@ def build_parser():
     s.set_defaults(func=cmd_set_task_status)
 
     s = sub.add_parser('set-task-statuses', parents=[w],
-                       help='set many tasks Built or Live in one locked write; never moves a row back; idempotent (R4.43)')
-    s.add_argument('--file', required=True, help='JSON list of {"id", "status"} (Built or Live); - reads standard input')
+                       help='set many tasks in one locked write (any status; DL620); never moves a Built or Live row back; idempotent (R4.43)')
+    s.add_argument('--file', required=True, help='JSON list of {"id", "status", optional "reason", "into"}; - reads standard input')
     s.set_defaults(func=cmd_set_task_statuses)
 
     s = sub.add_parser('overdue-sweep', parents=[w], help='list Running and Waiting rows past Expected; changes nothing (DL579)')

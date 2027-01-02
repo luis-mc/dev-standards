@@ -342,8 +342,9 @@ The record format string stays `ARTIFACTSPEC 1.0.0`; a record without the new fi
   full-progress artifact with relative links. The publish copy (R5.31) is not in
   the record; it differs from the committed render only in its links. Verified
   by the INV-3 rows of `test_check_fixtures`.
-- **INV-4** — No hook modifies the record. Verified by
-  `hooks_never_write_record`.
+- **INV-4** — No hook modifies the record, except that the end-of-turn hook
+  applies a merged pull request or a failed CI watch (R8.22). Verified by
+  `hooks_never_write_record` and `test_dl620_events`.
 
 ### 3.3 Status change lifecycle
 
@@ -1976,6 +1977,20 @@ delivery watcher, merges are caught up at session start (R8.5).
   per row. The R8.4 ceiling applies. Verified by
   `a_report_of_an_earlier_turn_does_not_block_and_one_of_this_turn_does` and
   `without_a_turn_stamp_the_two_hour_window_still_applies`.
+- **R8.22** — At the end of a turn, before it reads `pending`, the end-of-turn
+  hook applies the queued events that have one meaning, with no model turn
+  (`artifact_events.py`): a merged pull request sets the task to the status
+  the event holds (`Live`, or `Built`), and a failed CI watch sets an open task
+  (Running, Waiting, To do or Needs you) to `Failed`. One `set-task-statuses`
+  call writes them (R4.43), drops their queue events and leaves one line in
+  `systemMessage`. Every other event stays queued for the session: a closed
+  pull request, a passed CI watch, a created or ready pull request, a deploy.
+  A task with two different events, an unknown task or a refused write stays
+  queued. `CLAUDE_ARTIFACTS_AUTO_EVENTS=off` turns it off. When several events
+  wait, the block reason names `set-task-statuses --file -`, which takes a JSON
+  list of `{"id", "status"}` of any status (optional `reason`, `into`), never
+  moves a Built or Live row to another status and skips a row already at the
+  status. Verified by `test_dl620_events`.
 
 ---
 
